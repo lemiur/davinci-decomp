@@ -660,7 +660,7 @@ void TKBPosSpline::Initialize() // NONMATCHING: needs TArrayImplPOD and the VU0 
 	}
 
 
-	keyframes.nItem = 0;
+	keyframes.Clear();
 
 
 	for (int i = 0; i < enterFrames.Length(); i++)

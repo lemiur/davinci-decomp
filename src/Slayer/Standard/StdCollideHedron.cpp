@@ -136,10 +136,10 @@ public:
 	~TPartialHedron() { delete[] dAllocateFace; }
 	void Clear()
 	{
-		dVector.nItem = 0;
+		dVector.Clear();
 		nFace = 0;
-		dVectorUsed.nItem = 0;
-		dJointEdge.nItem = 0;
+		dVectorUsed.Clear();
+		dJointEdge.Clear();
 		nAllocateFace = 0;
 	}
 
@@ -296,7 +296,7 @@ bool StdOverlap_HedronOBB(TCollision* pDstCollision, const TBspPolyhedron* hedro
 		const unsigned char* pFaceIndex = hedron->Indices() + pFace->offsetToVectorList;
 		const TPlane& facePlane = pPlaneList[pFace->iPlane];
 
-		s_dVectorList.nItem = 0;
+		s_dVectorList.Clear();
 
 		for (int j = 0; j < pFace->nVector; j++)
 			s_dVectorList.Add(TVector(dVector[pFaceIndex[j]]));
@@ -321,7 +321,7 @@ bool StdOverlap_HedronOBB(TCollision* pDstCollision, const TBspPolyhedron* hedro
 			}
 			if (!anyOnBack)
 			{
-				s_dVectorList.nItem = 0;
+				s_dVectorList.Clear();
 				break;
 			}
 
@@ -362,10 +362,10 @@ bool StdOverlap_HedronOBB(TCollision* pDstCollision, const TBspPolyhedron* hedro
 
 
 
-			s_dVectorList.nItem = 0;
+			s_dVectorList.Clear();
 			for (int k = 0; k < s_dVectorList2.Length(); k++)
 				s_dVectorList.Add(s_dVectorList2[k]);
-			s_dVectorList2.nItem = 0;
+			s_dVectorList2.Clear();
 			if (!s_dVectorList.Length())
 				break;
 		}
@@ -2059,7 +2059,7 @@ void TPartialHedron::NarrowStaticFaceCandidates(const TArray<TVector>& dHedronVe
 			int k;
 			for (k = 0; k < dHedronVectors.Length(); k++)
 			{
-				float dist = plane * (dHedronVectors.pData[k] + motionToCollision);
+				float dist = plane * (dHedronVectors[k] + motionToCollision);
 				if (dist < -0.02f)
 					break;
 			}
@@ -2351,7 +2351,7 @@ bool TPartialHedron::ComputeFinalCollisionData(TCollision* pDstCollision, TArray
 
 void TPartialHedron::ConstructInitialJointEdgeList(TArray<TPartialHedronJointEdge>& dJointEdge, TArray<TVector>&, const TPartialHedron* pHedron) // NONMATCHING: needs Clear and POD forwarding in StdDynArray.hpp
 {
-	dJointEdge.nItem = 0;
+	dJointEdge.Clear();
 
 
 
@@ -4391,7 +4391,7 @@ bool StdCollide_HedronCylinder_Test(TCollision* pDstCollision, const TBspPolyhed
 
 
 
-	s_dVectorList.nItem = 0;
+	s_dVectorList.Clear();
 
 	TPartialHedron::ConstructInitialJointEdgeList(s_dJointEdgeList, s_dVectorList, s_hedronStatic);
 	for (int i = 0; i < s_nJointBisectPlane; i++)

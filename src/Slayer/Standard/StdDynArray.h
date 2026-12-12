@@ -104,7 +104,7 @@ void ClearAndDelete(Container& c) { for (int i = 0; i < c.Length(); ++i) delete 
 
 
 template <class T>
-inline TArchive& operator<<(TArchive& archive, TArray<T>& array)
+TArchive& operator<<(TArchive& archive, TArray<T>& array)
 {
 	if (archive.IsReading())
 	{

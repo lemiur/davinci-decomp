@@ -6,8 +6,8 @@
 #include "StdString.h"
 #include "StdArchive.h"
 
-TArchive& operator<<(TArchive& archive, TString& str);
-template<class T> TArchive& operator<<(TArchive& archive, TArray<T>& array);
+
+
 
 class TGExpPrim
 {

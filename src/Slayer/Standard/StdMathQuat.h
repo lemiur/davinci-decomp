@@ -2,7 +2,7 @@
 #define STDMATHQUAT_H
 
 #include "StdMathMatrix.h"
-
+#include "StdArchive.h"
 class TAxisAngle : public TVector4
 {
 };
@@ -92,13 +92,13 @@ void MQuatScale(TQuat& out, const TQuat& q, float scale);
 
 TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool);
 
-
-
-
-
-
-
-
+inline TArchive& operator<<(TArchive& archive, TQuat& quat)
+{
+	archive.LabelBegin("TQuat");
+	archive << quat.x << quat.y << quat.z << quat.w;
+	archive.LabelEnd();
+	return archive;
+}
 
 
 

@@ -5,7 +5,7 @@
 #include "StdDynArray.h"
 #include "StdRtti.h"
 
-template<class Array> void ClearAndDelete(Array& array);
+
 
 
 
@@ -177,7 +177,7 @@ public:
 	{
 		if (id < 0 || id >= userFrames.Length())
 			return 0;
-		return static_cast<TPositionKeyframe*>(userFrames.pData[id]);
+		return static_cast<TPositionKeyframe*>(userFrames[id]);
 	}
 
 

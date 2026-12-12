@@ -3,7 +3,7 @@
 
 #include <eetypes.h>
 #include "StdMathTrig.h"
-
+#include "StdArchive.h"
 
 
 
@@ -678,11 +678,11 @@ TVector Cross(const TVector& v1, const TVector& v2);
 
 
 
-
-
-
-
-
+inline TArchive& operator<<(TArchive& archive, TVector& vector)
+{
+	archive.Serialize(&vector, 3 * sizeof(float));
+	return archive;
+}
 
 
 

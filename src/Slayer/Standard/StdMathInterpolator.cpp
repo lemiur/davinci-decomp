@@ -147,5 +147,5 @@ TTrajectory::TTrajectory()
 
 TTrajectory::~TTrajectory() // NONMATCHING: needs TArrayImplPOD and Clear in StdDynArray.hpp
 {
-	m_dDeltas.nItem = 0;
+	m_dDeltas.Clear();
 }
