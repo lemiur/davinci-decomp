@@ -322,7 +322,7 @@ static void object(Check *c, File *f, Token *a, Token *end, const char *prefix, 
 			if (!local) declare(c, f, name, qualify(prefix, name->s), "typedef", join(type, name));
 		} else if (cls && !local) {
 			const char *note = f->lines[name->line].note;
-			if (padding(name->s) && !(note && (evidence(note, "SDK:") || evidence(note, "file format:"))))
+			if (padding(name->s) && !(note && (evidence(note, "SDK:") || evidence(note, "file format:") || evidence(note, "DWARF:"))))
 				HIT(name, 17, "padding member");
 		} else if (!local || ext) {
 			if (!internal) {

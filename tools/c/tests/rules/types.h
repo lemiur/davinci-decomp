@@ -13,6 +13,7 @@ struct Device
 	char pad12; // expect: R17
 	char _pad; // expect: R17
 	char pad1; // SDK: reserved by vendor
+	unsigned short pad; // DWARF: the debug info records pad at this offset
 	int padding;
 	virtual void pad2(); // expect: R13
 	virtual void dummy(); // expect: R13
