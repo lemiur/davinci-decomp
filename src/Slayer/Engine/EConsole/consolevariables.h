@@ -9,7 +9,7 @@ public:
 	void (*OnChange)(void*);
 	bool m_fPack;
 	const char* m_description;
-
+	// cvar
 	cvar() : OnChange(0), m_fPack(false), m_description(0) {}
 	virtual void getstring(TString* lpstrValue) const = 0;
 	virtual void setstring(const TString& strValue) = 0;
@@ -26,7 +26,7 @@ public:
 
 
 
-
+	// GetType
 	virtual const char* GetType() const { return "unknown"; }
 };
 #pragma cpp_extensions on
@@ -37,12 +37,12 @@ template<class T> class cvar_type : public cvar
 {
 protected:
 	T* m_lpLink;
-
 public:
+	// cvar_type -- The link belongs to the registering client.
 	cvar_type(T* link) : m_lpLink(link) {}
 
 
-
+	// setstring -- Notify the console before invoking the optional client callback.
 	virtual void setstring(const TString&)
 	{
 		if (g_lpConsole)
@@ -52,12 +52,12 @@ public:
 			OnChange(m_lpLink);
 	}
 };
-
 class cvfloat : public cvar_type<float>
 {
 public:
 	float m_rMin;
 	float m_rMax;
+	// cvfloat
 	cvfloat(float* link) : cvar_type<float>(link), m_rMin(-1.0e38f), m_rMax(1.0e38f) {}
 
 
@@ -65,7 +65,7 @@ public:
 
 
 
-
+	// setstring -- Reject implausibly large configuration values.
 	virtual void setstring(const TString& strValue) // NONMATCHING: needs the abs.s float helper in StdMathTrig.h
 	{
 
@@ -79,7 +79,7 @@ public:
 		}
 		cvar_type<float>::setstring(strValue);
 	}
-
+	// getstring
 	virtual void getstring(TString* lpstrValue) const
 	{
 
@@ -93,14 +93,14 @@ class cvint : public cvar_type<int>
 public:
 	int m_iMin;
 	int m_iMax;
+	// cvint
 	cvint(int* link) : cvar_type<int>(link), m_iMin(-2147483646), m_iMax(2147483647) {}
 
 
 
 
 
-
-
+	// setstring
 	virtual void setstring(const TString& strValue)
 	{
 
@@ -108,7 +108,7 @@ public:
 		cvar_type<int>::setstring(strValue);
 	}
 
-
+	// getstring
 	virtual void getstring(TString* lpstrValue) const
 	{
 		lpstrValue->Set("%d", *m_lpLink);
@@ -119,11 +119,11 @@ public:
 class cvbool : public cvar_type<bool>
 {
 public:
+	// cvbool
 	cvbool(bool* link) : cvar_type<bool>(link) {}
 
 
-
-
+	// setstring -- Recognize true and false by name. Positive integers also mean true.
 	virtual void setstring(const TString& strValue)
 	{
 
@@ -143,7 +143,7 @@ public:
 		cvar_type<bool>::setstring(strValue);
 	}
 
-
+	// getstring
 	virtual void getstring(TString* lpstrValue) const
 	{
 		lpstrValue->Set("%s", *m_lpLink ? "true" : "false");
@@ -154,18 +154,18 @@ public:
 class cvstring : public cvar_type<TString>
 {
 public:
+	// cvstring
 	cvstring(TString* link) : cvar_type<TString>(link) {}
 
 
-
-
+	// setstring
 	virtual void setstring(const TString& strValue)
 	{
 
 		*m_lpLink = strValue;
 		cvar_type<TString>::setstring(strValue);
 	}
-
+	// getstring
 	virtual void getstring(TString* lpstrValue) const
 	{
 
@@ -175,13 +175,13 @@ public:
 };
 class cvcolor : public cvar_type<TColor>
 {
-	static int Find(const char* text, const char* token)
-	{
-		const char* match = StrStr(text, token);
-		return match ? match - text : -1;
-	}
 public:
+	// cvcolor
 	cvcolor(TColor* link) : cvar_type<TColor>(link) {}
+
+
+
+	// setstring -- Read decimal color channels and notify the linked variable.
 	virtual void setstring(const TString& strValue)
 	{
 		char pszBuffer[4];
@@ -245,7 +245,7 @@ public:
 
 		cvar_type<TColor>::setstring(strValue);
 	}
-	static int ColorChannel(int value) { return value > 255 ? 255 : value; }
+	// getstring -- Only the RGB channels are written.
 	virtual void getstring(TString* lpstrValue) const
 	{
 
@@ -255,6 +255,17 @@ public:
 
 	}
 	virtual const char* GetType() const { return "color"; }
+
+private:
+	// Find -- Return the byte offset of the token or -1.
+	static int Find(const char* text, const char* token)
+	{
+		const char* match = StrStr(text, token);
+		return match ? match - text : -1;
+	}
+
+	// ColorChannel
+	static int ColorChannel(int value) { return value > 255 ? 255 : value; } // QUIRK: Callers narrow to a byte before this test.
 };
 
 #endif

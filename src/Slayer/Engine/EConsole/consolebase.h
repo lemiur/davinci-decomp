@@ -79,7 +79,7 @@ public:
 
 
 
-
+		// GetList -- The final build leaves variable listing and interactive queries disabled.
 		virtual void GetList(TArray<TString>&) const {}
 		virtual void GetByPattern(const char*, TArray<TString>&) {}
 		virtual bool SetOrPrint(const char*, const char*) { return false; }
@@ -88,7 +88,6 @@ public:
 		THashString<cvar*> m_Variables;
 		THashString<TString> m_Unprocessed;
 	};
-
 	class ConstantFinalImpl : public TConstantContainer
 	{
 	public:
@@ -100,6 +99,7 @@ public:
 		void Add(const char*, const char*);
 		void SetDelayed(const char*, cvar*);
 		void ReportUnprocessed();
+		// SetValue -- Update a constant only if it has registered.
 		void SetValue(const char* name, const char* value)
 		{
 			if (cvar* constant = m_Constants.Find(name))
@@ -144,7 +144,7 @@ public:
 		virtual void AddCommand(const char*, TConsoleCommand*);
 		virtual unsigned int Count() const;
 
-
+		// GetCommandStrings -- The final build omits command enumeration.
 		virtual void GetCommandStrings(TArray<TString>&) const {}
 
 	private:
@@ -161,7 +161,7 @@ public:
 	ConstantFinalImpl m_Constants;
 	CommandFinalImpl m_Commands;
 
-
+	// Variables
 	virtual TVariableContainer& Variables() { return m_Variables; }
 	virtual TConstantContainer& Constants() { return m_Constants; }
 	virtual TCommandContainer& Commands() { return m_Commands; }
@@ -170,7 +170,7 @@ public:
 
 
 
-
+	// CustomCommand_GetCount
 	virtual int CustomCommand_GetCount() { return m_dCustomCommand.Length(); }
 	virtual const char* CustomCommand_Get(int idx) { return m_dCustomCommand[idx].pData; }
 
@@ -179,20 +179,20 @@ public:
 	virtual void ExecLine(const char*, bool);
 	virtual bool ExecFile(const char*, bool);
 
-
+	// ProcessInput -- The final build has no interactive console input.
 	virtual void ProcessInput() {}
-
+	// Render
 	virtual void Render() {}
 	virtual void RenderWindows() {}
-
+	// ScriptStartup
 	virtual void ScriptStartup() {}
 	virtual void ScriptShutdown();
 	virtual void ReportUnprocessed();
 
-
+	// GetDebugWindow
 	virtual TConsoleWindow* GetDebugWindow(const char*) { return 0; }
 	virtual TConsoleDebugDisplay* GetDebugWindowDisplay(const char*) { return 0; }
-
+	// AddDebugDisplay -- The debug display operations are stubs in this build.
 	virtual void* AddDebugDisplay(char*, TConsoleDebugDisplay*, unsigned int, unsigned int, bool, bool) { return 0; }
 	virtual bool VisibleDebugDisplay(void*) { return false;}
 	virtual void ShowDebugDisplay(void*, bool) {}
@@ -203,10 +203,10 @@ public:
 	virtual bool DrawRectangle(const TRectangle*, bool, TColor&, bool, float, bool) { return false;}
 	virtual bool DrawRectangles(TRectangle*, TColor*, int) { return false;}
 	virtual void LogRegisteredWindows() const {}
-
+	// printf
 	virtual void printf(const char*) {}
 	virtual void printf(const TString&) {}
-
+	// GetActive
 	virtual bool GetActive() { return false;}
 	virtual bool GetMini() { return false;}
 	virtual TVector2 GetTextExtents() const { return TVector2(0.0f, 0.0f);}
@@ -216,18 +216,18 @@ public:
 	virtual void LoadVariables();
 	virtual void ReloadVariables();
 
-
+	// SetCommandLine
 	virtual void SetCommandLine(const char*) {}
 	virtual void ParseCommandLine(const TArray<TString>&);
 	virtual void OnVariableChange(cvar*);
 	virtual void LoadConstants(const char*);
 	void ParseParams(const TArray<TString>&);
-
+	// GetMovingWindow
 	virtual TConsoleWindow* GetMovingWindow() const { return 0; }
 	virtual void SetMovingWindow(TConsoleWindow*) {}
 	virtual TConsoleWindow* GetSizingWindow() const { return 0; }
 	virtual void SetSizingWindow(TConsoleWindow*) {}
-
+	// GetConsoleWindow
 	virtual TConsoleWindow* GetConsoleWindow() { return 0; }
 
 
@@ -236,7 +236,7 @@ public:
 
 
 
-
+	// SaveWindowSettings
 	virtual void SaveWindowSettings(__sFILE*, TConsoleWindow*) {}
 };
 

@@ -1,14 +1,14 @@
 #include "input.h"
-
+// TIF_Input::TIF_Input -- Start with an empty frame queue.
 TIF_Input::TIF_Input()
-	: TIF_Standard(0x10000, "Input interface", 0, sizeof(TIF_Input)),
+	: TIF_Standard(INPUT_VERSION, "Input interface", 0, sizeof(TIF_Input)),
 	  m_lFrames(0), m_lQueued(0), m_pCallback(0)
 
 {
 
 	MemSet(m_rgFrames, 0, sizeof(m_rgFrames));
 }
-
+// TIF_Input::~TIF_Input -- Delete all devices held by the input interface.
 TIF_Input::~TIF_Input()
 {
 	for (int i = 0; i < INPUT_DEVICE_COUNT; ++i)
@@ -16,7 +16,7 @@ TIF_Input::~TIF_Input()
 		ClearAndDelete(m_rgdlpDevices[i]);
 	}
 }
-
+// TIF_Input::Init -- Allocate one event slot per port in every frame.
 bool TIF_Input::Init(void*)
 {
 
@@ -34,7 +34,7 @@ bool TIF_Input::Init(void*)
 	}
 	return true;
 }
-
+// TIF_Input::BlockAllDevicesUntilRelease -- Block every device and neutralize the frames already published.
 void TIF_Input::BlockAllDevicesUntilRelease(INPUT_DEVICE)
 {
 	for (int i = 0; i < INPUT_DEVICE_COUNT; ++i)
@@ -64,7 +64,7 @@ void TIF_Input::BlockAllDevicesUntilRelease(INPUT_DEVICE)
 	}
 
 }
-
+// TIF_Input::UnBlockAllDevices
 void TIF_Input::UnBlockAllDevices()
 {
 	for (int i = 0; i < INPUT_DEVICE_COUNT; ++i)
@@ -76,7 +76,7 @@ void TIF_Input::UnBlockAllDevices()
 		}
 	}
 }
-
+// TIF_Input::ClearControllers -- Restore the controller defaults in all frame slots.
 void TIF_Input::ClearControllers()
 {
 	for (int i = 0; i < INPUT_DEVICE_COUNT; ++i)
@@ -91,7 +91,7 @@ void TIF_Input::ClearControllers()
 		}
 	}
 }
-
+// TIF_Input::Update -- Poll up to the requested minimum, publish device events and reset the queue.
 void TIF_Input::Update(int lMinFrames)
 {
 	if (lMinFrames < 1)
@@ -133,14 +133,14 @@ void TIF_Input::Update(int lMinFrames)
 	m_lQueued = 0;
 }
 
-
+// TIF_Input::GetInput -- Expose the internal frame array and return its valid length.
 unsigned int TIF_Input::GetInput(TInputFrame** lplpFrame)
 {
 	*lplpFrame = m_rgFrames;
 	return m_lFrames;
 }
 
-
+// TIF_Input::GetDeviceCount
 unsigned char TIF_Input::GetDeviceCount(INPUT_DEVICE device)
 {
 	unsigned char bCount = 0;
@@ -156,14 +156,14 @@ unsigned char TIF_Input::GetDeviceCount(INPUT_DEVICE device)
 
 
 
-
+// TIF_Input::GetDebugKeys
 unsigned int TIF_Input::GetDebugKeys(unsigned char**) { return 0; }
 
 
 
-
+// TIF_Input::SetMotorSpeed
 bool TIF_Input::SetMotorSpeed(INPUT_DEVICE, unsigned char, float, float) { return false; }
-
+// TIF_Input::Poll
 void TIF_Input::Poll()
 {
 	if (m_lQueued < MAX_INPUT_FRAMES)
@@ -183,23 +183,23 @@ void TIF_Input::Poll()
 }
 
 
-
+// TIF_Input::GetControllerChanges
 void TIF_Input::GetControllerChanges(unsigned int*, unsigned int*) {  }
 
 
-
+// TIF_Input::GetControllerState
 void TIF_Input::GetControllerState(unsigned int*) {  }
 
 
 
-
+// TIF_Input::SetDeviceChangeCallback
 void TIF_Input::SetDeviceChangeCallback(void (*pCallback)(INPUT_DEVICE, unsigned char, bool)) { m_pCallback = pCallback; }
 
 
 
 
 
-
+// TInputDevice::TInputDevice
 TInputDevice::TInputDevice(INPUT_DEVICE device, unsigned char bDevID, TIF_Input* lpInput)
 	: m_lpInput(lpInput),
 	  m_device(device),
@@ -212,7 +212,7 @@ TInputDevice::TInputDevice(INPUT_DEVICE device, unsigned char bDevID, TIF_Input*
 	ClearEvents();
 	MemSet(m_rgEvents, 0, sizeof(m_rgEvents)); // QUIRK: the second clear overwrites the centered axes.
 }
-
+// TInputDevice::~TInputDevice
 TInputDevice::~TInputDevice()
 {
 }
@@ -240,9 +240,9 @@ TInputDevice::~TInputDevice()
 
 
 
-
+// TInputDevice::CanUnblock
 bool TInputDevice::CanUnblock(TInputData&) { return true; }
-
+// TInputDevice::Update -- Publish neutral events until the device can unblock.
 void TInputDevice::Update()
 {
 
@@ -328,7 +328,7 @@ void TInputDevice::Update()
 
 	m_lEvents = 0;
 }
-
+// TInputDevice::AdjustValueToZones -- Scale the magnitude between the dead zone and saturation, preserving sign.
 void TInputDevice::AdjustValueToZones(float& value)
 {
 	float sign;

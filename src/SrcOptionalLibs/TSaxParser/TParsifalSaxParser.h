@@ -29,7 +29,7 @@ private:
 	static void Parsifal_ErrorHandler(tagXMLPARSER*);
 	static int Parsifal_CharBufferHandler(unsigned char*, int, int*, void*);
 };
-
+// FreeParser
 inline bool TParsifalSaxParser::FreeParser()
 {
 	if (m_pParsifalParser)

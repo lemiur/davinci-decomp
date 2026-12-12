@@ -23,32 +23,32 @@ enum { PAD_PORTS = 2, PAD_BUTTONS = 16, PRESSURE_BUTTONS = 12, PAD_ACTUATORS = 6
 enum { PAD_DISCONNECTED = 0, PAD_FINDCTP1 = 2, PAD_STABLE = 6, PAD_BUSY = 2 };
 enum { PAD_DIGITAL = 4, PAD_ANALOG = 7, PRESSURE_ENABLED = 2 };
 enum { MAX_MODE_RETRIES = 30, MAX_MODE_POLLS = 50000 };
-
+enum { PAD_MODE_ID = 1, PAD_MODE_EXTENDED_ID = 2, PAD_MODE_TABLE = 4, PAD_REQUEST_FAILED = 1 };
 void (*gInputCallBack)();
 static unsigned char padDmaBuf[PAD_PORTS][256] __attribute__((aligned(64)));
 static unsigned char actuatorDirect[PAD_ACTUATORS];
 static unsigned char gPressure_remap_table[14] = { 5, 7, 4, 6, 12, 13, 14, 15, 10, 11, 8, 9 };
-
+// PadAxis -- Normalize the two halves of the raw stick range separately.
 static inline float PadAxis(int value)
 {
 	value -= 128;
 	return value >= 0 ? value / 127.0f : value / 128.0f;
 }
 
+// Packet byte offsets for digital buttons, analog sticks and pressure samples.
+enum
+{
+	PAD_BUTTON_LOW = 2, PAD_BUTTON_HIGH = 3,
+	PAD_RX = 4, PAD_RY = 5, PAD_LX = 6, PAD_LY = 7,
+	PAD_PRESSURE = 8, PAD_PACKET_SIZE = 32
+};
+
+enum { PAD_BUTTON_MASK = 0xffff, PAD_BUTTON_SCAN_COUNT = 31, PAD_UNUSED_ACTUATOR = 0xff };
+static const float PRESSURE_THRESHOLD = 0.1f;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+// Input_ConstructInterface
 TIF_Input* Input_ConstructInterface()
 {
 	return new TIF_Input_Implement;
@@ -60,7 +60,7 @@ TIF_Input* Input_ConstructInterface()
 
 
 
-
+// InputSetCallback
 void InputSetCallback(void (*callback)(void)) { gInputCallBack = callback; }
 
 
@@ -73,7 +73,7 @@ void InputSetCallback(void (*callback)(void)) { gInputCallBack = callback; }
 
 
 
-
+// TIF_Input_Implement::~TIF_Input_Implement
 TIF_Input_Implement::~TIF_Input_Implement()
 {
 	scePadEnd();
@@ -86,7 +86,7 @@ TIF_Input_Implement::~TIF_Input_Implement()
 
 
 
-
+// TIF_Input_Implement::Init -- Initialize the pad library and open controller ports.
 bool TIF_Input_Implement::Init(void* lpvWindowHandle)
 {
 
@@ -146,7 +146,7 @@ bool TIF_Input_Implement::Init(void* lpvWindowHandle)
 	actuatorAlign[0] = 0;
 	actuatorAlign[1] = 1;
 	for (int i = 2; i < PAD_ACTUATORS; ++i)
-		actuatorAlign[i] = 0xff;
+		actuatorAlign[i] = PAD_UNUSED_ACTUATOR;
 
 	scePadSetActAlign(0, 0, actuatorAlign);
 	scePadSetActAlign(1, 0, actuatorAlign);
@@ -156,7 +156,7 @@ bool TIF_Input_Implement::Init(void* lpvWindowHandle)
 
 	return TIF_Input::Init(lpvWindowHandle);
 }
-
+// TIF_Input_Implement::HandleDeviceChanges -- Track changes to the connected controllers.
 void TIF_Input_Implement::HandleDeviceChanges()
 {
 
@@ -255,14 +255,14 @@ void TIF_Input_Implement::HandleDeviceChanges()
 		}
 	}
 }
-
+// TIF_Input_Implement::SetMotorSpeed -- Scale the two actuator outputs for a connected controller.
 bool TIF_Input_Implement::SetMotorSpeed(INPUT_DEVICE device, unsigned char bDevID, float rMotor1, float rMotor2)
 {
 
 
 	TInputDeviceController* lpController;
 
-	if (device != INPUT_CONTROLLER || bDevID == 0xff ||
+	if (device != INPUT_CONTROLLER || bDevID == INVALID_DEVICE_ID ||
 		bDevID >= m_rgdlpDevices[device].Length() ||
 		!(lpController = static_cast<TInputDeviceController*>(m_rgdlpDevices[device][bDevID])))
 	{
@@ -302,7 +302,7 @@ bool TIF_Input_Implement::SetMotorSpeed(INPUT_DEVICE device, unsigned char bDevI
 
 	return true;
 }
-
+// TIF_Input_Implement::GetControllerState
 void TIF_Input_Implement::GetControllerState(unsigned int* lpulState)
 {
 
@@ -329,7 +329,7 @@ void TIF_Input_Implement::GetControllerState(unsigned int* lpulState)
 
 
 
-
+// TIF_Input_Implement::GetDebugKeys
 unsigned int TIF_Input_Implement::GetDebugKeys(unsigned char**) { return 0; }
 
 
@@ -354,7 +354,7 @@ unsigned int TIF_Input_Implement::GetDebugKeys(unsigned char**) { return 0; }
 
 
 
-
+// TIF_Input_Implement::Update
 void TIF_Input_Implement::Update(int lMinFrames)
 {
 	TIF_Input::Update(lMinFrames);
@@ -369,7 +369,7 @@ void TIF_Input_Implement::Update(int lMinFrames)
 
 
 
-
+// TInputDeviceController::TInputDeviceController
 TInputDeviceController::TInputDeviceController(unsigned char bDevID, unsigned int ulPort, TIF_Input_Implement* lpInput)
 	: TInputDevice(INPUT_CONTROLLER, bDevID, lpInput)
 {
@@ -402,7 +402,7 @@ TInputDeviceController::TInputDeviceController(unsigned char bDevID, unsigned in
 	m_isPressureSupported = 0;
 
 }
-
+// TInputDeviceController::UpdateState -- Update the six axes followed by the pressure buttons.
 void TInputDeviceController::UpdateState(TInputFrame* lpFrame)
 {
 	TInputData& ie = lpFrame->m_rgdEvents[m_device][m_bDevID];
@@ -421,7 +421,7 @@ void TInputDeviceController::UpdateState(TInputFrame* lpFrame)
 		m_dStates[i].Update(ie.CONTROLLER.GetButton(i - INPUT_AXES));
 	}
 }
-
+// TInputDeviceController::GetObjectState
 TObjectState* TInputDeviceController::GetObjectState(INPUT_OBJECT object, unsigned int ulIdentifier)
 {
 	if (object <= INPUT_INVALID || object >= INPUT_OBJECT_COUNT)
@@ -469,7 +469,7 @@ TObjectState* TInputDeviceController::GetObjectState(INPUT_OBJECT object, unsign
 
 
 
-
+// TInputDeviceController::CanUnblock -- Wait for every button to be released.
 bool TInputDeviceController::CanUnblock(TInputData& data)
 {
 	for (int i = 0; i < INPUT_BUTTONS; ++i)
@@ -486,12 +486,12 @@ bool TInputDeviceController::CanUnblock(TInputData& data)
 
 
 
-
+// TInputDeviceController::Poll -- Decode active-low buttons, pressure data and stick positions into the next event.
 bool TInputDeviceController::Poll() // NONMATCHING: digital button loop allocates a1 and a2 in reverse
 {
 
 	int paddata;
-	unsigned char rdata[32];
+	unsigned char rdata[PAD_PACKET_SIZE];
 
 	TInputData* event = &m_rgEvents[m_lEvents++];
 	event->ClearController();
@@ -501,10 +501,10 @@ bool TInputDeviceController::Poll() // NONMATCHING: digital button loop allocate
 
 	if (scePadRead(m_portId, 0, rdata))
 	{
-		paddata = (rdata[2] | (rdata[3] << 8)) ^ 0xffff;
+		paddata = (rdata[PAD_BUTTON_LOW] | (rdata[PAD_BUTTON_HIGH] << 8)) ^ PAD_BUTTON_MASK;
 
 
-		for (int a = 0; a < 31; ++a)
+		for (int a = 0; a < PAD_BUTTON_SCAN_COUNT; ++a)
 		{
 			event->SetButton(a, (paddata >> a) & 1); // QUIRK: also writes the first five POV bytes.
 		}
@@ -514,11 +514,11 @@ bool TInputDeviceController::Poll() // NONMATCHING: digital button loop allocate
 		{
 			for (unsigned int i = 0; i < PRESSURE_BUTTONS; ++i)
 			{
-				if (rdata[i + 8])
+				if (rdata[i + PAD_PRESSURE])
 				{
-					float v = rdata[i + 8] / 255.0f;
+					float v = rdata[i + PAD_PRESSURE] / 255.0f;
 
-					if (v > 0.1f)
+					if (v > PRESSURE_THRESHOLD)
 
 						event->SetButton(gPressure_remap_table[i], v);
 				}
@@ -526,12 +526,12 @@ bool TInputDeviceController::Poll() // NONMATCHING: digital button loop allocate
 			}
 		}
 
-		event->CONTROLLER.m_rJoyLX = TInputData::MapFloat(PadAxis(rdata[6]));
-		event->CONTROLLER.m_rJoyLY = TInputData::MapFloat(-PadAxis(rdata[7]));
+		event->CONTROLLER.m_rJoyLX = TInputData::MapFloat(PadAxis(rdata[PAD_LX]));
+		event->CONTROLLER.m_rJoyLY = TInputData::MapFloat(-PadAxis(rdata[PAD_LY]));
 		event->CONTROLLER.m_rJoyLZ = TInputData::MapFloat(0.0f);
-		event->CONTROLLER.m_rJoyRX = TInputData::MapFloat(PadAxis(rdata[4]));
-		event->CONTROLLER.m_rJoyRY = TInputData::MapFloat(-PadAxis(rdata[5]));
-		event->CONTROLLER.m_rJoyRZ = TInputData::MapFloat(PadAxis(rdata[4])); // QUIRK: RZ repeats RX.
+		event->CONTROLLER.m_rJoyRX = TInputData::MapFloat(PadAxis(rdata[PAD_RX]));
+		event->CONTROLLER.m_rJoyRY = TInputData::MapFloat(-PadAxis(rdata[PAD_RY]));
+		event->CONTROLLER.m_rJoyRZ = TInputData::MapFloat(PadAxis(rdata[PAD_RX])); // QUIRK: RZ repeats RX.
 
 
 
@@ -574,7 +574,7 @@ bool TInputDeviceController::Poll() // NONMATCHING: digital button loop allocate
 
 	return true;
 }
-
+// TInputDeviceController::EnableController -- Negotiate pad mode and pressure support.
 bool TInputDeviceController::EnableController()
 {
 	enable = false;
@@ -620,8 +620,8 @@ bool TInputDeviceController::EnableController()
 
 
 
-		++bigcount; // QUIRK: a failed request after timeout consumes a second retry below.
-		if (state == 1)
+		++bigcount; // QUIRK: Timeout leaves state at PAD_BUSY, so the second increment is unreachable.
+		if (state == PAD_REQUEST_FAILED)
 		{
 
 			++bigcount;
@@ -642,16 +642,16 @@ bool TInputDeviceController::EnableController()
 
 
 
-	int id = scePadInfoMode(m_portId, 0, 1, 0);
+	int id = scePadInfoMode(m_portId, 0, PAD_MODE_ID, 0);
 	int supported = 0;
 
 	if (id)
 	{
-		int id_extended = scePadInfoMode(m_portId, 0, 2, 0);
+		int id_extended = scePadInfoMode(m_portId, 0, PAD_MODE_EXTENDED_ID, 0);
 
 		if (id_extended > 0) id = id_extended;
 
-		scePadInfoMode(m_portId, 0, 4, -1);
+		scePadInfoMode(m_portId, 0, PAD_MODE_TABLE, -1);
 
 
 

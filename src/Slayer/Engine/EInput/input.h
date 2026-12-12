@@ -11,7 +11,9 @@
 enum INPUT_DEVICE { INPUT_DEVICE_INVALID = -1, INPUT_KEYBOARD, INPUT_MOUSE, INPUT_CONTROLLER, INPUT_DEVICE_COUNT };
 enum INPUT_OBJECT { INPUT_INVALID = -1, INPUT_BUTTON, INPUT_AXIS, INPUT_POV, INPUT_KEY, INPUT_OBJECT_COUNT };
 enum { MAX_INPUT_FRAMES = 60, INPUT_AXES = 6, INPUT_BUTTONS = 26, JOY_CENTER = 127 };
+enum { INPUT_VERSION = 0x10000, INVALID_DEVICE_ID = 0xff };
 
+// A single port event stores one device view. The controller occupies 48 bytes.
 struct TInputData
 {
 	union
@@ -27,6 +29,7 @@ struct TInputData
 			unsigned char m_rgrButtons[INPUT_BUTTONS];
 			unsigned char m_rPov[4][4];
 
+			// GetButton
 			float GetButton(int i) const { return (1.0f / 255.0f) * m_rgrButtons[i]; }
 		} CONTROLLER;
 
@@ -48,14 +51,15 @@ struct TInputData
 			unsigned char m_rgcKeys[32];
 		} KEYBOARD;
 	};
+	// MapFloat -- Pack a signed axis with neutral at JOY_CENTER.
 	static unsigned char MapFloat(float value)
 	{
 		static const float half = JOY_CENTER;
 		return half + value * half;
 	}
-
+	// SetButton -- Store normalized pressure as a byte.
 	void SetButton(int index, float value) { CONTROLLER.m_rgrButtons[index] = 255.0f * value; }
-
+	// ClearController -- Clear the event and center the analog axes.
 	void ClearController()
 	{
 		MemSet(this, 0, sizeof(*this));
@@ -80,7 +84,9 @@ public:
 	int m_lOn;
 	int m_lOff;
 	float m_rValue;
+	// TObjectState
 	TObjectState() : m_lOn(0), m_lOff(0), m_rValue(0.0f) {}
+	// Update -- Count consecutive active and inactive samples.
 	void Update(float value)
 	{
 		if (value != 0.0f)
@@ -106,17 +112,11 @@ class TIF_Input;
 
 
 
-
+// InputAxisValue -- Convert a packed axis back to the signed unit interval.
 inline float InputAxisValue(unsigned char value)
 {
 	return 2.0f * ((1.0f / 254.0f) * value) - 1.0f;
 }
-
-
-
-
-
-
 
 
 
@@ -337,7 +337,7 @@ protected:
 	float m_fSaturationZone;
 
 	void AdjustValueToZones(float& value);
-
+	// ClearEvents
 	void ClearEvents()
 	{
 		if (m_device == INPUT_CONTROLLER)
@@ -375,13 +375,13 @@ public:
 
 
 
-
+	// IsEnabled
 	virtual bool IsEnabled() { return true; }
 
 
 
 
-
+	// CanRumble
 	virtual bool CanRumble() { return true; }
 	virtual void PlayRumble() {}
 };
@@ -396,7 +396,7 @@ protected:
 	TArray<TInputDevice*> m_rgdlpDevices[INPUT_DEVICE_COUNT];
 	void (*m_pCallback)(INPUT_DEVICE, unsigned char, bool);
 	float m_motorScale;
-
+	// GetPortCount
 	unsigned char GetPortCount(INPUT_DEVICE device) const
 	{
 		if (device <= INPUT_DEVICE_INVALID || device >= INPUT_DEVICE_COUNT) return 0;
@@ -453,7 +453,7 @@ public:
 
 
 
-
+	// HandleDeviceChanges
 	virtual void HandleDeviceChanges() {}
 };
 

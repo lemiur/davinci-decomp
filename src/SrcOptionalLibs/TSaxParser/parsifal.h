@@ -10,6 +10,17 @@ struct tagXMLVECTOR
 	unsigned char* array;
 };
 
+// Runtime attributes own two expandable strings with inline storage.
+struct tagXMLSTRINGBUF
+{
+	int capacity;
+	int blocksize;
+	int len;
+	int useStatic;
+	char* str;
+	char storage[128];
+};
+
 struct tagXMLRUNTIMEATT
 {
 	char* qname;
@@ -17,7 +28,8 @@ struct tagXMLRUNTIMEATT
 	char* uri;
 	char* localName;
 	char* prefix;
-	// nameBuf and valBuf not yet declared.
+	tagXMLSTRINGBUF nameBuf;
+	tagXMLSTRINGBUF valBuf;
 };
 
 struct tagBUFFEREDISTREAM;
@@ -44,9 +56,15 @@ struct tagXMLPARSER
 	int (*defaultHandler)(void*, const char*, int);
 	int (*startElementHandler)(void*, const char*, const char*, const char*, tagXMLVECTOR*);
 	int (*endElementHandler)(void*, const char*, const char*, const char*);
-	// processingInstructionHandler, startDTDHandler, xmlDeclHandler, skippedEntityHandler,
-	// startEntityHandler, endEntityHandler, resolveEntityHandler, externalEntityParsedHandler
-	unsigned char unkD4[32];
+	// Unused callback slots. Their argument lists are absent from the debug types.
+	int (*processingInstructionHandler)(...);
+	int (*startDTDHandler)(...);
+	int (*xmlDeclHandler)(...);
+	int (*skippedEntityHandler)(...);
+	int (*startEntityHandler)(...);
+	int (*endEntityHandler)(...);
+	int (*resolveEntityHandler)(...);
+	int (*externalEntityParsedHandler)(...);
 	void (*errorHandler)(tagXMLPARSER*);
 };
 

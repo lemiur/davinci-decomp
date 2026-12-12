@@ -31,7 +31,7 @@ int TSaxParser::s_numParserAllocs = 0;
 
 
 
-
+// TSaxParser::TSaxParser
 TSaxParser::TSaxParser()
 	: m_pEventHandler(0)
 {
@@ -40,7 +40,7 @@ TSaxParser::TSaxParser()
 
 
 
-
+// TSaxParser::~TSaxParser
 TSaxParser::~TSaxParser()
 {
 }
@@ -51,12 +51,12 @@ TSaxParser::~TSaxParser()
 
 
 
-
+// TSaxParser::Set_EventHandler -- Store the caller-owned event handler.
 void TSaxParser::Set_EventHandler(TSaxXMLHandlerInterface* pEventHandler) { m_pEventHandler = pEventHandler; }
 
 
 
-
+// TSaxParser::Send_StartDocumentEvent -- All event dispatches fail when no handler is installed.
 bool TSaxParser::Send_StartDocumentEvent()
 {
 	if (m_pEventHandler)
@@ -66,7 +66,7 @@ bool TSaxParser::Send_StartDocumentEvent()
 
 
 
-
+// TSaxParser::Send_EndDocumentEvent
 bool TSaxParser::Send_EndDocumentEvent()
 {
 	if (m_pEventHandler)
@@ -76,7 +76,7 @@ bool TSaxParser::Send_EndDocumentEvent()
 
 
 
-
+// TSaxParser::Send_StartElementEvent
 bool TSaxParser::Send_StartElementEvent(const TSaxNode& node)
 {
 	if (m_pEventHandler)
@@ -86,7 +86,7 @@ bool TSaxParser::Send_StartElementEvent(const TSaxNode& node)
 
 
 
-
+// TSaxParser::Send_EndElementEvent
 bool TSaxParser::Send_EndElementEvent(const TString& nodeName)
 {
 	if (m_pEventHandler)
@@ -96,7 +96,7 @@ bool TSaxParser::Send_EndElementEvent(const TString& nodeName)
 
 
 
-
+// TSaxParser::Send_StringEvent
 bool TSaxParser::Send_StringEvent(const TString& stringLiteral)
 {
 	if (m_pEventHandler)
@@ -106,7 +106,7 @@ bool TSaxParser::Send_StringEvent(const TString& stringLiteral)
 
 
 
-
+// TSaxParser::Send_ErrorEvent
 bool TSaxParser::Send_ErrorEvent(TSaxXMLHandlerInterface::ErrorCodes errorCode, const TString& errorString)
 {
 	if (m_pEventHandler)
@@ -120,7 +120,7 @@ bool TSaxParser::Send_ErrorEvent(TSaxXMLHandlerInterface::ErrorCodes errorCode, 
 
 
 
-
+// TSaxParser::Parse
 bool TSaxParser::Parse(TSaxXMLHandlerInterface* pEventHandler, TTextReader* pDataReader)
 {
 	return Parse(pEventHandler, pDataReader->pBuffer, pDataReader->nBuffer);
@@ -128,7 +128,7 @@ bool TSaxParser::Parse(TSaxXMLHandlerInterface* pEventHandler, TTextReader* pDat
 
 
 
-
+// TSaxParser::CreateParser -- Acquire a reference to the shared Parsifal parser.
 TSaxParserInterface* TSaxParser::CreateParser(SAX_PARSER_TYPES)
 {
 
@@ -163,7 +163,7 @@ TSaxParserInterface* TSaxParser::CreateParser(SAX_PARSER_TYPES)
 
 
 
-
+// TSaxParser::DestroyParser -- Release a parser and update the default instance count.
 void TSaxParser::DestroyParser(TSaxParserInterface*)
 {
 	--s_numParserAllocs;

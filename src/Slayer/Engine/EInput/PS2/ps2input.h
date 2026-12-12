@@ -4,10 +4,10 @@
 #include "input.h"
 
 extern void (*gInputCallBack)();
-
 class TIF_Input_Implement : public TIF_Input
 {
 public:
+	// TIF_Input_Implement
 	TIF_Input_Implement() : m_ulPortCount(0), m_ulControllerState(0), m_ulLockCount(0)
 	{
 		gInputCallBack = 0;
@@ -42,7 +42,7 @@ public:
 
 
 
-
+	// IsEnabled
 	virtual bool IsEnabled() { return enable; }
 
 private:

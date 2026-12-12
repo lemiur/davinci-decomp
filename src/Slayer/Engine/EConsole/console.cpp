@@ -1,13 +1,18 @@
 // console.cpp -- command, variable and constant registration
+// Bottom-up inlining preserves the calls from Insert to HashKey and from InitCvar to LateUpdate.
+// flags: -inline bottomup
+
 #include "consolebase.h"
 #include "StdFile.h"
 #include <string.h>
-TConsoleInterface* g_lpConsole = 0;
-
 #include "StdTextReader.h"
 #include "StdFileName.h"
 #include "stdMemory.h"
-// The console owns these template instances. The value table owns strings directly.
+
+TConsoleInterface* g_lpConsole = 0;
+
+// Explicit instances stand in for unrecovered template callers.
+// The value table stores strings directly, so clearing it also releases its values.
 template <> inline void THashString<TString, 37>::ClearAndDelete() { Clear(); }
 template class THashAllocator<cvar*>;
 template class THashAllocator<TConsoleCommand*>;
@@ -16,8 +21,6 @@ template class THashAllocator<TString>;
 template class THashString<cvar*, 37>;
 template class THashString<TConsoleCommand*, 37>;
 template class THashString<TString, 37>;
-// Bottom-up inlining preserves the calls from Insert to HashKey and from InitCvar to LateUpdate.
-// flags: -inline bottomup
 
 
 
@@ -29,10 +32,7 @@ template class THashString<TString, 37>;
 
 
 
-
-
-
-
+// Init -- Register the built-in commands and bind stepping to the active console.
 void TConsoleBase::Init()
 {
 	TCommandContainer& commands = Commands();
@@ -61,7 +61,7 @@ void TConsoleBase::Init()
 
 
 
-
+// CreateConsole -- Allocate the console and register its built-ins.
 TConsoleInterface* CreateConsole()
 {
 
@@ -73,7 +73,7 @@ TConsoleInterface* CreateConsole()
 	static_cast<TConsoleBase*>(console)->Init();
 	return console;
 }
-
+// DestroyConsole -- Release the concrete console through its interface.
 void DestroyConsole(TConsoleInterface* pConsole)
 {
 
@@ -84,7 +84,7 @@ void DestroyConsole(TConsoleInterface* pConsole)
 }
 
 
-
+// AlphaAscendingSortProc -- Compare console names without regard to case.
 int AlphaAscendingSortProc(const TString* lpString1, const TString* lpString2)
 {
 	return StrICmp(lpString1->pData, lpString2->pData);
@@ -99,12 +99,12 @@ int AlphaAscendingSortProc(const TString* lpString1, const TString* lpString2)
 
 
 
-
+// TConsoleBase::CommandFinalImpl::~CommandFinalImpl -- Delete the registered commands.
 TConsoleBase::CommandFinalImpl::~CommandFinalImpl()
 {
 	m_Commands.ClearAndDelete();
 }
-
+// TConsoleBase::CommandFinalImpl::AddCommand -- Keep the first command registered under this name.
 void TConsoleBase::CommandFinalImpl::AddCommand(const char* lpszName, TConsoleCommand* lpCommand)
 {
 
@@ -114,7 +114,7 @@ void TConsoleBase::CommandFinalImpl::AddCommand(const char* lpszName, TConsoleCo
 	}
 }
 
-
+// TConsoleBase::CommandFinalImpl::AddCommand -- Optionally replace and delete an existing command.
 void TConsoleBase::CommandFinalImpl::AddCommand(const char* lpszName, TConsoleCommand* lpCommand, bool Overwrite, bool DeleteOld)
 {
 	if (Overwrite)
@@ -145,7 +145,7 @@ void TConsoleBase::CommandFinalImpl::AddCommand(const char* lpszName, TConsoleCo
 		}
 	}
 }
-
+// TConsoleBase::CommandFinalImpl::Get
 TConsoleCommand* TConsoleBase::CommandFinalImpl::Get(const char* lpszName)
 {
 	return m_Commands.Find(lpszName);
@@ -164,7 +164,7 @@ TConsoleCommand* TConsoleBase::CommandFinalImpl::Get(const char* lpszName)
 
 
 
-
+// TConsoleBase::CommandFinalImpl::Count -- Return the table size used to reserve the command list.
 unsigned int TConsoleBase::CommandFinalImpl::Count() const { return m_Commands.m_iSize; }
 
 
@@ -175,7 +175,7 @@ unsigned int TConsoleBase::CommandFinalImpl::Count() const { return m_Commands.m
 
 
 
-
+// TConsoleBase::VariableFinalImpl::~VariableFinalImpl -- Delete the variable wrappers. Their linked values belong to the caller.
 TConsoleBase::VariableFinalImpl::~VariableFinalImpl()
 {
 	m_Variables.ClearAndDelete();
@@ -184,14 +184,14 @@ TConsoleBase::VariableFinalImpl::~VariableFinalImpl()
 
 
 
-
+// TConsoleBase::VariableFinalImpl::Count -- Return the table size used to reserve the variable list.
 unsigned int TConsoleBase::VariableFinalImpl::Count() const { return m_Variables.m_iSize; }
-
+// TConsoleBase::VariableFinalImpl::Get
 cvar* TConsoleBase::VariableFinalImpl::Get(const char* name) const
 {
 	return m_Variables.Find(name);
 }
-
+// TConsoleBase::VariableFinalImpl::GetValue -- Leave the output untouched on a failed lookup.
 bool TConsoleBase::VariableFinalImpl::GetValue(const TString& name, TString* outValue) const
 {
 	cvar* variable = m_Variables.Find(name.pData);
@@ -203,7 +203,7 @@ bool TConsoleBase::VariableFinalImpl::GetValue(const TString& name, TString* out
 	}
 	return false;
 }
-
+// TConsoleBase::VariableFinalImpl::SetDelayed -- Save the text if the variable has yet to register.
 void TConsoleBase::VariableFinalImpl::SetDelayed(const char* name, const char* value, bool)
 {
 	cvar* variable = m_Variables.Find(name);
@@ -212,7 +212,7 @@ void TConsoleBase::VariableFinalImpl::SetDelayed(const char* name, const char* v
 	else
 		m_Unprocessed.Insert(name, TString(value));
 }
-
+// TConsoleBase::VariableFinalImpl::Insert
 void TConsoleBase::VariableFinalImpl::Insert(const char* name, cvar* value)
 {
 	m_Variables.Insert(name, value);
@@ -222,7 +222,7 @@ void TConsoleBase::VariableFinalImpl::Insert(const char* name, cvar* value)
 
 
 
-
+// TConsoleBase::VariableFinalImpl::LateUpdate -- Apply a value supplied before registration.
 void TConsoleBase::VariableFinalImpl::LateUpdate(const char* name, cvar* variable)
 {
 	TString* initializer;
@@ -232,7 +232,7 @@ void TConsoleBase::VariableFinalImpl::LateUpdate(const char* name, cvar* variabl
 		m_Unprocessed.Remove(name);
 	}
 }
-
+// TConsoleBase::VariableFinalImpl::ReportUnprocessed -- Report variable names that never registered.
 void TConsoleBase::VariableFinalImpl::ReportUnprocessed()
 {
 	TArray<const char*> names;
@@ -251,7 +251,7 @@ void TConsoleBase::VariableFinalImpl::ReportUnprocessed()
 		m_Unprocessed.Clear();
 	}
 }
-
+// TConsoleBase::VariableFinalImpl::AddVariable -- Bind caller-owned values through typed wrappers.
 bool TConsoleBase::VariableFinalImpl::AddVariable(const char* name, bool* varRef, const char* description, void (*onchange)(void*), bool pack)
 {
 	if (m_Variables.Find(name)) return false;
@@ -291,7 +291,7 @@ bool TConsoleBase::VariableFinalImpl::AddVariable(const char* name, TColor* varR
 	InitCvar(variable, name, description, onchange, pack);
 	return true;
 }
-
+// TConsoleBase::VariableFinalImpl::InitCvar -- Install the change callback and apply any pending value.
 void TConsoleBase::VariableFinalImpl::InitCvar(cvar* variable, const char* name, const char*, void (*onchange)(void*), bool pack)
 {
 
@@ -314,12 +314,12 @@ void TConsoleBase::VariableFinalImpl::InitCvar(cvar* variable, const char* name,
 
 
 
-
+// TConsoleBase::ConstantFinalImpl::~ConstantFinalImpl -- Delete the constant wrappers.
 TConsoleBase::ConstantFinalImpl::~ConstantFinalImpl()
 {
 	m_Constants.ClearAndDelete();
 }
-
+// TConsoleBase::ConstantFinalImpl::Add
 void TConsoleBase::ConstantFinalImpl::Add(const char* name, const char* value)
 {
 	cvar* variable = m_Constants.Find(name);
@@ -329,7 +329,7 @@ void TConsoleBase::ConstantFinalImpl::Add(const char* name, const char* value)
 	else
 		m_Unprocessed.Insert(name, TString(value));
 }
-
+// TConsoleBase::ConstantFinalImpl::AddConstant
 bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, bool* varRef)
 {
 
@@ -344,7 +344,7 @@ bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, bool* varRef
 	m_Constants.Insert(name, constant);
 	return true;
 }
-
+// TConsoleBase::ConstantFinalImpl::AddConstant
 bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, TString* varRef)
 {
 
@@ -359,7 +359,7 @@ bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, TString* var
 	m_Constants.Insert(name, constant);
 	return true;
 }
-
+// TConsoleBase::ConstantFinalImpl::AddConstant
 bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, float* varRef, float low, float high)
 {
 
@@ -377,7 +377,7 @@ bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, float* varRe
 	m_Constants.Insert(name, constant);
 	return true;
 }
-
+// TConsoleBase::ConstantFinalImpl::AddConstant
 bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, int* varRef, int low, int high)
 {
 
@@ -396,7 +396,7 @@ bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, int* varRef,
 	return true;
 }
 
-
+// TConsoleBase::ConstantFinalImpl::SetDelayed -- Apply a pending assignment to a newly registered constant.
 void TConsoleBase::ConstantFinalImpl::SetDelayed(const char* name, cvar* constant)
 {
 	TString* initializer;
@@ -407,7 +407,7 @@ void TConsoleBase::ConstantFinalImpl::SetDelayed(const char* name, cvar* constan
 	}
 }
 
-
+// TConsoleBase::ConstantFinalImpl::ReportUnprocessed -- Report constant names that never registered.
 void TConsoleBase::ConstantFinalImpl::ReportUnprocessed()
 {
 	TArray<const char*> names;
@@ -446,13 +446,13 @@ void TConsoleBase::ConstantFinalImpl::ReportUnprocessed()
 
 
 
-
+// TConsoleBase::TConsoleBase
 TConsoleBase::TConsoleBase()
 	: m_iStepping(1), m_fInFile(false)
 {
 
 }
-
+// TConsoleBase::~TConsoleBase
 TConsoleBase::~TConsoleBase()
 {
 }
@@ -465,9 +465,9 @@ TConsoleBase::~TConsoleBase()
 
 
 
-
+// TConsoleBase::Shutdown
 void TConsoleBase::Shutdown() {  }
-
+// TConsoleBase::ExecLine -- Split a console line into a command and arguments.
 void TConsoleBase::ExecLine(const char* lpszLine, bool fEcho)
 {
 	TString strCmd;
@@ -519,7 +519,7 @@ void TConsoleBase::ExecLine(const char* lpszLine, bool fEcho)
 
 	lpCommand->Execute(dArgs);
 }
-
+// TConsoleBase::ExecFile -- Run the named configuration file with file mode enabled.
 bool TConsoleBase::ExecFile(const char* lpszFile, bool)
 {
 	TString file("%s.cfg", lpszFile);
@@ -559,13 +559,13 @@ bool TConsoleBase::ExecFile(const char* lpszFile, bool)
 	m_fInFile = false;
 	return true;
 }
-
+// TConsoleBase::ScriptShutdown
 void TConsoleBase::ScriptShutdown()
 {
 	SavePreferences();
 	SaveVariables();
 }
-
+// TConsoleBase::ReportUnprocessed -- Report outstanding variable and constant assignments.
 void TConsoleBase::ReportUnprocessed()
 {
 
@@ -574,7 +574,7 @@ void TConsoleBase::ReportUnprocessed()
 	static_cast<ConstantFinalImpl&>(Constants()).ReportUnprocessed();
 	static_cast<VariableFinalImpl&>(Variables()).ReportUnprocessed();
 }
-
+// TConsoleBase::ParseCommandLine
 void TConsoleBase::ParseCommandLine(const TArray<TString>& dArg)
 {
 	ParseParams(dArg);
@@ -760,12 +760,12 @@ void TConsoleBase::ParseCommandLine(const TArray<TString>& dArg)
 
 
 
-
+// TConsoleBase::SaveVariables
 void TConsoleBase::SaveVariables() {  }
 
 
 
-
+// TConsoleBase::OnVariableChange -- Mark variables changed from a file for packing.
 void TConsoleBase::OnVariableChange(cvar* lpcv)
 {
 	if (m_fInFile)
@@ -773,7 +773,7 @@ void TConsoleBase::OnVariableChange(cvar* lpcv)
 		lpcv->m_fPack = true;
 	}
 }
-
+// TConsoleBase::LoadVariables -- Read vars_ps2.cfg or consume the supplied PS2 buffer.
 void TConsoleBase::LoadVariables() // NONMATCHING: open failure cleanup row missing at +0x1f4
 {
 	TTextReaderParams params(" :=", "", " \t", "#");
@@ -884,7 +884,7 @@ void TConsoleBase::LoadVariables() // NONMATCHING: open failure cleanup row miss
 		Variables().SetDelayed(szBuf, lpszValue, true);
 	}
 }
-
+// TConsoleBase::ReloadVariables -- Replay the buffered PS2 variable assignments.
 void TConsoleBase::ReloadVariables()
 {
 
@@ -925,7 +925,7 @@ void TConsoleBase::ReloadVariables()
 	}
 
 }
-
+// TConsoleBase::ParseParams -- Split assignments at the first colon or equals sign.
 void TConsoleBase::ParseParams(const TArray<TString>& dArg)
 {
 	char c;
@@ -969,7 +969,7 @@ void TConsoleBase::ParseParams(const TArray<TString>& dArg)
 		static_cast<ConstantFinalImpl&>(Constants()).SetValue(str, lpc + 1);
 	}
 }
-
+// TConsoleBase::LoadConstants -- Read constant assignments from the named file.
 void TConsoleBase::LoadConstants(const char* lpszFile) // NONMATCHING: open failure cleanup row missing at +0x50
 {
 	char* pBuffer;
@@ -1071,5 +1071,5 @@ void TConsoleBase::LoadConstants(const char* lpszFile) // NONMATCHING: open fail
 
 
 
-
+// TConsoleBase::SavePreferences
 void TConsoleBase::SavePreferences() {  }

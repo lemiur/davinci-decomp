@@ -9,6 +9,7 @@
 class TCharBuffer
 {
 public:
+	// TCharBuffer -- The caller retains ownership of the source.
 	TCharBuffer(const char* buffer, int size)
 		: m_pBuffer(buffer), m_bufferSize(size), m_currentBufIndex(0) {}
 
@@ -23,8 +24,7 @@ private:
 
 
 
-
-
+// TParsifalSaxParser::TParsifalSaxParser
 TParsifalSaxParser::TParsifalSaxParser()
 	: m_pParsifalParser(0), m_bParserRequiresReset(true)
 {
@@ -34,7 +34,7 @@ TParsifalSaxParser::TParsifalSaxParser()
 
 
 
-
+// TParsifalSaxParser::~TParsifalSaxParser
 TParsifalSaxParser::~TParsifalSaxParser()
 {
 	FreeParser();
@@ -42,7 +42,7 @@ TParsifalSaxParser::~TParsifalSaxParser()
 
 
 
-
+// TParsifalSaxParser::Init -- Create the Parsifal parser and install the SAX callbacks.
 bool TParsifalSaxParser::Init()
 {
 	if (!m_pParsifalParser)
@@ -73,7 +73,7 @@ bool TParsifalSaxParser::Init()
 
 
 
-
+// TParsifalSaxParser::Parse -- Reset the parser when required and parse a borrowed buffer synchronously.
 bool TParsifalSaxParser::Parse(TSaxXMLHandlerInterface* pEventHandler, const char* pDataBuffer, int nDataBufferSize)
 {
 
@@ -104,7 +104,7 @@ bool TParsifalSaxParser::Parse(TSaxXMLHandlerInterface* pEventHandler, const cha
 	return false;
 }
 
-
+// Read -- Copy at most the remaining bytes and advance the read position.
 inline int TCharBuffer::Read(unsigned char* buf, int count)
 {
 	int end = count + m_currentBufIndex;
@@ -125,7 +125,7 @@ inline int TCharBuffer::Read(unsigned char* buf, int count)
 
 
 
-
+// TParsifalSaxParser::SetParserParameters
 bool TParsifalSaxParser::SetParserParameters()
 {
 	return m_pParsifalParser != 0;
@@ -135,7 +135,7 @@ bool TParsifalSaxParser::SetParserParameters()
 
 
 
-
+// TParsifalSaxParser::Parsifal_StartDocument -- Translate engine success to the Parsifal zero return code.
 int TParsifalSaxParser::Parsifal_StartDocument(void* pUserData)
 {
 
@@ -145,7 +145,7 @@ int TParsifalSaxParser::Parsifal_StartDocument(void* pUserData)
 
 
 
-
+// TParsifalSaxParser::Parsifal_EndDocument
 int TParsifalSaxParser::Parsifal_EndDocument(void* pUserData)
 {
 
@@ -155,7 +155,7 @@ int TParsifalSaxParser::Parsifal_EndDocument(void* pUserData)
 
 
 
-
+// TParsifalSaxParser::Parsifal_StartElementHandler -- Build a temporary SAX node using the shared attribute array.
 int TParsifalSaxParser::Parsifal_StartElementHandler(void* pUserData, const char* pUri, const char* pLocalName, const char* pQName, tagXMLVECTOR* atts) // NONMATCHING: namespace test row starts at +0x134 instead of +0x130
 {
 	TParsifalSaxParser* pParser = static_cast<TParsifalSaxParser*>(pUserData);
@@ -208,7 +208,7 @@ int TParsifalSaxParser::Parsifal_StartElementHandler(void* pUserData, const char
 
 
 
-
+// TParsifalSaxParser::Parsifal_EndElementHandler
 int TParsifalSaxParser::Parsifal_EndElementHandler(void* pUserData, const char*, const char*, const char* pQName)
 {
 
@@ -221,7 +221,7 @@ int TParsifalSaxParser::Parsifal_EndElementHandler(void* pUserData, const char*,
 
 
 
-
+// TParsifalSaxParser::Parsifal_CharactersHandler -- Copy the counted text before dispatching the event.
 int TParsifalSaxParser::Parsifal_CharactersHandler(void* pUserData, const char* pChars, int cbSize)
 {
 
@@ -238,7 +238,7 @@ int TParsifalSaxParser::Parsifal_CharactersHandler(void* pUserData, const char* 
 
 
 
-
+// TParsifalSaxParser::Parsifal_ErrorHandler
 void TParsifalSaxParser::Parsifal_ErrorHandler(tagXMLPARSER* parser)
 {
 	TParsifalSaxParser* pParser = static_cast<TParsifalSaxParser*>(parser->UserData);
@@ -253,7 +253,7 @@ void TParsifalSaxParser::Parsifal_ErrorHandler(tagXMLPARSER* parser)
 
 
 
-
+// TParsifalSaxParser::Parsifal_CharBufferHandler -- Supply bytes from the caller's input buffer.
 int TParsifalSaxParser::Parsifal_CharBufferHandler(unsigned char* buf, int cBytes, int* cBytesActual, void* pInputData)
 {
 	TCharBuffer* pDataBuf = static_cast<TCharBuffer*>(pInputData);

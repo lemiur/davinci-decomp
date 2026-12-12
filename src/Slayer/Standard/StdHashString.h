@@ -67,7 +67,7 @@ template <class T> THashAllocator<T>::~THashAllocator()
 	delete[] m_dNodeAlloc;
 }
 
-
+// Allocate -- Take a node from the allocator free list.
 template <class T>
 THashNode<T>* THashAllocator<T>::Allocate()
 {
@@ -82,7 +82,7 @@ THashNode<T>* THashAllocator<T>::Allocate()
 
 	return pRet;
 }
-
+// Free -- Return a node to the free list and give the caller its former successor.
 template <class T> inline THashNode<T>* THashAllocator<T>::Free(THashNode<T>* pNode)
 {
 	THashNode<T>* pNext = pNode->m_lpNext;
@@ -133,7 +133,7 @@ template <class T, int N> THashString<T, N>::THashString(bool copyStrings, THash
 
 
 
-
+// ~THashString -- Clear the buckets and release the allocator if owned.
 template <class T, int N>
 inline THashString<T, N>::~THashString()
 {
@@ -166,7 +166,7 @@ template <> inline void THashString<int, 101>::ClearAndDelete() { Clear(); }
 
 
 
-
+// HashLower -- Fold an ASCII uppercase byte for case-insensitive hashing.
 static inline unsigned char HashLower(const unsigned char* p)
 {
 	return (*p >= 'A' && *p <= 'Z') ? *p + ('a' - 'A') : *p;
@@ -179,7 +179,7 @@ static inline unsigned char HashLower(const unsigned char* p)
 
 
 
-
+// HashKey
 template <class T, int N>
 unsigned int THashString<T, N>::HashKey(const char* lpszKey) const
 {
@@ -199,7 +199,7 @@ unsigned int THashString<T, N>::HashKey(const char* lpszKey) const
 
 	return iHash;
 }
-
+// Compare
 template <class T, int N> bool THashString<T, N>::Compare(const char* val1, const char* val2) const
 {
 	if (m_hashPointersOnly) return val1 == val2;
@@ -207,7 +207,7 @@ template <class T, int N> bool THashString<T, N>::Compare(const char* val1, cons
 	return StrICmp(val1, val2) == 0;
 }
 
-
+// Find -- Return the value associated with the first matching key.
 template <class T, int N> inline T THashString<T, N>::Find(const char* lpszKey) const
 {
 	THashNode<T>* lpNode = m_rglpNodes[HashKey(lpszKey)];
@@ -227,7 +227,7 @@ template <class T, int N> inline T THashString<T, N>::Find(const char* lpszKey) 
 
 
 
-
+// Find -- Expose the stored value by address for in-place updates.
 template <class T, int N> inline bool THashString<T, N>::Find(T*& outData, const char* lpszKey) const
 {
 
@@ -249,6 +249,8 @@ template <class T, int N> inline bool THashString<T, N>::Find(T*& outData, const
 
 
 }
+
+// Remove -- Unlink the first matching node from its bucket.
 template <class T, int N> inline void THashString<T, N>::Remove(const char* lpszKey)
 {
 	int iHash = HashKey(lpszKey);
@@ -292,9 +294,7 @@ template <class T, int N> inline void THashString<T, N>::Remove(const char* lpsz
 
 
 
-
-
-
+// Insert -- Append a node to its bucket and copy the key if requested.
 template <class T, int N> inline void THashString<T, N>::Insert(const char* lpszKey, T lpData)
 {
 	THashNode<T>* lpNode;
@@ -351,7 +351,7 @@ template <class T, int N> inline void THashString<T, N>::Insert(const char* lpsz
 
 
 
-
+// Clear -- Release nodes and owned key strings.
 template <class T, int N> inline void THashString<T, N>::Clear()
 {
 	THashNode<T>* lpNode;
@@ -378,7 +378,7 @@ template <class T, int N> inline void THashString<T, N>::Clear()
 		m_rglpNodes[i] = 0;
 	}
 }
-
+// ClearAndDelete -- Delete each pointed-to value before releasing its node.
 template <class T, int N> inline void THashString<T, N>::ClearAndDelete()
 {
 	THashNode<T>* lpNode;
@@ -407,6 +407,8 @@ template <class T, int N> inline void THashString<T, N>::ClearAndDelete()
 		m_rglpNodes[i] = 0;
 	}
 }
+
+// AccumulateNames -- Append borrowed keys in bucket order.
 template <class T, int N> inline void THashString<T, N>::AccumulateNames(TArray<const char*>& names) const
 {
 	for (int i = 0; i < N; ++i)
@@ -414,6 +416,7 @@ template <class T, int N> inline void THashString<T, N>::AccumulateNames(TArray<
 			names.Add(lpNode->m_lpszKey);
 }
 
+// AccumulateData
 template <class T, int N> inline void THashString<T, N>::AccumulateData(TArray<T>& values) const
 {
 	for (int i = 0; i < N; ++i)

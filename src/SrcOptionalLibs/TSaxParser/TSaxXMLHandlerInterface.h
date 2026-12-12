@@ -59,7 +59,7 @@ public:
 
 
 
-
+	// Event_Error
 	virtual void Event_Error(ErrorCodes, const TString&) {}
 };
 

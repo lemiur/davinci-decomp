@@ -4,7 +4,6 @@
 #include "StdString.h"
 #include "StdDynArray.h"
 #include "StdMathVector.h"
-
 class TColor;
 class TRectangle;
 class TConsoleWindow;
@@ -24,13 +23,14 @@ protected:
 	TString m_strUsage;
 public:
 	virtual bool Execute(const TArray<TString>&) = 0;
+	// GetUsage
 	virtual const TString& GetUsage() const { return m_strUsage; }
 	virtual const char* GetDescription() const = 0;
 
 
 
 
-
+	// GetCompletions
 	virtual void GetCompletions(char*, TArray<TString>*) {}
 };
 
