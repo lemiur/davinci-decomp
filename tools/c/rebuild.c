@@ -6,8 +6,9 @@
  *     entries with the same name once the counters are removed, the same section and size, and the same
  *     contents where both sides have them. Equal candidates are taken in address order.
  * Data the object defines is compared with retail's where both have contents, the sizes are equal and the
- * object has no relocations inside it: such data lives in the main segment, so the overlay's hash can't see
- * it. A difference is reported as -2. Section-relative references are not resolved yet. */
+ * object has no relocations inside it: such data lives in the main segment or CORED, so the overlay's hash can't see
+ * it. A difference is reported as -2. A reference into a unit's string pool (@stringBase0) is resolved by the
+ * string's contents (pooled_string). Section-relative references are not resolved yet. */
 #include "dvc.h"
 
 static u32 rd32(const u8 *p)
@@ -203,6 +204,81 @@ static int resolve(const Target *t, const Elf *oe, u32 symi, const char *unit, u
 	return by_counter(t, oe, symi, unit, addr, how);
 }
 
+/* A unit's string literals, pooled (-str pool) into one "@stringBase0" object. A reference is its base plus the
+ * string's offset, and an offset matches retail's only once every earlier string of the unit is written. So a
+ * reference into the pool is resolved by contents: the string ours points at, found at a string boundary in
+ * retail's pool for the unit (the same occurrence, counting equal strings before it). *s becomes the base that
+ * puts our offset on retail's string. 0 when this isn't a pooled string; 1 when resolved; -2 with how set when
+ * retail's pool has no such string (a wrong literal). */
+static int pooled_string(const Target *t, const Elf *oe, u32 symi, u32 addend, u32 *s, Str *how)
+{
+	const Sym *y;
+	const Shdr *os;
+	const DataEnt *e;
+	const u8 *ours, *theirs;
+	u32 len, i, rank = 0, seen = 0, ysize;
+	if (symi >= (u32)oe->nsym)
+		return 0;
+	y = &oe->sym[symi];
+	if (strcmp(y->name, "@stringBase0") || !y->shndx || y->shndx >= oe->nsec)
+		return 0;
+	/* CodeWarrior gives the pool's local symbol no size: it runs to the end of its section */
+	os = &oe->sec[y->shndx];
+	ysize = y->size ? y->size : os->size > y->value ? os->size - y->value : 0;
+	if (os->type == 8 || !ysize || (u64)os->offset + y->value + ysize > oe->b.size || addend >= ysize)
+		return 0;
+	ours = oe->b.data + os->offset + y->value;
+	if (!(e = target_map_at(t, *s)) || e->addr != *s || !(theirs = target_bytes(t, e->addr, e->size)))
+		return 0;
+	len = (u32)strnlen((const char *)ours + addend, ysize - addend) + 1;
+	for (i = 0; i < addend; i++) /* equal strings at boundaries before ours */
+		if ((i == 0 || ours[i - 1] == 0) && i + len <= ysize && !memcmp(ours + i, ours + addend, len))
+			rank++;
+	for (i = 0; i + len <= e->size; i++)
+		if ((i == 0 || theirs[i - 1] == 0) && !memcmp(theirs + i, ours + addend, len) && seen++ == rank) {
+			*s = e->addr + i - addend;
+			sb_printf(how, "@stringBase0 +0x%x by contents", i);
+			return 1;
+		}
+	sb_printf(how, "@stringBase0: retail's pool for the unit has no \"%.40s\"", (const char *)ours + addend);
+	return -2;
+}
+
+/* The full addend of a HI16 (its own field and its LO16's) or of a LO16 (its field and its HI16's), pairing by
+   the lui's register as case 5 below does. */
+static u32 hilo_addend(const u8 *code, const Rel *rels, int nrels, const Rel *r, u32 value, u32 size)
+{
+	const Rel *q;
+	u32 w = rd32(code + (r->offset - value));
+	if (r->type == 5) {
+		u32 rt = (w >> 16) & 31;
+		int lo = 0, found = 0;
+		for (q = r + 1; q < rels + nrels; q++)
+			if (q->type == 6 && q->sym == r->sym && q->offset >= value && q->offset < value + size) {
+				u32 iw = rd32(code + (q->offset - value));
+				if (!found)
+					lo = (int16_t)(iw & 0xffff);
+				if (((iw >> 21) & 31) == rt) {
+					lo = (int16_t)(iw & 0xffff);
+					break;
+				}
+				found = 1;
+			}
+		return ((w & 0xffff) << 16) + (u32)lo;
+	}
+	if (r->type == 6) {
+		u32 rs = (w >> 21) & 31;
+		for (q = r; q-- > rels;)
+			if (q->type == 5 && q->sym == r->sym && q->offset >= value) {
+				u32 hw = rd32(code + (q->offset - value));
+				if (((hw >> 16) & 31) == rs)
+					return ((hw & 0xffff) << 16) + (u32)(int16_t)(w & 0xffff);
+			}
+		return (u32)(int16_t)(w & 0xffff);
+	}
+	return 0;
+}
+
 int relocate_function(const Target *t, const Elf *oe, int sec, const Rel *rels, int nrels, u32 value, u32 size,
                       const char *unit, u8 *out, Str *why, Str *trace)
 {
@@ -222,6 +298,13 @@ int relocate_function(const Target *t, const Elf *oe, int sec, const Rel *rels, 
 		off = r->offset - value;
 		w = rd32(code + off);
 		int rc = resolve(t, oe, r->sym, unit, &s, &how);
+		if (!rc && (r->type == 2 || r->type == 5 || r->type == 6)) {
+			u32 addend = r->type == 2 ? w : hilo_addend(code, rels, nrels, r, value, size);
+			if (how.len)
+				sb_puts(&how, "; ");
+			rc = pooled_string(t, oe, r->sym, addend, &s, &how);
+			rc = rc < 0 ? rc : 0;
+		}
 		if (rc) {
 			sb_printf(why, "+0x%x %s %s: %s", off, reloc_type_name(r->type), elf_sym_name(oe, r->sym),
 			          how.s ? how.s : "not in the symbol table or the map");

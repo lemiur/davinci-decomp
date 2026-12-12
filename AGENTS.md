@@ -51,8 +51,9 @@ one-off check while investigating is fine, but nothing that others depend on.
   locals (with registers or stack slots), class layouts and line tables.
 - `inputs/XMAP.TXT` lists every overlay symbol with its demangled name and the source file of its object
   (`(StdString.cpp)`). That source file is the **unit**.
-- 25,009 functions are in the overlay; 24,959 of them come from C/C++ units, which are the targets. The rest
-  come from assembler files (`ps2shaders.dsm`).
+- 25,009 functions are in the overlay; 24,959 of them come from C/C++ units, which are the targets. The other 50
+  are the Parsifal XML parser's, linked from the prebuilt `Parsifall.a` (public domain; its `COPYING` asks that the
+  copyright notice be kept and changes documented). Whether they become targets is open.
 - COREC holds the units' `.text`. The main segment of `SLUS_200.01` holds vtables (`TFile::__vt` at
   `0x00190280`), small data and literals. BSS has no file contents.
 - `inputs/CORED.BIN` loads at `0x0078db00` and ends before `0x007e9c80`. After its MWo3 header and padding,
@@ -71,7 +72,7 @@ one-off check while investigating is fine, but nothing that others depend on.
     `TXMLPropertyTextStreamReader::XML_ElementList<TBumpCollection>`; retail and builds 50 and 52 recompute it
     in the loop. That function matches on 50 and 52 under every flag set tried, and never on 38.
   - Builds 50 and 52 differ only in a counter inside local-class names (`TInline$1453` against `$1445`).
-- **Flags** (`cflags`): `-O4 -char unsigned -inline auto,level=8 -Cpp_exceptions off -RTTI off -g -lang=c++`.
+- **Flags** (`cflags`): `-O4 -char unsigned -inline auto,level=8 -Cpp_exceptions off -RTTI off -str pool -g -lang=c++`.
   - `-g`: retail was compiled with debug info (its DWARF names `C:\Slayer\DVC\...` sources). It leaves the code
     of every matched function unchanged and gives each function a line table to compare. It also makes the
     compiler emit unreferenced inline functions; retail's linker dead-strips those (`mwldps2 -deadstrip` is its
@@ -81,6 +82,10 @@ one-off check while investigating is fine, but nothing that others depend on.
   - `-RTTI off`: retail has 1,474 vtables (`__vt__`) and no `__RTTI__` symbol or `__dynamic_cast`, and its vtables'
     first head word is 0. With RTTI on, every emitted vtable points its head at a `__RTTI__` record (`dvc vtables`).
     The engine has its own RTTI (`rtti_cast`, `StdRtti.h`).
+  - `-str pool`: a unit's string literals are one `@stringBase0` object, as in 441 units of the map. It changes
+    code where a function uses several strings (one base load): `TFileText::Write`, `TTextReader::AddString`,
+    `TTimer::TTimer` and `MakePakFilename` match only with it, and none is lost. The rebuild resolves a reference into
+    the pool by the string's contents in retail's pool, so a function's strings check before the unit is complete.
   - `-char unsigned`: `RemoveCharacter` and `IsSeparator` compare chars as unsigned.
   - `-inline auto,level=8`: small functions are inlined without the keyword (`Normal` expands `Normalize`), and
     `XML_ElementList<TBumpCollection>` needs the destroy loop inlined 5 levels down. Levels 5 to 8 give the same

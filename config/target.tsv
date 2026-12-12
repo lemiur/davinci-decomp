@@ -1,7 +1,7 @@
 # The match contract: compiler, flags and where to compile. Tab-separated key and value.
 # Environment overrides: DVC_CROMPER, DVC_INPUTS. Evidence for each value: AGENTS.md, "Toolchain".
 compiler	mwcps2-3.0b52-030722
-cflags	-O4 -char unsigned -inline auto,level=8 -Cpp_exceptions off -RTTI off -g -lang=c++
+cflags	-O4 -char unsigned -inline auto,level=8 -Cpp_exceptions off -RTTI off -str pool -g -lang=c++
 cromper	http://127.0.0.1:8888
 cromper_start	wsl.exe -e bash -c "~/decompme/bin/decompme start"
 source_root	C:\Slayer\DVC\
