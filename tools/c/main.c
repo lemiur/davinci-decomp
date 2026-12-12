@@ -19,6 +19,9 @@ static const char *usage =
 	"  defs <File.h>                   functions the debug info defines in one file, with their recorded lines\n"
 	"  rules [<file>...] [--advisory] [--strict]   check source rules (strict fails on match findings)\n"
 	"  rules --test                    check the rule fixtures\n"
+	"  skeleton [--check] <File.cpp | File.h> [--write]   generate or check recorded function frames\n"
+	"  header <Class>... [--out <file>]                   draft class declarations from debug info\n"
+	"  vtable <Class | __vt symbol | 0xaddress>           inspect retail virtual slots\n"
 	"  match <src/...cpp> [--diff <name | 0xaddress>] [--lines] [--all]\n"
 	"                                  compile one unit and compare each of its functions with the overlay\n"
 	"                                  (--lines: line-table rows beside retail's; --all: also functions not in it)\n"
@@ -308,6 +311,12 @@ int main(int argc, char **argv)
 		return cmd_files(argc, argv);
 	if (!strcmp(c, "defs"))
 		return cmd_defs(argc, argv);
+	if (!strcmp(c, "skeleton"))
+		return cmd_skeleton(argc, argv);
+	if (!strcmp(c, "header"))
+		return cmd_header(argc, argv);
+	if (!strcmp(c, "vtable"))
+		return cmd_vtable(argc, argv);
 	if (!strcmp(c, "match"))
 		return cmd_match(argc, argv);
 	if (!strcmp(c, "rules"))

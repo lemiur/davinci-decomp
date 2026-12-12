@@ -31,6 +31,9 @@ one-off check while investigating is fine, but nothing that others depend on.
 | references | `dvc refs <function>` shows relocations with inline data. `dvc xref <function \| global \| 0xaddress>` lists referring overlay functions by unit |
 | R13 | `dvc vtables <src/...cpp> [--class <Name>]` compares emitted tables with retail (two head words, then four-byte slots). Differences exit 1 |
 | file layout | `dvc defs <File.h \| File.cpp>`: every function the debug info defines in that file, with its recorded first and last line |
+| source frames | `dvc skeleton <File.cpp \| File.h> [--write]`: print commented frames or fill only blank ranges under src/. `dvc skeleton --check <file>` compares existing definitions' declarator and brace lines. Placement outside recorded rows is inferred. |
+| class draft | `dvc header <Class>... [--out <file>]`: distinct layouts, dependencies, gaps, inferred vptr placement and method declarations. Null slots have no recorded target. |
+| virtual slots | `dvc vtable <Class \| __vt symbol \| 0xaddress>`: ELF table words, symbols and map names |
 | lookup | `dvc find <text>`, `dvc files [text]` |
 | machine check | `dvc doctor` |
 | `gate` | `dvc report`: exits with 1 when a unit fails to compile, a function is a `REFERENT`, or the rebuilt `COREC.BIN` differs from retail's |
@@ -113,6 +116,9 @@ The text that was sent is kept beside each object as `.i`.
 - **Vtable pointer placement:** the pointer goes where the class's first virtual function is declared. Data
   members declared before it come first (`TArchive`: members at +0x0..+0xc, pointer at +0x10). Declaration
   order in a header is therefore layout.
+- **Vtable words:** the primary table starts with two zero words (RTTI/offset), then 32-bit function addresses
+  from +0x8 (slot 0). `TFile::SeekStart` is slot 7 at +0x24. Null slots occur inside abstract tables, so use
+  the ELF symbol size to find the end.
 - **Template instances** are local to each unit (the map shows `(func,local)`), so one instance can exist
   several times at different addresses. `match` compares against the copy the map gives to the unit's own
   object when there is more than one.

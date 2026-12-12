@@ -404,3 +404,370 @@ int cmd_type(int argc, char **argv)
 	}
 	return 0;
 }
+
+/* Generator helpers. A DIE's sibling skips its whole subtree. */
+u32 dwarf_next(const Die *d)
+{
+	const Attr *a = die_attr(d, AT_SIBLING);
+	return a && a->val > d->off + d->len ? a->val : d->off + d->len;
+}
+
+FunctionDie *dwarf_functions(const Target *t, const Dwarf *dw)
+{
+	FunctionDie *index = xcalloc(t->nfuncs, sizeof *index);
+	Die d;
+	const char *file = NULL;
+	u32 p = 0;
+	while (dwarf_die(dw, p, &d)) {
+		if (d.tag == 0x11)
+			file = die_name(&d);
+		else if (d.tag == 6 || d.tag == 0x14) {
+			const Attr *lo = die_attr(&d, AT_LOW_PC);
+			const Func *f = lo ? target_func_at(t, lo->val) : NULL;
+			if (f) {
+				index[f - t->funcs].file = file;
+				index[f - t->funcs].off = p;
+			}
+		}
+		p += d.len;
+	}
+	return index;
+}
+
+/* An array's AT_subscr_data has zero or more constant-bound descriptors,
+ * then FMT_ET (8) and an embedded type attribute. */
+static u32 field_type(const Dwarf *dw, const Die *d, Str *type, Str *suffix, int depth)
+{
+	const Attr *a = die_attr(d, AT_USER_DEF_TYPE);
+	u32 size = 0;
+	if (a && depth < 12) {
+		Die ref;
+		dwarf_die(dw, a->val, &ref);
+		if (ref.tag == 1 && (a = die_attr(&ref, 0xa3))) {
+			const u8 *p = a->blk, *end = p + a->blen;
+			u32 count = 1;
+			while (end - p >= 11 && !*p) {
+				u32 n = rd32(p + 7) - rd32(p + 3) + 1;
+				sb_printf(suffix, "[%u]", n);
+				count *= n;
+				p += 11;
+			}
+			if (end - p >= 5 && *p == 8) {
+				Die elem = {0};
+				Attr *et = elem.attr;
+				elem.nattr = 1;
+				et->at = rd16(p + 1);
+				p += 3;
+				if (et->at == AT_FUND_TYPE)
+					et->val = rd16(p);
+				else if (et->at == AT_USER_DEF_TYPE && end - p >= 4)
+					et->val = rd32(p);
+				else if ((et->at == AT_MOD_FUND_TYPE || et->at == AT_MOD_UD_TYPE) && end - p >= 2 + rd16(p)) {
+					et->blen = rd16(p);
+					et->blk = p + 2;
+				} else
+					return 0;
+				return count * field_type(dw, &elem, type, suffix, depth + 1);
+			}
+		}
+		a = die_attr(&ref, AT_BYTE_SIZE);
+		if (a)
+			size = a->val;
+	} else if ((a = die_attr(d, AT_FUND_TYPE))) {
+		switch (a->val) {
+		case 1: case 2: case 3: case 0x15: size = 1; break;
+		case 4: case 5: case 6: size = 2; break;
+		case 7: case 8: case 9: case 0xd: case 0xe: size = 4; break;
+		case 0xf: case 0x8008: case 0x8208: size = 8; break;
+		}
+	} else if ((a = die_attr(d, AT_MOD_FUND_TYPE)) || (a = die_attr(d, AT_MOD_UD_TYPE))) {
+		if (a->blen && (a->blk[0] == 1 || a->blk[0] == 2))
+			size = 4;
+	}
+	dwarf_type_name(dw, d, type, 0);
+	return size;
+}
+
+u32 dwarf_field(const Dwarf *dw, const Die *d, Str *type, Str *suffix)
+{
+	u32 size = field_type(dw, d, type, suffix, 0);
+	if (!type->len)
+		sb_puts(type, "/* unknown */");
+	return size;
+}
+
+/* The map truncates long signatures and leaves function-template arguments
+ * encoded. Decode common CW types directly, falling back to the map as a
+ * whole if we encounter an unfamiliar encoding. */
+static const char *cw_type(const char *p, const char *end, Str *out, int depth);
+
+static int cw_name(const char *p, const char *end, Str *out, int depth)
+{
+	const char *lt = memchr(p, '<', end - p);
+	if (!lt || end[-1] != '>') {
+		sb_putn(out, p, end - p);
+		return 1;
+	}
+	sb_putn(out, p, lt + 1 - p);
+	p = lt + 1;
+	while (p < end - 1) {
+		p = cw_type(p, end - 1, out, depth + 1);
+		if (!p)
+			return 0;
+		if (p < end - 1) {
+			if (*p++ != ',')
+				return 0;
+			sb_puts(out, ", ");
+		}
+	}
+	sb_puts(out, out->s[out->len - 1] == '>' ? " >" : ">");
+	return 1;
+}
+
+static const char *cw_type(const char *p, const char *end, Str *out, int depth)
+{
+	char c;
+	const char *type;
+	if (p >= end || depth > 32)
+		return NULL;
+	c = *p++;
+	switch (c) {
+	case 'P': case 'R':
+		p = cw_type(p, end, out, depth + 1);
+		sb_putc(out, c == 'P' ? '*' : '&');
+		return p;
+	case 'C': case 'V': {
+		int ptr = p < end && *p == 'P';
+		if (!ptr)
+			sb_puts(out, c == 'C' ? "const " : "volatile ");
+		p = cw_type(p, end, out, depth + 1);
+		if (ptr)
+			sb_puts(out, c == 'C' ? " const" : " volatile");
+		return p;
+	}
+	case 'U': case 'S':
+		sb_puts(out, c == 'U' ? "unsigned " : "signed ");
+		return cw_type(p, end, out, depth + 1);
+	case 'Q': {
+		int i, n;
+		if (p == end || *p < '1' || *p > '9')
+			return NULL;
+		n = *p++ - '0';
+		for (i = 0; i < n; i++) {
+			if (i)
+				sb_puts(out, "::");
+			if (!(p = cw_type(p, end, out, depth + 1)))
+				return NULL;
+		}
+		return p;
+	}
+	case 'v': type = "void"; break;
+	case 'b': type = "bool"; break;
+	case 'c': type = "char"; break;
+	case 's': type = "short"; break;
+	case 'i': type = "int"; break;
+	case 'l': type = "long"; break;
+	case 'x': type = "long long"; break;
+	case 'f': type = "float"; break;
+	case 'd': type = "double"; break;
+	case 'e': type = "..."; break;
+	default: {
+		u32 n = 0;
+		if (c < '0' || c > '9')
+			return NULL;
+		for (p--; p < end && *p >= '0' && *p <= '9'; p++) {
+			n = n * 10 + (*p - '0');
+			if (n > 65535)
+				return NULL;
+		}
+		if (p == end || *p == ',') {
+			sb_printf(out, "%u", n);
+			return p;
+		}
+		if (!n || n > end - p || !cw_name(p, p + n, out, depth))
+			return NULL;
+		return p + n;
+	}
+	}
+	sb_puts(out, type);
+	return p;
+}
+
+static int cw_signature(const Func *f, Str *sig, Str *ret)
+{
+	const char *s = f->name, *end = s + strlen(s), *p, *sep;
+	int is_const, first = 1;
+	/* Operators, ctors and dtors already have C++ spellings in XMAP. */
+	if (*s == '_' && s[1] == '_')
+		return 0;
+	sep = strstr(s, "__");
+	if (!sep)
+		return 0;
+	p = sep + 2;
+	if (*p != 'F') {
+		p = cw_type(p, end, sig, 0);
+		if (!p)
+			return 0;
+		sb_puts(sig, "::");
+	}
+	is_const = *p == 'C';
+	if (is_const)
+		p++;
+	if (*p != 'F' || !cw_name(s, sep, sig, 0))
+		return 0;
+	p++;
+	sb_putc(sig, '(');
+	if (*p == 'v')
+		p++;
+	while (p < end && *p != '_') {
+		if (!first)
+			sb_putc(sig, ',');
+		first = 0;
+		if (!(p = cw_type(p, end, sig, 0)))
+			return 0;
+	}
+	sb_puts(sig, is_const ? ") const" : ")");
+	if (p < end)
+		return cw_type(p + 1, end, ret, 0) == end;
+	return 1;
+}
+
+/* DWARF omits unused formals in some inlines. Compare the underlying type
+ * before consuming a name, ignoring qualifiers and template arguments. */
+static int compatible(const char *arg, const char *end, const char *type)
+{
+	Str plain = {0};
+	int depth = 0, same;
+	while (arg < end) {
+		if (*arg == '<')
+			depth++;
+		else if (*arg == '>')
+			depth--;
+		else if (!depth) {
+			if (!strncmp(arg, "const", 5)) {
+				arg += 5;
+				continue;
+			}
+			if (*arg != ' ')
+				sb_putc(&plain, *arg);
+		}
+		arg++;
+	}
+	if (!plain.len)
+		return 0;
+	if (!strcmp(plain.s, "bool"))
+		same = !strcmp(type, "unsigned char") || !strcmp(type, "bool");
+	else {
+		const char *p = plain.s;
+		while (*type && *p) {
+			if (*type == ' ')
+				type++;
+			else if (*type == *p)
+				type++, p++;
+			else
+				break;
+		}
+		same = !*type && !*p;
+	}
+	sb_free(&plain);
+	return same;
+}
+
+/* Find the argument list backwards so operator() works too. */
+void dwarf_signature(const Dwarf *dw, u32 off, const Func *f, const char *owner, Str *out)
+{
+	const char *name = f->demangled ? f->demangled : f->name;
+	Str decoded = {0}, ret = {0}, *types = NULL;
+	const char *close, *open, *p, *arg;
+	const char **params = NULL;
+	int depth = 1, n = 0, i = 0, self = 0, remaining = 0;
+	Die fd, d;
+	u32 pos;
+	if (cw_signature(f, &decoded, &ret) &&
+	    (!owner || (!strncmp(decoded.s, owner, strlen(owner)) && !strncmp(decoded.s + strlen(owner), "::", 2))))
+		name = decoded.s;
+	else
+		sb_clear(&ret);
+	if (owner)
+		name += strlen(owner) + 2;
+	open = close = strrchr(name, ')');
+	while (open && open > name && depth) {
+		open--;
+		depth += (*open == ')') - (*open == '(');
+	}
+	if (depth || !off || !dwarf_die(dw, off, &fd)) {
+		sb_printf(out, "%s%s", !strncmp(f->name, "__dt__", 6) || !strncmp(f->name, "__ct__", 6) ?
+		          "" : "/* incomplete */ ", name);
+		sb_free(&decoded);
+		sb_free(&ret);
+		return;
+	}
+	for (pos = off + fd.len; pos < dwarf_next(&fd) && dwarf_die(dw, pos, &d); pos = dwarf_next(&d)) {
+		if (d.tag != 5)
+			continue;
+		if (!strcmp(die_name(&d), "this"))
+			self = 1;
+		else {
+			params = xrealloc(params, (n + 1) * sizeof *params);
+			types = xrealloc(types, (n + 1) * sizeof *types);
+			memset(types + n, 0, sizeof *types);
+			dwarf_type_name(dw, &d, types + n, 0);
+			params[n++] = die_name(&d);
+		}
+	}
+	if (!self && strncmp(f->name, "__ct__", 6) && strncmp(f->name, "__dt__", 6) &&
+	    !strstr(close, " const") && (owner || (strstr(name, "::") && strstr(name, "::") < open)))
+		sb_puts(out, "static ");
+	if (strncmp(f->name, "__ct__", 6) && strncmp(f->name, "__dt__", 6) && strncmp(f->name, "__op", 4)) {
+		if (ret.len)
+			sb_puts(out, ret.s);
+		else
+			dwarf_type_name(dw, &fd, out, 0);
+		sb_putc(out, ' ');
+	}
+	for (p = name; p < open; p++) {
+		if (*p == ' ' && p - name >= 8 && !memcmp(p - 8, "operator", 8) && strchr("+-*/%!=<>&|^~[]()", p[1]))
+			continue;
+		sb_putc(out, *p);
+	}
+	sb_putc(out, '(');
+	for (p = open + 1; p < close; p++) {
+		if (!depth && (p == open + 1 || p[-1] == ',') && strncmp(p, "...", 3))
+			remaining++;
+		depth += (*p == '<' || *p == '(') - (*p == '>' || *p == ')');
+	}
+	depth = 0;
+	for (arg = open + 1; arg < close; arg = p + 1) {
+		const char *param = "";
+		const char *fp = strstr(arg, "(*)");
+		for (p = arg; p < close; p++) {
+			if (!depth && *p == ',')
+				break;
+			if (*p == '<' || *p == '(')
+				depth++;
+			if (*p == '>' || *p == ')')
+				depth--;
+		}
+		if (arg != open + 1)
+			sb_puts(out, ", ");
+		if (i < n && (remaining <= n - i || compatible(arg, p, types[i].s)))
+			param = params[i++];
+		remaining--;
+		if (fp && fp < p) {
+			sb_putn(out, arg, fp + 2 - arg);
+			sb_puts(out, param);
+			sb_putn(out, fp + 2, p - fp - 2);
+		} else {
+			sb_putn(out, arg, p - arg);
+			if (*param && strncmp(arg, "...", 3))
+				sb_printf(out, " %s", param);
+		}
+	}
+	sb_puts(out, close);
+	for (i = 0; i < n; i++)
+		sb_free(types + i);
+	free(types);
+	free(params);
+	sb_free(&decoded);
+	sb_free(&ret);
+}

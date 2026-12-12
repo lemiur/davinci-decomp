@@ -234,5 +234,27 @@ const char **rules_scan(const Target *t); /* by target function index: ok, pendi
 int cmd_evidence(int argc, char **argv);
 int cmd_vtables(int argc, char **argv);
 int cmd_units(int argc, char **argv);
+/* ---- evidence generators: dwarf.c, skeleton.c, header.c, vtable.c ---- */
+typedef struct {
+	const char *file;
+	u32 off;
+} FunctionDie;
+FunctionDie *dwarf_functions(const Target *t, const Dwarf *dw); /* indexed like t->funcs */
+u32 dwarf_next(const Die *d);
+u32 dwarf_field(const Dwarf *dw, const Die *d, Str *type, Str *suffix);
+void dwarf_signature(const Dwarf *dw, u32 off, const Func *f, const char *owner, Str *out);
+typedef struct {
+	u32 word;
+	const char *symbol, *name;
+} VSlot;
+typedef struct {
+	const Sym *sym;
+	VSlot *slots; /* includes the two leading words, caller frees */
+	int count;
+} VTable;
+int vtable_read(const Target *t, const char *key, VTable *vt);
+int cmd_vtable(int argc, char **argv);
+int cmd_header(int argc, char **argv);
+int cmd_skeleton(int argc, char **argv);
 
 #endif
