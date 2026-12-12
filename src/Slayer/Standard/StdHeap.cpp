@@ -568,7 +568,7 @@ void TPoolList::RemovePool(TPool* pool)
 
 
 
-void* TPoolList::Alloc(TPool* pool) // NONMATCHING: free index update scheduling differs
+void* TPoolList::Alloc(TPool* pool)
 
 {
 	void* p = pool->Alloc();
@@ -584,12 +584,12 @@ void* TPoolList::Alloc(TPool* pool) // NONMATCHING: free index update scheduling
 
 
 
-bool TPoolList::Free(TPool* pool, void* p) // NONMATCHING: free list insertion and index calculation scheduling differ
+bool TPoolList::Free(TPool* pool, void* p)
 {
-
-	if (pool->Free(p))
+	short prev = pool->m_freeIndex;
+	pool->Free(p);
+	if (prev == -1)
 		pool->Add(m_freeList);
-
 	return pool->m_allocsUsed == 0;
 }
 
@@ -597,7 +597,7 @@ bool TPoolList::Free(TPool* pool, void* p) // NONMATCHING: free list insertion a
 
 
 
-TPool* TPoolManager::AllocPool(TPoolList* poolList, unsigned int top) // NONMATCHING: pool index initialization loop emits fewer instructions
+TPool* TPoolManager::AllocPool(TPoolList* poolList, unsigned int top)
 
 {
 	TPool* newPool;
@@ -612,14 +612,14 @@ TPool* TPoolManager::AllocPool(TPoolList* poolList, unsigned int top) // NONMATC
 		if (m_top + m_poolSize > top)
 			return 0;
 
-
 		newPool = (TPool*)m_top;
 		m_top += m_poolSize;
+
 	}
 
 	newPool->Add(poolList->m_freeList);
 
-	newPool->Init(poolList->m_allocSize, m_poolSize);
+	newPool->Init(m_poolSize, poolList->m_allocSize);
 
 	return newPool;
 }

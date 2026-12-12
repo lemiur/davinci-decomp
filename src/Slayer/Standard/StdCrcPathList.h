@@ -5,8 +5,10 @@ class TCrc32
 {
 public:
 	unsigned int* crcTable;
-
-	~TCrc32()
+	unsigned int generateCrcForString(const char* string, unsigned int crc);
+	~TCrc32() { DeinitTable(); }
+	void InitTable();
+	void DeinitTable()
 	{
 		if (crcTable)
 		{
@@ -35,11 +37,9 @@ public:
 	void CleanUp();
 	short AddString(char* string);
 	char* GetString(short index);
-
-
-
-
-
+	int ScanList(unsigned int sum, char* path);
+	short InsertList(unsigned int sum, char* path);
+	void ExpandTable(int count);
 
 
 

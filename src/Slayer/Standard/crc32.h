@@ -6,6 +6,7 @@ extern "C" {
 #endif
 
 unsigned int stricrc32(const char* s);
+unsigned int memcrc32(const void* p, unsigned int l);
 
 #ifdef __cplusplus
 }

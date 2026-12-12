@@ -355,7 +355,7 @@ TFileText& TFileText::operator<<(const char* pData)
 TFileText& TFileText::operator<<(const TString& data) // NONMATCHING: buffer load precedes Length call
 {
 
-	sceWrite(fp.handle, *data, data.Length());
+	sceWrite(fp.handle, data.GetBufPtr(), data.Length());
 	return *this;
 }
 
@@ -1121,7 +1121,7 @@ bool TFileMemory::Read(void* pDst, unsigned int pLen)
 
 TArchive& operator<<(TArchive& archive, TString& str);
 
-enum { RAW_TAG_VERSION = 0x2004b };
+static const unsigned int LAST_STRING_TAG_VERSION = 0x2004a;
 static const int MAX_TAG_LENGTH = 128;
 
 
@@ -1174,9 +1174,9 @@ static void ReadInt(TFileInterface* file, int& v)
 
 static void WriteInt(TFileInterface* file, int v)
 {
-	unsigned int data = v;
-	file->Write(&data, sizeof(data));
+	file->Write(&v, sizeof(v));
 }
+
 
 
 
@@ -1294,14 +1294,14 @@ TArchive& TArchiveReadFile::operator<<(char*& v)
 
 void TArchiveReadFile::Serialize(void* pBuffer, int len) { file->Read(pBuffer, len); }
 
-bool TArchiveReadFile::Tag(const char* value) // NONMATCHING: raw tag version comparison uses a different register
+bool TArchiveReadFile::Tag(const char* value)
 {
 	bool bReturn = false;
 	unsigned int nPos = Pos();
 
 	if (!file->Eof())
 	{
-		if (version != -1 && version >= RAW_TAG_VERSION)
+		if (version != -1 && version > LAST_STRING_TAG_VERSION)
 		{
 			int nLen = StrLen(value);
 
@@ -1315,10 +1315,10 @@ bool TArchiveReadFile::Tag(const char* value) // NONMATCHING: raw tag version co
 			file->Read(szTag, nLen);
 
 			if (!StrNCmp(value, szTag, nLen))
-			{
+
 
 				bReturn = true;
-			}
+
 			else
 				file->SeekStart(nPos);
 
@@ -1332,13 +1332,13 @@ bool TArchiveReadFile::Tag(const char* value) // NONMATCHING: raw tag version co
 			if (!StrCmp(value, *str))
 			{
 				bReturn = true;
+
+
+
+
 			}
-
-
-
 		}
 	}
-
 
 	return bReturn;
 }
@@ -1369,7 +1369,7 @@ int TArchiveReadFile::SizePush()
 	unsigned int nSize = 0;
 
 	*this << nSize;
-	aPosList.Add(nPos + nSize);
+	aPosList.Push(nPos + nSize);
 
 	return nPos + nSize;
 }
@@ -1425,7 +1425,7 @@ TArchive& TArchiveWriteFile::operator<<(bool& v)
 	file->Write(&data, sizeof(data));
 	return *this;
 }
-TArchive& TArchiveWriteFile::operator<<(int& v) // NONMATCHING: signed value copy scheduled after file load
+TArchive& TArchiveWriteFile::operator<<(int& v)
 {
 	WriteInt(file, v);
 	return *this;
@@ -1479,9 +1479,9 @@ TArchive& TArchiveWriteFile::operator<<(const char* v)
 
 void TArchiveWriteFile::Serialize(void* pBuffer, int len) { file->Write(pBuffer, len); }
 
-bool TArchiveWriteFile::Tag(const char* value) // NONMATCHING: raw tag version comparison uses a different register
+bool TArchiveWriteFile::Tag(const char* value)
 {
-	if (version != -1 && version >= RAW_TAG_VERSION)
+	if (version != -1 && version > LAST_STRING_TAG_VERSION)
 	{
 		int nLen = StrLen(value);
 
@@ -1519,11 +1519,11 @@ bool TArchiveWriteFile::SeekPosition(int offset)
 	return !file->SeekStart(offset);
 }
 
-int TArchiveWriteFile::SizePush() // NONMATCHING: position stack Add and temporary write differ
+int TArchiveWriteFile::SizePush()
 {
 	int nPos = file->Pos();
 
-	aPosList.Add(nPos);
+	aPosList.Push(nPos);
 
 	unsigned int nTemp = 0;
 
@@ -1580,7 +1580,7 @@ void TArchiveWriteFile::MarkPushLocation()
 	m_markStack.Add(currentFilePos);
 }
 
-void TArchiveWriteFile::MarkPopLocation() // NONMATCHING: Pop call remains out of line
+void TArchiveWriteFile::MarkPopLocation() // NONMATCHING: Pop stays out of line, inlining it changes Remove(int)
 {
 
 	int nPos = m_markStack.Pop();

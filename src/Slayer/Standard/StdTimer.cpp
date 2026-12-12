@@ -258,7 +258,7 @@ TTimerManager::~TTimerManager()
 	ClearAndDelete(dAllocatedList);
 }
 
-const char* TTimerManager::CategoryEnumName(ETimerGroup group) // NONMATCHING: REFERENT, switch table offsets compared with linked addresses
+const char* TTimerManager::CategoryEnumName(ETimerGroup group)
 {
 	switch (group)
 	{

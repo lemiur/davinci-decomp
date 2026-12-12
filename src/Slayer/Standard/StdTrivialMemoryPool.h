@@ -42,7 +42,9 @@ public:
 		void Init(const char* pName)
 		{
 			m_pName = pName;
-			m_totalBytes = m_totalAllocations = m_totalFrees = 0;
+			m_totalFrees = 0;
+			m_totalAllocations = 0;
+			m_totalBytes = 0;
 		}
 	};
 
@@ -65,6 +67,10 @@ public:
 	void* AssignMarkedTrailingBufferForSerialize(int bytes);
 	void Reset();
 	void InitializeMemory(void* pData, int size, int sizeIncludingAlignment);
+	unsigned int Query_MinimumSize() const
+	{
+		return m_pChainNext ? m_overview.m_measurePeakUsed + m_pChainNext->m_overview.m_measurePeakUsed : m_overview.m_measurePeakUsed;
+	}
 	static void MeasureMemory(TTrivialMemoryPool* pPool, int iSegment);
 	static void MeasureMemory_Output(const TString&, bool);
 
@@ -104,12 +110,6 @@ public:
 	static unsigned int s_dMeasureBytes[32];
 	static int s_iMaxMeasureSegment;
 	void ValidateNode(TAllocationNode* node);
-
-
-
-
-
-
 
 
 

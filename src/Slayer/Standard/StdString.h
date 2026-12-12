@@ -61,10 +61,10 @@ public:
 			if (ch == pData[i]) return true;
 		return false;
 	}
-
-
-
-
+	bool operator==(const TString& str) const
+	{
+		return pData == str.pData;
+	}
 
 
 

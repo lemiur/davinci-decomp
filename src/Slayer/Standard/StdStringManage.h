@@ -7,12 +7,14 @@ namespace StringsManager
 {
 	struct TStrHashNode
 	{
+		TStrHashNode(const char* value, int length);
 		TStrHashNode* m_Next;
 		unsigned short m_RefCount;
 		unsigned short m_Length;
 		char m_Value[1];
+		bool IsRegistered() const { return m_RefCount != 0; }
 		void AddRef() { ++m_RefCount; }
-		static int ComputeRawMemorySize(int length);
+		static unsigned int ComputeRawMemorySize(int length);
 		int GetUseCount() const { return -1; } // QUIRK: tracking is disabled but the report still collects a count per node.
 		// The public string points into the variable-length node.
 		static TStrHashNode* FromString(char* str)

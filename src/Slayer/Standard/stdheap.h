@@ -1,15 +1,12 @@
 #ifndef STDHEAP_H
 #define STDHEAP_H
-
 unsigned int Heap_GetAllocated();
 unsigned int Heap_GetAvailable();
 unsigned int Heap_GetPtrSize(void* ptr);
 void* Heap_Alloc(unsigned int size);
 void Heap_Free(void* ptr);
 void* _memAlignAlloc(unsigned int size, unsigned int alignments);
-
 class TLargeManager;
-
 class TPool
 {
 public:
@@ -21,8 +18,13 @@ public:
 	unsigned short m_allocSize;
 	unsigned short m_allocsUsed;
 	short m_freeIndex;
+	void ResetAllocations(unsigned int poolSize, unsigned short allocSize)
+	{
+		m_freeIndex = 0;
+		m_allocData = (unsigned int)this + poolSize - m_numAllocs * allocSize;
+	}
 
-	void Init(unsigned short allocSize, unsigned int poolSize)
+	void Init(unsigned int poolSize, unsigned short allocSize)
 	{
 		m_allocSize = allocSize;
 		m_allocsUsed = 0;
@@ -35,14 +37,14 @@ public:
 			for (short i = 1; i < m_numAllocs; ++i)
 				*p++ = i;
 			*p = -1;
+			ResetAllocations(poolSize, allocSize);
 		}
 		else
 		{
 			m_numAllocs = 0;
 			m_freeIndexData = 0;
+			ResetAllocations(poolSize, allocSize);
 		}
-		m_freeIndex = 0;
-		m_allocData = (unsigned int)this + poolSize - m_numAllocs * allocSize;
 	}
 
 	void Remove(TPool*& head)
@@ -51,7 +53,7 @@ public:
 			m_next->m_prev = m_prev;
 		if (m_prev)
 			m_prev->m_next = m_next;
-		if (head == this)
+		if (this == head)
 			head = m_next;
 	}
 
@@ -66,20 +68,18 @@ public:
 
 	void* Alloc()
 	{
-		short index = m_freeIndex;
-		m_freeIndex = m_freeIndexData[index];
+		void* p = (void*)(m_allocData + m_freeIndex * m_allocSize);
+		m_freeIndex = m_freeIndexData[m_freeIndex];
 		++m_allocsUsed;
-		return (void*)(m_allocData + index * m_allocSize);
+		return p;
 	}
 
-	bool Free(void* p)
+	void Free(void* p)
 	{
 		unsigned short index = ((unsigned int)p - m_allocData) / m_allocSize;
-		short prev = m_freeIndex;
-		m_freeIndexData[index] = prev;
+		m_freeIndexData[index] = m_freeIndex;
 		m_freeIndex = index;
 		--m_allocsUsed;
-		return prev == -1;
 	}
 };
 

@@ -351,11 +351,11 @@ char* RegisterString(const char* str)
 
 
 
-
-void AddStringRef(char* str) // NONMATCHING: reference count reload across guard
+void AddStringRef(char* str)
 {
-	if (TStrHashNode::FromString(str)->m_RefCount)
-		TStrHashNode::FromString(str)->AddRef();
+	TStrHashNode* n = TStrHashNode::FromString(str);
+	if (n->IsRegistered())
+		n->AddRef();
 }
 
 
@@ -364,7 +364,7 @@ void UnregisterString(char* str)
 {
 
 	TStrHashNode* n = TStrHashNode::FromString(str);
-	if (n->m_RefCount)
+	if (n->IsRegistered())
 		TheHashTable().Erase(n);
 }
 

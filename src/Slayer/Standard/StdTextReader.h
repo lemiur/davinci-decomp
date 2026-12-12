@@ -3,7 +3,7 @@
 
 #include "StdDynArray.h"
 #include "StdString.h"
-
+#include "stdMemory.h"
 class TFileName;
 class TArchive;
 
@@ -22,31 +22,31 @@ public:
 	bool bLeaveNewLinesInBuffer;
 	TString strFullSet;
 
+	bool IsSeparator(char c) const
+	{
+		if (c == 0) return true;
+		return StrChr(*strFullSet, c) != 0;
+	}
 
+	bool IsWhitespace(char c) const
+	{
+		if (c == 0) return false;
+		return StrChr(*strWhitespace, c) != 0;
+	}
 
+	bool IsDelimiter(char c) const
+	{
+		if (c == 0) return false;
+		return StrChr(*strDelimiters, c) != 0;
+	}
 
+	bool IsCommentor(char c) const
+	{
+		if (c == 0) return false;
+		return StrChr(*strCommentors, c) != 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	const char* GetSeparators() const { return *strFullSet; }
 
 
 
@@ -89,7 +89,7 @@ public:
 		unsigned int indexStringCount;
 		TTextLine();
 	};
-
+	void NewLine() { m_pTextLineArray->Add(TTextLine()); }
 	void Reset();
 	void Clear();
 	void AddError(const TString& message);

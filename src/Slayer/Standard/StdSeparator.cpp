@@ -4,3 +4,12 @@ bool IsSeparator(char c)
 {
 	return c == '\\' || c == '/';
 }
+
+
+
+
+
+
+
+
+char GetSeparator() { return '/'; }

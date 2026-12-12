@@ -136,7 +136,7 @@ char* FToA(float f, char* result, int precision) {
 	return returnval;
 }
 
-float AToF(const char* data) // NONMATCHING: exponent scan and decimal scaling code differ
+float AToF(const char* data)
 {
 	char* buffer;
 	char tempString[64];
@@ -144,6 +144,7 @@ float AToF(const char* data) // NONMATCHING: exponent scan and decimal scaling c
 
 
 	StrCpy(tempString, data);
+
 
 
 	if (*data == '-')
@@ -162,32 +163,41 @@ float AToF(const char* data) // NONMATCHING: exponent scan and decimal scaling c
 		buffer = tempString;
 	}
 
-	char* exponentIdx = buffer;
-	while (*exponentIdx != 0 && *exponentIdx != 'e' && *exponentIdx != 'E')
-		++exponentIdx;
+
+	char* exponentIdx;
+	for (exponentIdx = buffer; *exponentIdx != 0; ++exponentIdx)
+	{
+		if (*exponentIdx == 'e' || *exponentIdx == 'E')
+			break;
+	}
 
 	int exponent = 0;
 	if (*exponentIdx)
 	{
+
 		float exponentSign = 1.0f;
 		char* currChar = exponentIdx + 1;
-		int idx = 0;
-		while (*currChar != 0)
+		for (int idx = 0; *currChar != 0; ++idx, ++currChar)
 		{
 			if (*currChar == '-')
 				exponentSign = -1.0f;
-			else if (*currChar > '0' && *currChar <= '9') // QUIRK: skips zero digits in the exponent.
+			else if (*currChar > '0' && *currChar <= '9') // QUIRK: zero digits are skipped in the exponent.
 				exponent = exponent * 10 + exponentIdx[idx + 1] - '0';
-			++idx;
-			++currChar;
 		}
+
 		exponent *= exponentSign;
+
+
 		*exponentIdx = 0;
 	}
 
-	char* decimalIdx = buffer;
-	while (*decimalIdx != 0 && *decimalIdx != '.')
-		++decimalIdx;
+
+	char* decimalIdx;
+	for (decimalIdx = buffer; *decimalIdx != 0; ++decimalIdx)
+	{
+		if (*decimalIdx == '.')
+			break;
+	}
 
 	if (!*decimalIdx)
 	{
@@ -195,50 +205,40 @@ float AToF(const char* data) // NONMATCHING: exponent scan and decimal scaling c
 		for (char* currChar = buffer; *currChar; ++currChar)
 			++length;
 
+
 		if (length + 2 < (signAdjust < 0.0f ? 63 : 64))
 		{
+			buffer[length] = '.';
+			buffer[length + 1] = 0;
 			decimalIdx = buffer + length;
-			*decimalIdx = '.';
-			decimalIdx[1] = 0;
 		}
 		else
 			return 0.0f;
 	}
 
 	float result = 0.0f;
-	int idx = 0;
-	while (buffer[idx] != 0)
+	int idx;
+
+	for (idx = 0; buffer[idx] != 0; ++idx)
 	{
 		if (buffer[idx] != '.')
 			result = 10.0f * result + buffer[idx] - '0';
-		++idx;
 	}
 
 	idx = buffer + idx - 1 - decimalIdx;
 	if (exponent < 0)
 		idx -= exponent;
 	else if (exponent > 0)
-		idx += exponent;
+		idx += exponent; // QUIRK: positive exponents also increase the number of divisions.
+
 	if (idx)
+	{
 		while (idx--)
 			result /= 10.0f;
+	}
 
 	return result * signAdjust;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -557,7 +557,7 @@ TString::~TString()
 
 
 
-TString::TString(char* fmt, ...) // NONMATCHING: needs CodeWarrior PS2 variadic register saves in stdarg.h
+TString::TString(char* fmt, ...)
 {
 	if (!fmt || !*fmt)
 	{
@@ -578,7 +578,7 @@ TString::TString(char* fmt, ...) // NONMATCHING: needs CodeWarrior PS2 variadic 
 
 }
 
-TString& TString::Set(const char* fmt, ...) // NONMATCHING: needs CodeWarrior PS2 variadic register saves in stdarg.h
+TString& TString::Set(const char* fmt, ...)
 {
 	IStandard->base.UnregisterString(pData);
 
@@ -605,24 +605,24 @@ TString& TString::Set(const char* fmt, ...) // NONMATCHING: needs CodeWarrior PS
 
 
 
-void TString::GetDelimited(TArray<TString>& dList, char delimiter, bool keepEmptyStrings) const // NONMATCHING: delimiter scan differs
+void TString::GetDelimited(TArray<TString>& dList, char delimiter, bool keepEmptyStrings) const
 {
 	char* pBuffer = new char[GetLength() + 1];
 
+	int iSrc, iDst;
 
-
-	int iSrc = 0;
-	int iDst = 0;
 	bool inString = false;
-	const char* data = pData;
+
+	const char* data = GetBufPtr();
 	char ch;
+	iSrc = 0;
+	iDst = 0;
 	do
 	{
 		ch = data[iSrc++];
-
 		if (inString)
 		{
-			if (ch == delimiter || !ch)
+			if (ch == delimiter || ch == 0)
 			{
 				pBuffer[iDst] = 0;
 				dList.Add(TString("%s", pBuffer));
@@ -631,53 +631,52 @@ void TString::GetDelimited(TArray<TString>& dList, char delimiter, bool keepEmpt
 			}
 			else
 				pBuffer[iDst++] = ch;
+
 		}
 		else
 		{
-			if (ch != delimiter && ch)
+			if (ch != delimiter && ch != 0)
 			{
 				pBuffer[0] = ch;
 				iDst = 1;
 				inString = true;
 			}
-			else if (keepEmptyStrings)
-				if (ch == delimiter || !ch)
-					dList.Add(TString());
+			else if (keepEmptyStrings && (ch == delimiter || ch == 0))
+				dList.Add(TString());
 		}
 	} while (ch);
+
 
 
 	delete pBuffer; // BUG: the original uses scalar delete for this array.
 }
 
-
-void TString::GetMultiDelimited(TArray<TString>& dList, int nDelimiters, char* delimiters, bool keepEmptyStrings) const // NONMATCHING: quoted delimiter loop differs
+void TString::GetMultiDelimited(TArray<TString>& dList, int nDelimiters, char* delimiters, bool keepEmptyStrings) const
 {
 	char* pBuffer = new char[GetLength() + 1];
 
+	int iSrc, iDst;
 
-
-	int iSrc = 0;
-	int iDst = 0;
 	bool inString = false;
 	int inQuotes = 0;
-	const char* data = pData;
+	iSrc = 0;
+	iDst = 0;
 	char ch;
+	const char* data = GetBufPtr();
 	do
 	{
-		ch = data[iSrc++];
-		if (ch == '"')
-			inQuotes = (inQuotes + 1) & 1;
 
+		ch = data[iSrc++];
+
+		if (ch == '"') inQuotes = (inQuotes + 1) & 1;
 		bool isADelimiter = false;
-		if (!inQuotes)
-		{
-			for (int check = 0; check < nDelimiters; ++check)
-				isADelimiter |= ch == delimiters[check];
-		}
+
+		if (!inQuotes) for (int check = 0; check < nDelimiters; ++check)
+			isADelimiter |= ch == delimiters[check];
 
 		if (inString)
 		{
+
 			if (isADelimiter || !ch)
 			{
 				pBuffer[iDst] = 0;
@@ -687,6 +686,7 @@ void TString::GetMultiDelimited(TArray<TString>& dList, int nDelimiters, char* d
 			}
 			else
 				pBuffer[iDst++] = ch;
+
 		}
 		else
 		{
@@ -696,11 +696,11 @@ void TString::GetMultiDelimited(TArray<TString>& dList, int nDelimiters, char* d
 				iDst = 1;
 				inString = true;
 			}
-			else if (keepEmptyStrings)
-				if (isADelimiter || !ch)
-					dList.Add(TString());
+			else if (keepEmptyStrings && (isADelimiter || !ch))
+				dList.Add(TString());
 		}
 	} while (ch);
+
 
 
 	delete pBuffer; // BUG: the original uses scalar delete for this array.
@@ -748,54 +748,54 @@ void TString::GetMultiDelimited(TArray<TString>& dList, int nDelimiters, char* d
 
 
 
-void TString::ReplaceCharacter(char from, char to) // NONMATCHING: Contains test and source pointer scheduling differ
+void TString::ReplaceCharacter(char from, char to) // NONMATCHING: bytes exact, Contains row starts four bytes early
 {
-	int length = GetLength();
 	if (!Contains(from))
 		return;
 
-
+	int length = GetLength();
 	if (length < TEMP_LENGTH)
 	{
 		char temp[TEMP_LENGTH];
-		const char* pSrc = pData;
+		const char* pSrc = GetBufPtr();
 		char* pDst = temp;
-		while (length-- >= 0)
+		while (length >= 0)
 		{
 			if (*pSrc == from)
 			{
-				*pDst++ = to;
+				*pDst = to;
 				++pSrc;
+				++pDst;
 			}
 			else
 				*pDst++ = *pSrc++;
-		}
 
+			--length;
+		}
 		SetSimple(temp);
 	}
 	else
 	{
 		char* temp = new char[length + 1];
-		const char* pSrc = pData;
+		const char* pSrc = GetBufPtr();
 		char* pDst = temp;
-		while (length-- >= 0)
+		while (length >= 0)
 		{
 			if (*pSrc == from)
 			{
-				*pDst++ = to;
+				*pDst = to;
 				++pSrc;
+				++pDst;
 			}
 			else
 				*pDst++ = *pSrc++;
-		}
 
+			--length;
+		}
 		SetSimple(temp);
 		delete[] temp;
 	}
 }
-
-
-
 
 void TString::ReplaceSingleCharacter(int idx, char newChar)
 {
@@ -943,7 +943,7 @@ void TString::Empty()
 
 TString TString::Left(int count) const // NONMATCHING: substring bounds and temporary construction differ
 {
-	return TString(Min(GetLength(), count), pData);
+	return TString(Min(GetLength(), count), GetBufPtr());
 }
 
 TString TString::Mid(int index, int count) const // NONMATCHING: starting offset and clamping code differ
@@ -952,7 +952,7 @@ TString TString::Mid(int index, int count) const // NONMATCHING: starting offset
 	int startValue = GetLength() - index;
 	if (startValue < 0) startValue = 0;
 
-	return TString(Min(startValue, count), pData + Min(GetLength(), index));
+	return TString(Min(startValue, count), GetBufPtr() + Min(GetLength(), index));
 }
 
 TString TString::Right(int count) const // NONMATCHING: suffix offset and length clamping differ
@@ -961,7 +961,7 @@ TString TString::Right(int count) const // NONMATCHING: suffix offset and length
 	int remaining = GetLength() - count;
 	if (remaining < 0) remaining = 0;
 
-	return TString(Min(GetLength(), count), pData + remaining);
+	return TString(Min(GetLength(), count), GetBufPtr() + remaining);
 }
 
 TString TString::Caps() const
@@ -973,8 +973,8 @@ TString TString::Caps() const
 
 TString& TString::operator=(const TString& src)
 {
-	if (pData != src.pData)
-		SetSimple(src.pData);
+	if (pData != src.GetBufPtr())
+		SetSimple(src.GetBufPtr());
 	return *this;
 }
 
@@ -1033,15 +1033,15 @@ bool TString::operator!=(const char* pSrc) const
 	return StrCmp(pData, pSrc) != 0;
 }
 
-void TString::ToUpper() // NONMATCHING: character conversion loop emits fewer instructions
+void TString::ToUpper()
 {
-	if (pData)
+	if (const char* data = GetBufPtr())
 	{
 		int length = GetLength();
 		if (length < TEMP_LENGTH - 1)
 		{
 			char temp[TEMP_LENGTH];
-			StrCpy(temp, pData);
+			StrCpy(temp, data);
 			for (int i = 0; i < length; ++i)
 			{
 				if (temp[i] >= 'a' && temp[i] <= 'z')
@@ -1052,7 +1052,7 @@ void TString::ToUpper() // NONMATCHING: character conversion loop emits fewer in
 		else
 		{
 			char* temp = new char[length + 1];
-			StrCpy(temp, pData);
+			StrCpy(temp, data);
 			for (int i = 0; i < length; ++i)
 			{
 				if (temp[i] >= 'a' && temp[i] <= 'z')
@@ -1062,17 +1062,17 @@ void TString::ToUpper() // NONMATCHING: character conversion loop emits fewer in
 			delete[] temp;
 		}
 	}
-
 }
-void TString::ToLower() // NONMATCHING: character conversion loop emits fewer instructions
+
+void TString::ToLower()
 {
-	if (pData)
+	if (const char* data = GetBufPtr())
 	{
 		int length = GetLength();
 		if (length < TEMP_LENGTH - 1)
 		{
 			char temp[TEMP_LENGTH];
-			StrCpy(temp, pData);
+			StrCpy(temp, data);
 			for (int i = 0; i < length; ++i)
 			{
 				if (temp[i] >= 'A' && temp[i] <= 'Z')
@@ -1083,7 +1083,7 @@ void TString::ToLower() // NONMATCHING: character conversion loop emits fewer in
 		else
 		{
 			char* temp = new char[length + 1];
-			StrCpy(temp, pData);
+			StrCpy(temp, data);
 			for (int i = 0; i < length; ++i)
 			{
 				if (temp[i] >= 'A' && temp[i] <= 'Z')
@@ -1093,8 +1093,8 @@ void TString::ToLower() // NONMATCHING: character conversion loop emits fewer in
 			delete[] temp;
 		}
 	}
-
 }
+
 
 
 
@@ -1135,16 +1135,16 @@ void TString::Path_StripExt()
 		SetLength(i);
 }
 
-void TString::Path_StripPath() // NONMATCHING: separator scan and substring construction differ
+void TString::Path_StripPath()
 {
-	int i = GetLength();
+	const char* data = GetBufPtr();
+	int i;
 
-
-	while (i > 0 && pData[i] != '\\' && pData[i] != '/' && pData[i] != ':') --i;
-	if (pData[i] == '\\' || pData[i] == '/' || pData[i] == ':')
+	for (i = GetLength(); i > 0 && data[i] != '\\' && data[i] != '/' && data[i] != ':'; --i) {}
+	if (data[i] == '\\' || data[i] == '/' || data[i] == ':')
 	{
 
-		TString temp(static_cast<const char*>(pData + i + 1));
+		TString temp(data + (i + 1));
 		*this = temp;
 	}
 }
@@ -1198,7 +1198,7 @@ void TString::Path_GetPath()
 
 
 
-void TString::Path_Split(TString* pDstPath, TString* pDstName, TString* pDstExt) // NONMATCHING: path buffer setup differs
+void TString::Path_Split(TString* pDstPath, TString* pDstName, TString* pDstExt)
 {
 	char b1[TEMP_LENGTH], b2[TEMP_LENGTH], b3[TEMP_LENGTH], b4[TEMP_LENGTH];
 	_splitpath(pData, b1, b2, b3, b4);
@@ -1219,72 +1219,72 @@ void TString::Path_Split(TString* pDstPath, TString* pDstName, TString* pDstExt)
 
 
 
-int TString::FindNext(const TString& searchStr, unsigned int startPos, bool bCaseSensitive) const // NONMATCHING: case-sensitive search branch and index calculation differ
+int TString::FindNext(const TString& searchStr, unsigned int startPos, bool bCaseSensitive) const
 {
 
-
+	int length = searchStr.GetLength();
 	for (int i = startPos; i <= GetLength() - searchStr.GetLength(); ++i)
 	{
 		if (bCaseSensitive)
-			if (!StrNCmp(searchStr.pData, pData + i, searchStr.GetLength()))
+			if (!StrNCmp(*searchStr, GetBufPtr() + i, length))
 				return i;
 
 		if (!bCaseSensitive)
-			if (!StrNICmp(searchStr.pData, pData + i, searchStr.GetLength()))
+			if (!StrNICmp(*searchStr, GetBufPtr() + i, length))
 				return i;
 	}
 
-
 	return -1;
 }
-unsigned int TString::ReplaceAll(const TString& searchStr, const TString& replaceStr, bool bCaseSensitive) // NONMATCHING: search loop and string edit calls differ
+
+unsigned int TString::ReplaceAll(const TString& searchStr, const TString& replaceStr, bool bCaseSensitive)
 {
 	int pos = 0;
 	unsigned int num = 0;
-
+	int found;
 	do
 	{
 
-		pos = FindNext(searchStr, pos, bCaseSensitive);
+		found = FindNext(searchStr, pos, bCaseSensitive);
 
-		if (pos != -1)
+		if (found != -1)
 		{
 
 
 
-
-			Remove(pos, searchStr.GetLength());
-
-
+			pos = found;
+			Remove(found, searchStr.GetLength());
 
 
 
 
 
 
-			if (pos >= GetLength())
+
+
+			if (found >= GetLength())
 			{
 				Append(replaceStr);
 			}
 			else
 			{
 
-				Insert(pos, replaceStr);
+				Insert(found, replaceStr);
 			}
 
 			pos += replaceStr.GetLength();
 
 			++num;
 		}
-	} while (pos != -1 && pos <= GetLength() - searchStr.GetLength());
+	} while (found != -1 && pos <= GetLength() - searchStr.GetLength());
 
 
 	return num;
 }
 
-void TString::Remove(unsigned int pos, unsigned int numChars) // NONMATCHING: temporary buffers and copy scheduling differ
+void TString::Remove(unsigned int pos, unsigned int numChars)
 {
-	const char* data = pData;
+	const char* data = GetBufPtr();
 
 	if (pos >= GetLength() || !numChars)
 		return;
@@ -1318,27 +1318,27 @@ void TString::Remove(unsigned int pos, unsigned int numChars) // NONMATCHING: te
 	}
 }
 
-void TString::Insert(const unsigned int& pos, const TString& str) // NONMATCHING: insertion offset and temporary buffer scheduling differ
+void TString::Insert(const unsigned int& pos, const TString& str)
 {
-	const char* data = pData;
+	const char* data = GetBufPtr();
+
 	if (pos >= GetLength())
 		return;
-
 
 	if (GetLength() + str.GetLength() < TEMP_LENGTH)
 	{
 		char temp[TEMP_LENGTH];
 		StrNCpy(temp, data, pos);
-		StrCpy(temp + pos, str.pData);
-		StrCpy(temp + pos + str.GetLength(), data + pos);
+		StrCpy(temp + pos, str.GetBufPtr());
+		StrCpy(temp + (pos + str.GetLength()), data + pos);
 		SetSimple(temp);
 	}
 	else
 	{
 		char* temp = new char[GetLength() + str.GetLength() + 1];
 		StrNCpy(temp, data, pos);
-		StrCpy(temp + pos, str.pData);
-		StrCpy(temp + pos + str.GetLength(), data + pos);
+		StrCpy(temp + pos, str.GetBufPtr());
+		StrCpy(temp + (pos + str.GetLength()), data + pos);
 		SetSimple(temp);
 		delete[] temp;
 	}
@@ -1748,14 +1748,14 @@ float TOpCharArray::ToFloat(const char* buffer)
 
 
 
-
-
-unsigned int TOpCharArray::SimpleHashI(const char* buffer) // NONMATCHING: bytes exact, hash loop and increment rows differ
+unsigned int TOpCharArray::SimpleHashI(const char* buffer)
 {
-	unsigned int iHash = 0;
+	unsigned int iHash;
 	const unsigned char* lpszTmp = reinterpret_cast<const unsigned char*>(buffer);
-	for (; *lpszTmp != 0; ++lpszTmp)
+	for (iHash = 0; *lpszTmp != 0; ++lpszTmp)
+	{
 		iHash = ((iHash << 5) + *lpszTmp) % 17837;
+	}
 
 	return iHash + 1;
 }

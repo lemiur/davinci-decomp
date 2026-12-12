@@ -35,7 +35,7 @@ namespace detail
 		T& operator[](int _idx);
 		T* Data() { return pData; }
 		const T* Data() const { return pData; }
-
+		T& Back() { return pData[nItem - 1]; }
 		int Add(const T& value);
 		void Add(const TArrayImpl& other);
 		template <class In> void Add(In first, In last);
@@ -49,22 +49,22 @@ namespace detail
 		bool FindItem(const T& value, int& index) const;
 		void Sort(int (*proc)(const T*, const T*));
 		void SetAllocLength(int nElement);
+		void Push(T value) { Add(value); }
 		T Pop();
 	private:
 		void Expand(int newCount = -1);
 		static T* Allocate(int numElements);
-
 		int maxItem;
 		int nItem;
 		T* pData;
 	};
 
-	template <class T> T TArrayImpl<T>::Pop()
-	{
-		T value = *(End() - 1);
-		Erase(End() - 1, End());
-		return value;
-	}
+
+
+
+
+
+
 
 
 
@@ -254,7 +254,7 @@ namespace detail
 
 
 
-	template <class T> TArrayImpl<T>& TArrayImpl<T>::operator=(const TArrayImpl& srcArray) // NONMATCHING: TBumpSphere assignment inlines nested array operations
+	template <class T> TArrayImpl<T>& TArrayImpl<T>::operator=(const TArrayImpl& srcArray) // NONMATCHING: TBumpSphere and TString assignments inline nested array operations
 	{
 
 		if (maxItem >= srcArray.Length())
@@ -345,13 +345,13 @@ namespace detail
 
 
 
-	template <class T> void TArrayImpl<T>::SetLength(int nElement, const T& value)
+	template <class T> void TArrayImpl<T>::SetLength(int nElement, const T& value) // NONMATCHING: the StdRPE TString instance inlines nested array operations
 	{
-		if (nElement < nItem)
-			Erase(Begin() + nElement, End());
-		else if (nElement > nItem)
-		{
 
+		if (nElement < Length())
+			Erase(Begin() + nElement, End());
+		else if (nElement > Length())
+		{
 			if (nElement > maxItem)
 				Expand(nElement);
 			for (int i = nItem; i < nElement; ++i)
@@ -428,7 +428,7 @@ namespace detail
 
 	template <class T> inline T* TArrayImpl<T>::End()
 	{
-		return pData + nItem;
+		return pData + Length();
 	}
 
 
@@ -497,17 +497,17 @@ namespace detail
 
 
 
-	template <class T> int TArrayImpl<T>::Add(const T& value) // NONMATCHING: TString and TBumpSphere copies expand differently
+	template <class T> int TArrayImpl<T>::Add(const T& value)
 	{
 		if (nItem == maxItem)
 		{
 			T tmpData(value);
 			Expand();
-			placement_new<T>(End(), tmpData);
+			placement_new<T>(Begin() + nItem, tmpData);
 		}
 		else
 		{
-			placement_new<T>(End(), value);
+			placement_new<T>(Begin() + nItem, value);
 		}
 		return nItem++;
 	}
@@ -526,7 +526,7 @@ namespace detail
 
 
 
-	template <class T> void TArrayImpl<T>::Add(const TArrayImpl& other)
+	template <class T> void TArrayImpl<T>::Add(const TArrayImpl& other) // NONMATCHING: the StdRPE TString instance inlines nested array operations
 	{
 		Reserve(Length() + other.Length());
 		Add(other.Begin(), other.End());
@@ -536,7 +536,7 @@ namespace detail
 
 
 	template <class T> template <class In>
-	void TArrayImpl<T>::Add(In first, In last)
+	void TArrayImpl<T>::Add(In first, In last) // NONMATCHING: the StdRPE TString instance inlines nested array operations
 	{
 		for (; first != last; ++first)
 			Add(*first);
@@ -596,11 +596,11 @@ namespace detail
 
 
 
-	template <class T> void TArrayImpl<T>::Erase(T* first, T* last) // NONMATCHING: pointer registers differ for TStrEntry, TTextLine, pak entries and bump elements
+	template <class T> void TArrayImpl<T>::Erase(T* first, T* last)
 	{
 		if (first != last)
 		{
-			for (; last != End(); ++last, ++first)
+			for (; last != End(); ++first, ++last)
 				*first = *last;
 			opt::Destroy(first, End());
 			nItem = first - Begin();
@@ -670,7 +670,7 @@ namespace detail
 
 
 
-	template <class T> bool TArrayImpl<T>::Remove(int i)
+	template <class T> bool TArrayImpl<T>::Remove(int i) // NONMATCHING: the StdRPE TString instance inlines nested array operations
 	{
 		if (i < 0 || i >= nItem)
 			return false;
@@ -703,14 +703,13 @@ namespace detail
 	}
 
 
-
-
-
-
-
-
-
-
+	template <class T> T TArrayImpl<T>::Pop()
+	{
+		T* pEnd = End();
+		T item = *(pEnd - 1);
+		Erase(pEnd - 1, pEnd);
+		return item;
+	}
 
 
 
@@ -720,7 +719,8 @@ namespace detail
 	template <class T> int TArrayImpl<T>::Idx(const T& value) const
 	{
 		for (int i = 0; i < nItem; ++i)
-			if (value == pData[i]) return i;
+			if (pData[i] == value)
+				return i;
 		return -1;
 	}
 
@@ -754,7 +754,7 @@ namespace detail
 
 	template <class T> void TArrayImpl<T>::SetAllocLength(int nElement) // NONMATCHING: TString and bump instances differ in move and erase inlining
 	{
-		if (nElement < Length())
+		if (nElement < nItem)
 			Erase(Begin() + nElement, End());
 
 		maxItem = nElement;

@@ -2,7 +2,7 @@
 #define STDARCHIVE_H
 
 class TString;
-
+unsigned int Version_GetTech();
 class TArchive
 {
 public:

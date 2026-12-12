@@ -60,10 +60,10 @@ static void CopyExtension(char* dst, const char* src)
 	StrNCpy(dst, src, 11);
 	dst[11] = 0;
 }
-
-
-
-
+static inline char* GetFromPathList(short index)
+{
+	return IStandard->base.GetPathList()->GetString(index);
+}
 
 
 
@@ -291,12 +291,12 @@ void TFileName::SetPath(const char* path) // NONMATCHING: path normalization loo
 	CorrectPath(pathComponent, useCase);
 
 
-	int len = StrLen(pathComponent);
-	if (len && pathComponent[len - 1] != CorrectSeparator())
-	{
-		pathComponent[len] = CorrectSeparator();
-		pathComponent[len + 1] = 0;
-	}
+	AppendSeparator(pathComponent);
+
+
+
+
+
 
 
 	char* drvTmp = StrChr(path, ':');
@@ -477,7 +477,7 @@ void TFileName::_GetFullFilePath_OptionalErrors(char* fullPathName, bool bLogErr
 	if (bAbsolutePath)
 	{
 
-		StrCpy(fullPathName, GetPath());
+		StrCpy(fullPathName, GetFromPathList(pathIndex));
 		StrCat(fullPathName, fileComponent);
 		StrCat(fullPathName, extComponent);
 		return;
@@ -489,7 +489,7 @@ void TFileName::_GetFullFilePath_OptionalErrors(char* fullPathName, bool bLogErr
 
 
 	StrCpy(fullPathName, GetRoot());
-	const char* tmp = GetPath();
+	const char* tmp = GetFromPathList(pathIndex);
 
 	int rootLength = StrLen(fullPathName);
 	if (rootLength)
@@ -503,7 +503,7 @@ void TFileName::_GetFullFilePath_OptionalErrors(char* fullPathName, bool bLogErr
 
 
 
-		if (fullPathName[rootLength - 1] == CorrectSeparator() && *tmp == CorrectSeparator())
+		if (fullPathName[rootLength - 1] == '\\' && *tmp == '\\')
 			fullPathName[rootLength - 1] = 0;
 	}
 
@@ -602,12 +602,12 @@ char* TFileName::ErrorPath() const
 
 
 
-char* TFileName::GetFilePath(AppendFileType appendExt) const // NONMATCHING: path buffer assembly and extension branch differ
+char* TFileName::GetFilePath(AppendFileType appendExt) const
 {
 
 	if (!bAbsolutePath) // QUIRK: absolute paths leave the shared buffer unchanged.
 	{
-		StrCpy(fullPathName, GetPath());
+		StrCpy(fullPathName, GetFromPathList(pathIndex));
 		StrCat(fullPathName, fileComponent);
 
 		if (appendExt == APPEND_EXT)
@@ -629,7 +629,7 @@ const char* TFileName::GetFile(AppendFileType appendExt) const
 
 char* TFileName::GetPath() const
 {
-	return IStandard->base.GetPathList()->GetString(pathIndex);
+	return GetFromPathList(pathIndex);
 }
 
 const char* TFileName::GetExt(bool addExtSeparator) const
@@ -800,9 +800,9 @@ bool TFileName::ComparePath(const TFileName& test) const
 	return pathIndex == test.pathIndex;
 }
 
-bool TFileName::ComparePathFile(const TFileName& test) const // NONMATCHING: GetPath call and string comparison differ
+bool TFileName::ComparePathFile(const TFileName& test) const // NONMATCHING: Compare remains out of line
 {
-	return ComparePath(test) && !StrCmp(fileComponent, test.fileComponent) && !StrCmp(GetExt(false), test.GetExt(false));
+	return Compare(test, COMPARE_PATH | COMPARE_FILE | COMPARE_EXT);
 }
 
 bool TFileName::Compare(const TFileName& test, int with) const

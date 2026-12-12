@@ -6,7 +6,7 @@
 
 #include "stdMemory.h"
 
-static bool Contains(const TString& set, char c) { return c && StrChr(*set, c); }
+
 
 
 
@@ -256,24 +256,24 @@ bool TTextReader::Init(const char* pszBuffer, unsigned int nBytes) // NONMATCHIN
 
 
 
-bool TTextReader::MainSearch(const char*& pszCurrentPos) // NONMATCHING: separator and delimiter search branches differ
+bool TTextReader::MainSearch(const char*& pszCurrentPos)
 {
 	bool bReturn = true;
 
 
 	char cCurrent = *pszCurrentPos;
-	if (!cCurrent)
+	if (cCurrent == 0)
 	{
 		bReturn = false;
 	}
+
 	else if (cCurrent == '\n' || cCurrent == '\r')
 	{
 
-		m_pTextLineArray->Add(TTextLine());
+		NewLine();
 
 
 		pszCurrentPos++;
-
 
 
 		if ((cCurrent == '\n' && *pszCurrentPos == '\r') ||
@@ -283,14 +283,15 @@ bool TTextReader::MainSearch(const char*& pszCurrentPos) // NONMATCHING: separat
 
 		m_bLastCharacterAPureSeparator = true;
 	}
-	else if (Contains(m_pParams->strFullSet, cCurrent))
+
+	else if (m_pParams->IsSeparator(cCurrent))
 	{
 
-		if (Contains(m_pParams->strWhitespace, cCurrent))
+		if (m_pParams->IsWhitespace(cCurrent))
 		{
 			pszCurrentPos++;
 		}
-		else if (Contains(m_pParams->strCommentors, cCurrent))
+		else if (m_pParams->IsCommentor(cCurrent))
 		{
 
 
@@ -298,7 +299,7 @@ bool TTextReader::MainSearch(const char*& pszCurrentPos) // NONMATCHING: separat
 			m_bLastCharacterAPureSeparator = false;
 
 		}
-		else if (Contains(m_pParams->strDelimiters, cCurrent))
+		else if (m_pParams->IsDelimiter(cCurrent))
 		{
 			if (m_pParams->bReturnSeparators && m_pParams->bReturnDelimiters)
 			{
@@ -315,7 +316,7 @@ bool TTextReader::MainSearch(const char*& pszCurrentPos) // NONMATCHING: separat
 		}
 		else
 		{
-			Contains(m_pParams->strDelimiters, cCurrent); // QUIRK: repeated test with unused result.
+			m_pParams->IsDelimiter(cCurrent); // QUIRK: repeated test with unused result.
 
 			if (m_bLastCharacterAPureSeparator && m_pParams->bReturnBlankEntries)
 			{
@@ -338,8 +339,7 @@ bool TTextReader::MainSearch(const char*& pszCurrentPos) // NONMATCHING: separat
 	{
 
 
-
-		const char* pszNextSeparator = FindSeparator(pszCurrentPos, *m_pParams->strFullSet);
+		const char* pszNextSeparator = FindSeparator(pszCurrentPos, m_pParams->GetSeparators());
 
 
 		if (m_pParams->bLeaveNewLinesInBuffer)
@@ -408,7 +408,7 @@ void TTextReader::DelimiterSearch(char cDelimiter, const char*& pszCurrentPos)
 
 
 
-void TTextReader::AddString(const char* pszNewString, unsigned int nBytes) // NONMATCHING: last line access row begins four bytes late
+void TTextReader::AddString(const char* pszNewString, unsigned int nBytes)
 {
 	if (m_pParams->bConvertToLowerCase)
 	{
@@ -434,7 +434,7 @@ void TTextReader::AddString(const char* pszNewString, unsigned int nBytes) // NO
 	m_pIndexArray->Add(m_pTempAddPoint - m_pTempBuffer);
 
 
-	TTextLine& line = (*m_pTextLineArray)[m_pTextLineArray->Length() - 1];
+	TTextLine& line = m_pTextLineArray->Back();
 	if (!line.indexStringCount)
 	{
 		line.indexFirstString = m_pIndexArray->Length() - 1;

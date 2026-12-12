@@ -34,7 +34,7 @@ inline void TTrivialMemoryPool::ValidateNode(TAllocationNode* node)
 
 
 
-void TTrivialMemoryPool::MeasureMemory(TTrivialMemoryPool* pPool, int iSegment) // NONMATCHING: chain peak calculation reuses m_pChainNext across tests
+void TTrivialMemoryPool::MeasureMemory(TTrivialMemoryPool* pPool, int iSegment)
 {
 	static bool initialized = false;
 	if (!initialized)
@@ -44,7 +44,7 @@ void TTrivialMemoryPool::MeasureMemory(TTrivialMemoryPool* pPool, int iSegment) 
 		MemSet(s_dMeasureBytes, 0, sizeof(s_dMeasureBytes));
 	}
 
-	unsigned int bytes = pPool->m_pChainNext ? pPool->m_overview.m_measurePeakUsed + pPool->m_pChainNext->m_overview.m_measurePeakUsed : pPool->m_overview.m_measurePeakUsed;
+	unsigned int bytes = pPool->Query_MinimumSize();
 	if (pPool->m_pChainNext)
 	{
 		s_dMeasureIsDouble[iSegment] = true;
@@ -251,7 +251,7 @@ void TTrivialMemoryPool::UnInit() // NONMATCHING: Reset called instead of expand
 
 
 
-void TTrivialMemoryPool::BeginAsset(const char* pName, bool lookForRepeats) // NONMATCHING: repeat lookup and current asset branch code differ
+void TTrivialMemoryPool::BeginAsset(const char* pName, bool lookForRepeats)
 {
 
 
