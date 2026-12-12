@@ -24,29 +24,32 @@ static void wr32(u8 *p, u32 w)
 	p[3] = (u8)(w >> 24);
 }
 
-/* A name with the compiler's counters replaced: "@123" -> "@#", "x$123" -> "x$#". */
+/* The compiler's counter ends a name: "@123", "x$123", "@STRING@<function>@123". Digits after an '@' inside a
+   name are not one: a thunk's "@12@__dt__..." or an anonymous namespace's "@unnamed@File_cpp@19TName". */
+static const char *counter_at(const char *s)
+{
+	const char *e = s + strlen(s), *d = e;
+	while (d > s && d[-1] >= '0' && d[-1] <= '9')
+		d--;
+	return d < e && d > s && (d[-1] == '$' || d[-1] == '@') ? d : NULL;
+}
+
+/* A name with the compiler's counter replaced: "@123" -> "@#", "x$123" -> "x$#". */
 static void norm_counters(const char *s, char *out, size_t n)
 {
-	size_t k = 0;
-	while (*s && k + 2 < n) {
-		if ((*s == '$' || *s == '@') && s[1] >= '0' && s[1] <= '9') {
-			out[k++] = *s++;
-			while (*s >= '0' && *s <= '9')
-				s++;
-			out[k++] = '#';
-			continue;
-		}
-		out[k++] = *s++;
-	}
+	const char *d = counter_at(s);
+	size_t k = d ? (size_t)(d - s) : strlen(s);
+	if (k + 2 > n)
+		k = n - 2;
+	memcpy(out, s, k);
+	if (d)
+		out[k++] = '#';
 	out[k] = 0;
 }
 
 static int has_counter(const char *s)
 {
-	for (; *s; s++)
-		if ((*s == '$' || *s == '@') && s[1] >= '0' && s[1] <= '9')
-			return 1;
-	return 0;
+	return counter_at(s) != NULL;
 }
 
 static void hex_bytes(Str *b, const u8 *p, u32 n)
