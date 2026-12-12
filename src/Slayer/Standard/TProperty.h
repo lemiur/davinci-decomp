@@ -518,12 +518,12 @@ public:
 
 
 
-
-
-
-
-
-
+#ifndef _DEBUG
+#define SetHelpText(text) _SetHelpText()
+	TProperty* _SetHelpText() { return this; }
+#else
+	TProperty* SetHelpText(const char* text);
+#endif
 
 
 

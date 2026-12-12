@@ -2,9 +2,9 @@
 #define ISECTORINFO_H
 
 #include "IEntity.h"
-
-
-
+template<class T> class TScriptDefTemplate;
+class ISectorSkybox;
+extern TScriptDefTemplate<ISectorSkybox> __s_ISectorSkyboxScriptDef;
 
 
 

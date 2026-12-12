@@ -624,8 +624,8 @@ public:
 	bool IsValid() const { return MIsValid(x) && MIsValid(y) && MIsValid(z); }
 	TVector operator-() const;
 
-
-
+	bool operator==(const TVector& cmp) const;
+	float LengthHorizSquared() const { return x * x + z * z; }
 
 
 
@@ -659,17 +659,17 @@ float Dot(const TVector& v1, const TVector& v2);
 TVector Cross(const TVector& v1, const TVector& v2);
 
 #include "ps2StdMathVector.h"
+
+
+
+
+inline bool TVector::operator==(const TVector& cmp) const { return x == cmp.x && y == cmp.y && z == cmp.z; }
+
 inline TVector Project(const TVector& v, const TVector& direction)
 {
 	TVector axis = direction.Normal();
 	return axis * Dot(v, axis);
 }
-
-
-
-
-
-
 
 
 
@@ -792,7 +792,7 @@ public:
 
 
 // TVector::TVector
-inline TVector::TVector(const TVectorP& pSrc) { Set(pSrc.x, pSrc.y, pSrc.z); }
+inline TVector::TVector(const TVectorP& pSrc) : x(pSrc.x), y(pSrc.y), z(pSrc.z) {}
 
 
 

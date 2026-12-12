@@ -1,6 +1,6 @@
 #include "ISectorInfo.h"
 #include "InstanceManager.h"
-
+#include "GO.h"
 
 
 
@@ -200,20 +200,20 @@ bool ISectorInfo::Init()
 	m_sleepData.inSector = indexSector;
 	return IEntity::Init();
 }
-// UNWRITTEN: void ISectorInfo::Trigger()
-// {
-//   TArray dObject;
+void ISectorInfo::Trigger()
+{
+	IObject::Trigger();
 
-
-
-
-
-
-
-
-
-
-// }
+	if (m_becomesSkyboxUponTrigger)
+	{
+		TArray<IObject*> dObject;
+		TGO::List_GetNearObject(dObject, TProximity(), &__s_ISectorSkyboxScriptDef, true, -1, false);
+		if (dObject.Length())
+		{
+			static_cast<ISectorSkybox*>(dObject[0])->m_pSubstituteRender = this;
+		}
+	}
+}
 
 
 

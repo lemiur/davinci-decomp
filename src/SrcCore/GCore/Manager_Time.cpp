@@ -7,7 +7,7 @@
 #include "GameAPI.h"
 #include "EngineMain.h"
 #include "Standard.h"
-
+#include "RenderInterface.h"
 
 
 
@@ -357,10 +357,10 @@ void TManager_Time::Frame_Tick(float elapsed)
 
 }
 
-// void TManager_Time::Frame_PostRender() // NONMATCHING: needs TRectangle definition in engine headers
-// {
-// 	if (m_stopwatchRunning || m_stopwatchLast != 0.0f)
-// 	{
+void TManager_Time::Frame_PostRender()
+{
+	if (m_stopwatchRunning || m_stopwatchLast)
+	{
 
 
 
@@ -369,15 +369,15 @@ void TManager_Time::Frame_Tick(float elapsed)
 
 
 
-// 		float time = m_stopwatchRunning ? g_pGInterface->pTimer->GetClocksDeltaAndConvertMs(m_stopwatchStart) : m_stopwatchLast;
+		float time = m_stopwatchRunning ? g_pGInterface->pTimer->GetClocksDeltaAndConvertMs(m_stopwatchStart) : m_stopwatchLast;
 
 
-// 		TString display("Time : %8.2f", time * 0.001f);
+		TString display("Time : %8.2f", time * 0.001f);
 
-// 		int displayWidth = (int)IStandard->base.pIF->pEngine->Draw_ASCIITextGetStringWidth(*display, 0.5f);
-// 		int displayHeight = (int)IStandard->base.pIF->pEngine->Draw_TextGetHeight(0.5f);
+		int displayWidth = (int)IStandard->base.pIF->pEngine->Draw_ASCIITextGetStringWidth(*display, 0.5f);
+		int displayHeight = (int)IStandard->base.pIF->pEngine->Draw_TextGetHeight(0.5f);
 
-// 		IStandard->base.pIF->pEngine->Draw_Rectangle(TRectangle(10, 10, displayWidth + 10, displayHeight + 10), true, TRGBA(1, 0, 0, 0), false);
-// 		IStandard->base.pIF->pEngine->Draw_ASCIIText(15.0f, 15.0f, *display, TColor(255, 255, 255, 255), 0.5f, 0.5f, 0.0f);
-// 	}
-// }
+		IStandard->base.pIF->pEngine->Draw_Rectangle(TRectangle(10, 10, displayWidth + 10, displayHeight + 10), true, TRGBA(1, 0, 0, 0), false);
+		IStandard->base.pIF->pEngine->Draw_ASCIIText(15.0f, 15.0f, *display, TColor(255, 255, 255, 255), 0.5f, 0.5f, 0.0f);
+	}
+}

@@ -1,15 +1,15 @@
 #include "IInstance.h"
 #include "InstanceManager.h"
 #include "StdArchive.h"
-
+#include "IObject.h"
 int IInstance::sm_nLastID;
 TMatrix4* IInstance::sm_pCameraTransform;
 TMatrix4* IInstance::sm_pPlayerTransform;
+unsigned int IInstance::sm_nSceneArchiveVersion;
+#include "StdAssert.h"
 
 
-
-
-
+inline void IInstance::ResetNameToDefault() { m_instanceName = GetScriptDef()->BuildDefaultName(id); }
 
 
 
@@ -91,7 +91,7 @@ TProperty* IInstance::Prop_FindProperty(const char* pszDesc)
 int IInstance::NewID()
 {
 	SetID(sm_nLastID + 1);
-	m_instanceName = GetScriptDef()->BuildDefaultName(id);
+	ResetNameToDefault();
 
 	return id;
 }
@@ -240,9 +240,40 @@ void IInstance::SerializeHierarchy(TArchive&) {}
 // }
 
 
+struct TRenameInstanceItem
+{
+	char szOldName[24];
+	char szNewName[24];
+	unsigned int nVersion;
+};
 
+static TRenameInstanceItem s_aRenameInstanceTable[] =
+{
+	{ "ILight", "ILightStatic", 0x3000a },
+	{ "IDumbMover", "IMover", 0x30017 },
+	{ "IZombie", "IOldBonesFemale", 0x30019 },
+	{ "IVampire", "ITony", 0x30019 },
+	{ "IOldBonesMale", "IOldBones", 0x40002 },
+	{ "IOldBonesFemale", "IOldBones", 0x40002 },
+	{ "IGroundObject", "ISceneryObject", 0x52020 },
+	{ "IStaticWrath", "IGroundObjectFree", 0x52020 },
+	{ "IWeldedObject", "IGroundObjectWelded", 0x52020 },
+	{ "IStaticUnderWind", "IStatic", 0x52024 },
+	{ "IBrushTesselated", "IBrushPersistent", 0x90009 }
+};
 
+struct TAbortExcludeItem
+{
+	char instanceName[24];
+};
 
+static TAbortExcludeItem ABORT_EXCLUDE_TABLE[] =
+{
+	{ "__dummy" },
+	{ "ISurfaceDamager" },
+	{ "ISurfacePusher" },
+	{ "IValorSurge" }
+};
 
 
 
@@ -253,28 +284,76 @@ void IInstance::SerializeHierarchy(TArchive&) {}
 
 
 
+TArchive& operator<<(TArchive& aArchive, IInstance*& pInstance)
+{
 
 
+	TString strName;
+	TString strOrig;
 
+	IInstance::SetSceneArchiveVersion(aArchive.version);
 
+	if (aArchive.IsReading())
+	{
+		aArchive << strName;
 
+		for (int ii = 0; ii < (int)(sizeof(s_aRenameInstanceTable) / sizeof(s_aRenameInstanceTable[0])); ++ii)
+		{
+			TRenameInstanceItem& aRenameInstanceItem = s_aRenameInstanceTable[ii];
 
+			if (aArchive.version < aRenameInstanceItem.nVersion && strName == aRenameInstanceItem.szOldName)
+			{
 
+				strOrig = strName;
+				strName = aRenameInstanceItem.szNewName;
+				break;
+			}
+		}
 
+		pInstance = TInstanceManager::CreateInstance(*strName);
 
+		if (!pInstance)
+		{
+			bool abortExclude = false;
 
+			for (int i = 0; i < (int)(sizeof(ABORT_EXCLUDE_TABLE) / sizeof(ABORT_EXCLUDE_TABLE[0])); ++i)
+			{
+				if (!StrICmp(*strName, ABORT_EXCLUDE_TABLE[i].instanceName))
+				{
+					abortExclude = true;
+					break;
+				}
+			}
 
+			if (!abortExclude) // The release build retains the exclusion scan. Diagnostic wording inferred from the sibling.
+				Warning(WARNING_LevelDesign, TString("Instance type '%s' could not be created.", *strName));
 
+		}
+	}
+	else
+	{
 
+		TString temp(pInstance->GetScriptName());
+		aArchive << temp;
+	}
 
+	if (aArchive.version > 0x20010)
+	{
+		aArchive.SizePush();
+	}
 
+	if (pInstance)
+	{
 
 
+		if (aArchive.IsReading())
+		{
 
 
 
 
 
+			rtti_cast<IObject>(pInstance); // QUIRK: the load path still calls IsTypeOf at 00578190 and discards the result.
 
 
 
@@ -284,15 +363,6 @@ void IInstance::SerializeHierarchy(TArchive&) {}
 
 
 
-// UNWRITTEN: TArchive& operator<<(TArchive& aArchive, IInstance*& pInstance)
-// {
-//   TString strName;
-//   TString strOrig;
-//   int ii;
-//   TRenameInstanceItem& aRenameInstanceItem;
-//   unsigned char abortExclude;
-//   int i;
-//   TString temp;
 
 
 
@@ -300,7 +370,15 @@ void IInstance::SerializeHierarchy(TArchive&) {}
 
 
 
+			pInstance->Serialize(aArchive);
+		}
+		else
+		{
+			pInstance->Serialize(aArchive);
+		}
 
+		if (aArchive.IsReading())
+		{
 
 
 
@@ -313,100 +391,22 @@ void IInstance::SerializeHierarchy(TArchive&) {}
 
 
 
+			if (pInstance && !strOrig.IsEmpty())
+			{
+				if (TInstanceManager::BuildName(*strOrig, pInstance->GetID()) == pInstance->m_instanceName)
+				{
+					pInstance->ResetNameToDefault();
+				}
+			}
+		}
+	}
 
 
 
+	if (aArchive.version > 0x20010)
+	{
+		aArchive.SizePop();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return aArchive;
+}

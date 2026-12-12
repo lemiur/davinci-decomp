@@ -117,7 +117,7 @@ public:
 	float m_fTime;
 	int m_nID;
 
-
+	static void Init();
 
 
 

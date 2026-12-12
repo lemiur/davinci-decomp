@@ -942,7 +942,7 @@ namespace detail
 
 		void Sort(int (*proc)(const T*, const T*))
 		{
-			Base::Sort(reinterpret_cast<int (*)(const Storage*, const Storage*)>(proc));
+			qsort(Begin(), Length(), sizeof(T), reinterpret_cast<int (*)(const void*, const void*)>(proc));
 		}
 
 
@@ -986,9 +986,9 @@ namespace detail
 	};
 
 	// The selector's name does not appear in the debug info.
-	template <class T, bool = opt::IsPOD<T>::value && (sizeof(T) == 1 || sizeof(T) == 2 || sizeof(T) == 4)>
-	struct ArrayBase { typedef TArrayImpl<T> Type; };
-
+	template <class T, bool = opt::IsPOD<T>::value> struct UsePODStorage { static const bool value = false; };
+	template <class T> struct UsePODStorage<T, true> { static const bool value = sizeof(T) == 1 || sizeof(T) == 2 || sizeof(T) == 4; };
+	template <class T, bool = UsePODStorage<T>::value> struct ArrayBase { typedef TArrayImpl<T> Type; };
 	template <class T> struct ArrayBase<T, true> { typedef TArrayImplPOD<T> Type; };
 
 	inline int ReadArrayHeader(TArchive& archive);

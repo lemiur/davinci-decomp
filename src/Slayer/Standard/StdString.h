@@ -86,7 +86,7 @@ public:
 
 
 	const char* operator*() const { return pData; }
-
+	char operator[](int index) const { return pData[index]; }
 
 
 

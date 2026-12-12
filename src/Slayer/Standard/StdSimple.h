@@ -118,13 +118,6 @@ public:
 extern TIF_Standard InstStandard;
 extern TIF_Standard* IStandard;
 
-// This build strips warnings before the message expression is evaluated.
-#ifdef _DEBUG
-#define Warning(category, message) IStandard->base.pWarning(category, *(message))
-#else
-#define Warning(category, message)
-#endif
-
 void StdInterfaceReset();
 void StdInterfaceAssign(const TIF_BaseGlobal& source);
 void StdInterfaceLock(bool fLock);

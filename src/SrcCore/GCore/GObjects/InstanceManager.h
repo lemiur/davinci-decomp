@@ -4,7 +4,7 @@
 #include "IInstance.h"
 #include "StdString.h"
 #include "TPropertySystem.h"
-class TProperty;
+template <class T> class THash; class TProperty;
 class IObject;
 class TScriptDef;
 class IInstance;
@@ -20,6 +20,15 @@ public:
 	static TScriptDef* sm_pScriptDefLast;
 	static void AddScriptDef(TScriptDef* pScriptDef);
 	static THashString<TProperty*, 1513>* sm_property;
+	static THash<TScriptDef*>* sm_scriptDefLookup;
+	static THashString<TScriptDef*, 237>* sm_scriptDefStringLookup;
+	static void BuildScriptDefLookup();
+	static void FillScriptDefLookup(TScriptDef* pDef);
+	static void UpdateScriptDefProperties(bool dynamicsOnly);
+	static TArray<TScriptDef*>* sm_dAllScriptDef;
+	static void ReassembleScriptDefTree();
+	static unsigned char* GetInstanceData(IInstance* pInstance, int& nSize);
+	static bool SetInstanceData(IInstance* pInstance, unsigned char* pData, int nSize);
 };
 class TTimeProfile
 {
@@ -47,16 +56,7 @@ public:
 	virtual void ClearProperties(bool bRecursive);
 	virtual void ClearDefaultInstances(bool forceDelete);
 	virtual IInstance* GetDefaultInstance();
-
-
-
-
-
-
-
-
-
-
+	static bool ForEachScriptDef(bool (*callback)(TScriptDef*, int, void*), void* pAppData, TScriptDef* pRoot = 0, int depth = 0);
 
 
 
@@ -190,7 +190,7 @@ public:
 	void Prop_Show(void* aPropertyDataPtr, bool bShow);
 	TProperty* _fl_Prop_Controller_Begin(const char* pFieldName, TControllerInterface<int, void>& field, unsigned short flags, const char* pFile, int line);
 	void Prop_Controller_End();
-
+	TProperty* Prop_AddSnd(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags);
 
 
 

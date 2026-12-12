@@ -57,4 +57,217 @@ public:
 			GetPropertyArray().Add(pProperty);
 	}
 };
+
+#include "stdMemory.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T, class Base> class TPropertyDef : public Base
+{
+	template <class U> class TPropertyDefData
+	{
+	public:
+		TArray<TPropertyInstanceInfo> m_aPropertyStack;
+		TArray<TProperty*> m_aPropertyArray;
+	};
+	typedef TPersistentData<TPropertyDefData<T> > TData;
+
+	enum EDataPtrDefault
+	{
+		GET_DEFAULT,
+		CREATE_DEFAULT,
+		DELETE_DEFAULT
+	};
+public:
+	TPropertyDef()
+	{
+		TData::Init();
+		if (TData::GetCount() == 1)
+			GetPropertyDataPtrDefault(CREATE_DEFAULT);
+	}
+
+
+
+
+	virtual ~TPropertyDef() // NONMATCHING: standalone destructor expands the property data destructor instead of calling it
+	{
+		TData::Deinit();
+
+
+
+
+		if (TData::GetCount() == 1)
+		{
+			GetPropertyDataPtrDefault(DELETE_DEFAULT);
+		}
+	}
+
+	virtual void ClearProperties()
+	{
+		if (TData::IsReady())
+		{
+			TData::Get()->m_aPropertyStack.Reset();
+			ClearAndDelete(TData::Get()->m_aPropertyArray);
+		}
+	}
+
+	virtual TArray<TPropertyInstanceInfo>& GetPropertyStack()
+	{
+		return TData::Get()->m_aPropertyStack;
+	}
+
+	virtual TArray<TProperty*>& GetPropertyArray()
+	{
+		return TData::Get()->m_aPropertyArray;
+	}
+
+
+
+
+	virtual void* Prop_GetPropertyDataPtrDefault() { return GetPropertyDataPtrDefault(GET_DEFAULT); }
+
+private:
+	void* GetPropertyDataPtrDefault(EDataPtrDefault eDataPtrDefault)
+	{
+		static T* s_aPropertyDataPtr = 0;
+
+		switch (eDataPtrDefault)
+		{
+
+		case CREATE_DEFAULT:
+			s_aPropertyDataPtr = new T;
+			break;
+
+		case DELETE_DEFAULT:
+
+			delete s_aPropertyDataPtr;
+			s_aPropertyDataPtr = 0;
+			break;
+		}
+
+
+		return s_aPropertyDataPtr;
+	}
+};
+
 #endif

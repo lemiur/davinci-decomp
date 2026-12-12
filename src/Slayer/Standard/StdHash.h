@@ -29,11 +29,11 @@ public:
 		bool operator==(iterator i) const;
 		bool operator!=(iterator i) const;
 	};
-	THash(); explicit THash(unsigned int size) : ppNode(0), divisor(0), nCount(0) { SetDivisor(size); }
+	THash(); explicit THash(unsigned int size) { divisor = 0; nCount = 0; ppNode = 0; SetDivisor(size); }
 	~THash();
 	iterator FindItem(unsigned int key);
 	void Insert(unsigned int key, T object);
-	iterator end();
+	iterator begin() { return iterator(this); } iterator end();
 	T Find(unsigned int key);
 	bool Contains(unsigned int key) { return FindItem(key) != end(); }
 	void Remove(unsigned int key);

@@ -65,6 +65,10 @@ public:
 	void Set(const TStrippedStaticData_Serialized* pSrc);
 	bool Init(TStaticManager* pManager, IObject* pEngineCallback);
 	void ComputeRenderAmbientTerm();
+	bool ComputeVisibilityState();
+	void ComputeProjectorLighting(int iSector);
+	bool Render(bool alphaMode, bool isFinalSector, float fTimeElapsed);
+	bool ComputeTransparencyState();
 	bool CanBeTrivialMeshRendered() const;
 
 	TColor m_debugClr;

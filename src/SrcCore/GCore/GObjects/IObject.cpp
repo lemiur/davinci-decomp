@@ -11,8 +11,8 @@
 #include "StdSimple.h"
 #include "EGInterface.h"
 #include "EngineMain.h"
-
-
+#include "GMMesh.h"
+#include "ILightEffectsManager.h"
 
 
 
@@ -489,24 +489,24 @@ bool IObject::InitRequest()
 
 // }
 
-// UNWRITTEN: unsigned char IObject::Render_Init(TRenderGameData* pData)
-// {
-//   TGMMeshSpec* pSpec;
-//   TGMMesh* pMesh;
+bool IObject::Render_Init(TRenderGameData* pData)
+{
+	if (m_defaultRenderGroupPriority < 1) m_defaultRenderGroupPriority = 1;
+	if (m_defaultRenderGroupPriority > 255) m_defaultRenderGroupPriority = 255;
+	pData->m_drawOrderPriority = m_defaultRenderGroupPriority;
 
+	if (m_defaultRenderAsBackdrop)
+		pData->OrFlags(4);
 
+	pData->SetGroup(m_defaultRenderSortGroup);
 
+	TGMMeshSpec* pSpec;
+	TGMMesh* pMesh;
+	if (Mesh_Get(pSpec, pMesh) && pMesh)
+		pData->m_pBoundSphere = &pMesh->m_boundSphere;
 
-
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 
 
@@ -987,63 +987,63 @@ void IObject::SerializeCheckpoint(TArchive& aArchive)
 
 // }
 
-// UNWRITTEN: unsigned char IObject::IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes)
-// {
-//   unsigned char bReturn;
+bool IObject::IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes)
+{
+	bool bReturn = false;
 
+	if (nUpdateTypes & UpdateHierarchy)
+	{
+		if (m_pParent == pInstance || Hier_IsChild(rtti_cast<IObject>(pInstance)))
+		{
+			bReturn = true;
+		}
+	}
 
+	return bReturn || IInstance::IsInstanceRef(pInstance, nUpdateTypes);
+}
 
+void IObject::UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew, unsigned int nUpdateTypes)
+{
+	if (nUpdateTypes & UpdateHierarchy)
+	{
+		for (int ii = m_dChildren.Length() - 1; ii >= 0; --ii)
+		{
+			if (m_dChildren[ii] == pInstanceOld)
+			{
 
+				rtti_cast<IObject>(pInstanceOld)->Hier_SetParent(0);
 
+				if (pInstanceNew)
+				{
 
+					rtti_cast<IObject>(pInstanceNew)->Hier_SetParent(this);
+				}
+			}
+		}
 
+		if (m_pParent == pInstanceOld)
+		{
+			Hier_SetParent(rtti_cast<IObject>(pInstanceNew));
+		}
+	}
 
+	IInstance::UpdateInstanceRef(pInstanceOld, pInstanceNew, nUpdateTypes);
+}
 
+void IObject::AccumulateInstanceRef(TArray<IInstance*>& aInstanceArray, unsigned int nUpdateTypes)
+{
+	if (nUpdateTypes & UpdateHierarchy)
+	{
+		for (int ii = 0, iTotal = m_dChildren.Length(); ii < iTotal; ++ii)
+		{
+			aInstanceArray.Add(m_dChildren[ii]);
+		}
 
-// }
+		aInstanceArray.Add(Hier_GetParent());
+	}
 
-// UNWRITTEN: void IObject::UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew, unsigned int nUpdateTypes)
-// {
-//   int ii;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void IObject::AccumulateInstanceRef(TArray<IInstance*>& aInstanceArray, unsigned int nUpdateTypes)
-// {
-//   int ii;
-//   int iTotal;
-
-
-
-
-
-
-
-
-
-// }
+	IInstance::AccumulateInstanceRef(aInstanceArray, nUpdateTypes);
+}
 
 // UNWRITTEN: float IObject::QueryRenderAlpha(bool applyNearFade)
 // {
@@ -1184,24 +1184,24 @@ void IObject::UnTrigger() {}
 
 // }
 
-// UNWRITTEN: void IObject::Ghost()
-// {
-//   unsigned int i;
-//   unsigned int num;
+void IObject::Ghost()
+{
+	if (m_ghosted)
+		return;
 
 
 
+	m_ghosted = true;
 
+	TGO::Collision_EnableAll(this, false);
 
+	m_renderEnabled = false;
 
+	UpdateTickDisabled();
 
-
-
-
-
-
-
-// }
+	for (unsigned int i = 0, num = m_dLightEffects.Length(); i < num; ++i)
+		m_dLightEffects[i].Ghost();
+}
 
 
 
@@ -1219,29 +1219,29 @@ void IObject::CheckDelayedInit()
 	TGO::Collision_InitPhysics(this);
 }
 
-// UNWRITTEN: void IObject::UnGhost()
-// {
-//   unsigned int i;
-//   unsigned int num;
+void IObject::UnGhost()
+{
+	if (!m_ghosted)
+		return;
+
+	m_ghosted = false;
+
+	CheckDelayedInit();
 
 
 
+	TGO::Collision_EnableAll(this, true);
 
+	if (IStandard->base.pIF->pStaticParams)
+		m_renderEnabled = TGO::RenderEnabled(this);
+	else
+		m_renderEnabled = true;
 
+	UpdateTickDisabled();
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	for (unsigned int i = 0, num = m_dLightEffects.Length(); i < num; ++i)
+		m_dLightEffects[i].UnGhost();
+}
 
 // UNWRITTEN: /* static */ unsigned char IObject::GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom, bool _bCinematicsTrigger, const TString* pCinematicName, bool bRelative)
 // {
@@ -1519,50 +1519,50 @@ void IObject::Sleep_Set(bool state)
 		gGame->m_pManagerObject->AddToDirtySectorList(this);
 }
 
-// UNWRITTEN: unsigned char IObject::Cine_IsEventTypeSupported(int nType)
+bool IObject::Cine_IsEventTypeSupported(int nType)
+{
+	switch (nType)
+	{
+	case 1001:
+	case 1008:
+	case 1009:
+	case 1002:
+	case 1005:
+	case 20001:
+	case 20002:
+		return true;
+	}
+
+	return false;
+}
+
+// bool IObject::Cine_Select(const TString& desc) // NONMATCHING: needs TCinematics::Find in TCinematics.h
 // {
+// 	bool bReturn = false;
 
+// 	if (m_pCinematics)
+// 	{
+// 		bReturn = Cine_Select(m_pCinematics->Find(*desc));
+// 	}
 
-
-
-
-
-
-
-
-
-
-
-
+// 	return bReturn;
 // }
 
-// UNWRITTEN: unsigned char IObject::Cine_Select(const TString& desc)
+// bool IObject::Cine_Select(int nIndex) // NONMATCHING: needs TCinematics::IsCinematicValid and SetCurrentCinematic in TCinematics.h
 // {
-//   unsigned char bReturn;
+// 	bool bReturn = false;
 
+// 	if (m_pCinematics)
+// 	{
+// 		bReturn = m_pCinematics->IsCinematicValid(nIndex);
 
+// 		if (bReturn)
+// 		{
+// 			m_pCinematics->SetCurrentCinematic(nIndex);
+// 		}
+// 	}
 
-
-
-
-
-// }
-
-// UNWRITTEN: unsigned char IObject::Cine_Select(int nIndex)
-// {
-//   unsigned char bReturn;
-
-
-
-
-
-
-
-
-
-
-
-
+// 	return bReturn;
 // }
 
 
@@ -1726,103 +1726,103 @@ void IObject::Sleep_Set(bool state)
 
 // }
 
-// UNWRITTEN: unsigned char IObject::Cine_IsPlaying()
-// {
+bool IObject::Cine_IsPlaying()
+{
+	return m_pCinematics && m_nCineState != CINESTATE_STOP;
+}
 
+// bool IObject::Cine_IsOnSpline() // NONMATCHING: needs TCinematics::IsTransformationApplicable in TCinematics.h
+// {
+// 	return Cine_IsPlaying() && m_pCinematics && m_pCinematics->IsTransformationApplicable();
 // }
 
-// UNWRITTEN: unsigned char IObject::Cine_IsOnSpline()
+// bool IObject::Cine_SetTimeScale(float fScale) // NONMATCHING: needs TCinematics::SetTimeScale in TCinematics.h and ICinematicsManager::_LogObjEvent in ICinematicsManager.h
 // {
+// 	bool bReturn = false;
 
+// 	if (m_pCinematics)
+// 	{
+// 		char buf[256] = "SetTimeScale ";
+// 		char num[64];
+
+// 		strcat(buf, FToA(fScale, num, 2));
+
+// 		ICinematicsManager::GetSingleton()->_LogObjEvent();
+
+// 		m_pCinematics->SetTimeScale(fScale);
+// 		bReturn = true;
+// 	}
+
+// 	return bReturn;
 // }
 
-// UNWRITTEN: unsigned char IObject::Cine_SetTimeScale(float fScale)
+// float IObject::Cine_GetTimeScale() // NONMATCHING: needs TCinematics::GetTimeScale() in TCinematics.h
 // {
-//   unsigned char bReturn;
-//   char buf[256];
-//   char num[64];
+// 	float fReturn = 0.0f;
 
+// 	if (m_pCinematics)
+// 	{
+// 		fReturn = m_pCinematics->GetTimeScale();
+// 	}
 
-
-
-
-
-
-
-
-
-
-
-
+// 	return fReturn;
 // }
 
-// UNWRITTEN: float IObject::Cine_GetTimeScale()
+// float IObject::Cine_GetTime() // NONMATCHING: needs TCinematics::GetTime in TCinematics.h
 // {
-//   float fReturn;
-
-
-
-
-
-
-
+// 	return m_pCinematics ? m_pCinematics->GetTime() : 0.0f;
 // }
 
-// UNWRITTEN: float IObject::Cine_GetTime()
+// bool IObject::Cine_SetTime(float fTime) // NONMATCHING: needs TCinematics::SetTime in TCinematics.h and ICinematicsManager::_LogObjEvent in ICinematicsManager.h
 // {
+// 	bool bReturn = false;
 
+// 	if (m_pCinematics)
+// 	{
+// 		char buf[256] = "SetTime ";
+// 		char num[64];
+
+// 		strcat(buf, FToA(fTime, num, 2));
+
+// 		ICinematicsManager::GetSingleton()->_LogObjEvent();
+
+// 		m_pCinematics->SetTime(fTime);
+// 		bReturn = true;
+// 	}
+
+// 	return bReturn;
 // }
 
-// UNWRITTEN: unsigned char IObject::Cine_SetTime(float fTime)
+// float IObject::Cine_GetLastEventTime() // NONMATCHING: needs TCinematics::GetCurrentCinematic()->m_lastEventTime in TCinematics.h
 // {
-//   unsigned char bReturn;
-//   char buf[256];
-//   char num[64];
+// 	float fReturn = 0.0f;
 
+// 	if (m_pCinematics)
+// 	{
+// 		fReturn = m_pCinematics->GetCurrentCinematic()->m_lastEventTime;
+// 	}
 
-
-
-
-
-
-
-
-
-
-
-
+// 	return fReturn;
 // }
 
-// UNWRITTEN: float IObject::Cine_GetLastEventTime()
+// bool IObject::Cine_IsFinished() // NONMATCHING: needs TCinematics::IsDone in TCinematics.h
 // {
-//   float fReturn;
+// 	bool bReturn = true;
 
+// 	switch (m_nCineState)
+// 	{
+// 	case CINESTATE_PLAY:
+// 		bReturn = m_pCinematics->IsDone();
+// 		break;
+// 	case CINESTATE_STOP:
+// 		bReturn = true;
+// 		break;
+// 	case CINESTATE_DIRECTOR_PLAYING:
+// 		bReturn = false;
+// 		break;
+// 	}
 
-
-
-
-
-
-// }
-
-// UNWRITTEN: unsigned char IObject::Cine_IsFinished()
-// {
-//   unsigned char bReturn;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// 	return bReturn;
 // }
 
 TVector IObject::GetVelocityCenterPosition() const
@@ -2029,11 +2029,12 @@ void IObject::Event_InitiateDeath(TEventParams_InitiateDeath& params)
 		params.m_disallow = true;
 }
 
-// UNWRITTEN: void IObject::Event_Die(TEventParams_Die&)
-// {
-//   TArray children;
-//   TEventParams_LoseParent loseParentparams;
-//   int n;
+void IObject::Event_Die(TEventParams_Die&)
+{
+
+
+	if (m_pTriggerWhenDead)
+		SendTrigger(m_pTriggerWhenDead);
 
 
 
@@ -2046,16 +2047,15 @@ void IObject::Event_InitiateDeath(TEventParams_InitiateDeath& params)
 
 
 
-
-
-
-
-
-
-
-
-
-// }
+	TArray<IObject*> children;
+	children.Add(m_dChildren);
+	TEventParams_LoseParent loseParentparams;
+	loseParentparams.m_pObject = this;
+	for (int n = 0; n < children.Length(); ++n)
+	{
+		children[n]->Event_LoseParent(loseParentparams);
+	}
+}
 
 // UNWRITTEN: unsigned char IObject::Event_GainParent(const TEventParams_GainParent& params)
 // {
@@ -2100,10 +2100,15 @@ void IObject::Event_InitiateDeath(TEventParams_InitiateDeath& params)
 
 void IObject::Event_LoseChild(const TEventParams_LoseChild&) {}
 
-// UNWRITTEN: void IObject::Event_Delete()
-// {
-//   unsigned int i;
-//   unsigned int num;
+void IObject::Event_Delete()
+{
+
+
+	if (Cine_IsPlaying())
+		Cine_Play(CINESTATE_STOP, false);
+
+	delete m_pPathData;
+	m_pPathData = 0;
 
 
 
@@ -2115,21 +2120,16 @@ void IObject::Event_LoseChild(const TEventParams_LoseChild&) {}
 
 
 
+	if (TGO::GetObject(id))
+	{
+		TGO::Hier_FreeChildren(this);
+		Hier_SetParent(0);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	for (unsigned int i = 0, num = m_dLightEffects.Length(); i < num; ++i)
+		m_dLightEffects[i].Event_Delete();
+}
 
 
 
@@ -2501,11 +2501,11 @@ void IObject::SetVelocity(const TVector& incoming)
 {
 	m_velocity = incoming;
 }
-// UNWRITTEN: void IObject::SetAverageVelocity(const TVector& v)
-// {
-
-
-// }
+void IObject::SetAverageVelocity(const TVector& v)
+{
+	if (!m_pObjectTickData) m_pObjectTickData = new TObjectTickData;
+	m_pObjectTickData->m_averagevelocity = v;
+}
 // UNWRITTEN: void IObject::Mtx_SetRelative(const TMatrix4& relative, bool applyDeltaToChildren)
 // {
 //   TMatrix4 result;
@@ -2623,20 +2623,29 @@ void IObject::Hier_SetParent(IObject* pParent)
 
 
 
-// UNWRITTEN: TGMAttachment* IObject::Attachment_Get(const TIDString& name, bool fCreateIfNotFound)
-// {
-//   TGMMesh* pMesh;
-//   int i;
+TGMAttachment* IObject::Attachment_Get(const TIDString& name, bool fCreateIfNotFound)
+{
+	TGMMesh* pMesh = Mesh();
 
 
+	if (!pMesh)
+		return 0;
 
+	for (int i = 0; i < pMesh->m_dAttachment.Length(); ++i)
+	{
+		if (pMesh->m_dAttachment[i])
+			if (pMesh->m_dAttachment[i]->m_name == name)
+				return pMesh->m_dAttachment[i];
+	}
 
 
 
 
 
+	return fCreateIfNotFound ? Attachment_Add(name, m_matrix) : 0;
 
 
+}
 
 
 
@@ -2645,7 +2654,6 @@ void IObject::Hier_SetParent(IObject* pParent)
 
 
 
-// }
 
 
 
@@ -2654,67 +2662,59 @@ void IObject::Hier_SetParent(IObject* pParent)
 
 
 
+TGMAttachment* IObject::Attachment_Add(const TIDString& strName, const TMatrix4& worldPosition) // NONMATCHING: vector comparisons branch separately and save an extra register
+{
+	TMatrix4 offset;
 
+	if (worldPosition == m_matrix)
+		offset.Identity();
+	else
+	{
+		TMatrix4 matrix = m_matrix;
+		TMatrix4 inverse;
+		inverse.Inverse(matrix);
+		offset = worldPosition * inverse;
+	}
 
 
+	TGMAttachment* pAttach = new TGMAttachment(strName, offset, &m_matrix, false);
 
+	pAttach->m_bDelete = true;
 
+	bool bEmptySlot = false;
 
+	for (int i = 0; i < Mesh()->m_dAttachment.Length(); ++i)
+	{
+		if (!Mesh()->m_dAttachment[i])
+		{
+			Mesh()->m_dAttachment[i] = pAttach;
+			bEmptySlot = true;
+			break;
+		}
+	}
 
+	if (!bEmptySlot)
+		Mesh()->m_dAttachment.Add(pAttach);
 
-// UNWRITTEN: TGMAttachment* IObject::Attachment_Add(const TIDString& strName, const TMatrix4& worldPosition)
-// {
-//   TMatrix4 offset;
-//   TMatrix4 matrix;
-//   TMatrix4 inverse;
-//   TGMAttachment* pAttach;
-//   unsigned char bEmptySlot;
-//   int i;
+	return pAttach;
+}
 
+void IObject::Attachment_Release(TGMAttachment* pAttachment)
+{
+	if (!pAttachment || !pAttachment->m_bDelete)
+		return;
 
 
+	TGMMesh* pMesh = Mesh();
 
+	for (int i = 0; i < pMesh->m_dAttachment.Length(); ++i)
+	{
+		if (pMesh->m_dAttachment[i] == pAttachment)
+			pMesh->m_dAttachment[i] = 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void IObject::Attachment_Release(TGMAttachment* pAttachment)
-// {
-//   TGMMesh* pMesh;
-//   int i;
-
-
-
-
-
-
-
-
-
-
-
-// }
+	delete pAttachment;
+}
 
 
 
@@ -2887,7 +2887,7 @@ void IObject::Hier_SetParent(IObject* pParent)
 
 
 
-// UNWRITTEN: void IObject::ModifyPath(TPathNodeConnection& connection) { }
+// void IObject::ModifyPath(TPathNodeConnection& connection) { connection.flags = 0; } // NONMATCHING: needs TPathNodeConnection::flags in IPathNode.h
 
 // UNWRITTEN: void IObject::SetModifiesPaths(bool bApplyOn, bool bUpdateAllNetworks)
 // {
@@ -3011,31 +3011,31 @@ TTextureMaterialType IObject::GetTextureMaterialType(int) { return TEXTURE_MATER
 
 
 
-// UNWRITTEN: unsigned char IObject::SerializeSaveGame(TArchive& aArchive)
+// bool IObject::SerializeSaveGame(TArchive& aArchive) // NONMATCHING: needs TCinematics::SerializeSaveGame in TCinematics.h
 // {
-//   unsigned char bGhosted;
-//   unsigned char bGhosted;
+
+// 	if (aArchive.IsReading())
+// 	{
+// 		bool bGhosted;
+// 		aArchive.Serialize(&bGhosted, sizeof(bGhosted));
+// 		if (bGhosted)
+// 			Ghost();
+// 		else
+// 			UnGhost();
+// 	}
+// 	else
+// 	{
+// 		bool bGhosted = Ghosted();
+// 		aArchive.Serialize(&bGhosted, sizeof(bGhosted));
+// 	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// 	if (m_pCinematics)
+// 	{
+// 		if (!m_pCinematics->SerializeSaveGame(aArchive))
+// 			return false;
+// 	}
+// 	return true;
 // }
 
 void IObject::SetPlayingCinematic(bool status)

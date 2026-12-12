@@ -177,6 +177,7 @@ public:
 	static THashString<TFontRecord*, 101>* sm_pFontFileMap;
 	static THashString<TFontRecord*, 101>* sm_pFontNameMap;
 	static void Release();
+	static bool RegisterFont(const char* filename, const char* name, int optID);
 	static int GetFontIDFromFileName(const char* filename);
 	static bool IsFontAvailableFromFileName(const char* filename);
 	static void* GetFontHandle(int id);

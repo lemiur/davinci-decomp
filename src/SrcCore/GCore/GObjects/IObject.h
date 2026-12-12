@@ -20,7 +20,7 @@ class IRenderDisabler;
 class TCollisionInterface;
 class TMeshWorld;
 
-enum CINESTATE {};
+enum CINESTATE { CINESTATE_STOP, CINESTATE_PLAY, CINESTATE_DIRECTOR_PLAYING };
 
 class TOwnership
 {
@@ -47,7 +47,7 @@ class TGTickParams;
 class TGPreRenderParams;
 class TGRenderParams;
 class TGMMeshSpec;
-class TGMMesh;
+class TGMMesh; class TGMAttachment; class TIDString;
 class TLightingUseStatic;
 class TGTargetProspect;
 class TGTargeterTransform;
@@ -172,27 +172,27 @@ public:
 	TVector m_averagevelocity;
 	TVector m_oldLocation;
 };
-
-
-
-
-
-
-
-
-
+class TLightEffectInfo;
+class TObjectPathData
+{
+public:
+	TObjectPathData() : m_bApply(true), m_bInitialized(false) {}
+	TArray<int> m_dConnections;
+	bool m_bApply;
+	bool m_bInitialized;
+};
 
 class IObject : public IInstance
 {
 public:
 	INSTANCE_RTTI(IObject, IInstance)
 	IObject();
-
-
-
+	enum { UpdateHierarchy = 0x40000 };
+	bool Hier_IsChild(IObject* pChild) const { return pChild && m_dChildren.Contains(pChild); }
+	void SetAverageVelocity(const TVector& v);
 	unsigned char Disabled() const { return m_disabled; }
 	bool Ghosted() const { return m_ghosted; }
-
+	IObject* Hier_GetParent() const { return m_pParent; }
 	TMatrix4 m_matrix;
 	TVector m_velocity;
 	TVector m_prvCenter;
@@ -227,8 +227,8 @@ public:
 	TString m_SpeakerTag;
 	TArray<IObject*> m_dPassthroughTrigger;
 	unsigned char unk10C[12]; // m_dTouching
-	TArray<int> m_dLinkedFadingObjects;
-	unsigned char unk124[24]; // m_dParentSurface, m_dLightEffects
+	TArray<int> m_dLinkedFadingObjects; unsigned char unk124[12]; // m_dParentSurface
+	TArray<TLightEffectInfo> m_dLightEffects;
 	TDListFields m_lPrioritized_Tick;
 	TDListFields m_lPrioritized_FixedTick;
 	TDListFields m_lInSector;
@@ -558,9 +558,9 @@ public:
 
 
 
-
-
-
+	TGMAttachment* Attachment_Get(const TIDString& name, bool fCreateIfNotFound);
+	TGMAttachment* Attachment_Add(const TIDString& strName, const TMatrix4& worldPosition);
+	void Attachment_Release(TGMAttachment* pAttachment);
 
 	TMatrix4& Mtx_GetWorld() const;
 	const TVector& Mtx_GetPosition() const { return m_matrix.rl; }

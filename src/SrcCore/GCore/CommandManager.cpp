@@ -1281,7 +1281,7 @@ void TCommandManager::StopAllRumble()
 	}
 }
 
-void TCommandManager::UpdateCommandState(TCommandState* pCommandState, bool fOn, unsigned int ClockStamp) // NONMATCHING: press timing comparison and branch registers differ
+void TCommandManager::UpdateCommandState(TCommandState* pCommandState, bool fOn, unsigned int ClockStamp)
 {
 	if (fOn)
 	{
@@ -1290,7 +1290,7 @@ void TCommandManager::UpdateCommandState(TCommandState* pCommandState, bool fOn,
 
 		if (!pCommandState->m_Info.m_on ||
 			(pCommandState->m_Info.m_repeats == 1 && rDelta > m_rRepeatDelay) ||
-			(pCommandState->m_Info.m_repeats >= 2 && rDelta > m_rRepeatRate))
+			(pCommandState->m_Info.m_repeats > 1 && rDelta > m_rRepeatRate))
 		{
 			pCommandState->m_Info.m_repeated = true;
 			pCommandState->m_Info.m_last = ClockStamp;
@@ -1305,9 +1305,9 @@ void TCommandManager::UpdateCommandState(TCommandState* pCommandState, bool fOn,
 		++pCommandState->m_Info.m_on;
 
 
-
 		pCommandState->m_Info.m_off = 0;
 	}
+
 	else
 	{
 		++pCommandState->m_Info.m_off;
@@ -1458,7 +1458,7 @@ int SortEffectsByForce(TRumble* const* pOne, TRumble* const* pTwo)
 
 
 
-void TCommandManager::TickRumble() // NONMATCHING: rumble selection and sorting differ
+void TCommandManager::TickRumble()
 {
 
 
@@ -1467,31 +1467,31 @@ void TCommandManager::TickRumble() // NONMATCHING: rumble selection and sorting 
 	bool rumbleState = IStandard->base.pIF->pDynamicParams->rumble;
 	if (m_lastRumbleState != rumbleState)
 	{
-
 		m_lastRumbleState = rumbleState;
 		if (!rumbleState)
 		{
-
 			for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
-			{
 				if (m_InputStream[i])
 					g_pGInterface->pInput->SetMotorSpeed(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID, 0.0f, 0.0f);
-			}
 			return;
 		}
 	}
+
 	float currentGameSpeed = TGO::IsGameFrozen() ? 0.0f : 1.0f;
 
-	if (currentGameSpeed == 0.0f && m_lastGameSpeed != 0.0f)
+	if (!currentGameSpeed && m_lastGameSpeed)
 	{
+
 		for (int n = 0; n < m_dEffects.Length(); ++n)
 			m_dEffects[n]->m_bPaused = true;
 	}
-	else if (currentGameSpeed != 0.0f && m_lastGameSpeed == 0.0f)
+	else if (currentGameSpeed && !m_lastGameSpeed)
 	{
+
 		for (int n = 0; n < m_dEffects.Length(); ++n)
 			m_dEffects[n]->m_bPaused = false;
 	}
+
 	m_lastGameSpeed = currentGameSpeed;
 
 	if (m_dEffects.Length() != 0)
@@ -1533,16 +1533,14 @@ void TCommandManager::TickRumble() // NONMATCHING: rumble selection and sorting 
 					dTemp.Add(m_dEffects[x]);
 				}
 			}
+
 			if (dTemp.Length() != 0)
 			{
 				dTemp.Sort(SortEffectsByForce);
 				dTemp[0]->Play();
 			}
 			else
-			{
-
 				g_pGInterface->pInput->SetMotorSpeed(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID, 0.0f, 0.0f);
-			}
 		}
 	}
 	else
@@ -1551,8 +1549,10 @@ void TCommandManager::TickRumble() // NONMATCHING: rumble selection and sorting 
 		for (int curStream = 0; curStream < INPUT_STREAM_COUNT; ++curStream)
 		{
 			int useRumble = 0;
+
 			if (!m_InputStream[curStream])
 				continue;
+
 
 
 			if (m_dEffects.Length() != 0)
@@ -1588,8 +1588,8 @@ void TCommandManager::TickRumble() // NONMATCHING: rumble selection and sorting 
 				if (g_pGInterface->pInput->SetMotorSpeed(m_InputStream[curStream]->m_device, m_InputStream[curStream]->m_bDevID, 0.0f, 0.0f))
 					m_InputStream[curStream]->m_fRumbling = false;
 			}
-		}
 
+		}
 
 
 
@@ -1600,21 +1600,21 @@ void TCommandManager::TickRumble() // NONMATCHING: rumble selection and sorting 
 		if (TGO::GetPlayer())
 		{
 			INPUT_STREAM playerInputStream = static_cast<INPUT_STREAM>(static_cast<ICharacter*>(TGO::GetPlayer())->inputId);
-			if (playerInputStream >= 0 && playerInputStream < INPUT_STREAM_COUNT && m_InputStream[playerInputStream])
-			{
-
-				tempHack++;
-				if (tempHack > 30)
+			if (playerInputStream >= 0 && playerInputStream < INPUT_STREAM_COUNT)
+				if (m_InputStream[playerInputStream])
 				{
-					tempHack = 0;
-					if (!m_InputStream[playerInputStream]->m_fRumbling)
-						g_pGInterface->pInput->SetMotorSpeed(m_InputStream[playerInputStream]->m_device, m_InputStream[playerInputStream]->m_bDevID, 0.0f, 0.0f);
+					tempHack++;
+					if (tempHack > 30)
+					{
+						tempHack = 0;
+						if (!m_InputStream[playerInputStream]->m_fRumbling)
+							g_pGInterface->pInput->SetMotorSpeed(m_InputStream[playerInputStream]->m_device, m_InputStream[playerInputStream]->m_bDevID, 0.0f, 0.0f);
+					}
 				}
-			}
 		}
 
-
 	}
+
 }
 
 
@@ -3470,10 +3470,10 @@ inline void TCommandManager::SetSaturationZone(float SaturationZone)
 }
 
 void TCommandManager::SetSaturationZone(void* pFloat) // NONMATCHING: saturation update callback is one instruction longer
-
 {
 	if (!pFloat)
 		return;
+
 	float SaturationZone = *static_cast<float*>(pFloat);
 
 	static_cast<TCommandManager*>(GetSingleton())->SetSaturationZone(SaturationZone);
@@ -3481,10 +3481,10 @@ void TCommandManager::SetSaturationZone(void* pFloat) // NONMATCHING: saturation
 
 
 void TCommandManager::SetDeadZone(void* pFloat) // NONMATCHING: dead zone callback is one instruction longer
-
 {
 	if (!pFloat)
 		return;
+
 	float DeadZone = *static_cast<float*>(pFloat);
 
 	static_cast<TCommandManager*>(GetSingleton())->SetDeadZone(DeadZone);

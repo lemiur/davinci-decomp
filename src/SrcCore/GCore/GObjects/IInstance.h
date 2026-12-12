@@ -75,8 +75,8 @@ public:
 	virtual void* Prop_GetPropertyDataPtrDefault();
 	virtual TArray<TProperty*>& Prop_GetPropertyArray();
 	virtual TProperty* Prop_FindProperty(const char* pszDesc);
-
-
+	void ResetNameToDefault();
+	static void SetSceneArchiveVersion(unsigned int version) { sm_nSceneArchiveVersion = version; }
 	virtual void Prop_ConstructDefaults() {}
 
 
@@ -125,7 +125,7 @@ public:
 	virtual bool IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes);
 	virtual void UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew, unsigned int nUpdateTypes);
 	virtual void AccumulateInstanceRef(TArray<IInstance*>& aInstanceArray, unsigned int nUpdateTypes);
-
+	static unsigned int sm_nSceneArchiveVersion;
 
 	virtual bool StaticMeshesCastShadows() { return false; }
 	static int sm_nLastID;
@@ -137,5 +137,5 @@ public:
 	TIDString m_instanceName;
 	unsigned int managerFlags;
 };
-
+TArchive& operator<<(TArchive& aArchive, IInstance*& pInstance);
 #endif

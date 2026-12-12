@@ -3,10 +3,10 @@
 #include "GO.h"
 #include "RenderManager.h"
 #include "InstanceManager.h"
-
+// flags: -inline auto,deferred,level=8,bottomup
 static const float DEGREES_TO_RADIANS = 0.01745329252f;
 static const float RADIANS_TO_DEGREES = 57.29578f;
-
+// Update calls GeneratePoints at 00463dd0. ContainsWorldPoint expands the later ContainsPoint at 00463a40.
 // Emit the type list operations until their caller is reconstructed.
 template class detail::TArrayImpl<TTypeInfoPrim>;
 
@@ -360,7 +360,7 @@ void TCollisionBound::Init(IObject* owner, unsigned int myClass, unsigned int my
 }
 
 
-bool TCollisionBound::Update() // NONMATCHING: CodeWarrior inlines GeneratePoints instead of calling it
+bool TCollisionBound::Update()
 {
 	bool bReturn = false;
 
@@ -408,7 +408,7 @@ bool TCollisionBound::Update() // NONMATCHING: CodeWarrior inlines GeneratePoint
 }
 
 static const unsigned short BOUND_PROPERTY = 2;
-void TCollisionBound::Prop_Serialize(TScriptDef* pScriptDef) // NONMATCHING: version constant loads and register allocation differ
+void TCollisionBound::Prop_Serialize(TScriptDef* pScriptDef)
 {
 	pScriptDef->Prop_AddFlt("Radius", m_radius, 0, 1.0f, 1.0e38f)->nSlayEdPropType = BOUND_PROPERTY;
 	pScriptDef->Prop_AddFlt("Height", m_height, 0, 1.0f, 1.0e38f)->nSlayEdPropType = BOUND_PROPERTY;
@@ -424,7 +424,7 @@ void TCollisionBound::Prop_Serialize(TScriptDef* pScriptDef) // NONMATCHING: ver
 		0
 	};
 
-	pScriptDef->Prop_AddDrp("Bound Type", (unsigned int&)m_type, 0, pDescBounds)->nSlayEdPropType = BOUND_PROPERTY;
+	pScriptDef->Prop_AddDrp("Bound Type", (unsigned int&)m_type, 0, pDescBounds)->SetHelpText("Determines what geometry to use as the trigger area.")->nSlayEdPropType = BOUND_PROPERTY;
 }
 
 
@@ -469,7 +469,7 @@ void TCollisionBound::Prop_Serialize(TScriptDef* pScriptDef) // NONMATCHING: ver
 
 
 
-bool TCollisionBound::ContainsWorldPoint(const TVector& v) const // NONMATCHING: ContainsPoint stays out of line
+bool TCollisionBound::ContainsWorldPoint(const TVector& v) const // NONMATCHING: inlined ContainsPoint comparison scheduling
 {
 	if (m_pOwner)
 	{
@@ -482,12 +482,12 @@ bool TCollisionBound::ContainsWorldPoint(const TVector& v) const // NONMATCHING:
 
 
 
-bool TCollisionBound::ContainsPoint(const TVector& v) const // NONMATCHING: branch scheduling differs around lines 496 and 497
+bool TCollisionBound::ContainsPoint(const TVector& v) const // NONMATCHING: horizontal length and box comparison scheduling
 {
 	switch (m_type)
 	{
 	case CB_CYLINDER:
-		return v.y >= 0.0f && v.y <= m_height && v.x * v.x + v.z * v.z <= m_radius * m_radius;
+		return v.y >= 0.0f && v.y <= m_height && v.LengthHorizSquared() <= m_radius * m_radius;
 	case CB_SPHERE:
 		return v.LengthSquared() <= m_radius * m_radius;
 	case CB_BOX:

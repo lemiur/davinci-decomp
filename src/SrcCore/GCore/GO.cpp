@@ -35,7 +35,7 @@ public:
 #include "ISectorInfo.h"
 TArray<TNoiseMask*> TGO::m_dNoiseMask;
 THash<TGOFont::TFontRecord*>* TGOFont::sm_pFontIDMap;
-#include "StdSimple.h"
+#include "StdAssert.h"
 #include "TMenuTypes.h"
 THash<TLightDescriptor*>* TGOLight::hLight;
 unsigned int TGOLight::handleCounter = 1;
@@ -43,7 +43,7 @@ TArray<unsigned int> TGO::s_dLightChanged;
 #include "StdLightTypes.h"
 THashString<TGOFont::TFontRecord*, 101>* TGOFont::sm_pFontFileMap;
 THashString<TGOFont::TFontRecord*, 101>* TGOFont::sm_pFontNameMap;
-// Stand in for RegisterFont's insertion code until it is recovered.
+// Keep the font specializations emitted together while the rest of GO is incomplete.
 template class THashString<TGOFont::TFontRecord*, 101>;
 template class THashAllocator<TGOFont::TFontRecord*>;
 template class THashNode<TGOFont::TFontRecord*>;
@@ -355,9 +355,9 @@ void TGORender::CoordinateSystem(const TMatrix4& matrix, const TVector& lengths,
 
 
 
-void TGORender::DrawScreenFilter(const TRGBA& color, bool waitTillEndOfFrame, bool noOverlap) // NONMATCHING: floating comparison operand order differs
+void TGORender::DrawScreenFilter(const TRGBA& color, bool waitTillEndOfFrame, bool noOverlap)
 {
-	if (color.a == 0.0f) return;
+	if (!color.a) return;
 	g_pGInterface->pEngine->Context_DrawScreenFilter(color, waitTillEndOfFrame, noOverlap);
 }
 void TGORender::FrameSetFOV(float fov)
@@ -6691,23 +6691,71 @@ bool TGOFont::FontDestroy(void* fontHandle)
 
 
 
+namespace
+{
+	struct TFontRemap
+	{
+		const char* name;
+		const char* fileName;
+		float scale;
+	};
 
 
+	TFontRemap japaneseFontRemap[] =
+	{
+		{ "font_small_white", "Interfc\\Fonts\\font_kanji_ps2", 0.75f },
+		{ "font_medium_white", "Interfc\\Fonts\\font_kanji_ps2", 1.0f },
+		{ "font_large_white", "Interfc\\Fonts\\font_kanji_ps2", 1.25f },
+		{ "font_extralarge_white", "Interfc\\Fonts\\font_kanji_ps2", 1.5f },
+		{ "font_small_white_noedge", "Interfc\\Fonts\\font_kanji_ps2", 0.75f },
+		{ "font_extrasmall_white", "Interfc\\Fonts\\font_kanji_ps2", 0.5f },
+		{ "alienfont_small_white", "Interfc\\Fonts\\font_kanji_ps2", 0.75f }
+	};
+	int japaneseFontRemapSize = sizeof(japaneseFontRemap) / sizeof(japaneseFontRemap[0]);
 
 
 
 
 
 
+	TFontRemap koreanFontRemap[] =
+	{
+		{ "font_mm_small01", "Interfc\\Fonts\\font_korean_ps2", 1.0f },
+		{ "font_mm_medium01", "Interfc\\Fonts\\font_korean_ps2", 1.0f },
+		{ "font_c_small01", "Interfc\\Fonts\\font_korean_ps2", 1.5f },
+		{ "font_mk_large01", "Interfc\\Fonts\\font_korean_ps2", 1.5f },
+		{ "font_mk_small01", "Interfc\\Fonts\\font_korean_ps2", 1.0f },
+		{ "font_ms_largedot01", "Interfc\\Fonts\\font_korean_ps2", 1.0f },
+		{ "font_bb_mm_medium01", "Interfc\\Fonts\\font_korean_ps2", 1.0f },
+		{ "font_50l_sub_small01", "Interfc\\Fonts\\font_korean_ps2", 1.0f },
+		{ "font_ip_small01", "Interfc\\Fonts\\font_korean_ps2", 1.0f },
+		{ "font_hud_medium01", "Interfc\\Fonts\\font_korean_ps2", 1.0f }
+	};
+	int koreanFontRemapSize = sizeof(koreanFontRemap) / sizeof(koreanFontRemap[0]);
 
 
 
+	TFontRemap chineseFontRemap[] =
+	{
+		{ "font_mm_small01", "Interfc\\Fonts\\font_chinese_ps2", 1.0f },
+		{ "font_mm_medium01", "Interfc\\Fonts\\font_chinese_ps2", 1.0f },
+		{ "font_c_small01", "Interfc\\Fonts\\font_chinese_ps2", 1.5f },
+		{ "font_mk_large01", "Interfc\\Fonts\\font_chinese_ps2", 1.0f },
+		{ "font_mk_small01", "Interfc\\Fonts\\font_chinese_ps2", 1.0f },
+		{ "font_ms_largedot01", "Interfc\\Fonts\\font_chinese_ps2", 1.0f },
+		{ "font_bb_mm_medium01", "Interfc\\Fonts\\font_chinese_ps2", 1.0f },
+		{ "font_50l_sub_small01", "Interfc\\Fonts\\font_chinese_ps2", 1.0f },
+		{ "font_ip_small01", "Interfc\\Fonts\\font_chinese_ps2", 1.0f },
+		{ "font_hud_medium01", "Interfc\\Fonts\\font_chinese_ps2", 1.0f }
+	};
+	int chineseFontRemapSize = sizeof(chineseFontRemap) / sizeof(chineseFontRemap[0]);
 
 
 
 
 
 
+}
 
 
 
@@ -6739,146 +6787,98 @@ bool TGOFont::FontDestroy(void* fontHandle)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: /* static */ unsigned char TGOFont::RegisterFont(const char* filename, const char* name, int optID)
-// {
-//   char* fontFileName;
-//   float fontScale;
-//   int i;
-//   TFontRemap& m;
-//   int i;
-//   TFontRemap& m;
-//   int i;
-//   TFontRemap& m;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+bool TGOFont::RegisterFont(const char* filename, const char* name, int optID) // NONMATCHING: register allocation across the two duplicate-font lookups
+{
+	const char* fontFileName = filename;
+	float fontScale = 1.0f;
+	if (!StrCmp(IStandard->base.pIF->pLanguageString_text, "_JPN"))
+	{
+		for (int i = 0; i < japaneseFontRemapSize; ++i)
+		{
+			TFontRemap& m = japaneseFontRemap[i];
+			if (!StrICmp(m.name, name))
+			{
+				fontFileName = m.fileName;
+				fontScale = m.scale;
+				break;
+			}
+		}
+	}
+	else if (!StrCmp(IStandard->base.pIF->pLanguageString_text, "_KOR"))
+	{
+		for (int i = 0; i < koreanFontRemapSize; ++i)
+		{
+			TFontRemap& m = koreanFontRemap[i];
+
+			if (!StrICmp(m.name, name))
+			{
+				fontFileName = m.fileName;
+				fontScale = m.scale;
+				break;
+			}
+		}
+	}
+	else if (!StrCmp(IStandard->base.pIF->pLanguageString_text, "_TCH"))
+	{
+		for (int i = 0; i < chineseFontRemapSize; ++i)
+		{
+			TFontRemap& m = chineseFontRemap[i];
+
+			if (!StrICmp(m.name, name))
+			{
+				fontFileName = m.fileName;
+				fontScale = m.scale;
+				break;
+			}
+		}
+	}
+	else
+	{
+		TFontRecord* pName = sm_pFontNameMap->Find(name);
+		TFontRecord* pFile = sm_pFontFileMap->Find(fontFileName);
+		if (pName && pFile)
+		{
+
+			return false;
+		}
+	}
+
+
+
+
+
+	if (optID < 0)
+		optID = m_AutoRegisterFontNum++;
+
+	TFontRecord* pRec = new TFontRecord;
+	pRec->m_filename = fontFileName;
+	pRec->m_fontId = optID;
+	pRec->m_pData = 0;
+
+	sm_pFontNameMap->Insert(name, pRec);
+
+	sm_pFontFileMap->Insert(fontFileName, pRec);
+
+	if (optID >= 0)
+	{
+		sm_pFontIDMap->Insert(optID, pRec);
+	}
+
+
+	TGUIFont* pFont = new TGUIFont(optID, name, fontFileName, fontScale);
+	pRec->m_pData = pFont;
+	pFont->m_FontHandle = optID;
+
+	if (!pFont)
+	{
+
+		pFont->m_FontHandle = 0; // BUG: retail stores through the null font pointer at 0044f974.
+	}
+
+
+
+	return true;
+}
 
 
 

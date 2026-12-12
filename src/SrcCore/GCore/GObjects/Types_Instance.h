@@ -24,7 +24,7 @@ public:
 	bool m_bDrop;
 	int m_count;
 	bool m_bAlwaysLoad;
-
+	void Prop_Serialize(TScriptDef* pDef);
 
 
 
@@ -67,6 +67,7 @@ public:
 		m_bNoDuplicateLimit = false;
 	}
 	~TSoundItem();
+	void Prop_Serialize(TScriptDef* pScriptDef);
 	void CopySound(const TSoundItem& aSound);
 	bool Init(int nID);
 	void SetObjectsID(int nID);
@@ -106,6 +107,20 @@ public:
 	TString m_baseFilename;
 	TArray<TSound*> m_sounds;
 	int m_curIdx;
+};
+
+class IObject;
+class TInteractionDialogHelper
+{
+public:
+	void Prop_Serialize(TScriptDef* scriptDef);
+	void PlaySuccess(IObject* speaker);
+	void PlayFailure(IObject* speaker);
+	TString m_successTagType;
+	TString m_successTagLine;
+	TString m_failureTagType;
+	TString m_failureTagLine;
+	bool m_successPlayed;
 };
 
 #endif

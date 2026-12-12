@@ -52,7 +52,7 @@ inline void TManager_Object::Physics_EnableObjects(bool enable, TPCollisionSyste
 static const unsigned char SPAWNCATEGORY_PERSISTENT = 1;
 static const unsigned char SPAWNCATEGORY_DYNAMIC = 3;
 static const unsigned int MANAGER_RENDER = 1;
-
+#include "StdAssert.h"
 template <class T> inline bool T_TriSortList<T>::Contains(T* pObject) const
 {
 	int i;

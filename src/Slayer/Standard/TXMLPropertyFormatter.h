@@ -1,7 +1,7 @@
 #ifndef TXMLPROPERTYFORMATTER_H
 #define TXMLPROPERTYFORMATTER_H
 
-#include "StdSimple.h"
+#include "StdAssert.h"
 #include "stdMemory.h"
 #include "TXMLPropertyTextStream.h"
 #include "TXMLPropertyBinaryStream.hpp"
@@ -92,7 +92,7 @@ public:
 			return m_binaryReader.XML_Attr(attrName, data);
 		case FORMAT_TextWrite:
 		case FORMAT_BinaryWrite:
-			IStandard->base.pAbort(*TString("XML output serialization is disabled!"));
+			Abort(TString("XML output serialization is disabled!"));
 		}
 		return false;
 	}

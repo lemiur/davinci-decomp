@@ -99,10 +99,10 @@ public:
 	int m_iSize;
 private:
 	THashNode<T>* m_rglpNodes[N];
-	bool m_copyStrings, m_bDeleteAllocator, m_hashPointersOnly;
-	THashAllocator<T>* m_pAllocator;
+	bool m_copyStrings, m_bDeleteAllocator, m_hashPointersOnly; THashAllocator<T>* m_pAllocator;
 public:
 	THashString(bool copyStrings = true, THashAllocator<T>* pAllocator = 0); virtual ~THashString();
+	THashString(bool copyStrings, int preallocCount); void SetHashPointersOnly(bool enabled);
 	unsigned int HashKey(const char* key) const; bool Compare(const char* val1, const char* val2) const;
 	T Find(const char* key) const; bool Find(T*& outData, const char* key) const;
 	void Insert(const char* key, T data); void Remove(const char* key); inline void Clear(); void ClearAndDelete();
@@ -121,17 +121,17 @@ template <class T, int N> THashString<T, N>::THashString(bool copyStrings, THash
 }
 
 
+template <class T, int N> inline THashString<T, N>::THashString(bool copyStrings, int preallocCount)
+	: m_iSize(N)
+{
+	m_copyStrings = copyStrings;
+	MemSet(m_rglpNodes, 0, sizeof(m_rglpNodes));
+	m_pAllocator = preallocCount ? new THashAllocator<T>(preallocCount) : 0;
+	m_bDeleteAllocator = true;
+	m_hashPointersOnly = false;
+}
 
-
-
-
-
-
-
-
-
-
-
+template <class T, int N> inline void THashString<T, N>::SetHashPointersOnly(bool enabled) { m_hashPointersOnly = enabled; }
 
 // ~THashString -- Clear the buckets and release the allocator if owned.
 template <class T, int N>

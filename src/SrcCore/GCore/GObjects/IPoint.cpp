@@ -4,8 +4,8 @@
 #include "ICharacter.h"
 #include "TGCoreInterface.h"
 
-
-
+// flags: -inline auto,level=8,bottomup
+// CreateDefaultInstance at 005b7680 calls the spawn constructor, which inlines IPoint at 005b6ef0.
 
 
 
@@ -49,9 +49,9 @@ IPoint::~IPoint() // NONMATCHING: needs out-of-line IEntity::~IEntity in IEntity
 
 
 
-void IPoint::Prop_Serialize() // NONMATCHING: editor property type assignment saves an extra register
+void IPoint::Prop_Serialize()
 {
-	__s_IPointScriptDef.Prop_AddBool("Use Direction", m_bShowDirection, 0)->nSlayEdPropType = 2;
+	__s_IPointScriptDef.Prop_AddBool("Use Direction", m_bShowDirection, 0)->SetHelpText("Show the Z Axis.")->nSlayEdPropType = 2; // Help text from SHH, stripped in release.
 
 	IObject::Prop_Serialize();
 }
@@ -81,7 +81,7 @@ IPointWarp::~IPointWarp() // NONMATCHING: needs out-of-line IEntity::~IEntity in
 
 
 
-void IPointWarp::Prop_Serialize() // NONMATCHING: inherits the editor property type register difference in IPoint
+void IPointWarp::Prop_Serialize()
 {
 	IPoint::Prop_Serialize();
 
@@ -234,8 +234,26 @@ void IPointWarp::Prop_Serialize() // NONMATCHING: inherits the editor property t
 IMPLEMENT_OBJECT(IPointSpawnPlayer, IPoint)
 
 
-// UNWRITTEN: IPointSpawnPlayer::IPointSpawnPlayer()
+IPointSpawnPlayer::IPointSpawnPlayer()
+{
+	weight = 1.0f;
+	m_execTriggers = false;
+	m_spawnIndex = 0;
+	m_pPlayerDeathTrigger = 0;
+	m_pPlayer = 0;
+	m_bPutItemsAway = false;
+	m_execTriggers = StrICmp("Wrath", TGO::Interface_GetGameName()) == 0;
+}
+IPointSpawnPlayer::~IPointSpawnPlayer() // NONMATCHING: needs out-of-line IEntity::~IEntity in IEntity.cpp
+{
+}
+
+// bool IPointSpawnPlayer::Init() // NONMATCHING: needs IPickup inheritance through IMesh in IPickup.h and IMesh.h
 // {
+// 	if (!IPoint::Init())
+// 		return false;
+
+// 	TMatrix4 dst = Mtx_GetWorld();
 
 
 
@@ -243,40 +261,22 @@ IMPLEMENT_OBJECT(IPointSpawnPlayer, IPoint)
 
 
 
-// }
-// UNWRITTEN: IPointSpawnPlayer::~IPointSpawnPlayer()
-// {
-// }
-
-// UNWRITTEN: unsigned char IPointSpawnPlayer::Init()
-// {
-//   TMatrix4 dst;
-//   int i;
-//   IObject* pObject;
+// 	for (int i = 0; i < m_dItems.Length(); ++i)
+// 	{
+// 		IObject* pObject;
 
 
 
+// 		pObject = m_dItems[i].m_optionalEntityID ? TGCoreInterface::GetGCoreInterface()->SpawnEntityIDPickup(m_dItems[i].m_optionalEntityID) : TGO::Object_Spawn(m_dItems[i].m_pickupID, 0, m4Identity);
+// 		if (pObject)
+// 			pObject->Ghost();
+// 	}
 
+// 	Mtx_SetWorld(dst);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// 	if (Ghosted())
+// 		UnGhost();
+// 	return true;
 // }
 
 void IPointSpawnPlayer::PreFirstFrame()

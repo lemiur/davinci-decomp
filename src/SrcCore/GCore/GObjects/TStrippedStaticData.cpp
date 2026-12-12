@@ -1,11 +1,11 @@
 #include "TStrippedStaticData.h"
-
-
-
-
-
-
-
+#include "EGInterface.h"
+#include "GameAPI.h"
+#include "StdSimple.h"
+#include "GMMesh.h"
+#include "EGlobalMeshRenderTypes.h"
+#include "IRenderDisabler.h"
+#include "GO.h"
 
 
 
@@ -248,23 +248,23 @@ TStrippedStaticData::TStrippedStaticData() // NONMATCHING: needs TProjectorLight
 
 }
 
-// UNWRITTEN: void TStrippedStaticData::Set(const TStrippedStaticData_Serialized* pSrc)
-// {
+void TStrippedStaticData::Set(const TStrippedStaticData_Serialized* pSrc) // NONMATCHING: needs inline IRenderDisabler::GetRTTI in IEnabler.h
+{
+	TStrippedStaticDataBase::operator=(*pSrc);
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
+	m_debugClr.Set(255, 0, 0, 0);
+	m_ambientClr = pSrc->m_ambient;
+	m_boostAmbientClr = pSrc->m_boostAmbient;
+	m_estimated.Set(255, pSrc->m_rEst, pSrc->m_gEst, pSrc->m_bEst);
+	m_managedMeshID = pSrc->m_managedMeshID;
+	m_sectorID = pSrc->m_sectorID;
+	m_textureVariationIndex = pSrc->m_textureVariationIndex;
+	m_fFadeOutStart = pSrc->m_fFadeOutStart;
+	m_fFadeOutEnd = pSrc->m_fFadeOutEnd;
+	unsigned char priority = (unsigned char)pSrc->m_drawPriority; // QUIRK: lbu at 003f82e0 narrows the int before clamping.
+	m_drawPriority = priority < 1 ? 1 : (priority > 255 ? 255 : priority);
+	m_renderDisabler = rtti_cast<IRenderDisabler>(TGO::GetObject(pSrc->m_renderDisablerId));
+}
 
 
 
@@ -395,59 +395,59 @@ TStrippedStaticData::TStrippedStaticData() // NONMATCHING: needs TProjectorLight
 
 
 
-// UNWRITTEN: void TStrippedStaticData::ComputeRenderAmbientTerm()
-// {
-//   TColor ambient;
+void TStrippedStaticData::ComputeRenderAmbientTerm() // NONMATCHING: bytes match but the sum has an extra line row
+{
+	if (m_applyStaticLighting && m_staticLightingHandle != -1)
+	{
+		TColor ambient;
+		if (m_bApplyOnlyAmbientLighting || !m_pMesh->m_IF->BindToStaticLighting(m_pMesh->m_baseMesh, m_staticLightingHandle, ambient))
+		{
+			if (!m_bApplyOnlyAmbientLighting)
+			{
+
+
+				m_alreadyWarnedStaticLighting = true;
+			}
 
 
 
 
+			int intensity = m_estimated.r + m_boostAmbientClr.r; // QUIRK: all three channels share the red sum at 003f7068.
+			m_ambientClr.r = intensity > 255 ? 255 : intensity;
+			m_ambientClr.g = intensity > 255 ? 255 : intensity;
+			m_ambientClr.b = intensity > 255 ? 255 : intensity;
+
+
+			if (m_bApplyOnlyAmbientLighting)
+				m_staticLightingHandle = -1;
+		}
+	}
+}
 
 
 
+bool TStrippedStaticData::CanBeTrivialMeshRendered() const
+{
+	if (m_pTrivialMesh)
+	{
+		if (m_bAlwaysRenderInAlphaGroup)
+			return false;
 
+		if (!m_addBlendMode)
+		{
+			if (m_bApplyOnlyAmbientLighting || m_applyStaticLighting)
+			{
 
+				if (m_pMesh->m_hAnim)
+					return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: unsigned char TStrippedStaticData::CanBeTrivialMeshRendered() const
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+				return true;
+			}
+		}
+		return false;
+	}
+	return false;
+}
 
 
 
@@ -555,40 +555,40 @@ TStrippedStaticData::TStrippedStaticData() // NONMATCHING: needs TProjectorLight
 
 
 
-// UNWRITTEN: unsigned char TStrippedStaticData::ComputeVisibilityState()
-// {
+bool TStrippedStaticData::ComputeVisibilityState()
+{
+	m_isCurrentVisibleStatus = 1;
+
+	if (m_pMesh)
+	{
+		m_isCurrentVisibleStatus = IStandard->base.pIF->pEngine->Context_ClipSphere(m_boundingSphere.m_Center, m_boundingSphere.m_Radius);
+	}
+
+
+	return m_isCurrentVisibleStatus != 1;
+}
+
+void TStrippedStaticData::ComputeProjectorLighting(int iSector)
+{
+	if (IStandard->base.pIF->pEngine->Scene_IsProjectorActive())
+	{
+		TVector center = m_boundingSphere.m_Center;
+
+		IStandard->base.pIF->pEngine->Scene_GetProjector(m_projectorMask, center, m_boundingSphere.m_Radius, iSector, &m_staticLightMask);
+	}
+}
 
 
 
 
 
-
-
-
-
-// }
-
-// UNWRITTEN: void TStrippedStaticData::ComputeProjectorLighting(int iSector)
-// {
-//   TVector center;
-
-
-
-
-
-// }
-
-
-
-
-
-// UNWRITTEN: unsigned char TStrippedStaticData::ComputeTransparencyState()
-// {
-
-
-
-
-// }
+bool TStrippedStaticData::ComputeTransparencyState()
+{
+	m_bHasTransparency = m_alwaysAlphaGroup;
+	if (!m_bHasTransparency && m_thisFrameAlpha * m_ambientClr.a * (1.0f / 255.0f) < 1.0f)
+		m_bHasTransparency = true;
+	return m_bHasTransparency;
+}
 
 
 

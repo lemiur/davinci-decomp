@@ -119,7 +119,7 @@ public:
 	u_long128 Row2() const { return rz.vec; }
 	u_long128 Row3() const { return rl.vec; }
 
-
+	bool operator==(const TMatrix4& other) const;
 	// TMatrix4::operator* -- Apply the affine transform to a point.
 	TVector operator*(const TVector& p) const { TVector ret; Matrix4Transform(&ret, this, &p); return ret; }
 };
@@ -130,10 +130,10 @@ public:
 
 bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t);
 bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t);
-
-
-
-
+inline bool TMatrix4::operator==(const TMatrix4& other) const
+{
+	return rx == other.rx && ry == other.ry && rz == other.rz && rl == other.rl;
+}
 
 
 

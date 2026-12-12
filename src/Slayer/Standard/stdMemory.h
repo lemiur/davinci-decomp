@@ -52,4 +52,101 @@ char* StrChr(const char* ps1, int ch);
 char* StrRChr(const char* ps1, int ch);
 bool IsDigit(char c);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T> class TPersistentData : public TPersistentDataPrim
+{
+	static int sm_nUseCount;
+	static T* sm_pPersistentData;
+public:
+	static void Init()
+	{
+		if (sm_nUseCount)
+			++sm_nUseCount;
+		else
+		{
+			++sm_nUseCount;
+			sm_pPersistentData = new T;
+		}
+	}
+
+
+
+
+
+
+
+
+	static bool Deinit()
+	{
+		--sm_nUseCount;
+
+		if (sm_nUseCount == 0)
+		{
+			delete sm_pPersistentData;
+			sm_pPersistentData = 0;
+		}
+
+		return sm_nUseCount == 0;
+	}
+
+
+
+
+
+
+	static T* Get()
+	{
+		VerifyReady(sm_nUseCount, sm_pPersistentData, "<Unknown>", -1);
+		return sm_pPersistentData;
+	}
+
+	static bool IsReady() { return sm_nUseCount && sm_pPersistentData; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+	static int GetCount() { return sm_nUseCount; }
+};
+
+template <class T> int TPersistentData<T>::sm_nUseCount = 0;
+template <class T> T* TPersistentData<T>::sm_pPersistentData = 0;
+
 #endif

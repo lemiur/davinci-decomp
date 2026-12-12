@@ -4,6 +4,7 @@
 #include "StdHash.h"
 #include "TStrippedStaticData.h"
 #include "GMMeshSpec.h"
+class TTrivialMeshRenderManagedList;
 
 class TStaticManager
 {
@@ -25,17 +26,33 @@ public:
 	class TTrivialMeshRenderInfo
 	{
 	public:
+		static int s_maxMatrixNum;
+		static int s_numTotalGroups;
+		static TTrivialMeshRenderManagedList* s_pTrivialMeshRenderList;
+		static void InitScratchPads();
+		void SetTrivialMesh(TTrivialMesh* pMesh);
+		void SetTrivialMeshData(int idx, TStrippedStaticData* pStaticData);
 		TRGBA m_debugColor;
 		int m_meshID;
 		int m_numRenderedInGroup;
 		TTrivialMesh* m_pGroupMesh;
 		TArray<TStrippedStaticData*> m_dStaticObjects;
 		TTrivialMeshRenderInfo(int numToInit, int meshID);
+		~TTrivialMeshRenderInfo();
+		int Render(bool alphaMode, bool isFinalSector, float fTimeElapsed) const;
 	};
 
 	class TSectorRenderList
 	{
 	public:
+		static TArray<TOctTreeDataInterface*> s_dWorkData;
+		TSectorRenderList(int sectorID);
+		~TSectorRenderList();
+		void Render(bool alphaMode, bool isFinalSector, float fTimeElapsed);
+		void SortByDrawPriority(TStaticManager* mgr);
+		int PreprocessRenderList(TArray<TStrippedStaticData*>* dAlphaObjects, int iSector);
+		void RenderTrivialMeshes(bool alphaMode, bool isFinalSector, float fTimeElapsed);
+		void RenderNonTrivialMeshes(bool alphaMode, bool isFinalSector, float fTimeElapsed);
 		int m_numTrivialRendered;
 		int m_numNonTrivialRendered;
 		int m_numObjectsInSector;

@@ -34,6 +34,7 @@ class TLinkScript
 {
 public:
 	static TScriptFunction* g_pScriptFunction;
+	static void Init();
 	static void SetGameName(const TString& name);
 };
 

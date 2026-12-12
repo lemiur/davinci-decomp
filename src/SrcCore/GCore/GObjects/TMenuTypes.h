@@ -5,32 +5,75 @@
 #include "TPropertySystem.h"
 #include "StdColor.h"
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class TMenuProps : public TPropertyHandler, public TPropertySystem
 {
 public:
-	virtual TTypeInfoPrim GetTypeInfo() const;
-	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const;
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	virtual const char* GetTypeName();
-	virtual void Prop_ConstructDefaults();
+	PROPERTY_RTTI(TMenuProps, TPropertyHandler)
+
+
+	virtual void Prop_ConstructDefaults() {}
 	virtual void* Prop_GetPropertyDataPtr();
 	virtual TArray<TProperty*>& Prop_GetPropertyArray();
 	virtual TProperty* Prop_FindProperty(const char* pszDesc);
 };
 
-template <class T, class Base> class TPropertyDef : public Base
-{
-public:
-	virtual void* Prop_GetPropertyDataPtrDefault();
-	virtual ~TPropertyDef();
-	virtual void ClearProperties();
-	virtual TArray<TPropertyInstanceInfo>& GetPropertyStack();
-	virtual TArray<TProperty*>& GetPropertyArray();
-};
+
+
+
+
+
+
+
+
+
+
+class TFontResourceTrack;
 
 class TGUIFont : public TPropertyDef<TGUIFont, TMenuProps>
 {
 public:
+	TGUIFont();
+	TGUIFont(int ID, const char* name, const char* pFile, float scale);
+	static TFontResourceTrack* s_pFontList;
+	void InitHandle();
 	virtual void Serialize(TArchive& aArchive);
 	virtual void Prop_Serialize();
 	virtual ~TGUIFont();

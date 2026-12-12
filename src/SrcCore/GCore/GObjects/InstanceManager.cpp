@@ -1,39 +1,39 @@
 #include "InstanceManager.h"
 #include "IObject.h"
 #include "TPropertyTemplates.h"
-#include "StdSimple.h"
+#include "StdAssert.h"
+#include "StdHash.h"
+#include "StdFile.h"
+#include "TGCoreInterface.h"
+#include "LinkScript.h"
+#include "TCine_EventsDef.h"
 
-TScriptDef* TInstanceManager::sm_pScriptDefRoot;
-TScriptDef* TInstanceManager::sm_pScriptDefLast;
-TScriptDef* TScriptDef::sm_pScriptDefProp;
-
-THashString<TProperty*, 1513>* TInstanceManager::sm_property;
-
-
-
-
+// flags: -inline auto,deferred,level=8,bottomup
+// Runtime-ID lookup calls BuildScriptDefLookup at 00595928, but expands THash::Find.
 
 
 
 
 
+static inline void InsertScriptDef(TScriptDef*& pRoot, TScriptDef* pScriptDef)
+{
+	pScriptDef->m_pScriptDefNextSibling = 0;
+	TScriptDef* pPrev = 0;
+	for (TScriptDef* pScan = pRoot; pScan; pScan = pScan->m_pScriptDefNextSibling)
+	{
+		if (StrICmp(pScriptDef->m_szScript, pScan->m_szScript) < 0)
+		{
+			pScriptDef->m_pScriptDefNextSibling = pScan;
+			break;
+		}
+		pPrev = pScan;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pPrev)
+		pPrev->m_pScriptDefNextSibling = pScriptDef;
+	else
+		pRoot = pScriptDef;
+}
 
 
 
@@ -56,6 +56,13 @@ void TInstanceManager::AddScriptDef(TScriptDef* pScriptDef)
 }
 
 
+TScriptDef* TInstanceManager::sm_pScriptDefRoot;
+TScriptDef* TInstanceManager::sm_pScriptDefLast;
+TScriptDef* TScriptDef::sm_pScriptDefProp;
+THashString<TProperty*, 1513>* TInstanceManager::sm_property;
+THash<TScriptDef*>* TInstanceManager::sm_scriptDefLookup;
+THashString<TScriptDef*, 237>* TInstanceManager::sm_scriptDefStringLookup;
+TArray<TScriptDef*>* TInstanceManager::sm_dAllScriptDef;
 
 
 
@@ -65,51 +72,44 @@ void TInstanceManager::AddScriptDef(TScriptDef* pScriptDef)
 
 
 
+unsigned char* TInstanceManager::GetInstanceData(IInstance* pInstance, int& nSize)
+{
+	unsigned char* pReturn = 0;
+	TFileMemory aFile;
 
+	if (aFile.Open(0))
+	{
+		TArchiveWriteFile aArchive(aFile, false);
 
+		pInstance->Serialize(aArchive);
+		nSize = aFile.GetSize();
 
+		pReturn = new unsigned char[nSize];
+		MemCpy(pReturn, aFile.GetData(), nSize);
 
+		aFile.Close();
+	}
 
+	return pReturn;
+}
 
+bool TInstanceManager::SetInstanceData(IInstance* pInstance, unsigned char* pData, int nSize)
+{
+	bool bReturn = false;
+	TFileMemory aFile;
 
-// UNWRITTEN: /* static */ unsigned char* TInstanceManager::GetInstanceData(IInstance* pInstance, int& nSize)
-// {
-//   unsigned char* pReturn;
-//   TFileMemory aFile;
-//   TArchiveWriteFile aArchive;
+	if (aFile.Open(pData, nSize))
+	{
+		TArchiveReadFile aArchive(aFile, false);
 
+		pInstance->Serialize(aArchive);
 
+		bReturn = true;
+		aFile.Close();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: /* static */ unsigned char TInstanceManager::SetInstanceData(IInstance* pInstance, unsigned char* pData, int nSize)
-// {
-//   unsigned char bReturn;
-//   TFileMemory aFile;
-//   TArchiveReadFile aArchive;
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return bReturn;
+}
 
 IInstance* TInstanceManager::CreateInstance(const char* pszScript)
 {
@@ -180,12 +180,22 @@ static bool S_GatherAll(TScriptDef* pDef, int, void* pAppData)
 	return true;
 }
 
-// UNWRITTEN: /* static */ TScriptDef* TInstanceManager::FindScriptDef(const char* pszScript)
-// {
-//   TArray dAll;
-//   int i;
+TScriptDef* TInstanceManager::FindScriptDef(const char* pszScript) // NONMATCHING: hash and comparison helpers stay out of line
+{
+	if (!sm_scriptDefStringLookup)
+	{
+		TArray<TScriptDef*> dAll;
+		TScriptDef::ForEachScriptDef(S_GatherAll, &dAll);
 
+		sm_scriptDefStringLookup = new THashString<TScriptDef*, 237>(false, dAll.Length());
+		for (int i = 0; i < dAll.Length(); ++i)
+		{
+			sm_scriptDefStringLookup->Insert(dAll[i]->m_szScript, dAll[i]);
+		}
+	}
 
+	return sm_scriptDefStringLookup->Find(pszScript);
+}
 
 
 
@@ -195,49 +205,101 @@ static bool S_GatherAll(TScriptDef* pDef, int, void* pAppData)
 
 
 
-// }
 
 
 
 
+void TInstanceManager::BuildScriptDefLookup()
+{
+	if (!sm_scriptDefLookup)
+	{
+		sm_scriptDefLookup = new THash<TScriptDef*>(1009);
 
+		if (sm_pScriptDefRoot)
+		{
 
+			for (TScriptDef* pScan = sm_pScriptDefRoot; pScan; pScan = pScan->m_pScriptDefNextSibling)
+				FillScriptDefLookup(pScan);
+		}
+	}
+}
 
+void TInstanceManager::FillScriptDefLookup(TScriptDef* pDef) // NONMATCHING: recursive inlining and hash insertion depth
+{
 
+	sm_scriptDefLookup->Insert(pDef->GetTypeInfo().m_nID, pDef);
 
+	for (TScriptDef* pScan = pDef->m_pScriptDefChild; pScan; pScan = pScan->m_pScriptDefNextSibling)
+	{
+		FillScriptDefLookup(pScan);
+	}
 
+}
 
+TScriptDef* TInstanceManager::FindScriptDef(TTypeInfoPrim nRuntimeID)
+{
+	if (nRuntimeID != TTypeInfoPrim())
+	{
 
+		if (!sm_scriptDefLookup)
+			BuildScriptDefLookup();
 
-// UNWRITTEN: /* static */ void TInstanceManager::BuildScriptDefLookup()
-// {
-//   TScriptDef* pScan;
 
+		TScriptDef* pDef = sm_scriptDefLookup->Find(nRuntimeID.m_nID);
 
+		if (pDef)
+			return pDef;
 
 
 
+		return 0; // QUIRK: lookup failure (00595988) and invalid ID (00595990) have separate null returns.
+	}
+	return 0;
+}
 
+void TInstanceManager::ReassembleScriptDefTree()
+{
+	for (TScriptDef* pScriptDef = sm_pScriptDefRoot; pScriptDef; pScriptDef = pScriptDef->m_pScriptDefNextSibling)
+	{
+		if (!pScriptDef->m_pScriptDefParent && pScriptDef->m_szScriptParent[0])
+		{
+			pScriptDef->m_pScriptDefParent = FindScriptDef(pScriptDef->m_szScriptParent);
+		}
 
+	}
 
 
+	TScriptDef* pScriptDefRoot = 0;
+	for (TScriptDef* pScriptDef = sm_pScriptDefRoot; pScriptDef;)
+	{
+		TScriptDef* pScriptDefNext = pScriptDef->m_pScriptDefNextSibling;
 
-// }
+		if (pScriptDef->m_pScriptDefParent)
+		{
+			InsertScriptDef(pScriptDef->m_pScriptDefParent->m_pScriptDefChild, pScriptDef);
+		}
+		else
+		{
 
-// UNWRITTEN: /* static */ void TInstanceManager::FillScriptDefLookup(TScriptDef* pDef)
-// {
-//   TScriptDef* pScan;
+			InsertScriptDef(pScriptDefRoot, pScriptDef);
+		}
 
+		pScriptDef = pScriptDefNext;
+	}
 
+	sm_pScriptDefRoot = pScriptDefRoot;
 
+	for (sm_pScriptDefLast = sm_pScriptDefRoot; sm_pScriptDefLast; sm_pScriptDefLast = sm_pScriptDefLast->m_pScriptDefNextSibling)
+	{
+		if (!sm_pScriptDefLast->m_pScriptDefNextSibling)
+			break;
 
 
+	}
+}
 
 
-// }
 
-// UNWRITTEN: /* static */ TScriptDef* TInstanceManager::FindScriptDef(TTypeInfoPrim nRuntimeID)
-// {
 
 
 
@@ -255,88 +317,26 @@ static bool S_GatherAll(TScriptDef* pDef, int, void* pAppData)
 
 
 
-// }
 
-// UNWRITTEN: /* static */ void TInstanceManager::ReassembleScriptDefTree()
-// {
-//   TScriptDef* pScriptDef;
-//   TScriptDef* pScriptDefRoot;
-//   TScriptDef* pScriptDef;
-//   TScriptDef* pScriptDefNext;
 
 
 
 
 
+void TInstanceManager::UpdateScriptDefProperties(bool dynamicsOnly) // NONMATCHING: allocation null check at +0x38 uses saved register
+{
+	delete sm_property;
+	sm_property = new THashString<TProperty*, 1513>(false, 2900);
 
 
+	sm_property->SetHashPointersOnly(true);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: /* static */ void TInstanceManager::UpdateScriptDefProperties(bool dynamicsOnly)
-// {
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (sm_pScriptDefRoot)
+	{
+		sm_pScriptDefRoot->UpdateProperties(dynamicsOnly);
+	}
+}
 
 
 
@@ -631,77 +631,77 @@ TScriptDef::TScriptDef(const char* pszScript, const char* pszScriptParent, unsig
 
 
 
-// UNWRITTEN: int TScriptDef::NameMatchScore(const char* pszScript)
-// {
-//   TString myName;
-//   TString testName;
-//   int score;
-//   unsigned char bInSynch;
-//   int n;
-//   int i;
-//   int end;
-//   int diff;
+int TScriptDef::NameMatchScore(const char* pszScript)
+{
 
 
+	TString myName(static_cast<const char*>(m_szScript));
+	TString testName(pszScript);
+
+	myName.ToLower();
+	testName.ToLower();
+
+	int score = 0;
+	bool bInSynch = true;
 
 
+	for (int n = 1; n < testName.Length(); ++n)
+	{
+		if (bInSynch && n < myName.Length() && myName[n] == testName[n])
+			score += 15;
+		else
+			bInSynch = false;
 
+		if (!bInSynch)
+		{
 
+			for (int i = 1, end = myName.Length(); i < end; ++i)
+			{
+				if (myName[i] == testName[n])
+				{
+					int diff = i - n;
+					if (diff < 0)
+						diff = -diff;
+					if (diff < 4)
+						score += 3 - diff;
+				}
+			}
+		}
+	}
 
+	return score;
+}
 
+void TScriptDef::FindEstimatedScriptDef(const char* pszScript, int* pBestScore, TScriptDef** pBestDef, const TArray<TTypeInfoPrim>& dTypes)
+{
 
+	bool bMatchType = false;
+	for (TScriptDef* pDef = this; pDef; pDef = pDef->m_pScriptDefParent)
+	{
+		for (int n = 0; n < dTypes.Length(); ++n)
+		{
+			if (dTypes[n] == pDef->GetTypeInfo())
+				bMatchType = true;
+		}
+	}
 
+	if (bMatchType)
+	{
+		int score = NameMatchScore(pszScript);
 
+		if (score > *pBestScore)
+		{
+			*pBestScore = score;
+			*pBestDef = this;
+		}
+	}
 
+	if (m_pScriptDefChild)
+		m_pScriptDefChild->FindEstimatedScriptDef(pszScript, pBestScore, pBestDef, dTypes);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TScriptDef::FindEstimatedScriptDef(const char* pszScript, int* pBestScore, TScriptDef** pBestDef, const TArray<TTypeInfoPrim>& dTypes)
-// {
-//   unsigned char bMatchType;
-//   TScriptDef* pDef;
-//   int n;
-//   int score;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (m_pScriptDefNextSibling)
+		m_pScriptDefNextSibling->FindEstimatedScriptDef(pszScript, pBestScore, pBestDef, dTypes);
+}
 
 void TScriptDef::RemoveNonPersistentData()
 {
@@ -724,49 +724,49 @@ void TScriptDef::RemoveNonPersistentData()
 	sm_property = 0;
 }
 
-// UNWRITTEN: /* static */ unsigned char TScriptDef::ForEachScriptDef(bool (*callback)(TScriptDef*,int,void*), void* pAppData, TScriptDef* pRoot, int depth)
-// {
-//   int count;
-//   TScriptDef** pData;
-//   TArray dAll;
+bool TScriptDef::ForEachScriptDef(bool (*callback)(TScriptDef*, int, void*), void* pAppData, TScriptDef* pRoot, int depth)
+{
+	if (sm_dAllScriptDef)
+	{
+
+		int count = sm_dAllScriptDef->Length();
+		TScriptDef** pData = sm_dAllScriptDef->Data();
+		while (count)
+
+		{
+			if (!(*pData)->m_disabledByGameMode && !callback(*pData, (*pData)->m_treeDepth, pAppData))
+				return false;
+
+			++pData;
+			--count;
+		}
+		return true;
+	}
+	if (!pRoot)
+	{
+		TArray<TScriptDef*> dAll;
+		ForEachScriptDef(S_GatherAll, &dAll, sm_pScriptDefRoot);
+
+		sm_dAllScriptDef = new TArray<TScriptDef*>;
+		*sm_dAllScriptDef = dAll;
+
+		return ForEachScriptDef(callback, pAppData);
+	}
+
+	pRoot->m_treeDepth = depth;
 
 
+	if (!pRoot->m_disabledByGameMode && !callback(pRoot, depth, pAppData))
+		return false;
 
+	if (pRoot->m_pScriptDefChild)
+		ForEachScriptDef(callback, pAppData, pRoot->m_pScriptDefChild, depth + 1); // QUIRK: child failure is ignored at 00594b6c.
 
+	if (pRoot->m_pScriptDefNextSibling)
+		ForEachScriptDef(callback, pAppData, pRoot->m_pScriptDefNextSibling, depth);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 TScriptDef* TScriptDef::Find(const char* pszScript)
 {
@@ -2518,8 +2518,15 @@ TArray<TProperty*>& TScriptDef::GetPropertyArray()
 
 
 
-// UNWRITTEN: void Inst_Init(void)
-// {
+extern "C" void Inst_Init()
+{
+
+
+	TLinkScript::Init();
+	TCine_Event::Init();
+	TInstanceManager::ReassembleScriptDefTree();
+	TGCoreInterface::GetGCoreInterface()->DisableUnusedScriptdefs(TInstanceManager::sm_pScriptDefRoot);
+	TInstanceManager::UpdateScriptDefProperties(false);
 
 
 
@@ -2531,6 +2538,7 @@ TArray<TProperty*>& TScriptDef::GetPropertyArray()
 
 
 
+	TGCoreInterface::GetGCoreInterface()->UnDeadstrip(true);
 
 
 
@@ -2538,15 +2546,7 @@ TArray<TProperty*>& TScriptDef::GetPropertyArray()
 
 
 
-
-
-
-
-
-
-
-
-// }
+}
 
 // UNWRITTEN: void Inst_Term(void)
 // {

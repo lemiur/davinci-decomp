@@ -70,7 +70,7 @@ public:
 
 
 
-
+class TObjectPoint;
 class IPointSpawnPlayer : public IPoint
 {
 public:
@@ -85,7 +85,8 @@ public:
 	bool m_bLoadedInventory;
 	ICharacter* m_pPlayer;
 	bool m_bPutItemsAway;
-	unsigned char unk224[0x18]; // m_dCameraComponentsUsingThisPoint, m_dStartingPickups
+	TArray<TObjectPoint*> m_dCameraComponentsUsingThisPoint;
+	TArray<int> m_dStartingPickups;
 	IPointSpawnPlayer();
 	virtual ~IPointSpawnPlayer();
 	virtual void Prop_Serialize();
@@ -94,7 +95,6 @@ public:
 	virtual const char* GetScriptName() const;
 	virtual bool Init();
 	virtual void PreFirstFrame();
-
 
 
 	virtual void SpawnPlayer(ICharacter* pPlayer);
