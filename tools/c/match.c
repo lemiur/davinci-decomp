@@ -560,6 +560,68 @@ typedef struct {
 	int unit;
 } FuncState;
 
+
+static int cmp_u32(const void *a, const void *b)
+{
+	u32 x = *(const u32 *)a, y = *(const u32 *)b;
+	return x < y ? -1 : x > y;
+}
+
+/* In a linked worktree: the functions main's last report matched that this tree doesn't. Informational only: main
+   may be ahead of the branch, so a rebase compares like with like. */
+static void report_lost_against_main(const char *ours)
+{
+	char *main = main_checkout_dir(), *mp, *line, *next;
+	u32 *have = NULL, n = 0, cap = 0, lost = 0;
+	const char *p;
+	Blob b;
+	Str list = {0};
+	if (!main)
+		return;
+	mp = path_join(main, "build/report.tsv");
+	free(main);
+	if (read_file(mp, &b)) {
+		free(mp);
+		return;
+	}
+	for (p = ours; *p; p = strchr(p, '\n') ? strchr(p, '\n') + 1 : p + strlen(p)) {
+		const char *tab = strchr(p, '\t'), *st = tab ? strchr(tab + 1, '\t') : NULL;
+		if (*p == '#' || !st || strncmp(st + 1, "match\t", 6))
+			continue;
+		if (n == cap)
+			have = xrealloc(have, (cap = cap ? cap * 2 : 1024) * sizeof *have);
+		have[n++] = (u32)strtoul(p, NULL, 16);
+	}
+	qsort(have, n, sizeof *have, cmp_u32);
+	for (line = (char *)b.data; line && *line; line = next) {
+		char *tab, *st, *name;
+		u32 a;
+		next = strchr(line, '\n');
+		if (next)
+			*next++ = 0;
+		tab = strchr(line, '\t');
+		st = tab ? strchr(tab + 1, '\t') : NULL;
+		if (*line == '#' || !st || strncmp(st + 1, "match\t", 6))
+			continue;
+		a = (u32)strtoul(line, NULL, 16);
+		if (bsearch(&a, have, n, sizeof *have, cmp_u32))
+			continue;
+		if (lost++ < 20) {
+			int k;
+			for (name = line, k = 0; name && k < 6; k++)
+				name = strchr(name, '\t') ? strchr(name, '\t') + 1 : NULL;
+			sb_printf(&list, "  LOST %08x  %.*s\n", a, name ? (int)strcspn(name, "\t\r") : 1, name ? name : "?");
+		}
+	}
+	if (lost)
+		printf("against main's last report (%s): %u function%s matched there and not here (main may be ahead of "
+		       "this branch; rebase to compare like with like)\n%s%s",
+		       mp, lost, lost == 1 ? "" : "s", list.s, lost > 20 ? "  ...\n" : "");
+	free(mp);
+	free(have);
+	free(b.data);
+	sb_free(&list);
+}
 /* Splices one matched function into the rebuilt image: its code, relocated against retail's addresses. */
 static void splice(const Target *t, u8 *image, u32 base, FuncState *st, const Func *tf, const Obj *o, const ObjFunc *of,
                    int verbose, Str *problems)
@@ -756,6 +818,7 @@ int cmd_report(int argc, char **argv)
 		free(binpath);
 		free(images[i]);
 	}
+	report_lost_against_main(tsv.s);
 	printf("per function: build/report.tsv\n");
 	free(tsvpath);
 	free(src);

@@ -63,6 +63,7 @@ void config_load(void);
 const char *config_get(const char *key);     /* dies when missing */
 const char *config_get_opt(const char *key); /* NULL when missing */
 char *input_path(const char *file);
+char *main_checkout_dir(void); /* the main checkout of a linked worktree, or NULL */
 
 /* ---- elf.c ---- */
 typedef struct {

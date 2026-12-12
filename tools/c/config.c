@@ -135,3 +135,8 @@ int input_expected_sha256(const char *file, char hex[65])
 	free(b.data);
 	return rc;
 }
+
+char *main_checkout_dir(void)
+{
+	return main_checkout();
+}
