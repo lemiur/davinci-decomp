@@ -25,8 +25,8 @@ int TSpline::UserFrameId(int id)
 }
 
 // InsertKeyframe inlines the later RemoveKeyframe and the spline destructor calls Terminate.
-
-
+// StdMathSpline.cpp -- cubic position splines
+// Interpolation -- Evaluate the cubic in nested form. The inline helper name is inferred.
 static inline void Interpolation(float u, const TPosSegment* segment, TVector& interpolation)
 {
 	const TVectorP* cvs = segment->cvs;
@@ -48,10 +48,10 @@ static inline void Interpolation(float u, const TPosSegment* segment, TVector& i
 
 
 
+// Inferred name for the time tolerance used when replacing a user key.
+static const float KEY_TIME_TOLERANCE = 1.0e-6f;
 
-
-
-
+// TKBPosSpline::InsertKeyframe -- Insert before the first frame at or after time. Changes to user frames rebuild the spline.
 void TKBPosSpline::InsertKeyframe(float time, const TVector& position, TKBParameters* parameters, bool allowDuplicates, TArray<T_Keyframe*>* frames)
 {
 
@@ -91,7 +91,7 @@ void TKBPosSpline::InsertKeyframe(float time, const TVector& position, TKBParame
 		Initialize();
 	}
 }
-
+// TKBPosSpline::RemoveKeyframe -- Remove the first user frame within the time tolerance.
 void TKBPosSpline::RemoveKeyframe(float time)
 {
 	int slot;
@@ -101,7 +101,7 @@ void TKBPosSpline::RemoveKeyframe(float time)
 
 
 	for (slot = 0; slot < frames->Length() &&
-		!(MAbs(time - (*frames)[slot]->time) <= 1.0e-6f); slot++) ;
+		!(MAbs(time - (*frames)[slot]->time) <= KEY_TIME_TOLERANCE); slot++) ;
 
 
 
@@ -121,17 +121,17 @@ void TKBPosSpline::RemoveKeyframe(float time)
 		Initialize();
 	}
 }
-
+// TKBPosSpline::IsEmpty -- Only a single key at the origin counts as an empty spline.
 bool TKBPosSpline::IsEmpty()
 {
-	if (userFrames.Length() == 1)
+	if (userFrames.Length() == 1) // QUIRK: a track with zero keys falls through to false.
 	{
 		const TKBPosKeyframe* key = GetKeyframe(0);
 		return key->position.IsZero();
 	}
 	return false;
 }
-
+// TKBPosSpline::Interpolate -- Wrap looped time unless the caller requests endpoint clamping.
 void TKBPosSpline::Interpolate(float fTime, TVector& interpolation, bool bIgnoreLoop) const
 {
 	if (userFrames.Length() == 1)
@@ -778,7 +778,7 @@ void TKBPosSpline::Initialize() // NONMATCHING: segment array initialization and
 	}
 	posSplineInfo->arcLength = posSplineInfo->partialArcLengths[posSplineInfo->numSegments];
 }
-
+// TKBPosSpline::Terminate -- Release the derived segment data without discarding user frames.
 void TKBPosSpline::Terminate()
 {
 	delete posSplineInfo;

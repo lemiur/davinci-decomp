@@ -3,6 +3,7 @@
 #include "stdMemory.h"
 // Both recursive Process methods inline one level of traversal.
 static int s_nodeID;
+// StdOctTree.cpp -- octree traversal and filtering
 
 
 
@@ -17,8 +18,7 @@ static int s_nodeID;
 
 
 
-
-
+// TOctTreeNode::TOctTreeNode -- Assign a node ID and start with no children or object list.
 TOctTreeNode::TOctTreeNode()
 	: m_depth(0),
 	  m_version(0),
@@ -43,7 +43,7 @@ TOctTreeNode::TOctTreeNode()
 
 
 
-
+// SafeDelete -- Inferred helper name. Delete the child and clear the parent slot.
 template <class T> inline void SafeDelete(T*& p)
 {
 	delete p;
@@ -317,7 +317,7 @@ bool TOctTreeNode::GatherObjectsRootedAtNode(const TOctTreeNode* pNode, TArray<T
 
 
 
-
+// TOctTreeNode::ProcessAllNodesRootedAtNode -- Visit the entire accepted subtree without filtering each child again.
 bool TOctTreeNode::ProcessAllNodesRootedAtNode(const TOctTreeNode* pNode, TOctTreeQueryFilter* pFilter, unsigned int& count)
 {
 	if (!pNode)
@@ -376,7 +376,7 @@ bool TOctTreeNode::ProcessAllNodesRootedAtNode(const TOctTreeNode* pNode, TOctTr
 
 
 
-
+// TOctTreeNode::GetAllObjects_Filtered -- Append objects from accepted nodes and descend through partial intersections.
 bool TOctTreeNode::GetAllObjects_Filtered(const TOctTreeNode* pNode, const TOctTreeQueryFilter* pFilter, TArray<TOctTreeDataInterface*>& dObjectArray)
 {
 	if (!pNode)
@@ -417,7 +417,7 @@ bool TOctTreeNode::GetAllObjects_Filtered(const TOctTreeNode* pNode, const TOctT
 
 
 
-
+// TOctTreeNode::ProcessNodes -- Both overloads report whether the filter accepted any node.
 bool TOctTreeNode::ProcessNodes(const TOctTreeNode* pNode, TOctTreeQueryFilter* pFilter)
 {
 	unsigned int count = 0;

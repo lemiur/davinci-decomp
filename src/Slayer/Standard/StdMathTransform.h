@@ -2,7 +2,7 @@
 #define STDMATHTRANSFORM_H
 
 #include "StdMathHomogeneousMatrix.h"
-
+// Cache the component matrices and mark derived transforms dirty when a component changes.
 class TTransform
 {
 public:
@@ -31,7 +31,7 @@ private:
 	TVector m_vScale;
 	unsigned int m_eAppliedFlags;
 	unsigned int m_eDirtyFlags;
-
+	// ResetMatrix
 	void ResetMatrix()
 	{
 		m_tm.Identity();
@@ -39,21 +39,21 @@ private:
 		m_eAppliedFlags &= ~MATRIX_COMPONENTS;
 		m_eDirtyFlags = DIRTY_FULL | DIRTY_FULL_INVERSE;
 	}
-
+	// ResetRotation
 	void ResetRotation()
 	{
 		m_vRotation.x = m_vRotation.y = m_vRotation.z = 0.0f;
 		m_eDirtyFlags = DIRTY_FULL | DIRTY_FULL_INVERSE;
 		m_eAppliedFlags &= ~ROTATION;
 	}
-
+	// ResetScale
 	void ResetScale()
 	{
 		m_vScale.x = m_vScale.y = m_vScale.z = 1.0f;
 		m_eDirtyFlags = DIRTY_FULL | DIRTY_FULL_INVERSE;
 		m_eAppliedFlags &= ~SCALE;
 	}
-
+	// ApplyMatrix
 	void ApplyMatrix(const TMatrix4x4& in)
 	{
 		m_tm *= in;
@@ -152,7 +152,7 @@ inline void ApplyRotationToMatrix(TMatrix4x4& applyTo, const TVector& vAxis, flo
 
 	applyTo *= tmRotation;
 }
-
+// ApplyRotationToMatrix -- Inferred overload for successive rotations about X, Y and Z.
 inline void ApplyRotationToMatrix(TMatrix4x4& applyTo, const TVector& rotation)
 {
 	const float DEG_TO_RAD = 0.0174532924f;

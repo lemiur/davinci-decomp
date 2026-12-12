@@ -278,7 +278,7 @@ extern "C" float sqrtf(float);
 
 
 
-// EE square root with the result stored through its address.
+// MSqrt -- Store the EE square root through the result address.
 inline float MSqrt(float value)
 {
 	float retVal;
@@ -291,7 +291,7 @@ inline float MSqrt(float value)
 	return retVal;
 
 }
-
+// MSin
 inline float MSin(float radAngle)
 {
 
@@ -305,7 +305,7 @@ inline float MSin(float radAngle)
 
 
 }
-
+// MCos
 inline float MCos(float radAngle)
 {
 
@@ -324,7 +324,7 @@ inline float MCos(float radAngle)
 
 
 
-
+// MSinCos
 inline void MSinCos(float radAngle, float* s, float* c)
 {
 	Vu0SinCos(radAngle, s, c);
@@ -346,7 +346,7 @@ inline void MSinCos(float radAngle, float* s, float* c)
 
 
 
-
+// MACos
 inline float MACos(float value)
 {
 	float retVal;
@@ -443,9 +443,9 @@ inline float MACos(float value)
 
 
 
-
+// MAbs -- The single-precision overload clears the sign bit with one EE instruction.
 inline float MAbs(float value) { float retVal; asm { abs.s retVal, value } return retVal; }
-
+// MAbs -- The double-precision overload uses a comparison.
 inline double MAbs(double value)
 {
 	return value < 0.0 ? -value : value;

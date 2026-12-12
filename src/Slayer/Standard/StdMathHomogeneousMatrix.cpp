@@ -99,8 +99,8 @@ void TMatrix4x4::SetToRotation(const TVector& _axis, float rad) // NONMATCHING: 
 
 
 
-
-
+// The determinant helpers evaluate the minors in double precision.
+// TMatrix4x4Methods::BuildInverse -- Leave the output untouched when the determinant is too small.
 bool TMatrix4x4Methods::BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse)
 {
 	struct TInline
@@ -109,7 +109,7 @@ bool TMatrix4x4Methods::BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse
 
 
 
-
+		// Determinant33 -- Suppress roundoff in small minors.
 		static double Determinant33(double fA1, double fA2, double fA3,
 		                            double fB1, double fB2, double fB3,
 		                            double fC1, double fC2, double fC3)
@@ -127,7 +127,7 @@ bool TMatrix4x4Methods::BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse
 
 			return fReturn;
 		}
-
+		// Determinant44 -- Expand along the first row.
 		static double Determinant44(const TMatrix4x4& in)
 		{
 			double fReturn;
@@ -144,7 +144,7 @@ bool TMatrix4x4Methods::BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse
 
 			return fReturn;
 		}
-
+		// Invert -- Only divide after the singularity test.
 		static bool Invert(const TMatrix4x4& in, TMatrix4x4& tmInverse)
 		{
 			bool success = false;

@@ -60,8 +60,8 @@ const TIDString& BONE_GROUP_NAMES(int index)
 
 
 
-
-
+// Std3DGeneric.cpp -- compressed skeletal animation
+// Decoder suffixes select the packed key format. The two tables below map precision codes to routines.
 class TDecode
 {
 public:
@@ -96,7 +96,7 @@ public:
 
 
 
-
+// The DMA command and VU0 input share these views of a single quadword.
 class qwd128
 {
 public:
@@ -181,7 +181,7 @@ TVector TVectorTable[14] =
 };
 
 
-
+// The first quadword holds the VIF command. The remaining rows provide the per-format decode scales.
 static const TVector4 animVectorTable[15] =
 {
 	TVector4(0.0f, 0.0f, 0.0f, 0.0f),
@@ -208,7 +208,7 @@ static const TVector4 animVectorTable[15] =
 
 
 
-
+// UNPACK_TRAN is an inferred name. Map each unsigned field into its axis interval.
 #define UNPACK_TRAN(size, format, maxX, maxY, maxZ) \
 	const TCompTranKey* pThis = reinterpret_cast<const TCompTranKey*>(pKeyAddress + index * (size)); \
 	float coeff; \
@@ -248,7 +248,7 @@ static const TVector4 animVectorTable[15] =
 
 
 
-
+// UNPACK_ROT is an inferred name. The fourth word selects the scale row for the VU0 decoder.
 #define UNPACK_ROT(size, format) \
 	const TCompRotKey* pThis = reinterpret_cast<const TCompRotKey*>(pKeyAddress + index * (size)); \
 	qwd128* pInput = reinterpret_cast<qwd128*>(&g_pSPRMem->m_data); \
@@ -274,8 +274,8 @@ static const TVector4 animVectorTable[15] =
 
 
 
-
-
+// Rotation decoders share a scratchpad quadword. The suffix selects the record format.
+// DecodeRot_2 through DecodeRot_14 -- Unpack x, y and z and reconstruct positive w.
 void TDecode::DecodeRot_2(TQuat& output, const TQuatRange& range, const unsigned char* pKeyAddress, int index)
 {
 	UNPACK_ROT(2, 2)
@@ -342,10 +342,10 @@ void TDecode::DecodeRot_15(TQuat& output, const TQuatRange& range, const unsigne
 }
 inline void TDecode::DecodeRot_Error(TQuat&, const TQuatRange&, const unsigned char*, int)
 {
-	IStandard->base.pAbort(*TString("Invalid decode rot fucntion called!"));
+	IStandard->base.pAbort(*TString("Invalid decode rot fucntion called!")); // QUIRK: the original message spells function as "fucntion".
 }
-
-
+// Translation records use a different bit layout at each precision.
+// DecodeTran_2 through DecodeTran_14 -- Expand packed coordinates using the channel bounds.
 void TDecode::DecodeTran_2(TVector& output, const TBoundBox& range, const unsigned char* pKeyAddress, int index)
 {
 	UNPACK_TRAN(2, 2, 3.0f, 3.0f, 3.0f)
@@ -370,14 +370,14 @@ void TDecode::DecodeTran_14(TVector& output, const TBoundBox& range, const unsig
 {
 	UNPACK_TRAN(14, CIN, 524287.0f, 524287.0f, 262143.0f)
 }
-
+// TDecode::DecodeTran_15 -- The unquantized format reads the vector directly.
 void TDecode::DecodeTran_15(TVector& output, const TBoundBox&, const unsigned char* pKeyAddress, int index)
 {
 	output = *reinterpret_cast<const TVector*>(pKeyAddress + index * 14); // QUIRK: a 16-byte load with a 14-byte key stride.
 }
 inline void TDecode::DecodeTran_Error(TVector&, const TBoundBox&, const unsigned char*, int)
 {
-	IStandard->base.pAbort(*TString("Invalid decode tran fucntion called!"));
+	IStandard->base.pAbort(*TString("Invalid decode tran fucntion called!")); // QUIRK: the original message spells function as "fucntion".
 }
 
 
@@ -422,7 +422,7 @@ template TArchive& operator<< <float>(TArchive&, TArray<float>&);
 
 
 
-
+// GetThresholdsFromQuality -- Higher quality codes select smaller translation and rotation error limits.
 void GetThresholdsFromQuality(unsigned char quality, float& tranErrorThreshold, float& rotErrorThreshold)
 {
 	switch (quality)
@@ -4004,7 +4004,7 @@ void GetThresholdsFromQuality(unsigned char quality, float& tranErrorThreshold, 
 
 
 
-
+// The preload packet unpacks the scale table starting at VU0 quadword 2.
 // DMAC channel 0 feeds VIF0. STR stays set until the transfer completes.
 #define D0_CHCR (*(volatile unsigned int*)0x10008000) // volatile: VIF0 DMA channel control
 #define D0_MADR (*(volatile unsigned int*)0x10008010) // volatile: VIF0 DMA memory address
@@ -4015,7 +4015,7 @@ inline void SyncLoadStore()
 {
 	asm { sync }
 }
-
+// SyncPipeline -- Order the pipeline before the transfer starts.
 inline void SyncPipeline()
 {
 	asm { sync.p }
@@ -4041,8 +4041,8 @@ inline void SyncPipeline()
 
 
 
-
-
+enum { BONE_SCALE_VU_ADDRESS = 2 }; // Inferred name for the VIF UNPACK destination.
+// PreLoadBoneScaleTable -- Upload the scale rows to VU0 once and wait for channel 0 to finish.
 void PreLoadBoneScaleTable()
 {
 	static bool bLoaded = false;
@@ -4054,7 +4054,7 @@ void PreLoadBoneScaleTable()
 		qwd128* pVIF = reinterpret_cast<qwd128*>(const_cast<TVector4*>(animVectorTable)); // QUIRK: the first quadword of the constant table doubles as a VIF command.
 
 		pVIF->ul128 = 0;
-		pVIF->ui32[3] = (unpackV4_32 << 24) | ((count - 1) << 16) | 2;
+		pVIF->ui32[3] = (unpackV4_32 << 24) | ((count - 1) << 16) | BONE_SCALE_VU_ADDRESS;
 
 		bLoaded = true;
 

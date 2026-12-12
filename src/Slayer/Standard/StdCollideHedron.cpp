@@ -2,7 +2,7 @@
 #include "StdCollide.h"
 #include "StdDynArray.h"
 #include "stdMemory.h"
-class TCollisionCache
+class TCollisionCache // Scratchpad views used during clipping and swept box tests.
 {
 public:
 	TVector* m_cache[2];
@@ -23,6 +23,9 @@ public:
 	unsigned char m_genericData;
 };
 // Expand calls SetAllocLength even though Term uses it directly.
+// StdCollideHedron.cpp -- swept box faces and convex clipping
+// The second set of box corners follows the first in scratchpad. These count names are inferred.
+enum { BOX_CORNERS = 8, BOX_FACES = 6, BOX_EDGES = 12 };
 
 
 
@@ -30,25 +33,22 @@ public:
 
 
 
-
-
-
-static signed char s_faceIndex[6][4] =
+static signed char s_faceIndex[BOX_FACES][4] =
 {
 	{0,1,3,2}, {1,5,7,3}, {5,4,6,7},
 	{4,0,2,6}, {2,3,7,6}, {4,5,1,0}
 };
-static signed char s_edgeIndex[12][2] =
+static signed char s_edgeIndex[BOX_EDGES][2] =
 {
 	{0,1}, {1,5}, {4,5}, {0,4}, {2,3}, {3,7},
 	{6,7}, {2,6}, {0,2}, {1,3}, {5,7}, {4,6}
 };
-static unsigned char s_dRejectEdge[12][2] =
+static unsigned char s_dRejectEdge[BOX_EDGES][2] =
 {
 	{0,2}, {4,6}, {0,4}, {2,6}, {0,1}, {2,3},
 	{6,7}, {4,5}, {1,3}, {5,7}, {3,7}, {1,5}
 };
-
+// A joint edge keeps the indices of its endpoints and adjacent faces.
 class TPartialHedronJointEdge
 {
 public:
@@ -68,7 +68,7 @@ public:
 	};
 };
 #pragma cpp_extensions reset
-
+// A face holds its clipping edges inline. The plane starts on a quadword boundary.
 class TPartialHedronFace
 {
 public:
@@ -93,7 +93,7 @@ public:
 	};
 	unsigned char m_vtxIndices[3];
 };
-
+// Precomputed box vertex and plane selections.
 class TPlaneCalc
 {
 public:
@@ -109,7 +109,7 @@ public:
 
 	TPlaneCalc();
 };
-
+// TPlaneCalc::TPlaneCalc
 TPlaneCalc::TPlaneCalc()
 	: m_numVerts(0), m_numPlanes(0)
 {
@@ -120,7 +120,7 @@ TPlaneCalc::TPlaneCalc()
 static bool s_ignoreMotion;
 static bool s_testWithin;
 static TPlane s_dDynamicPlaneList[6];
-
+// The face pointer list indexes storage owned by dAllocateFace.
 class TPartialHedron
 {
 public:
@@ -142,7 +142,7 @@ public:
 		dJointEdge.Clear();
 		nAllocateFace = 0;
 	}
-
+	// AddFace
 	void AddFace()
 	{
 		TPartialHedronFace* face = &dAllocateFace[nAllocateFace++];
@@ -176,7 +176,7 @@ static unsigned char s_boxFaceIndex[6][4] =
 	{0,1,3,2}, {1,5,7,3}, {5,4,6,7},
 	{4,0,2,6}, {2,3,7,6}, {4,5,1,0}
 };
-
+// PreCacheExpensiveHedronGubbins -- Cache the starting and ending box faces and the side swept by each edge in scratchpad.
 void PreCacheExpensiveHedronGubbins()
 {
 	TCollisionCache& cacheData = *reinterpret_cast<TCollisionCache*>(&g_pSPRMem->m_data);
@@ -185,33 +185,33 @@ void PreCacheExpensiveHedronGubbins()
 	unsigned int* pSrcFaceList = reinterpret_cast<unsigned int*>(s_faceIndex);
 	unsigned int* pDestFaceList = reinterpret_cast<unsigned int*>(cacheData.m_faceIndex);
 
-	for (int i = 0; i < 6; i++)
+	for (int i = 0; i < BOX_FACES; i++)
 	{
 		unsigned int faceData = *pSrcFaceList;
 
 
 		pDestFaceList[0] = faceData;
-		pDestFaceList[6] = faceData;
-		signed char* pFaceDest = reinterpret_cast<signed char*>(pDestFaceList + 6);
-		pFaceDest[0] += 8;
-		pFaceDest[1] += 8;
-		pFaceDest[2] += 8;
-		pFaceDest[3] += 8;
+		pDestFaceList[BOX_FACES] = faceData;
+		signed char* pFaceDest = reinterpret_cast<signed char*>(pDestFaceList + BOX_FACES);
+		pFaceDest[0] += BOX_CORNERS;
+		pFaceDest[1] += BOX_CORNERS;
+		pFaceDest[2] += BOX_CORNERS;
+		pFaceDest[3] += BOX_CORNERS;
 
 		pSrcFaceList++;
 		pDestFaceList++;
 	}
 
-	for (int i = 0; i < 12; i++)
+	for (int i = 0; i < BOX_EDGES; i++)
 	{
 		int edge0 = s_edgeIndex[i][0];
 		int edge1 = s_edgeIndex[i][1];
-		unsigned char* pData = cacheData.m_faceIndex[i + 12];
+		unsigned char* pData = cacheData.m_faceIndex[i + 2 * BOX_FACES];
 
 		pData[0] = edge0;
 		pData[1] = edge1;
-		pData[2] = edge1 + 8;
-		pData[3] = edge0 + 8;
+		pData[2] = edge1 + BOX_CORNERS;
+		pData[3] = edge0 + BOX_CORNERS;
 	}
 
 
@@ -1319,7 +1319,7 @@ bool TPartialHedron::TestOverlap(TCollision* pDstCollision, const TBspPolyhedron
 
 
 
-
+// ConstructBoundsShape -- Build eight corners from the cylinder base, radius and height in scratchpad.
 void ConstructBoundsShape(const TVector& cylinderCenter, float cylinderRadius, float cylinderHeight)
 {
 	TCollisionCache& cacheData = *reinterpret_cast<TCollisionCache*>(&g_pSPRMem->m_data);
@@ -1426,7 +1426,7 @@ inline float CutPlaneDistance(const TVector* vertex)
 	}
 	return distance;
 }
-
+// LoadCutPlane -- Keep the cutting plane in vf11 while the face loop tests its vertices.
 inline void LoadCutPlane(const TPlane* plane)
 {
 	asm
@@ -3914,10 +3914,10 @@ void TPartialHedron::ConstructUniversalFaceListAve(TPartialHedron* pBound, const
 
 
 
-
+// TPartialHedron::TPartialHedron -- Reserve the box corners and allocate face storage.
 TPartialHedron::TPartialHedron(int nFaces)
 {
-	dVector.Reserve(8);
+	dVector.Reserve(BOX_CORNERS);
 	totalAllocateFace = nFaces;
 	nAllocateFace = 0;
 	dAllocateFace = new TPartialHedronFace[totalAllocateFace];
@@ -4353,7 +4353,7 @@ void StdCollide_HedronCylinder_Setup(const TCylinder& cylinder, const TVector& m
 }
 
 
-
+// StdCollide_HedronCylinder_Overlap -- Enable the stationary containment test before testing the cylinder planes.
 bool StdCollide_HedronCylinder_Overlap(TCollision* pDstCollision, const TBspPolyhedron* hedron, const TPlane* pPlaneList)
 {
 	s_ignoreMotion = true;

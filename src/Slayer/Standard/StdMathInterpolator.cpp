@@ -1,4 +1,5 @@
 #include "StdMathInterpolator.h"
+// StdMathInterpolator.cpp -- trajectory lifetime
 
 
 
@@ -138,8 +139,7 @@
 
 
 
-
-
+// TTrajectory::TTrajectory -- Start inactive with empty point and delta arrays.
 TTrajectory::TTrajectory()
 {
 	m_active = false;

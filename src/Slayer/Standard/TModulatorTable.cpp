@@ -7,19 +7,19 @@
 
 
 
-
+// TModulatorTable::TModulatorTable
 TModulatorTable::TModulatorTable()
 {
 
 	StrCpy(m_pszName, "Unnamed");
 }
-
+// TModulatorTable::~TModulatorTable
 TModulatorTable::~TModulatorTable()
 {
 }
 
 
-
+// TModulatorTable::GetValue -- Interpolate neighboring byte samples for an input in [0,1].
 float TModulatorTable::GetValue(float aTime)
 {
 	float fIndex = (MOD_TABLE_SIZE - 2) * aTime;
@@ -35,7 +35,7 @@ float TModulatorTable::GetValue(float aTime)
 	       (float)(m_LookupTable[nIndex + 1] * (1.0f / 255.0f)) * fFrac;
 
 }
-
+// TModulatorTable::SetName -- Keep the original truncation and termination behavior for long names.
 bool TModulatorTable::SetName(const char* pszName)
 {
 
@@ -57,22 +57,22 @@ bool TModulatorTable::SetName(const char* pszName)
 }
 
 
-
+// TModulatorTable::SetName
 bool TModulatorTable::SetName(TString aString) { return SetName(aString.GetBufPtr()); }
 
 
 
 
-
+// TModulatorTable::GetName
 const char* TModulatorTable::GetName() { return m_pszName; }
 
-
+// TModulatorTable::IsName
 bool TModulatorTable::IsName(const char* isname)
 {
 	return StrCmp(m_pszName, isname) == 0;
 
 }
-
+// TModulatorTable::CopyArchive -- Copy the archived name and samples into the live table.
 void TModulatorTable::CopyArchive(TModulatorTableArchive* pSrc)
 {
 
@@ -84,7 +84,7 @@ void TModulatorTable::CopyArchive(TModulatorTableArchive* pSrc)
 		m_LookupTable[ii] = pSrc->m_LookupTable[ii];
 	}
 }
-
+// TModulatorTable::Serialize -- Stream the name followed by the samples.
 bool TModulatorTable::Serialize(TArchive& aArchive)
 {
 
@@ -120,7 +120,7 @@ bool TModulatorTable::Serialize(TArchive& aArchive)
 
 
 
-
+// TModulatorTableArchive::Serialize -- Use the same stream order as the live table.
 bool TModulatorTableArchive::Serialize(TArchive& aArchive)
 {
 
@@ -145,7 +145,7 @@ bool TModulatorTableArchive::Serialize(TArchive& aArchive)
 
 	return true;
 }
-
+// operator<<
 TArchive& operator<<(TArchive& archive, TModulatorTableArchive& aModulatorTableArchive)
 {
 	aModulatorTableArchive.Serialize(archive);

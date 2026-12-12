@@ -10,12 +10,12 @@ float TModulatorFunction::m_fCollision;
 
 
 
-
+// TModulatorFunction::TModulatorFunction -- Initialize the program value to one.
 TModulatorFunction::TModulatorFunction()
 {
 	m_fProgram = 1.0f;
 }
-
+// TModulatorFunction::~TModulatorFunction
 TModulatorFunction::~TModulatorFunction()
 {
 
@@ -71,7 +71,7 @@ TModulatorFunction::~TModulatorFunction()
 
 
 
-
+// TModulatorFunction::GetName -- Return the display name associated with the current function.
 const char* TModulatorFunction::GetName()
 {
 
@@ -119,9 +119,9 @@ const char* TModulatorFunction::GetName()
 
 
 
-
+// TModulatorFunction::SetProgramValue
 void TModulatorFunction::SetProgramValue(float fValue) { m_fProgram = fValue; }
-
+// TModulatorFunction::IsName
 bool TModulatorFunction::IsName(const char* isname)
 {
 	return StrCmp(GetName(), isname) == 0 ? 1 : 0;

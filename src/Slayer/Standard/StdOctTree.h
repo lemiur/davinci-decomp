@@ -13,7 +13,7 @@ class TOctTreeDataInterface
 public:
 	TBoundBox m_octTreeBoundingBox;
 };
-
+// Nodes own their children. The object array is supplied separately.
 class TOctTreeNode
 {
 public:
@@ -36,8 +36,8 @@ public:
 	unsigned int m_rootedObjects;
 	TBoundBox m_cubeBound;
 	TQuadSphere m_sphereBound;
-	TArray<TOctTreeDataInterface*>* m_dObjects;
-	const TArray<TOctTreeDataInterface*>& GetObjects() const { return *m_dObjects; }
+	TArray<TOctTreeDataInterface*>* m_dObjects; // Borrowed. Test for null before calling GetObjects.
+	const TArray<TOctTreeDataInterface*>& GetObjects() const { return *m_dObjects; } // Inferred accessor name.
 };
 
 
@@ -190,14 +190,14 @@ public:
 
 
 
-
+// The filter distinguishes rejected, partially intersecting and fully contained subtrees.
 class TOctTreeQueryFilter
 {
 public:
 	// Names inferred from the three traversal paths.
 	enum EOctFilterResult { INSIDE, PARTIAL, OUTSIDE };
 
-
+	// TOctTreeQueryFilter::~TOctTreeQueryFilter
 	virtual ~TOctTreeQueryFilter() {}
 	virtual EOctFilterResult Filter(const TOctTreeNode* pNode) const = 0;
 	virtual bool ProcessNode(const TOctTreeNode*, EOctFilterResult) { return true; }

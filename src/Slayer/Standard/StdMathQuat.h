@@ -3,10 +3,10 @@
 
 #include "StdMathMatrix.h"
 #include "StdArchive.h"
-class TAxisAngle : public TVector4
+class TAxisAngle : public TVector4 // The fourth component holds the angle.
 {
 };
-
+// The first three components form the vector part and w is the scalar part.
 class TQuat : public TVector4
 {
 public:
@@ -47,13 +47,13 @@ public:
 
 
 
-
+	// TQuat::TQuat
 	TQuat(bool identity = false) { if (identity) { x = y = z = 0.0f; w = 1.0f; } }
 	TQuat(float px, float py, float pz, float pw) { x = px; y = py; z = pz; w = pw; }
 
 	using TVector4::Set;
 
-
+	// TQuat::TQuat
 	TQuat(const TQuat& copy) { x = copy.x; y = copy.y; z = copy.z; w = copy.w; }
 
 	void Normalize();
@@ -69,12 +69,12 @@ public:
 
 
 
-
+	// TQuat::operator[]
 	float& operator[](int i) { return (&x)[i]; }
 
 
 	TQuat& MakeClosest(const TQuat& qto);
-	TQuat operator~() const { return TQuat(-x, -y, -z, w); }
+	TQuat operator~() const { return TQuat(-x, -y, -z, w); } // Quaternion conjugate.
 };
 
 TQuat MQuatConjugate(const TQuat& q);
@@ -91,7 +91,7 @@ TAxisAngle MAxisAngFromQuat(const TQuat& q);
 void MQuatScale(TQuat& out, const TQuat& q, float scale);
 
 TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool);
-
+// operator<<
 inline TArchive& operator<<(TArchive& archive, TQuat& quat)
 {
 	archive.LabelBegin("TQuat");
@@ -408,7 +408,7 @@ inline TArchive& operator<<(TArchive& archive, TQuat& quat)
 
 
 
-
+// TQuat::MakeClosest -- Choose the sign that puts both rotations in the same quaternion hemisphere.
 inline TQuat& TQuat::MakeClosest(const TQuat& qto)
 {
 	if (x * qto.x + y * qto.y + z * qto.z + w * qto.w < 0.0f)

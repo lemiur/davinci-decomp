@@ -3,7 +3,10 @@
 // Keep the array stream helpers out of line.
 // Stand in for the vector-array stream instantiation from StdGlobalMaterial.cpp.
 template TArchive& operator<< <TVector>(TArchive&, TArray<TVector>&);
+// Std3DExport.cpp -- camera animation tracks
 
+// The originalFPS field follows this archive revision. The constant name is inferred.
+static const unsigned int LAST_CAMERA_VERSION_WITHOUT_FPS = 0xa0046;
 
 
 
@@ -261,29 +264,26 @@ template TArchive& operator<< <TVector>(TArchive&, TArray<TVector>&);
 
 
 
-
-
-
-
+// TGExpCamera::Serialize -- Serialize the original frame rate only for newer archives.
 void TGExpCamera::Serialize(TArchive& archive)
 {
 	archive << name;
 	archive << dWorldTM;
 	archive << dFOV;
 
-	if (archive.version > 0xa0046)
+	if (archive.version > LAST_CAMERA_VERSION_WITHOUT_FPS)
 	{
 		archive << originalFPS;
 	}
 }
 
-
+// operator<<
 TArchive& operator<<(TArchive& archive, TGExpCamera& camera)
 {
 	camera.Serialize(archive);
 	return archive;
 }
-
+// TGExpCamera::CreateCompactCameraData -- Split the world transforms and collapse constant FOV tracks.
 void TGExpCamera::CreateCompactCameraData(TGExpCameraCompact& dst)
 {
 
@@ -326,7 +326,7 @@ void TGExpCamera::CreateCompactCameraData(TGExpCameraCompact& dst)
 		dst.dFOV[0] = dFOV[0];
 	}
 }
-
+// TGExpCameraCompact::Serialize -- Stream the decomposed tracks in rotation, translation, field-of-view order.
 void TGExpCameraCompact::Serialize(TArchive& archive)
 {
 	archive << name;
@@ -335,7 +335,7 @@ void TGExpCameraCompact::Serialize(TArchive& archive)
 	archive << dFOV;
 }
 
-
+// operator<<
 TArchive& operator<<(TArchive& archive, TGExpCameraCompact& camera)
 {
 	camera.Serialize(archive);

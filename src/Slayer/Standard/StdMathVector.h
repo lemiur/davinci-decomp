@@ -48,11 +48,11 @@
 
 
 
-
+// Two single-precision components.
 class TVector2
 {
 public:
-
+	// TVector2::TVector2
 	TVector2() {}
 	TVector2(const TVector2& v) : x(v.x), y(v.y) {}
 	TVector2(float ix, float iy) : x(ix), y(iy) {}
@@ -589,7 +589,7 @@ TVector2 Normal(const TVector2& source);
 
 
 
-
+// TVector uses quadword storage. TVectorP stores only the three spatial coordinates.
 #pragma cpp_extensions on
 class TVectorP;
 class TVector
@@ -601,7 +601,7 @@ public:
 		struct { float x, y, z, w; };
 	};
 
-
+	// TVector::TVector
 	TVector() {}
 	TVector(float pX, float pY, float pZ) { Set(pX, pY, pZ); }
 	TVector(const TVector& pSrc) : vec(pSrc.vec) {}
@@ -650,7 +650,7 @@ public:
 
 
 
-
+	// TVector::Zero
 	void Zero() { x = 0.0f; y = 0.0f; z = 0.0f; }
 };
 
@@ -677,7 +677,7 @@ TVector Cross(const TVector& v1, const TVector& v2);
 
 
 
-
+// operator<< -- Only the three spatial components are serialized.
 inline TArchive& operator<<(TArchive& archive, TVector& vector)
 {
 	archive.Serialize(&vector, 3 * sizeof(float));
@@ -718,7 +718,7 @@ inline TArchive& operator<<(TArchive& archive, TVector& vector)
 
 
 
-
+// Packed three-component storage without a fourth lane.
 class TVectorP
 {
 public:
@@ -731,9 +731,9 @@ public:
 	float Normalize();
 	TVectorP Normal() const;
 	float LengthSquared() const { return x * x + y * y + z * z; }
-
+	// IsZero
 	bool IsZero() const { return 0.0f == x && 0.0f == y && 0.0f == z; }
-
+	// TVectorP::operator*
 	TVectorP operator*(float pMul) const { return TVectorP(x * pMul, y * pMul, z * pMul); }
 
 
@@ -741,12 +741,12 @@ public:
 
 
 
-
+	// TVectorP::operator+
 	TVectorP operator+(const TVectorP& pSrc) const { return TVectorP(x + pSrc.x, y + pSrc.y, z + pSrc.z); }
 	TVectorP operator-(const TVectorP& pSrc) const { return TVectorP(x - pSrc.x, y - pSrc.y, z - pSrc.z); }
 
 
-
+	// TVectorP::operator+=
 	TVectorP& operator+=(const TVectorP& pSrc) { x += pSrc.x; y += pSrc.y; z += pSrc.z; return *this; }
 
 
@@ -774,7 +774,7 @@ public:
 
 
 
-
+	// TVectorP::operator=
 	TVectorP& operator=(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; return *this; }
 
 	float x;
@@ -791,7 +791,7 @@ public:
 
 
 
-
+// TVector::TVector
 inline TVector::TVector(const TVectorP& pSrc) { Set(pSrc.x, pSrc.y, pSrc.z); }
 
 
@@ -834,7 +834,7 @@ inline TVector::TVector(const TVectorP& pSrc) { Set(pSrc.x, pSrc.y, pSrc.z); }
 
 
 
-
+// Four-component vector with a quadword view.
 class TVector4
 {
 public:
@@ -843,14 +843,14 @@ public:
 		u_long128 vec;
 		struct { float x, y, z, w; };
 	};
-
+	// TVector4::TVector4
 	TVector4() {}
 	TVector4(float px, float py, float pz, float pw) { Set(px, py, pz, pw); }
 	TVector4 operator-() const { TVector4 result; result.vec = Vu0Negate4(this); return result; }
 
 
 
-
+	// TVector4::Set
 	void Set(float pX, float pY, float pZ, float pW) { x = pX; y = pY; z = pZ; w = pW; }
 
 };

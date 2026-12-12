@@ -4,7 +4,7 @@
 #include "TModulator.h"
 #include "StdMathTrig.h"
 #include <stdlib.h>
-
+// Program modes use the instance value. Collision mode reads a shared value.
 class TModulatorFunction : public TModulator
 {
 public:
@@ -25,20 +25,20 @@ public:
 
 
 
-
+	// TModulatorFunction::SetName -- Built-in functions have fixed names.
 	virtual bool SetName(const char*) { return false; }
 	virtual bool SetName(TString) { return false; }
 
-
+	// TModulatorFunction::SetFunction
 	virtual void SetFunction(ModFunction newFunc) { m_Function = newFunc; }
 	virtual ModFunction GetFunction() { return m_Function; }
 	virtual int GetType() { return MODULATOR_FUNCTION; }
 	virtual bool Serialize(TArchive&);
-
 private:
 	ModFunction m_Function;
 	float m_fProgram;
 };
+// TModulatorFunction::GetValue -- Evaluate the selected curve or read a program or collision value.
 inline float TModulatorFunction::GetValue(float input)
 {
 	float fReturn = input;
@@ -54,7 +54,7 @@ inline float TModulatorFunction::GetValue(float input)
 	case MOD_ONE: fReturn = 1.0f;
 		break;
 	case MOD_SINE:
-	case MOD_SINE_SQUARED:
+	case MOD_SINE_SQUARED: // QUIRK: both sine modes return the same unsquared value.
 		fReturn = MSin(input);
 		break;
 	case MOD_SQUARED:
@@ -91,7 +91,7 @@ inline float TModulatorFunction::GetValue(float input)
 	}
 	return fReturn;
 }
-
+// TModulatorFunction::Serialize -- Function modulators do not serialize a table.
 inline bool TModulatorFunction::Serialize(TArchive&) { return false; }
 
 #endif

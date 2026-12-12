@@ -8,7 +8,7 @@
 
 
 
-
+// A packed center followed by the sphere radius.
 class TQuadSphere
 {
 public:
@@ -174,14 +174,14 @@ public:
 
 
 
-
+// Axis-aligned bounds stored as two three-component points.
 class TBoundBox
 {
 public:
 	TBoundBox()
 	{ Reset();
 	}
-
+	// TBoundBox::TBoundBox
 	TBoundBox(const TBoundBox& bb)
 	{
 		m_vMin = bb.m_vMin;
@@ -279,7 +279,7 @@ public:
 
 
 
-
+// TBoundBox::Reset -- Start with inverted bounds so the first point establishes both limits.
 inline void TBoundBox::Reset()
 {
 	m_vMin = TVectorP(1.0e38f, 1.0e38f, 1.0e38f);

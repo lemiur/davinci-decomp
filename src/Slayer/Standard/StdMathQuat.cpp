@@ -184,7 +184,7 @@ TQuat TQuat::operator/(const TQuat& q) const // NONMATCHING: multiply inlines in
 
 
 
-
+// TQuat::Set -- Use the orientation rows and ignore translation.
 void TQuat::Set(const TMatrix4& mat)
 {
 	Set(reinterpret_cast<const TMatrix3&>(mat));
@@ -261,7 +261,7 @@ void TQuat::Set(const TMatrix3& mat) // NONMATCHING: MSqrt and indexed diagonal 
 
 
 
-
+// MQuatConjugate -- Reverse the vector part and preserve the scalar component.
 TQuat MQuatConjugate(const TQuat& q)
 {
 	float x = -q.x;
@@ -555,7 +555,7 @@ inline void Vu0QuatSlerp(TQuat* result, const TQuat* p, const TQuat* q, float t)
 
 
 
-
+// MQuatSlerp -- Interpolate two quaternions on VU0. The fourth argument is unused.
 TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool)
 {
 	TQuat qt;
@@ -1102,7 +1102,7 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool)
 
 
 
-
+// MQuatFromAxisAng -- Both overloads use the half-angle sine for the vector part.
 TQuat MQuatFromAxisAng(float ang, const TVector& axis)
 {
 	float omega;
@@ -1158,7 +1158,7 @@ TAxisAngle MAxisAngFromQuat(const TQuat& q) // NONMATCHING: inlined normalizatio
 
 
 
-
+// MQuatFromMatrix
 TQuat MQuatFromMatrix(const TMatrix4& mat)
 {
 	TQuat q;
@@ -1166,14 +1166,14 @@ TQuat MQuatFromMatrix(const TMatrix4& mat)
 
 	return q;
 }
-
+// MMatrixFromQuat
 TMatrix4 MMatrixFromQuat(const TQuat& q)
 {
 	TMatrix4 dst;
 	q.MakeMatrix(dst);
 	return dst;
 }
-
+// MQuatFromMatrix3 -- Only the basis rows participate in the conversion.
 TQuat MQuatFromMatrix3(const TMatrix3& mat)
 {
 	TMatrix4 mat4;
@@ -1183,12 +1183,12 @@ TQuat MQuatFromMatrix3(const TMatrix3& mat)
 
 	return MQuatFromMatrix(mat4);
 }
-
+// MMatrixFromQuatConjugate -- Build the rotation matrix of the conjugate.
 TMatrix4 MMatrixFromQuatConjugate(const TQuat& q)
 {
 	return MMatrixFromQuat(~q);
 }
-
+// MMatrix3FromQuat -- Extract the three basis rows.
 TMatrix3 MMatrix3FromQuat(const TQuat& q)
 {
 	TMatrix4 tmp;
@@ -1201,13 +1201,13 @@ TMatrix3 MMatrix3FromQuat(const TQuat& q)
 
 	return res;
 }
-
+// MMatrixFromAxisAng
 TMatrix4 MMatrixFromAxisAng(float ang, const TVector& axis)
 {
 	TQuat tempQuat = MQuatFromAxisAng(ang, axis);
 	return MMatrixFromQuat(tempQuat);
 }
-
+// MMatrixFromRotTrans -- Write an affine transform with rotation q and translation r.
 void MMatrixFromRotTrans(TMatrix4& mat, const TQuat& q, const TVector& r)
 {
 	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz, den;

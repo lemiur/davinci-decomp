@@ -17,7 +17,7 @@
 
 
 
-
+// The reflection calculation indexes the coordinates of a matrix row or plane normal.
 struct TVecArray
 {
 	float v[1];
@@ -25,7 +25,7 @@ struct TVecArray
 
 
 
-
+// TMatrix4::GenerateReflectionMatrix -- Build the affine reflection for a plane with a unit normal.
 void TMatrix4::GenerateReflectionMatrix(const TPlane& plane)
 {
 	// Reflect across the plane using I - 2nn^T.
@@ -100,7 +100,7 @@ void TMatrix4::GenerateReflectionMatrix(const TPlane& plane)
 
 
 
-
+// Matrix4Mul -- Multiply two affine transforms using VU0.
 void Matrix4Mul(TMatrix4* pDst, const TMatrix4* pM1, const TMatrix4* pM2) // ORIGINAL-ASM
 {
 	asm { lqc2 vf1, 0(pM1)
@@ -180,7 +180,7 @@ void Matrix4Mul(TMatrix4* pDst, const TMatrix4* pM1, const TMatrix4* pM2) // ORI
 
 
 
-
+// Matrix3Mul -- Multiply the three basis rows using VU0.
 void Matrix3Mul(TMatrix3* pDst, const TMatrix3* pM1, const TMatrix3* pM2) // ORIGINAL-ASM
 {
 	asm { lqc2 vf1, 0(pM1)
@@ -247,7 +247,7 @@ void Matrix3Mul(TMatrix3* pDst, const TMatrix3* pM1, const TMatrix3* pM2) // ORI
 
 
 
-
+// Matrix4Transform -- Transform a point including translation.
 void Matrix4Transform(TVector* pDst, const TMatrix4* pM1, const TVector* pVector) // ORIGINAL-ASM
 {
 	asm { lqc2 vf1, 0(pVector)
@@ -301,7 +301,7 @@ void Matrix4Transform(TVector* pDst, const TMatrix4* pM1, const TVector* pVector
 
 
 
-
+// Matrix3Transform -- Transform a direction using only the three basis rows.
 void Matrix3Transform(TVector* pDst, const TMatrix3* pM1, const TVector* pVector) // ORIGINAL-ASM
 {
 	asm { lqc2 vf1, 0(pVector)

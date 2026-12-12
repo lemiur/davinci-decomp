@@ -2,7 +2,7 @@
 #define STDMATHHOMOGENEOUSMATRIX_H
 
 #include "StdMathMatrix.h"
-
+// Four homogeneous rows, including the translation row.
 class TMatrix4x4
 {
 public:
@@ -37,12 +37,12 @@ public:
 
 
 
-
+	// TMatrix4x4::TMatrix4x4
 	TMatrix4x4() {}
 	TMatrix4x4(bool bInit) { if (bInit) Identity(); }
 
 
-
+	// Identity
 	void Identity() { Vu0Identity(this); }
 	void ApplyScale(const TVector& scale)
 	{
@@ -67,9 +67,9 @@ public:
 
 
 
-
+	// TMatrix4x4::operator* -- Return a new product without changing either operand.
 	TMatrix4x4 operator*(const TMatrix4x4& p) const { TMatrix4x4 tmp; Vu0MatrixMul(&tmp, this, &p); return tmp; } // NONMATCHING: inlined at the call site
-
+	// TMatrix4x4::operator*= -- Preserve the left operand while writing back the product.
 	TMatrix4x4& operator*=(const TMatrix4x4& p) { TMatrix4x4 tmp(*this); Vu0MatrixMul(this, &tmp, &p); return *this; }
 
 	void SetToRotation(const TVector& _axis, float rad);

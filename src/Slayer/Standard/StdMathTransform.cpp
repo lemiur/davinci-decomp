@@ -41,7 +41,7 @@ TTransform::TTransform(const TMatrix4x4& in) // NONMATCHING: VU0 identity and mu
 
 	ApplyMatrix(in);
 }
-
+// TTransform::~TTransform
 TTransform::~TTransform()
 {
 }
@@ -357,7 +357,7 @@ TMatrix4x4& TTransform::GetFullPrim() // NONMATCHING: scale row address reloaded
 
 
 
-
+// TTransform::GetFullMatrix -- Refresh the cached transform before copying it to the caller.
 void TTransform::GetFullMatrix(TMatrix4x4& out)
 {
 	out = GetFullPrim();

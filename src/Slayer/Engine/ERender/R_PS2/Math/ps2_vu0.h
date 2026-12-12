@@ -2,21 +2,21 @@
 #define PS2_VU0_H
 #include <eetypes.h>
 void Vu0CalSinCos(float* r, float a);
-
+// Vu0Sine -- Return the sine lane from the aligned result buffer.
 inline float Vu0Sine(float a)
 {
 	static float r[4] __attribute__((aligned(16)));
 	Vu0CalSinCos(r, a);
 	return r[0];
 }
-
+// Vu0Cosine -- Return the cosine lane from the aligned result buffer.
 inline float Vu0Cosine(float a)
 {
 	static float r[4] __attribute__((aligned(16)));
 	Vu0CalSinCos(r, a);
 	return r[1];
 }
-
+// Vu0SinCos -- Copy both trigonometric results from the shared calculation.
 inline void Vu0SinCos(float a, float* s, float* c)
 {
 	static float r[4] __attribute__((aligned(16)));
@@ -67,7 +67,7 @@ inline void Vu0SinCos(float a, float* s, float* c)
 
 
 
-
+// Vu0CalSinCos -- Evaluate sine and cosine together in the first two lanes.
 void Vu0CalSinCos(float* r, float a) // ORIGINAL-ASM
 {
 	static float ks[8] __attribute__((aligned(16))) = { 1.57079637f, -0.15915494f, 12582912.0f, -76.574959f, -41.341675f, 81.602226f, 39.710659f, 6.283185f };
@@ -153,7 +153,7 @@ inline void Vu0MatrixMul(void* dst, const void* a, const void* b)
 		sqc2 vf4, 48(dst)
 	}
 }
-
+// Vu0Identity -- Rotate the constant unit vector to obtain the four identity rows.
 inline void Vu0Identity(void* dst)
 {
 	asm

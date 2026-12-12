@@ -3,7 +3,7 @@
 
 #include "StdDynArray.h"
 #include "StdMathVector.h"
-
+// The trajectory keeps its points and time deltas in separate arrays.
 class TTrajectory
 {
 public:

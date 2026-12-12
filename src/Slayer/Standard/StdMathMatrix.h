@@ -81,7 +81,7 @@ void Matrix4Transform(TVector* pDst, const TMatrix4* pM1, const TVector* pVector
 
 
 
-
+// The three basis rows precede the translation row rl.
 class TMatrix4
 {
 public:
@@ -89,16 +89,16 @@ public:
 	TVector ry;
 	TVector rz;
 	TVector rl;
-
+	// TMatrix4::TMatrix4
 	TMatrix4() {}
 	TMatrix4(bool bInit) { if (bInit) Identity(); }
 
-
+	// TMatrix4::TMatrix4
 	TMatrix4(const TMatrix4& copy) : rx(copy.rx), ry(copy.ry), rz(copy.rz), rl(copy.rl) {}
-
+	// Identity
 	void Identity() { Vu0Identity(this); }
 	void GenerateReflectionMatrix(const TPlane& plane);
-
+	// Serialize -- Stream each vector as three components.
 	void Serialize(TArchive& archive)
 	{
 		archive.LabelBegin("TMatrix4");
@@ -113,14 +113,14 @@ public:
 
 
 
-
+	// Row0 through Row3 expose all four lanes, including the translation row.
 	u_long128 Row0() const { return rx.vec; }
 	u_long128 Row1() const { return ry.vec; }
 	u_long128 Row2() const { return rz.vec; }
 	u_long128 Row3() const { return rl.vec; }
 
 
-
+	// TMatrix4::operator* -- Apply the affine transform to a point.
 	TVector operator*(const TVector& p) const { TVector ret; Matrix4Transform(&ret, this, &p); return ret; }
 };
 
@@ -139,7 +139,7 @@ bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& from, const TMatrix
 
 
 
-
+// operator<<
 inline TArchive& operator<<(TArchive& archive, TMatrix4& matrix) { matrix.Serialize(archive); return archive; }
 
 #endif

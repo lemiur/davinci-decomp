@@ -17,7 +17,7 @@ typedef void (*TDecodeTran)(TVector&, const TBoundBox&, const unsigned char*, in
 
 extern TDecodeRot g_DecodeRot[16];
 extern TDecodeTran g_DecodeTran[16];
-
+// Translation key strides indexed by precision minus two. Zero marks an unsupported format.
 static const unsigned char ByteTable[] = { 2, 3, 0, 5, 0, 0, 8, 9, 0, 0, 0, 0, 0, 14 };
 
 
@@ -592,7 +592,7 @@ static const unsigned char ByteTable[] = { 2, 3, 0, 5, 0, 0, 8, 9, 0, 0, 0, 0, 0
 
 
 
-
+// Rotation precision selects a key stride and a decoder.
 class TRotPrecision
 {
 	unsigned char p;
@@ -613,7 +613,7 @@ public:
 
 
 
-
+// Translation and rotation use separate precision tables.
 class TTranPrecision
 {
 	unsigned char p;
@@ -686,7 +686,7 @@ public:
 
 
 
-
+// Each pair of bytes gives a base and span for one of x, y and z.
 class TQuatRange
 {
 public:
@@ -697,7 +697,7 @@ public:
 
 
 
-
+	// TQuatRange::ExpandFromRange -- Expand the first three components in place.
 	void ExpandFromRange(TQuat& q) const
 	{
 		float base = (2.0f / 255.0f) * (unsigned int)r[0] - 1.0f;
@@ -956,12 +956,12 @@ public:
 
 
 
-
+// Variable-length rotation record. Use the precision to advance between keys.
 class TCompRotKey
 {
 public:
 	unsigned char bits[1];
-
+	// GetKeySize
 	static int GetKeySize(TRotPrecision rotPrecision)
 	{
 
@@ -984,14 +984,14 @@ public:
 
 
 
-
+	// CIN1 rotation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_FCIN1() const { return GetBits(bits, 0, 13); }
 	unsigned int GetY_FCIN1() const { return GetBits(bits, 13, 13); }
 	unsigned int GetZ_FCIN1() const { return GetBits(bits, 26, 14); }
 
 
 
-
+	// CIN2 rotation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_FCIN2() const { return GetBits(bits, 0, 24); }
 	unsigned int GetY_FCIN2() const { return GetBits(bits, 24, 24); }
 	unsigned int GetZ_FCIN2() const { return GetBits(bits, 48, 24); }
@@ -1023,19 +1023,19 @@ public:
 
 
 
-
+	// 11-byte rotation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_F11() const { return (((bits[0] << 8) | bits[1]) << 8) | bits[2]; }
 	unsigned int GetY_F11() const { return (((bits[3] << 8) | bits[4]) << 8) | bits[5]; }
 	unsigned int GetZ_F11() const { return (((bits[6] << 8) | bits[7]) << 8) | bits[8]; }
 
-
+	// 10-byte rotation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_F10() const { return (((bits[0] << 8) | bits[1]) << 7) | ((unsigned int)bits[2] >> 1); }
 	unsigned int GetY_F10() const { return ((((((bits[2] & 1) << 8) | bits[3]) << 8) | bits[4]) << 6) | (((unsigned int)bits[5] >> 2) & 0x3f); }
 	unsigned int GetZ_F10() const { return ((((((bits[5] & 3) << 8) | bits[6]) << 8) | bits[7]) << 6) | (((unsigned int)bits[8] >> 2) & 0x3f); }
 
 
 
-
+	// 8-byte rotation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_F8() const { return (bits[0] << 10) + (bits[1] << 2) + ((unsigned int)bits[2] >> 6); }
 	unsigned int GetY_F8() const { return ((bits[2] & 0x3f) << 12) + (bits[3] << 4) + ((unsigned int)bits[4] >> 4); }
 	unsigned int GetZ_F8() const { return ((bits[4] & 0x0f) << 14) + (bits[5] << 6) + ((unsigned int)bits[6] >> 2); }
@@ -1046,7 +1046,7 @@ public:
 
 
 
-
+	// 7-byte rotation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_F7() const { return (bits[0] << 7) + ((unsigned int)bits[1] >> 1); }
 	unsigned int GetY_F7() const { return ((bits[1] & 1) << 14) + (bits[2] << 6) + ((unsigned int)bits[3] >> 2); }
 	unsigned int GetZ_F7() const { return ((bits[3] & 3) << 14) + (bits[4] << 6) + ((unsigned int)bits[5] >> 2); }
@@ -1057,7 +1057,7 @@ public:
 
 
 
-
+	// 6-byte rotation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_F6() const { return (bits[0] << 4) + ((unsigned int)bits[1] >> 4); }
 	unsigned int GetY_F6() const { return ((bits[1] & 0x0f) << 9) + (bits[2] << 1) + ((unsigned int)bits[3] >> 7); }
 	unsigned int GetZ_F6() const { return ((bits[3] & 0x7f) << 6) + ((unsigned int)bits[4] >> 2); }
@@ -1068,7 +1068,7 @@ public:
 
 
 
-
+	// 4-byte rotation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_F4() const { return (unsigned int)bits[0] >> 1; }
 	unsigned int GetY_F4() const { return ((bits[0] & 1) << 6) + ((unsigned int)bits[1] >> 2); }
 	unsigned int GetZ_F4() const { return ((bits[1] & 3) << 6) + ((unsigned int)bits[2] >> 2); }
@@ -1079,7 +1079,7 @@ public:
 
 
 
-
+	// 3-byte rotation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_F3() const { return (unsigned int)bits[0] >> 4; }
 	unsigned int GetY_F3() const { return ((bits[0] & 0x0f) << 1) + ((unsigned int)bits[1] >> 7); }
 	unsigned int GetZ_F3() const { return ((unsigned int)bits[1] >> 2) & 0x1f; }
@@ -1096,7 +1096,7 @@ public:
 
 
 
-
+	// 2-byte rotation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_F2() const { return ((unsigned int)bits[0] >> 6) & 3; }
 	unsigned int GetY_F2() const { return (bits[0] & 0x30u) >> 4; }
 	unsigned int GetZ_F2() const { return (bits[0] & 0x0cu) >> 2; }
@@ -1467,7 +1467,7 @@ public:
 
 
 
-
+	// TCompRotKey::GetRot -- Decode the rotation in the channel range.
 	TQuat GetRot(TRotPrecision rotPrecision, const TQuatRange& range) // NONMATCHING: inline callers missing and range expansion differs
 	{
 		TQuat q;
@@ -1846,12 +1846,12 @@ public:
 
 
 
-
+// Variable-length translation record. Each component occupies a format-specific bit range.
 class TCompTranKey
 {
 public:
 	unsigned char bits[1];
-
+	// GetKeySize
 	static int GetKeySize(TTranPrecision tranPrecision)
 	{
 
@@ -1869,7 +1869,7 @@ public:
 
 
 
-
+	// CIN translation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_FCIN() const { return GetBits(bits, 0, 19); }
 	unsigned int GetY_FCIN() const { return GetBits(bits, 19, 19); }
 	unsigned int GetZ_FCIN() const { return GetBits(bits, 38, 18); }
@@ -1878,7 +1878,7 @@ public:
 
 
 
-
+	// 9-byte translation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_F9() const { return (bits[0] << 11) + (bits[1] << 3) + ((unsigned int)bits[2] >> 5); }
 	unsigned int GetY_F9() const { return ((bits[2] & 0x1f) << 14) + (bits[3] << 6) + ((unsigned int)bits[4] >> 2); }
 	unsigned int GetZ_F9() const { return ((bits[4] & 3) << 16) + (bits[5] << 8) + bits[6]; }
@@ -1889,7 +1889,7 @@ public:
 
 
 
-
+	// 8-byte translation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_F8() const { return (bits[0] << 10) + (bits[1] << 2) + ((unsigned int)bits[2] >> 6); }
 	unsigned int GetY_F8() const { return ((bits[2] & 0x3f) << 12) + (bits[3] << 4) + ((unsigned int)bits[4] >> 4); }
 	unsigned int GetZ_F8() const { return ((bits[4] & 0x0f) << 14) + (bits[5] << 6) + ((unsigned int)bits[6] >> 2); }
@@ -1900,7 +1900,7 @@ public:
 
 
 
-
+	// 5-byte translation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_F5() const { return (bits[0] << 2) + ((unsigned int)bits[1] >> 6); }
 	unsigned int GetY_F5() const { return ((bits[1] & 0x3f) << 4) + ((unsigned int)bits[2] >> 4); }
 	unsigned int GetZ_F5() const { return ((bits[2] & 0x0f) << 6) + ((unsigned int)bits[3] >> 2); }
@@ -1911,7 +1911,7 @@ public:
 
 
 
-
+	// 3-byte translation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_F3() const { return (unsigned int)bits[0] >> 4; }
 	unsigned int GetY_F3() const { return ((bits[0] & 0x0f) << 1) + ((unsigned int)bits[1] >> 7); }
 	unsigned int GetZ_F3() const { return ((unsigned int)bits[1] >> 2) & 0x1f; }
@@ -1928,7 +1928,7 @@ public:
 
 
 
-
+	// 2-byte translation keys -- X, Y and Z fields in stream order.
 	unsigned int GetX_F2() const { return ((unsigned int)bits[0] >> 6) & 3; }
 	unsigned int GetY_F2() const { return (bits[0] & 0x30u) >> 4; }
 	unsigned int GetZ_F2() const { return (bits[0] & 0x0cu) >> 2; }
@@ -2125,7 +2125,7 @@ public:
 
 
 
-
+	// TCompTranKey::GetTran -- Decode a position in the channel bounding box.
 	TVector GetTran(TTranPrecision tranPrecision, const TBoundBox& range) // NONMATCHING: inline method not emitted without its callers
 	{
 		TVector res;
