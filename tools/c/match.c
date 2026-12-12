@@ -1,6 +1,8 @@
 /* Compiling units and comparing their functions with both images: match, report, unit. */
 #include "dvc.h"
 
+#include <ctype.h>
+
 typedef struct {
 	const char *name;
 	u32 value, size;
@@ -123,14 +125,95 @@ static const char *unit_unnamed(const char *name, const char *unit_path)
 	return out.s;
 }
 
-static int obj_load(Obj *o, Blob b, const char *what)
+
+/* CodeWarrior names a function's local class "<Name>$<n><File>_cpp": n a position in the preprocessed unit, File the
+   compiled file. The compile service compiles "code.cpp", and a unit's includes differ from the original build's, so
+   both parts differ from retail's ("TInline$371code_cpp" for "TInline$3941StdMathHomogeneousMatrix_cpp"). Like the
+   "$N" counters, they are the compile's artifacts, not the source's: rename the class after the retail local class of
+   the same name among the unit's functions (one whose mangled name agrees up to the class first), with the length
+   prefix of the mangled name. */
+static const char *unit_local_class(const char *name, const char *unit_path, const Target *t)
+{
+	const char *hit, *dollar, *s, *end, *best = NULL, *best_end = NULL;
+	char want[64], file[160], *dot;
+	size_t k = 0, nlen, fl;
+	unsigned long v = 0;
+	int i, found = 0, pass;
+	if (!t || !(hit = strstr(name, "code_cpp")))
+		return name;
+	for (dollar = hit; dollar > name && dollar[-1] >= '0' && dollar[-1] <= '9'; dollar--)
+		;
+	if (dollar == hit || dollar == name || *--dollar != '$')
+		return name;
+	end = hit + 8;
+	/* "<len><Name>$<n>code_cpp": the class name starts after a run of digits whose trailing part spells the length of
+	   "<Name>$<n>code_cpp" (the name before it may end in digits too) */
+	s = NULL;
+	for (const char *c = dollar; c > name && !found; c--) {
+		const char *r = c;
+		if (!isdigit((unsigned char)c[-1]) || isdigit((unsigned char)c[0]))
+			continue;
+		while (r > name && isdigit((unsigned char)r[-1]))
+			r--;
+		for (; r < c && !found; r++) {
+			const char *q;
+			for (v = 0, q = r; q < c; q++)
+				v = v * 10 + (unsigned long)(*q - '0');
+			if (v == (unsigned long)(end - c)) {
+				s = r; /* the length prefix starts here; the class name at c */
+				k = (size_t)(c - r);
+				found = 1;
+			}
+		}
+	}
+	nlen = found ? (size_t)(dollar - (s + k)) : 0;
+	if (!found || nlen + 2 > sizeof want)
+		return name;
+	memcpy(want, s + k, nlen);
+	want[nlen] = '$';
+	want[nlen + 1] = 0;
+	snprintf(file, sizeof file, "%s", path_base(unit_path));
+	if ((dot = strrchr(file, '.')) != NULL)
+		*dot = 0;
+	fl = strlen(file);
+	for (pass = 0; pass < 2 && !best; pass++)
+		for (i = 0; i < t->nfuncs && !best; i++) {
+			const Func *f = &t->funcs[i];
+			const char *c, *d;
+			if (!f->unit || _strnicmp(f->unit, file, fl) || f->unit[fl] != '.')
+				continue;
+			for (c = f->name; !best && (c = strstr(c, want)) != NULL; c++) {
+				const char *lp = c;
+				for (d = c + nlen + 1; *d >= '0' && *d <= '9'; d++)
+					;
+				if (d == c + nlen + 1 || _strnicmp(d, file, fl) || strncmp(d + fl, "_cpp", 4))
+					continue;
+				while (lp > f->name && isdigit((unsigned char)lp[-1]))
+					lp--;
+				if (pass == 0 && ((size_t)(lp - f->name) != (size_t)(s - name) || strncmp(f->name, name, s - name)))
+					continue;
+				best = c;
+				best_end = d + fl + 4;
+			}
+		}
+	if (best) {
+		Str out = {0};
+		sb_putn(&out, name, (size_t)(s - name));
+		sb_printf(&out, "%u", (unsigned)(best_end - best));
+		sb_putn(&out, best, (size_t)(best_end - best));
+		sb_puts(&out, end);
+		return unit_local_class(out.s, unit_path, t);
+	}
+	return name;
+}
+static int obj_load(Obj *o, Blob b, const char *what, const Target *t)
 {
 	int i;
 	memset(o, 0, sizeof *o);
 	if (elf_parse(&o->elf, b, what))
 		return -1;
 	for (i = 0; i < o->elf.nsym; i++)
-		o->elf.sym[i].name = unit_unnamed(o->elf.sym[i].name, what);
+		o->elf.sym[i].name = unit_local_class(unit_unnamed(o->elf.sym[i].name, what), what, t);
 	o->f = xcalloc(o->elf.nsym, sizeof *o->f);
 	for (i = 0; i < o->elf.nsym; i++) {
 		const Sym *y = &o->elf.sym[i];
@@ -212,7 +295,7 @@ static void adopt_rows(Obj *o, const Obj *lo, const LineMap *map)
 }
 
 /* Compiles both ways and loads the bytes object with the mapped rows. */
-static int build_unit(const char *path, Obj *o, LineMap *map, int verbose)
+static int build_unit(const char *path, Obj *o, LineMap *map, int verbose, const Target *t)
 {
 	Blob b, lb;
 	Obj lo;
@@ -224,7 +307,7 @@ static int build_unit(const char *path, Obj *o, LineMap *map, int verbose)
 	if (ends_with_ci(path, ".s")) {
 		AsmLine *lines = NULL;
 		int n = 0, used = 0;
-		if (assemble_ee(path, &b, &lines, &n) || obj_load(o, b, path))
+		if (assemble_ee(path, &b, &lines, &n) || obj_load(o, b, path, t))
 			return -1;
 		for (int i = 0; i < o->nf; i++) {
 			ObjFunc *f = o->f + i;
@@ -250,9 +333,9 @@ static int build_unit(const char *path, Obj *o, LineMap *map, int verbose)
 			die("%s: missing assembly function", path);
 		return 0;
 	}
-	if (compile_unit(path, 0, &b, NULL, verbose) || obj_load(o, b, path))
+	if (compile_unit(path, 0, &b, NULL, verbose) || obj_load(o, b, path, t))
 		return -1;
-	if (compile_unit(path, 1, &lb, map, verbose) || obj_load(&lo, lb, path)) {
+	if (compile_unit(path, 1, &lb, map, verbose) || obj_load(&lo, lb, path, t)) {
 		int i;
 		for (i = 0; i < o->nf; i++)
 			o->f[i].has_lines = 0;
@@ -470,7 +553,7 @@ int cmd_match(int argc, char **argv)
 		die("no such file: %s", path);
 	t = target_load();
 	rules = rules_scan(t);
-	if (build_unit(path, &o, &lmap, 1))
+	if (build_unit(path, &o, &lmap, 1, t))
 		return 1;
 	char *relative = path_rel(path);
 	for (i = 0; i < o.nf; i++) {
@@ -692,7 +775,7 @@ int cmd_report(int argc, char **argv)
 		Obj o;
 		int um = 0, ud = 0, ua = 0;
 		char *rel = path_rel(u.paths[k]);
-		if (build_unit(u.paths[k], &o, &lmap, 1)) {
+		if (build_unit(u.paths[k], &o, &lmap, 1, t)) {
 			printf("FAILED %s\n", rel);
 			failed++;
 			free(rel);
