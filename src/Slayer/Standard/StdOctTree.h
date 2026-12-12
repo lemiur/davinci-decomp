@@ -37,8 +37,8 @@ public:
 	TBoundBox m_cubeBound;
 	TQuadSphere m_sphereBound;
 	TArray<TOctTreeDataInterface*>* m_dObjects;
+	const TArray<TOctTreeDataInterface*>& GetObjects() const { return *m_dObjects; }
 };
-
 
 
 

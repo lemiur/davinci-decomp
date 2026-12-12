@@ -220,6 +220,17 @@ inline u_long128 Vu0Negate4(const void* source)
 	return result;
 }
 
+// Scale a complete homogeneous row by one component of the scale vector.
+inline void Vu0Scale4(void* row, float scale)
+{
+	asm
+	{
+		lqc2 vf4, 0(row)
+		mfc1 t0, scale
+		qmtc2 t0, vf6
+		vmulx.xyzw vf4, vf4, vf6x
+		sqc2 vf4, 0(row)
+	}
+}
+
 #endif
-
-

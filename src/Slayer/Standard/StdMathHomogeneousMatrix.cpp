@@ -1,9 +1,9 @@
+// flags: -inline auto,level=8,bottomup
 // StdMathHomogeneousMatrix.cpp -- four-dimensional matrix operations
 #include "StdMathHomogeneousMatrix.h"
 #include <math.h>
-
 static const float DET_EPSILON = 1.0e-7f;
-
+// BuildInverse calls both local determinant helpers out of line.
 
 
 
@@ -101,7 +101,7 @@ void TMatrix4x4::SetToRotation(const TVector& _axis, float rad) // NONMATCHING: 
 
 
 
-bool TMatrix4x4Methods::BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse) // NONMATCHING: compiler expands both TInline determinant helpers
+bool TMatrix4x4Methods::BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse) // NONMATCHING: local class mangling uses code_cpp instead of StdMathHomogeneousMatrix_cpp
 {
 	struct TInline
 	{
@@ -112,7 +112,7 @@ bool TMatrix4x4Methods::BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse
 
 		static double Determinant33(double fA1, double fA2, double fA3,
 		                            double fB1, double fB2, double fB3,
-		                            double fC1, double fC2, double fC3) // NONMATCHING: expanded into Determinant44
+		                            double fC1, double fC2, double fC3) // NONMATCHING: local class linkage includes the compiler input basename
 		{
 			double fReturn;
 
@@ -128,7 +128,7 @@ bool TMatrix4x4Methods::BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse
 			return fReturn;
 		}
 
-		static double Determinant44(const TMatrix4x4& in) // NONMATCHING: expanded into BuildInverse
+		static double Determinant44(const TMatrix4x4& in) // NONMATCHING: local class linkage includes the compiler input basename
 		{
 			double fReturn;
 

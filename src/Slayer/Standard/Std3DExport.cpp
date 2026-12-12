@@ -1,8 +1,8 @@
+// flags: -inline auto,level=8,bottomup
 #include "Std3DExport.h"
-
-
-
-
+// Keep the array stream helpers out of line.
+// Stand in for the vector-array stream instantiation from StdGlobalMaterial.cpp.
+template TArchive& operator<< <TVector>(TArchive&, TArray<TVector>&);
 
 
 
@@ -284,7 +284,7 @@ TArchive& operator<<(TArchive& archive, TGExpCamera& camera)
 	return archive;
 }
 
-void TGExpCamera::CreateCompactCameraData(TGExpCameraCompact& dst) // NONMATCHING: dvc rebuild resolves both float defaults to @7530 instead of @7530 and @7532
+void TGExpCamera::CreateCompactCameraData(TGExpCameraCompact& dst)
 {
 
 

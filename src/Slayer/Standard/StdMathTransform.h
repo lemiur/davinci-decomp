@@ -42,14 +42,14 @@ private:
 
 	void ResetRotation()
 	{
-		m_vRotation.Zero();
+		m_vRotation.x = m_vRotation.y = m_vRotation.z = 0.0f;
 		m_eDirtyFlags = DIRTY_FULL | DIRTY_FULL_INVERSE;
 		m_eAppliedFlags &= ~ROTATION;
 	}
 
 	void ResetScale()
 	{
-		m_vScale.Set(1.0f, 1.0f, 1.0f);
+		m_vScale.x = m_vScale.y = m_vScale.z = 1.0f;
 		m_eDirtyFlags = DIRTY_FULL | DIRTY_FULL_INVERSE;
 		m_eAppliedFlags &= ~SCALE;
 	}
@@ -151,6 +151,14 @@ inline void ApplyRotationToMatrix(TMatrix4x4& applyTo, const TVector& vAxis, flo
 	tmRotation.rl.Set(0.0f, 0.0f, 0.0f, 1.0f);
 
 	applyTo *= tmRotation;
+}
+
+inline void ApplyRotationToMatrix(TMatrix4x4& applyTo, const TVector& rotation)
+{
+	const float DEG_TO_RAD = 0.0174532924f;
+	ApplyRotationToMatrix(applyTo, TVector(1, 0, 0), DEG_TO_RAD * rotation.x);
+	ApplyRotationToMatrix(applyTo, TVector(0, 1, 0), DEG_TO_RAD * rotation.y);
+	ApplyRotationToMatrix(applyTo, TVector(0, 0, 1), DEG_TO_RAD * rotation.z);
 }
 
 #endif

@@ -4,7 +4,7 @@
 #include "StdMathVector.h"
 #include "StdDynArray.h"
 #include "StdRtti.h"
-
+#include "StdMathPlane.h"
 
 
 
@@ -164,7 +164,7 @@ class TKBPosSpline : public TSpline
 {
 public:
 	TKBPosSpline() : posSplineInfo(0) {}
-	virtual ~TKBPosSpline() { Terminate(); } // NONMATCHING: array destructor expansion differs
+	virtual ~TKBPosSpline() { Terminate(); }
 	void Initialize();
 	virtual void Terminate();
 	void InsertKeyframe(float time, const TVector& position, TKBParameters* parameters, bool allowDuplicates, TArray<T_Keyframe*>* frames);

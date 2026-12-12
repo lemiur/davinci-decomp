@@ -1,6 +1,6 @@
 #include "StdMathVector.h"
-
-
+// flags: -inline deferred
+// Normal inlines the later Normalize definition.
 
 
 
@@ -179,7 +179,7 @@ float TVector2::Length() const { return MSqrtFast(x * x + y * y); }
 
 
 
-TVectorP TVectorP::Normal() const // NONMATCHING: forward call to Normalize does not inline
+TVectorP TVectorP::Normal() const
 {
 	TVectorP v(*this);
 	v.Normalize();

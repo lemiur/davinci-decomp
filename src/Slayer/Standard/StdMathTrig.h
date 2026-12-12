@@ -446,7 +446,7 @@ inline float MACos(float value)
 
 inline float MAbs(float value) { asm { abs.s value, value } return value; }
 
-inline double MAbs(double value) // NONMATCHING: expanded into BuildInverse
+inline double MAbs(double value)
 {
 	return value < 0.0 ? -value : value;
 

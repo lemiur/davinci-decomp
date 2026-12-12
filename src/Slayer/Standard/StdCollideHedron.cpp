@@ -1,3 +1,4 @@
+// flags: -inline auto,level=8,bottomup
 #include "StdCollide.h"
 #include "StdDynArray.h"
 #include "stdMemory.h"
@@ -21,8 +22,7 @@ public:
 	TVector m_data[256];
 	unsigned char m_genericData;
 };
-
-
+// Expand calls SetAllocLength even though Term uses it directly.
 
 
 
@@ -4271,13 +4271,13 @@ void StdCollide_HedronCylinder_Init() // NONMATCHING: plane lookup and edge cons
 }
 
 
-void StdCollide_HedronCylinder_Term() // NONMATCHING: temporary array destruction expands too deeply
+void StdCollide_HedronCylinder_Term() // NONMATCHING: needs Reset store order in StdDynArray.hpp
 {
 	if (!s_initialized)
 		return;
 
-	s_dTempIndex.Reset();
-	s_dTempOutIndex.Reset();
+	s_dTempIndex.SetAllocLength(0);
+	s_dTempOutIndex.SetAllocLength(0);
 
 	delete s_hedronCylinder;
 	delete s_hedronMotionFaces;

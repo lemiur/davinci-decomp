@@ -1,3 +1,4 @@
+// flags: -inline auto,level=1,bottomup
 #include "Std3DGeneric.h"
 #include "StdSimple.h"
 #include "StdString.h"
@@ -5,9 +6,8 @@
 #include "StdCollide.h"
 #include <kernel.h>
 #include "StdDynArray.h"
-
 const unsigned char RotTable[14] = { 2, 3, 4, 0, 6, 7, 8, 0, 10, 11, 0, 9, 5, 18 };
-
+// The int storage accessors Begin, End and operator[] survive out of line.
 const TIDString& BONE_GROUP_NAMES(int index)
 {
 	static const TIDString BONE_GROUP_NAMES[29] =
@@ -409,9 +409,9 @@ TDecodeTran g_DecodeTran[16] =
 
 // Stand in for missing callers of the string array copy constructor and assignment.
 template class detail::TArrayImpl<TString>;
-
-
-
+// Stand in for the storage calls from IDirector and the float array stream in CBoneAnim.
+template class detail::TArrayImpl<int>;
+template TArchive& operator<< <float>(TArchive&, TArray<float>&);
 
 
 

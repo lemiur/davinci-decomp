@@ -1,5 +1,5 @@
+// flags: -inline auto,level=8,bottomup,deferred
 #include "StdMathSpline.h"
-#include "StdMathPlane.h"
 int TSpline::UserFrameId(int id)
 {
 	if (!userFrames.Length())
@@ -24,7 +24,7 @@ int TSpline::UserFrameId(int id)
 	return id;
 }
 
-
+// InsertKeyframe inlines the later RemoveKeyframe and the spline destructor calls Terminate.
 
 
 static inline void Interpolation(float u, const TPosSegment* segment, TVector& interpolation)
@@ -52,7 +52,7 @@ static inline void Interpolation(float u, const TPosSegment* segment, TVector& i
 
 
 
-void TKBPosSpline::InsertKeyframe(float time, const TVector& position, TKBParameters* parameters, bool allowDuplicates, TArray<T_Keyframe*>* frames) // NONMATCHING: forward call to RemoveKeyframe does not inline
+void TKBPosSpline::InsertKeyframe(float time, const TVector& position, TKBParameters* parameters, bool allowDuplicates, TArray<T_Keyframe*>* frames)
 {
 
 
@@ -65,8 +65,8 @@ void TKBPosSpline::InsertKeyframe(float time, const TVector& position, TKBParame
 
 
 	int slot;
-	for (slot = 0; slot < frames->Length(); slot++)
-		if (time <= (*frames)[slot]->time) break;
+	for (slot = 0; slot < frames->Length() &&
+		!(time <= (*frames)[slot]->time); slot++) ;
 
 
 

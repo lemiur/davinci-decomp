@@ -1,8 +1,8 @@
+// flags: -inline auto,level=8,bottomup
 // StdMathTransform.cpp -- compose and cache the full transformation
 #include "StdMathTransform.h"
 
-static const float DEG_TO_RAD = 0.0174532924f;
-
+// GetFullMatrix calls GetFullPrim and the matrix multiply stays out of line.
 
 
 
@@ -174,8 +174,8 @@ TTransform::~TTransform()
 
 void TTransform::ApplyRotation(const TVector& vAxis, float fAlpha) // NONMATCHING: VU0 identity and multiply scheduling
 {
-	TMatrix4x4 tmp;
-	tmp.Identity();
+	TMatrix4x4 tmp(true);
+
 	ApplyRotationToMatrix(tmp, vAxis, fAlpha);
 	m_tm *= tmp;
 
@@ -337,19 +337,19 @@ void TTransform::ApplyRotation(const TVector& vAxis, float fAlpha) // NONMATCHIN
 
 
 
-TMatrix4x4& TTransform::GetFullPrim() // NONMATCHING: needs VU0 matrix operations
+TMatrix4x4& TTransform::GetFullPrim() // NONMATCHING: scale row address reloaded after identity
 {
 	if (m_eDirtyFlags & DIRTY_FULL)
 	{
-		TMatrix4x4 tmTemp;
-		tmTemp.Identity();
+		TMatrix4x4 tmTemp(true);
+
 		tmTemp.ApplyScale(m_vScale);
-		ApplyRotationToMatrix(tmTemp, TVector(1, 0, 0), DEG_TO_RAD * m_vRotation.x);
-		ApplyRotationToMatrix(tmTemp, TVector(0, 1, 0), DEG_TO_RAD * m_vRotation.y);
-		ApplyRotationToMatrix(tmTemp, TVector(0, 0, 1), DEG_TO_RAD * m_vRotation.z);
+		ApplyRotationToMatrix(tmTemp, m_vRotation);
+
 		m_tmFull = tmTemp * m_tm;
 		m_eDirtyFlags &= ~DIRTY_FULL;
 	}
+
 	return m_tmFull;
 }
 
@@ -358,7 +358,7 @@ TMatrix4x4& TTransform::GetFullPrim() // NONMATCHING: needs VU0 matrix operation
 
 
 
-void TTransform::GetFullMatrix(TMatrix4x4& out) // NONMATCHING: GetFullPrim expands at the call site
+void TTransform::GetFullMatrix(TMatrix4x4& out)
 {
 	out = GetFullPrim();
 }

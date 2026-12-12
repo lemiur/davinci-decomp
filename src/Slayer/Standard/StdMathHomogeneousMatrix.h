@@ -39,17 +39,17 @@ public:
 
 
 	TMatrix4x4() {}
-
+	TMatrix4x4(bool bInit) { if (bInit) Identity(); }
 
 
 
 	void Identity() { Vu0Identity(this); }
-	void ApplyScale(const TVector& scale);
-
-
-
-
-
+	void ApplyScale(const TVector& scale)
+	{
+		Vu0Scale4(&rx, scale.x);
+		Vu0Scale4(&ry, scale.y);
+		Vu0Scale4(&rz, scale.z);
+	}
 
 
 
@@ -70,7 +70,7 @@ public:
 
 	TMatrix4x4 operator*(const TMatrix4x4& p) const { TMatrix4x4 tmp; Vu0MatrixMul(&tmp, this, &p); return tmp; } // NONMATCHING: inlined at the call site
 
-	TMatrix4x4& operator*=(const TMatrix4x4& p) { TMatrix4x4 tmp(*this); Vu0MatrixMul(this, &tmp, &p); return *this; } // NONMATCHING: VU0 multiply temporary and inlining
+	TMatrix4x4& operator*=(const TMatrix4x4& p) { TMatrix4x4 tmp(*this); Vu0MatrixMul(this, &tmp, &p); return *this; }
 
 	void SetToRotation(const TVector& _axis, float rad);
 };
