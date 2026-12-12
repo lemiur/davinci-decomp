@@ -261,10 +261,9 @@ namespace detail
 		{
 
 
-			Clear();
-			const T* walk = srcArray.Begin();
-			const T* end = srcArray.End();
-			for (; walk != end; ++walk) Add(*walk);
+			Erase(Begin(), End());
+			for (const T* walk = srcArray.Begin(), *end = srcArray.End(); walk != end; ++walk)
+				Add(*walk);
 		}
 		else
 		{
@@ -274,6 +273,7 @@ namespace detail
 
 		return *this;
 	}
+
 
 
 
@@ -294,7 +294,7 @@ namespace detail
 	{
 		opt::Destroy(Begin(), End());
 		operator delete[](pData);
-		maxItem = nItem = 0;
+		nItem = maxItem = 0;
 		pData = 0;
 	}
 
@@ -536,7 +536,7 @@ namespace detail
 
 
 	template <class T> template <class In>
-	void TArrayImpl<T>::Add(In first, In last) // NONMATCHING: the StdRPE TString instance inlines nested array operations
+	void TArrayImpl<T>::Add(In first, In last) // NONMATCHING: TString inlines the single-element Add
 	{
 		for (; first != last; ++first)
 			Add(*first);
@@ -611,7 +611,7 @@ namespace detail
 
 
 
-	template <class T> void TArrayImpl<T>::Expand(int newCount) // NONMATCHING: SetAllocLength inlines for TPS2PakFileEntryInfo and TBumpSphere
+	template <class T> void TArrayImpl<T>::Expand(int newCount) // NONMATCHING: SetAllocLength inlines for TPS2PakFileEntryInfo, TBumpSphere and TPropertyInstanceInfo
 	{
 		if (newCount == -1)
 			maxItem = int(maxItem ? 1.0f + 1.5f * maxItem : 4.0f);
@@ -703,7 +703,7 @@ namespace detail
 	}
 
 
-	template <class T> T TArrayImpl<T>::Pop()
+	template <class T> inline T TArrayImpl<T>::Pop()
 	{
 		T* pEnd = End();
 		T item = *(pEnd - 1);
@@ -752,7 +752,7 @@ namespace detail
 
 
 
-	template <class T> void TArrayImpl<T>::SetAllocLength(int nElement) // NONMATCHING: TString and bump instances differ in move and erase inlining
+	template <class T> void TArrayImpl<T>::SetAllocLength(int nElement) // NONMATCHING: TPropertyInstanceInfo inlines Allocate, TString and bump instances differ in move and erase inlining
 	{
 		if (nElement < nItem)
 			Erase(Begin() + nElement, End());
@@ -953,7 +953,7 @@ namespace detail
 		T* End() { return reinterpret_cast<T*>(Base::End()); }
 		const T* End() const { return reinterpret_cast<const T*>(Base::End()); }
 		T& Front() { return *Begin(); }
-
+		T& Back() { return reinterpret_cast<T&>(Base::Back()); }
 
 		T Pop()
 		{
@@ -986,7 +986,7 @@ namespace detail
 	};
 
 	// The selector's name does not appear in the debug info.
-	template <class T, bool = opt::IsPOD<T>::value>
+	template <class T, bool = opt::IsPOD<T>::value && (sizeof(T) == 1 || sizeof(T) == 2 || sizeof(T) == 4)>
 	struct ArrayBase { typedef TArrayImpl<T> Type; };
 
 	template <class T> struct ArrayBase<T, true> { typedef TArrayImplPOD<T> Type; };

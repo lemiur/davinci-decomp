@@ -242,12 +242,12 @@ public:
 
 
 
-
-
-
-
-
-
+#define ROOT_RTTI(Type) \
+	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim((unsigned int)GetRTTI); } \
+	virtual TTypeInfoPrim GetTypeInfo() const { return GetRTTI(); } \
+	virtual bool IsTypeOf(TTypeInfoPrim typeInfo) const { return GetRTTI() == typeInfo; } \
+	virtual TTypeInfoPrim GetParentTypeInfo() const { return TTypeInfoPrim(); } \
+	virtual const char* GetTypeName() { return #Type; }
 
 
 
@@ -259,12 +259,12 @@ class TRTTI
 public:
 
 
+	ROOT_RTTI(TRTTI)
 
 
-	virtual TTypeInfoPrim GetTypeInfo() const;
-	virtual bool IsTypeOf(TTypeInfoPrim typeInfo) const;
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	virtual const char* GetTypeName();
+
+
+
 
 };
 

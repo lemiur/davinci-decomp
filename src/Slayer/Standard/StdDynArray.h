@@ -102,25 +102,8 @@ void ClearAndDelete(Container& c) { for (int i = 0; i < c.Length(); ++i) delete 
 
 
 
-
+// Each archive direction closes its own array label after visiting the elements.
 template <class T>
-TArchive& operator<<(TArchive& archive, TArray<T>& array)
-{
-	if (archive.IsReading())
-	{
-		array.SetLength(detail::ReadArrayHeader(archive));
-		for (int i = 0; i < array.Length(); ++i)
-			archive << array[i];
-		archive.LabelEnd();
-	}
-	else
-	{
-		detail::WriteArrayHeader(archive, array);
-		for (int i = 0; i < array.Length(); ++i)
-			archive << array[i];
-		archive.LabelEnd();
-	}
-	return archive;
-}
+TArchive& operator<<(TArchive& ar, TArray<T>& a) { if (ar.IsReading()) { a.SetLength(detail::ReadArrayHeader(ar)); for (int i = 0; i < a.Length(); ++i) ar << a[i]; ar.LabelEnd(); } else { detail::WriteArrayHeader(ar, a); for (int i = 0; i < a.Length(); ++i) ar << a[i]; ar.LabelEnd(); } return ar; }
 
 #endif

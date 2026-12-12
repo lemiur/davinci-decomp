@@ -1,0 +1,589 @@
+#ifndef TPROPERTY_H
+#define TPROPERTY_H
+#include "StdRtti.h"
+#include "StdDynArray.h"
+#include "StdString.h"
+
+#define PROPERTY_RTTI(Type, Parent) \
+	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim((unsigned int)GetRTTI); } \
+	virtual TTypeInfoPrim GetTypeInfo() const { return GetRTTI(); } \
+	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo); } \
+	virtual TTypeInfoPrim GetParentTypeInfo() const { return Parent::GetRTTI(); } \
+	virtual const char* GetTypeName() { return #Type; }
+
+enum PropertyFlags
+{
+	PROPERTY_READ_ONLY = 0x1,
+	PROPERTY_WRITE_DEFAULT = 0x4,
+	PROPERTY_STATIC = 0x8000
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T, class Data> class TControllerInterface
+{
+public:
+	T m_nTrait;
+	Data* m_pData;
+
+	TControllerInterface() : m_nTrait(-1), m_pData(0) {}
+	~TControllerInterface() {}
+
+	Data* GetController() { return m_pData; }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TControllerHandler
+{
+public:
+	void* (*aConstructor)();
+	void (*aDestructor)(void*);
+	TControllerHandler(void* (*_aConstructor)(), void (*_aDestructor)(void*)) : aConstructor(_aConstructor), aDestructor(_aDestructor) {}
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TProperty : public TRTTI
+{
+public:
+	PROPERTY_RTTI(TProperty, TRTTI)
+
+	short offset;
+	short maxItem;
+	const char* pszDesc;
+	unsigned short flags;
+	unsigned short nSlayEdPropType;
+
+	TProperty();
+	virtual ~TProperty();
+	static TProperty* FindProperty(TArray<TProperty*>& aPropertyArray, int nOffset, bool bScanChildren);
+	static TProperty* FindProperty(TArray<TProperty*>& aPropertyArray, const char* pszDescription, bool bScanChildren);
+	virtual void Init(short _offset, const char* _pszDesc, unsigned short _flags);
+	virtual void InitProperty(const TProperty* pProperty);
+	virtual TProperty* DuplicateProperty() const;
+	virtual TProperty* NewProperty() const = 0;
+	virtual unsigned int GetType() const = 0;
+	virtual const char* GetTypeName() const = 0;
+	virtual TString GetString(void*, short) const = 0;
+	virtual TString GetConstraintsString() const;
+	virtual const char* GetHelpText();
+	virtual bool Equals(const TProperty* pProperty, bool bCompareDesc) const;
+	virtual void SerializeProperty(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nIndex);
+	virtual bool SetToDefault(void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nIndex);
+	virtual TArray<TProperty*>* GetChildren();
+	virtual int GetListLength(void*) const;
+	virtual void SetListLength(void*, int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	virtual void AddItem(void*, void*) {}
+	virtual void RemoveItem(void*, short) {}
+	virtual bool IsEqual(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nIndex);
+	virtual bool IsSameAsDefault(void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nIndex);
+
+
+	virtual void* GetPropertyDataPtr(void* aPropertyDataPtr) const { return (char*)aPropertyDataPtr + offset; }
+	virtual bool IsPropertyReadOnly() { return (flags & 0x11) != 0; }
+
+	virtual void* GetItemDataPtr() const { return 0; }
+	virtual bool IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex);
+	virtual void Serialize(TArchive&, void*, void*, short) = 0;
+};
+
+
+
+
+
+
+
+
+
+
+class TProperty_GroupInterface : public TProperty
+{
+public:
+	PROPERTY_RTTI(TProperty_GroupInterface, TProperty)
+	TArray<TProperty*> dChild;
+	bool m_bDestroyChildren;
+	TProperty_GroupInterface() : m_bDestroyChildren(false) {}
+
+
+
+
+	virtual ~TProperty_GroupInterface() { if (m_bDestroyChildren) ClearAndDelete(dChild); }
+	virtual void InitProperty(const TProperty* pProperty);
+
+
+
+	virtual unsigned int GetType() const { return 7; }
+	virtual const char* GetTypeName() const { return "Group"; }
+	virtual TString GetString(void*, short) const;
+
+
+	virtual TArray<TProperty*>* GetChildren() { return &dChild; }
+	virtual bool IsEqualItem(void*, TProperty*, void*, void*, short);
+	virtual void Serialize(TArchive&, void*, void*, short);
+	virtual void SetConstraints(const TArray<TProperty*>& aPropertyArray);
+	virtual void* GetPropertyDataPtrForItem(void*, short) const = 0;
+	virtual void SerializeItem(TArchive&, void*, void*);
+};
+#endif
