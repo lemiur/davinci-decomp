@@ -35,6 +35,7 @@ one-off check while investigating is fine, but nothing that others depend on.
 | class draft | `dvc header <Class>... [--out <file>]`: distinct layouts, dependencies, gaps, inferred vptr placement and method declarations. Null slots have no recorded target. |
 | virtual slots | `dvc vtable <Class \| __vt symbol \| 0xaddress>`: ELF table words, symbols and map names |
 | lookup | `dvc find <text>`, `dvc files [text]` |
+| sibling source | `dvc shh <function \| 0xaddress> [--full] [--loose]`: the Silent Hill: Homecoming project's matched source for the function's namesake (same qualified name, ranked by parameter types; `--loose` matches the method name in any class, for classes renamed since 2006); `dvc shh --unit <File.cpp>` lists a unit's functions with their namesakes. Needs `shh_root<TAB><path>` in the unversioned `config/local.tsv` (a worktree reads the main checkout's) or `DVC_SHH`. A draft, never evidence ("Evidence") |
 | machine check | `dvc doctor` |
 | `gate` | `dvc report`: exits with 1 when a unit fails to compile, a function is a `REFERENT`, or the rebuilt `COREC.BIN` differs from retail's |
 | referent evidence | `dvc rebuild`: the same as `report`, also listing each spliced function with every referent and how it was resolved, and the functions left out with the reason |
@@ -266,7 +267,9 @@ In order of trust:
 
 The Xbox build of this game (`.xbe` and map), Wrath Unleashed's PS2 symbol ELF, and the Silent Hill:
 Homecoming project's reconstructed source (`E:\Silent Hill Homecoming`) are a later version of the same engine.
-Use them for names and shapes only; the bytes here decide.
+Use them for names and shapes only; the bytes here decide. SHH's own source is CC0 and may be adapted (`dvc shh`
+shows it): about 6,900 DVC functions have an SHH-matched namesake, but two years of changes mean most need reshaping,
+and its names, layouts and lines are 2008's, not this build's. Its vendored third-party code keeps its own licence.
 
 ## Repository hygiene
 

@@ -17,6 +17,8 @@ static const char *usage =
 	"  unit <File.cpp>                 every function of an original unit, with its source line and match status\n"
 	"  files [text]                    source files named by the debug info (units, and headers that define functions)\n"
 	"  defs <File.h>                   functions the debug info defines in one file, with their recorded lines\n"
+	"  shh <function | 0xaddress> [--full] [--loose] [--all]  Silent Hill: Homecoming's source for its namesake (a draft)\n"
+	"  shh --unit <File.cpp>           each function of a unit with its SHH namesake and that one's status\n"
 	"  rules [<file>...] [--advisory] [--strict]   check source rules (strict fails on match findings)\n"
 	"  rules --test                    check the rule fixtures\n"
 	"  skeleton [--check] <File.cpp | File.h> [--write]   generate or check recorded function frames\n"
@@ -319,6 +321,8 @@ int main(int argc, char **argv)
 		return cmd_vtable(argc, argv);
 	if (!strcmp(c, "match"))
 		return cmd_match(argc, argv);
+	if (!strcmp(c, "shh"))
+		return cmd_shh(argc, argv);
 	if (!strcmp(c, "rules"))
 		return cmd_rules(argc, argv);
 	if (!strcmp(c, "report") || !strcmp(c, "rebuild"))

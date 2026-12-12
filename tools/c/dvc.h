@@ -257,4 +257,7 @@ int cmd_vtable(int argc, char **argv);
 int cmd_header(int argc, char **argv);
 int cmd_skeleton(int argc, char **argv);
 
+/* ---- sibling.c ---- */
+int cmd_shh(int argc, char **argv);
+
 #endif
