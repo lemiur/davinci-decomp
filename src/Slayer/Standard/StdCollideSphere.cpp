@@ -27,13 +27,14 @@
 
 
 
-bool L_SolveQuadraticEquation(float A, float B, float C, float& t) // NONMATCHING: MSqrt stores the root through memory in this unit
+bool L_SolveQuadraticEquation(float A, float B, float C, float& t) // NONMATCHING: stack unwinding and discriminant register allocation
 {
 	if (A)
 	{
 		float discriminant = B * B - 4.0f * A * C;
 		if (discriminant < 0.0f)
 			return false;
+
 		discriminant = MSqrt(discriminant);
 		t = (-B - discriminant) / (2.0f * A);
 		return true;
@@ -55,7 +56,6 @@ bool L_SolveQuadraticEquation(float A, float B, float C, float& t) // NONMATCHIN
 			return true;
 		}
 	}
-
 }
 
 

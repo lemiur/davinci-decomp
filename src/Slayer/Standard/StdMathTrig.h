@@ -262,6 +262,12 @@
 
 
 
+inline float MSqrtFast(float value)
+{
+	float retVal;
+	asm { sqrt.s retVal, value }
+	return retVal;
+}
 
 
 
@@ -272,21 +278,15 @@
 
 
 
-
-
-
-
-
-
-// The EE's single-precision square root. Callers inline it to sqrt.s and two nops.
+// EE square root with the result stored through its address.
 inline float MSqrt(float value)
 {
 	float retVal;
-
-
+	float* pRet = &retVal;
 	asm
 	{
-		sqrt.s retVal, value
+		sqrt.s value, value
+		swc1 value, 0(pRet)
 	}
 	return retVal;
 
@@ -347,15 +347,20 @@ inline void MSinCos(float radAngle, float* s, float* c)
 
 
 
-float MACos(float value);
+inline float MACos(float value)
+{
+	float retVal;
 
 
 
 
 
 
+	Vu0ACos(&retVal, value);
 
+	return retVal;
 
+}
 
 
 
@@ -439,17 +444,12 @@ float MACos(float value);
 
 
 
-
-
-
-
-
-inline float MAbs(float value) { return value < 0.0f ? -value : value; }
+inline float MAbs(float value) { asm { abs.s value, value } return value; }
 
 inline double MAbs(double value) // NONMATCHING: expanded into BuildInverse
 {
-	if (value < 0.0) value = -value;
-	return value;
+	return value < 0.0 ? -value : value;
+
 }
 
 #endif

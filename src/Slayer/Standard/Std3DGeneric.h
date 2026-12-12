@@ -1,0 +1,2290 @@
+#ifndef STD3DGENERIC_H
+#define STD3DGENERIC_H
+
+#include "StdMathBound.h"
+#include "StdMathQuat.h"
+#include "StdBitArray.h"
+#include "StdIDString.h"
+
+const TIDString& BONE_GROUP_NAMES(int index);
+void GetThresholdsFromQuality(unsigned char quality, float& tranErrorThreshold, float& rotErrorThreshold);
+void PreLoadBoneScaleTable();
+
+extern const unsigned char RotTable[14];
+class TQuatRange;
+typedef void (*TDecodeRot)(TQuat&, const TQuatRange&, const unsigned char*, int);
+typedef void (*TDecodeTran)(TVector&, const TBoundBox&, const unsigned char*, int);
+
+extern TDecodeRot g_DecodeRot[16];
+extern TDecodeTran g_DecodeTran[16];
+
+static const unsigned char ByteTable[] = { 2, 3, 0, 5, 0, 0, 8, 9, 0, 0, 0, 0, 0, 14 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TRotPrecision
+{
+	unsigned char p;
+
+public:
+	unsigned char Get() { return p; } // NONMATCHING: inline method not emitted without its callers
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TTranPrecision
+{
+	unsigned char p;
+
+public:
+	unsigned char Get() { return p; } // NONMATCHING: inline method not emitted without its callers
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TQuatRange
+{
+public:
+	unsigned char r[6];
+
+
+
+
+
+
+
+	void ExpandFromRange(TQuat& q) const
+	{
+		float base = (2.0f / 255.0f) * (unsigned int)r[0] - 1.0f;
+		float range = (2.0f / 255.0f) * (unsigned int)r[1];
+		q.x = base + 0.5f * (1.0f + q.x) * range;
+
+
+		base = (2.0f / 255.0f) * (unsigned int)r[2] - 1.0f;
+		range = (2.0f / 255.0f) * (unsigned int)r[3];
+		q.y = base + 0.5f * (1.0f + q.y) * range;
+
+
+		base = (2.0f / 255.0f) * (unsigned int)r[4] - 1.0f;
+		range = (2.0f / 255.0f) * (unsigned int)r[5];
+		q.z = base + 0.5f * (1.0f + q.z) * range;
+
+	}
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TCompRotKey
+{
+public:
+	unsigned char bits[1];
+
+	static int GetKeySize(TRotPrecision rotPrecision)
+	{
+
+		return RotTable[rotPrecision.Get() - 2];
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	unsigned int GetX_FCIN1() const { return GetBits(bits, 0, 13); }
+	unsigned int GetY_FCIN1() const { return GetBits(bits, 13, 13); }
+	unsigned int GetZ_FCIN1() const { return GetBits(bits, 26, 14); }
+
+
+
+
+	unsigned int GetX_FCIN2() const { return GetBits(bits, 0, 24); }
+	unsigned int GetY_FCIN2() const { return GetBits(bits, 24, 24); }
+	unsigned int GetZ_FCIN2() const { return GetBits(bits, 48, 24); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	unsigned int GetX_F11() const { return (((bits[0] << 8) | bits[1]) << 8) | bits[2]; }
+	unsigned int GetY_F11() const { return (((bits[3] << 8) | bits[4]) << 8) | bits[5]; }
+	unsigned int GetZ_F11() const { return (((bits[6] << 8) | bits[7]) << 8) | bits[8]; }
+
+
+	unsigned int GetX_F10() const { return (((bits[0] << 8) | bits[1]) << 7) | ((unsigned int)bits[2] >> 1); }
+	unsigned int GetY_F10() const { return ((((((bits[2] & 1) << 8) | bits[3]) << 8) | bits[4]) << 6) | (((unsigned int)bits[5] >> 2) & 0x3f); }
+	unsigned int GetZ_F10() const { return ((((((bits[5] & 3) << 8) | bits[6]) << 8) | bits[7]) << 6) | (((unsigned int)bits[8] >> 2) & 0x3f); }
+
+
+
+
+	unsigned int GetX_F8() const { return (bits[0] << 10) + (bits[1] << 2) + ((unsigned int)bits[2] >> 6); }
+	unsigned int GetY_F8() const { return ((bits[2] & 0x3f) << 12) + (bits[3] << 4) + ((unsigned int)bits[4] >> 4); }
+	unsigned int GetZ_F8() const { return ((bits[4] & 0x0f) << 14) + (bits[5] << 6) + ((unsigned int)bits[6] >> 2); }
+
+
+
+
+
+
+
+
+	unsigned int GetX_F7() const { return (bits[0] << 7) + ((unsigned int)bits[1] >> 1); }
+	unsigned int GetY_F7() const { return ((bits[1] & 1) << 14) + (bits[2] << 6) + ((unsigned int)bits[3] >> 2); }
+	unsigned int GetZ_F7() const { return ((bits[3] & 3) << 14) + (bits[4] << 6) + ((unsigned int)bits[5] >> 2); }
+
+
+
+
+
+
+
+
+	unsigned int GetX_F6() const { return (bits[0] << 4) + ((unsigned int)bits[1] >> 4); }
+	unsigned int GetY_F6() const { return ((bits[1] & 0x0f) << 9) + (bits[2] << 1) + ((unsigned int)bits[3] >> 7); }
+	unsigned int GetZ_F6() const { return ((bits[3] & 0x7f) << 6) + ((unsigned int)bits[4] >> 2); }
+
+
+
+
+
+
+
+
+	unsigned int GetX_F4() const { return (unsigned int)bits[0] >> 1; }
+	unsigned int GetY_F4() const { return ((bits[0] & 1) << 6) + ((unsigned int)bits[1] >> 2); }
+	unsigned int GetZ_F4() const { return ((bits[1] & 3) << 6) + ((unsigned int)bits[2] >> 2); }
+
+
+
+
+
+
+
+
+	unsigned int GetX_F3() const { return (unsigned int)bits[0] >> 4; }
+	unsigned int GetY_F3() const { return ((bits[0] & 0x0f) << 1) + ((unsigned int)bits[1] >> 7); }
+	unsigned int GetZ_F3() const { return ((unsigned int)bits[1] >> 2) & 0x1f; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	unsigned int GetX_F2() const { return ((unsigned int)bits[0] >> 6) & 3; }
+	unsigned int GetY_F2() const { return (bits[0] & 0x30u) >> 4; }
+	unsigned int GetZ_F2() const { return (bits[0] & 0x0cu) >> 2; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TQuat GetRot(TRotPrecision rotPrecision, const TQuatRange& range) // NONMATCHING: inline callers missing and range expansion differs
+	{
+		TQuat q;
+
+		switch (rotPrecision.Get())
+		{
+		case 15:
+			reinterpret_cast<unsigned char*>(&q)[0] = bits[0];
+			reinterpret_cast<unsigned char*>(&q)[1] = bits[1];
+			reinterpret_cast<unsigned char*>(&q)[2] = bits[2];
+			reinterpret_cast<unsigned char*>(&q)[3] = bits[3];
+
+			reinterpret_cast<unsigned char*>(&q)[4] = bits[4];
+			reinterpret_cast<unsigned char*>(&q)[5] = bits[5];
+			reinterpret_cast<unsigned char*>(&q)[6] = bits[6];
+			reinterpret_cast<unsigned char*>(&q)[7] = bits[7];
+
+			reinterpret_cast<unsigned char*>(&q)[8] = bits[8];
+			reinterpret_cast<unsigned char*>(&q)[9] = bits[9];
+			reinterpret_cast<unsigned char*>(&q)[10] = bits[10];
+			reinterpret_cast<unsigned char*>(&q)[11] = bits[11];
+
+			reinterpret_cast<unsigned char*>(&q)[12] = bits[12];
+			reinterpret_cast<unsigned char*>(&q)[13] = bits[13];
+			reinterpret_cast<unsigned char*>(&q)[14] = bits[14];
+			reinterpret_cast<unsigned char*>(&q)[15] = bits[15];
+			break;
+
+		case 14:
+			q.x = (2.0f / 8191.0f) * GetX_FCIN1() - 1.0f;
+			q.y = (2.0f / 8191.0f) * GetY_FCIN1() - 1.0f;
+			q.z = (2.0f / 16383.0f) * GetZ_FCIN1() - 1.0f;
+			break;
+
+		case 13:
+			q.x = (2.0f / 16777215.0f) * GetX_FCIN2() - 1.0f;
+			q.y = (2.0f / 16777215.0f) * GetY_FCIN2() - 1.0f;
+			q.z = (2.0f / 16777215.0f) * GetZ_FCIN2() - 1.0f;
+			break;
+
+		case 11:
+			q.x = (2.0f / 16777215.0f) * GetX_F11() - 1.0f;
+			q.y = (2.0f / 16777215.0f) * GetY_F11() - 1.0f;
+			q.z = (2.0f / 16777215.0f) * GetZ_F11() - 1.0f;
+			break;
+
+		case 10:
+			q.x = (2.0f / 8388607.0f) * GetX_F10() - 1.0f;
+			q.y = (2.0f / 8388607.0f) * GetY_F10() - 1.0f;
+			q.z = (2.0f / 16777215.0f) * GetZ_F10() - 1.0f;
+			break;
+
+		case 8:
+			q.x = (2.0f / 262143.0f) * GetX_F8() - 1.0f;
+			q.y = (2.0f / 262143.0f) * GetY_F8() - 1.0f;
+			q.z = (2.0f / 262143.0f) * GetZ_F8() - 1.0f;
+			break;
+
+		case 7:
+			q.x = (2.0f / 32767.0f) * GetX_F7() - 1.0f;
+			q.y = (2.0f / 32767.0f) * GetY_F7() - 1.0f;
+			q.z = (2.0f / 65535.0f) * GetZ_F7() - 1.0f;
+			break;
+
+		case 6:
+			q.x = (2.0f / 4095.0f) * GetX_F6() - 1.0f;
+			q.y = (2.0f / 8191.0f) * GetY_F6() - 1.0f;
+			q.z = (2.0f / 8191.0f) * GetZ_F6() - 1.0f;
+			break;
+
+		case 4:
+			q.x = (2.0f / 127.0f) * GetX_F4() - 1.0f;
+			q.y = (2.0f / 127.0f) * GetY_F4() - 1.0f;
+			q.z = (2.0f / 255.0f) * GetZ_F4() - 1.0f;
+			break;
+
+		case 3:
+			q.x = (2.0f / 15.0f) * GetX_F3() - 1.0f;
+			q.y = (2.0f / 31.0f) * GetY_F3() - 1.0f;
+			q.z = (2.0f / 31.0f) * GetZ_F3() - 1.0f;
+			break;
+
+		case 2:
+			q.x = (2.0f / 3.0f) * GetX_F2() - 1.0f;
+			q.y = (2.0f / 3.0f) * GetY_F2() - 1.0f;
+			q.z = (2.0f / 3.0f) * GetZ_F2() - 1.0f;
+			break;
+
+		}
+
+		// Expand the stored xyz and recover the positive root for w.
+
+		range.ExpandFromRange(q);
+
+		float a = 1.0f - q.x * q.x - q.y * q.y - q.z * q.z;
+		if (a <= 0.0f)
+			q.w = 0.0f;
+		else
+			q.w = MSqrt(a);
+
+		return q;
+	}
+
+	unsigned short GetTime(TRotPrecision rotPrecision) const // NONMATCHING: inline method not emitted without its callers
+	{
+
+
+
+		if (rotPrecision.Get() == 15) return *reinterpret_cast<const unsigned short*>(&bits[16]);
+		if (rotPrecision.Get() == 11) return (bits[rotPrecision.Get() - 2] << 8) + bits[rotPrecision.Get() - 1]; else return ((bits[rotPrecision.Get() - 2] & 3) << 8) + bits[rotPrecision.Get() - 1];
+
+
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	static const TCompRotKey* GetKey(unsigned short i, const TCompRotKey* pKeys, TRotPrecision rotPrecision) // NONMATCHING: inline method not emitted without its callers
+	{
+		return pKeys + i * GetKeySize(rotPrecision);
+	}
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TCompTranKey
+{
+public:
+	unsigned char bits[1];
+
+	static int GetKeySize(TTranPrecision tranPrecision)
+	{
+
+		return ByteTable[tranPrecision.Get() - 2];
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+	unsigned int GetX_FCIN() const { return GetBits(bits, 0, 19); }
+	unsigned int GetY_FCIN() const { return GetBits(bits, 19, 19); }
+	unsigned int GetZ_FCIN() const { return GetBits(bits, 38, 18); }
+
+
+
+
+
+
+	unsigned int GetX_F9() const { return (bits[0] << 11) + (bits[1] << 3) + ((unsigned int)bits[2] >> 5); }
+	unsigned int GetY_F9() const { return ((bits[2] & 0x1f) << 14) + (bits[3] << 6) + ((unsigned int)bits[4] >> 2); }
+	unsigned int GetZ_F9() const { return ((bits[4] & 3) << 16) + (bits[5] << 8) + bits[6]; }
+
+
+
+
+
+
+
+
+	unsigned int GetX_F8() const { return (bits[0] << 10) + (bits[1] << 2) + ((unsigned int)bits[2] >> 6); }
+	unsigned int GetY_F8() const { return ((bits[2] & 0x3f) << 12) + (bits[3] << 4) + ((unsigned int)bits[4] >> 4); }
+	unsigned int GetZ_F8() const { return ((bits[4] & 0x0f) << 14) + (bits[5] << 6) + ((unsigned int)bits[6] >> 2); }
+
+
+
+
+
+
+
+
+	unsigned int GetX_F5() const { return (bits[0] << 2) + ((unsigned int)bits[1] >> 6); }
+	unsigned int GetY_F5() const { return ((bits[1] & 0x3f) << 4) + ((unsigned int)bits[2] >> 4); }
+	unsigned int GetZ_F5() const { return ((bits[2] & 0x0f) << 6) + ((unsigned int)bits[3] >> 2); }
+
+
+
+
+
+
+
+
+	unsigned int GetX_F3() const { return (unsigned int)bits[0] >> 4; }
+	unsigned int GetY_F3() const { return ((bits[0] & 0x0f) << 1) + ((unsigned int)bits[1] >> 7); }
+	unsigned int GetZ_F3() const { return ((unsigned int)bits[1] >> 2) & 0x1f; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	unsigned int GetX_F2() const { return ((unsigned int)bits[0] >> 6) & 3; }
+	unsigned int GetY_F2() const { return (bits[0] & 0x30u) >> 4; }
+	unsigned int GetZ_F2() const { return (bits[0] & 0x0cu) >> 2; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TVector GetTran(TTranPrecision tranPrecision, const TBoundBox& range) // NONMATCHING: inline method not emitted without its callers
+	{
+		TVector res;
+
+		switch (tranPrecision.Get())
+		{
+		case 15:
+
+			reinterpret_cast<unsigned char*>(&res.x)[0] = bits[0];
+			reinterpret_cast<unsigned char*>(&res.x)[1] = bits[1];
+			reinterpret_cast<unsigned char*>(&res.x)[2] = bits[2];
+			reinterpret_cast<unsigned char*>(&res.x)[3] = bits[3];
+
+			reinterpret_cast<unsigned char*>(&res.y)[0] = bits[4];
+			reinterpret_cast<unsigned char*>(&res.y)[1] = bits[5];
+			reinterpret_cast<unsigned char*>(&res.y)[2] = bits[6];
+			reinterpret_cast<unsigned char*>(&res.y)[3] = bits[7];
+
+			reinterpret_cast<unsigned char*>(&res.z)[0] = bits[8];
+			reinterpret_cast<unsigned char*>(&res.z)[1] = bits[9];
+			reinterpret_cast<unsigned char*>(&res.z)[2] = bits[10];
+			reinterpret_cast<unsigned char*>(&res.z)[3] = bits[11];
+			break;
+
+		case 14:
+		{
+			float coef;
+			coef = (1.0f / 524287.0f) * GetX_FCIN();
+			res.x = range.m_vMin.x * (1.0f - coef) + range.m_vMax.x * coef;
+
+			coef = (1.0f / 524287.0f) * GetY_FCIN();
+			res.y = range.m_vMin.y * (1.0f - coef) + range.m_vMax.y * coef;
+
+			coef = (1.0f / 262143.0f) * GetZ_FCIN();
+			res.z = range.m_vMin.z * (1.0f - coef) + range.m_vMax.z * coef;
+			break;
+		}
+		case 9:
+		{
+			float coef;
+			coef = (1.0f / 524287.0f) * GetX_F9();
+			res.x = range.m_vMin.x * (1.0f - coef) + range.m_vMax.x * coef;
+
+			coef = (1.0f / 524287.0f) * GetY_F9();
+			res.y = range.m_vMin.y * (1.0f - coef) + range.m_vMax.y * coef;
+
+			coef = (1.0f / 262143.0f) * GetZ_F9();
+			res.z = range.m_vMin.z * (1.0f - coef) + range.m_vMax.z * coef;
+			break;
+		}
+		case 8:
+		{
+			float coef;
+			coef = (1.0f / 262143.0f) * GetX_F8();
+			res.x = range.m_vMin.x * (1.0f - coef) + range.m_vMax.x * coef;
+
+			coef = (1.0f / 262143.0f) * GetY_F8();
+			res.y = range.m_vMin.y * (1.0f - coef) + range.m_vMax.y * coef;
+
+			coef = (1.0f / 262143.0f) * GetZ_F8();
+			res.z = range.m_vMin.z * (1.0f - coef) + range.m_vMax.z * coef;
+			break;
+		}
+		case 5:
+		{
+			float coef;
+			coef = (1.0f / 1023.0f) * GetX_F5();
+			res.x = range.m_vMin.x * (1.0f - coef) + range.m_vMax.x * coef;
+
+			coef = (1.0f / 1023.0f) * GetY_F5();
+			res.y = range.m_vMin.y * (1.0f - coef) + range.m_vMax.y * coef;
+
+			coef = (1.0f / 1023.0f) * GetZ_F5();
+			res.z = range.m_vMin.z * (1.0f - coef) + range.m_vMax.z * coef;
+			break;
+		}
+		case 3:
+		{
+			float coef;
+			coef = (1.0f / 15.0f) * GetX_F3();
+			res.x = range.m_vMin.x * (1.0f - coef) + range.m_vMax.x * coef;
+
+			coef = (1.0f / 31.0f) * GetY_F3();
+			res.y = range.m_vMin.y * (1.0f - coef) + range.m_vMax.y * coef;
+
+			coef = (1.0f / 31.0f) * GetZ_F3();
+			res.z = range.m_vMin.z * (1.0f - coef) + range.m_vMax.z * coef;
+			break;
+		}
+		case 2:
+		{
+			float coef;
+			coef = (1.0f / 3.0f) * GetX_F2();
+			res.x = range.m_vMin.x * (1.0f - coef) + range.m_vMax.x * coef;
+
+			coef = (1.0f / 3.0f) * GetY_F2();
+			res.y = range.m_vMin.y * (1.0f - coef) + range.m_vMax.y * coef;
+
+			coef = (1.0f / 3.0f) * GetZ_F2();
+			res.z = range.m_vMin.z * (1.0f - coef) + range.m_vMax.z * coef;
+			break;
+		}
+		}
+
+
+
+
+		return res;
+	}
+
+	unsigned short GetTime(TTranPrecision tranPrecision) const // NONMATCHING: inline method not emitted without its callers
+	{
+
+
+
+		if (tranPrecision.Get() == 15) return *reinterpret_cast<const unsigned short*>(&bits[12]);
+		if (tranPrecision.Get() == 9) return (bits[tranPrecision.Get() - 2] << 8) + bits[tranPrecision.Get() - 1]; else return ((bits[tranPrecision.Get() - 2] & 3) << 8) + bits[tranPrecision.Get() - 1];
+
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	static const TCompTranKey* GetKey(unsigned short i, const TCompTranKey* pKeys, TTranPrecision tranPrecision) // NONMATCHING: inline method not emitted without its callers
+	{
+		return pKeys + i * GetKeySize(tranPrecision);
+	}
+};
+
+
+
+
+
+#endif

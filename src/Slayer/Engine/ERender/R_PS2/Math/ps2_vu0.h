@@ -1,6 +1,6 @@
 #ifndef PS2_VU0_H
 #define PS2_VU0_H
-
+#include <eetypes.h>
 void Vu0CalSinCos(float* r, float a);
 
 inline float Vu0Sine(float a)
@@ -158,6 +158,7 @@ inline void Vu0Identity(void* dst)
 {
 	asm
 	{
+		.set noreorder
 		vmr32.xyzw vf5, vf0
 		vmr32.xyzw vf6, vf5
 		vmr32.xyzw vf7, vf6
@@ -166,6 +167,57 @@ inline void Vu0Identity(void* dst)
 		sqc2 vf6, 16(dst)
 		sqc2 vf7, 0(dst)
 	}
+}
+
+// Evaluate the VU0 acos polynomial on |a|, then reflect negative inputs about pi/2.
+inline void Vu0ACos(float* result, float a)
+{
+	asm
+	{
+		.set noreorder
+		addi t0, zero, 16
+		ctc2 t0, vi1
+		lui t1, 0x8000
+		mfc1 t0, a
+		nor t3, t1, t1
+		and t3, t3, t0
+		qmtc2 t3, vf1
+		vminiw.x vf1, vf1, vf0w
+		vsubx.w vf4, vf0, vf1x
+		vlqi.xyzw vf30, (vi1++)
+		vlqi.xyzw vf31, (vi1++)
+		and t2, t0, t1
+		vsqrt Q, vf4w
+		vmul.x vf2, vf1, vf1
+		vmul.x vf3, vf1, vf30
+		vaddaw.x ACC, vf0, vf30w
+		vmaddaz.x ACC, vf1, vf30z
+		vmadday.x ACC, vf2, vf30y
+		vmadd.x vf5, vf2, vf3
+		vsubw.x vf10, vf0, vf0w
+		beq t2, zero, positive
+		vmulq.x vf5, vf5, Q
+		nop
+		vadda.x ACC, vf0, vf31
+		vmadd.x vf5, vf5, vf10
+positive:
+		qmfc2 t0, vf5
+		sw t0, 0(result)
+	}
+}
+
+// Negate all four lanes, including the angle component.
+inline u_long128 Vu0Negate4(const void* source)
+{
+	u_long128 result;
+	asm
+	{
+		lqc2 vf4, 0(source)
+		vmulx.xyzw vf5, vf0, vf0x
+		vsub.xyzw vf4, vf5, vf4
+		qmfc2 result, vf4
+	}
+	return result;
 }
 
 #endif

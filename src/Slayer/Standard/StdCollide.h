@@ -71,9 +71,16 @@ void Status_PointLine(const TVector& point, const TVector& line0, const TVector&
 int GetSurfaceOfPoint(int index, const TBspPolyhedron* pHedron, const TPlane* pPlaneList);
 int GetSurfaceOfEdge(const TBspEdge& edge, const TBspPolyhedron* pHedron, const TPlane* pPlaneList);
 
-void MemSet(void* pDst, int pData, unsigned int pLen);
 
-class TSPRMem;
+
+class TSPRMem
+{
+public:
+	unsigned short m_id;
+	unsigned short m_pad[3]; // DWARF: TSPRMem::m_pad at +0x2 before m_errorCheck.
+	unsigned long m_errorCheck;
+	u_long128 m_data;
+};
 extern TSPRMem* g_pSPRMem;
 
 #endif

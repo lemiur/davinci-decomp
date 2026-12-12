@@ -55,20 +55,20 @@ inline float TPosSegment::ArcLength(float u) const
 	return length * u;
 }
 
-#define SPLINE_RTTI(type) \
+#define SPLINE_RTTI(type, parent) \
 	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim(reinterpret_cast<unsigned int>(&GetRTTI)); } \
 	virtual TTypeInfoPrim GetTypeInfo() const { return GetRTTI(); } \
 	virtual const char* GetTypeName() { return #type; } \
-	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const;
+	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || parent::IsTypeOf(aTypeInfo); } // NONMATCHING: needs inline TRTTI::IsTypeOf in StdRtti.h
 
 
 class T_Keyframe : public TRTTI
 {
 public:
-	// The shared RTTI declarations still need the parent and comparison helpers.
 
-	SPLINE_RTTI(T_Keyframe)
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
+
+	SPLINE_RTTI(T_Keyframe, TRTTI) virtual TTypeInfoPrim GetParentTypeInfo() const { return TRTTI::GetTypeInfo(); } // NONMATCHING: needs TRTTI::GetRTTI in StdRtti.h
+
 
 	virtual ~T_Keyframe() {}
 	float time;
@@ -77,7 +77,7 @@ public:
 class TPositionKeyframe : public T_Keyframe
 {
 public:
-	SPLINE_RTTI(TPositionKeyframe) virtual TTypeInfoPrim GetParentTypeInfo() const { return T_Keyframe::GetRTTI(); }
+	SPLINE_RTTI(TPositionKeyframe, T_Keyframe) virtual TTypeInfoPrim GetParentTypeInfo() const { return T_Keyframe::GetRTTI(); }
 
 
 	virtual ~TPositionKeyframe() {}
@@ -100,7 +100,7 @@ class TSpline
 {
 public:
 	TSpline() : looped(false) {}
-	virtual ~TSpline() // NONMATCHING: needs TArrayImplPOD in StdDynArray.hpp
+	virtual ~TSpline()
 	{
 		RemoveAll();
 	}
@@ -143,7 +143,7 @@ public:
 class TKBPosKeyframe : public TPositionKeyframe
 {
 public:
-	SPLINE_RTTI(TKBPosKeyframe) virtual TTypeInfoPrim GetParentTypeInfo() const { return TPositionKeyframe::GetRTTI(); }
+	SPLINE_RTTI(TKBPosKeyframe, TPositionKeyframe) virtual TTypeInfoPrim GetParentTypeInfo() const { return TPositionKeyframe::GetRTTI(); }
 
 
 	virtual ~TKBPosKeyframe() {}
@@ -164,7 +164,7 @@ class TKBPosSpline : public TSpline
 {
 public:
 	TKBPosSpline() : posSplineInfo(0) {}
-	virtual ~TKBPosSpline() { Terminate(); } // NONMATCHING: needs TArrayImplPOD in StdDynArray.hpp
+	virtual ~TKBPosSpline() { Terminate(); } // NONMATCHING: array destructor expansion differs
 	void Initialize();
 	virtual void Terminate();
 	void InsertKeyframe(float time, const TVector& position, TKBParameters* parameters, bool allowDuplicates, TArray<T_Keyframe*>* frames);
@@ -173,13 +173,13 @@ public:
 	void Interpolate(float fTime, TVector& interpolation, bool bIgnoreLoop) const;
 	float GetTimeFromClosestPosition(const TVector& pos);
 
-	TPositionKeyframe* GetUserFrame(int id) const
+	TKBPosKeyframe* GetKeyframe(int id) const
 	{
-		if (id < 0 || id >= userFrames.Length())
+		const TArray<T_Keyframe*>* frames = &userFrames;
+		if (id < 0 || id >= frames->Length())
 			return 0;
-		return static_cast<TPositionKeyframe*>(userFrames[id]);
+		return static_cast<TKBPosKeyframe*>((*frames)[id]);
 	}
-
 
 
 

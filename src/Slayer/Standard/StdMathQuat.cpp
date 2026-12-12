@@ -42,8 +42,7 @@ static const int quat_nxt[3] = { 1, 2, 0 };
 
 
 
-
-void TQuat::Normalize() // NONMATCHING: MSqrt result goes through memory in retail
+void TQuat::Normalize() // NONMATCHING: length evaluation and reciprocal scheduling
 {
 	float l = x * x + y * y + z * z + w * w;
 	if (0.0f == l)
@@ -57,6 +56,7 @@ void TQuat::Normalize() // NONMATCHING: MSqrt result goes through memory in reta
 
 
 
+
 		float c = 1.0f / MSqrt(l);
 		x *= c;
 		y *= c;
@@ -67,7 +67,7 @@ void TQuat::Normalize() // NONMATCHING: MSqrt result goes through memory in reta
 }
 
 
-void TQuat::Set(const TAxisAngle& aa) // NONMATCHING: needs TVector4 negation and VU0 absolute value
+void TQuat::Set(const TAxisAngle& aa) // NONMATCHING: vector negation temporaries and quaternion component stores
 {
 	const float TWO_PI = 6.28318548f;
 	float angle = aa.w;
@@ -101,10 +101,10 @@ void TQuat::Set(const TAxisAngle& aa) // NONMATCHING: needs TVector4 negation an
 
 
 
-void TQuat::MakeMatrix(TMatrix4& mat) const // NONMATCHING: needs TMatrix4::Identity in ps2/ps2StdMathMatrix.h
+
+void TQuat::MakeMatrix(TMatrix4& mat) const // NONMATCHING: scale and ys register allocation
 {
-	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
-	float den;
+	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz, den;
 
 
 	if (w == 1.0f)
@@ -150,15 +150,15 @@ void TQuat::MakeMatrix(TMatrix4& mat) const // NONMATCHING: needs TMatrix4::Iden
 
 
 
-TQuat TQuat::operator*(const TQuat& q) const // NONMATCHING: component evaluation order
+
+TQuat TQuat::operator*(const TQuat& q) const // NONMATCHING: component register allocation
 {
 
-	return TQuat(
-		w * q.x + x * q.w + y * q.z - z * q.y,
-		w * q.y + y * q.w + z * q.x - x * q.z,
-		w * q.z + z * q.w + x * q.y - y * q.x,
-		w * q.w - x * q.x - y * q.y - z * q.z
-	);
+
+	return TQuat(w * q.x + x * q.w + y * q.z - z * q.y,
+	             w * q.y + y * q.w + z * q.x - x * q.z,
+	             w * q.z + z * q.w + x * q.y - y * q.x,
+	             w * q.w - x * q.x - y * q.y - z * q.z);
 }
 
 
@@ -1122,7 +1122,7 @@ TQuat MQuatFromAxisAng(const TAxisAngle& aa)
 
 
 
-TAxisAngle MAxisAngFromQuat(const TQuat& q) // NONMATCHING: needs VU0 MACos
+TAxisAngle MAxisAngFromQuat(const TQuat& q) // NONMATCHING: inlined normalization and angle clamping
 {
 	TQuat qn(q);
 	TAxisAngle axisAngle;
@@ -1207,10 +1207,10 @@ TMatrix4 MMatrixFromAxisAng(float ang, const TVector& axis)
 	TQuat tempQuat = MQuatFromAxisAng(ang, axis);
 	return MMatrixFromQuat(tempQuat);
 }
-void MMatrixFromRotTrans(TMatrix4& mat, const TQuat& q, const TVector& r) // NONMATCHING: needs TMatrix4::Identity in ps2/ps2StdMathMatrix.h
+
+void MMatrixFromRotTrans(TMatrix4& mat, const TQuat& q, const TVector& r)
 {
-	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
-	float den;
+	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz, den;
 
 	if (q.w == 1.0f && q.x == 0.0f && q.y == 0.0f && q.z == 0.0f)
 	{
@@ -1254,7 +1254,7 @@ void MMatrixFromRotTrans(TMatrix4& mat, const TQuat& q, const TVector& r) // NON
 
 
 
-void MQuatScale(TQuat& out, const TQuat& q, float scale) // NONMATCHING: needs VU0 MACos and stack MSqrt
+void MQuatScale(TQuat& out, const TQuat& q, float scale) // NONMATCHING: length register allocation and instruction scheduling
 {
 
 
@@ -1267,7 +1267,7 @@ void MQuatScale(TQuat& out, const TQuat& q, float scale) // NONMATCHING: needs V
 	float lenCurSq = q.x * q.x + q.y * q.y + q.z * q.z;
 
 
-	if (!lenCurSq)
+	if (lenCurSq == 0.0f)
 	{
 		out.x = out.y = out.z = 0.0f;
 		out.w = 1.0f;

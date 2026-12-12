@@ -1,6 +1,6 @@
 #include "StdCollide.h"
 #include "StdDynArray.h"
-
+#include "stdMemory.h"
 class TCollisionCache
 {
 public:
@@ -22,14 +22,14 @@ public:
 	unsigned char m_genericData;
 };
 
-class TSPRMem
-{
-public:
-	unsigned short m_id;
-	unsigned short m_pad[3];
-	unsigned long m_errorCheck;
-	u_long128 m_data;
-};
+
+
+
+
+
+
+
+
 
 
 
@@ -73,7 +73,7 @@ class TPartialHedronFace
 {
 public:
 	TPartialHedronEdge dEdge[64];
-	TPlane plane;
+	TPlane plane __attribute__((aligned(16)));
 	int nEdge;
 	float sortKey;
 	int surfaceLookup;
@@ -177,7 +177,7 @@ static unsigned char s_boxFaceIndex[6][4] =
 	{4,0,2,6}, {2,3,7,6}, {4,5,1,0}
 };
 
-void PreCacheExpensiveHedronGubbins() // NONMATCHING: edge table stores use different registers
+void PreCacheExpensiveHedronGubbins()
 {
 	TCollisionCache& cacheData = *reinterpret_cast<TCollisionCache*>(&g_pSPRMem->m_data);
 
@@ -209,9 +209,9 @@ void PreCacheExpensiveHedronGubbins() // NONMATCHING: edge table stores use diff
 		unsigned char* pData = cacheData.m_faceIndex[i + 12];
 
 		pData[0] = edge0;
-		pData[2] = edge0 + 8;
 		pData[1] = edge1;
-		pData[3] = edge1 + 8;
+		pData[2] = edge1 + 8;
+		pData[3] = edge0 + 8;
 	}
 
 
@@ -275,7 +275,7 @@ void StdCollide_HedronCylinder_Init();
 
 
 
-bool StdOverlap_HedronOBB(TCollision* pDstCollision, const TBspPolyhedron* hedron, const TPlane* pPlaneList, const TPlane* pOBBPlanes) // NONMATCHING: needs Add(array) in StdDynArray.hpp and VU0 operations
+bool StdOverlap_HedronOBB(TCollision* pDstCollision, const TBspPolyhedron* hedron, const TPlane* pPlaneList, const TPlane* pOBBPlanes) // NONMATCHING: array append and VU0 operations
 {
 	const TVectorP* dVector = hedron->Vectors();
 	const TBspFace* dFace = hedron->Faces();
@@ -1355,7 +1355,7 @@ void ConstructBoundsShape(const TVector& cylinderCenter, float cylinderRadius, f
 
 
 
-void TPartialHedron::Construct(TPartialHedron* pBound, TPartialHedron* pFaceSet, const TVector& cylinderCenter, float cylinderRadius, float cylinderHeight, const TVector& motion, TPlane* dFullDynamicPlaneList) // NONMATCHING: needs TArrayImplPOD clear in StdDynArray.hpp
+void TPartialHedron::Construct(TPartialHedron* pBound, TPartialHedron* pFaceSet, const TVector& cylinderCenter, float cylinderRadius, float cylinderHeight, const TVector& motion, TPlane* dFullDynamicPlaneList) // NONMATCHING: array reset and vector arithmetic expansion
 {
 	pBound->Clear();
 	pFaceSet->Clear();
@@ -2349,7 +2349,7 @@ bool TPartialHedron::ComputeFinalCollisionData(TCollision* pDstCollision, TArray
 }
 
 
-void TPartialHedron::ConstructInitialJointEdgeList(TArray<TPartialHedronJointEdge>& dJointEdge, TArray<TVector>&, const TPartialHedron* pHedron) // NONMATCHING: needs Clear and POD forwarding in StdDynArray.hpp
+void TPartialHedron::ConstructInitialJointEdgeList(TArray<TPartialHedronJointEdge>& dJointEdge, TArray<TVector>&, const TPartialHedron* pHedron) // NONMATCHING: packed edge comparison and halfword reload
 {
 	dJointEdge.Clear();
 
@@ -2448,9 +2448,9 @@ void TPartialHedron::ConstructInitialJointEdgeList(TArray<TPartialHedronJointEdg
 			for (int k = 0; k < dJointEdge.Length(); k++)
 			{
 
+
 				if (dJointEdge[k].iVectors == iVectors)
 				{
-
 
 					unsigned char& newFace = dJointEdge[k].iFace[dJointEdge[k].iNumFaces++];
 
@@ -3914,15 +3914,14 @@ void TPartialHedron::ConstructUniversalFaceListAve(TPartialHedron* pBound, const
 
 
 
-/*
-TPartialHedron::TPartialHedron(int nFaces) // NONMATCHING: needs SetAllocLength in StdDynArray.hpp
+
+TPartialHedron::TPartialHedron(int nFaces)
 {
-	dVector.SetAllocLength(8);
+	dVector.Reserve(8);
 	totalAllocateFace = nFaces;
 	nAllocateFace = 0;
-	dAllocateFace = new TPartialHedronFace[nFaces];
+	dAllocateFace = new TPartialHedronFace[totalAllocateFace];
 }
-*/
 
 
 
@@ -3960,8 +3959,9 @@ TPartialHedron::TPartialHedron(int nFaces) // NONMATCHING: needs SetAllocLength 
 
 
 
-/*
-void TPartialHedron::ConstructFaceSet(TPartialHedron* pDst, const TVector&, float, float, unsigned int dAxisSign, TPlane* dFullDynamicPlaneList) // NONMATCHING: needs SetLength in StdDynArray.hpp
+
+
+void TPartialHedron::ConstructFaceSet(TPartialHedron* pDst, const TVector&, float, float, unsigned int dAxisSign, TPlane* dFullDynamicPlaneList) // NONMATCHING: plane assignment and vector resizing
 {
 
 
@@ -4095,7 +4095,7 @@ void TPartialHedron::ConstructFaceSet(TPartialHedron* pDst, const TVector&, floa
 
 
 	pDst->dVector.SetLength(vtxCnt);
-	TVector* pDestVecBase = pDst->dVector.pData;
+	TVector* pDestVecBase = pDst->dVector.Data();
 	TVector* pDestVec = pDestVecBase;
 	while (vtxCnt--)
 	{
@@ -4126,10 +4126,10 @@ void TPartialHedron::ConstructFaceSet(TPartialHedron* pDst, const TVector&, floa
 	}
 
 }
-*/
 
-/*
-void StdCollide_HedronCylinder_Init() // NONMATCHING: needs TArrayImpl::SetAllocLength in StdDynArray.hpp
+
+
+void StdCollide_HedronCylinder_Init() // NONMATCHING: plane lookup and edge construction loops
 {
 	if (s_initialized)
 		return;
@@ -4269,15 +4269,15 @@ void StdCollide_HedronCylinder_Init() // NONMATCHING: needs TArrayImpl::SetAlloc
 
 
 }
-*/
-/*
-void StdCollide_HedronCylinder_Term() // NONMATCHING: needs SetAllocLength in StdDynArray.hpp
+
+
+void StdCollide_HedronCylinder_Term() // NONMATCHING: temporary array destruction expands too deeply
 {
 	if (!s_initialized)
 		return;
 
-	s_dTempIndex.SetAllocLength(0);
-	s_dTempOutIndex.SetAllocLength(0);
+	s_dTempIndex.Reset();
+	s_dTempOutIndex.Reset();
 
 	delete s_hedronCylinder;
 	delete s_hedronMotionFaces;
@@ -4292,9 +4292,9 @@ void StdCollide_HedronCylinder_Term() // NONMATCHING: needs SetAllocLength in St
 
 	s_initialized = false;
 }
-*/
 
-void StdCollide_HedronCylinder_Setup(const TCylinder& cylinder, const TVector& motion) // NONMATCHING: needs VU0 Dot and MAbs
+
+void StdCollide_HedronCylinder_Setup(const TCylinder& cylinder, const TVector& motion) // NONMATCHING: VU0 dot products and plane selection
 {
 	if (!s_initialized)
 		StdCollide_HedronCylinder_Init();
@@ -4363,7 +4363,7 @@ bool StdCollide_HedronCylinder_Overlap(TCollision* pDstCollision, const TBspPoly
 
 
 
-bool StdCollide_HedronCylinder_Test(TCollision* pDstCollision, const TBspPolyhedron* hedron, const TPlane* pPlaneList) // NONMATCHING: needs TArrayImplPOD and VU0 Dot
+bool StdCollide_HedronCylinder_Test(TCollision* pDstCollision, const TBspPolyhedron* hedron, const TPlane* pPlaneList) // NONMATCHING: array access and VU0 dot products
 {
 
 	s_ignoreMotion = false;

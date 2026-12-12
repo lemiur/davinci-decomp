@@ -72,7 +72,7 @@ TModulatorFunction::~TModulatorFunction()
 
 
 
-const char* TModulatorFunction::GetName() // NONMATCHING: switch table and pooled string offsets
+const char* TModulatorFunction::GetName()
 {
 
 	switch (m_Function) {
@@ -122,7 +122,7 @@ const char* TModulatorFunction::GetName() // NONMATCHING: switch table and poole
 
 void TModulatorFunction::SetProgramValue(float fValue) { m_fProgram = fValue; }
 
-bool TModulatorFunction::IsName(const char* isname) // NONMATCHING: GetName expansion and comparison result
+bool TModulatorFunction::IsName(const char* isname)
 {
-	return StrCmp(GetName(), isname) == 0;
+	return StrCmp(GetName(), isname) == 0 ? 1 : 0;
 }

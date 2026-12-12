@@ -278,7 +278,7 @@ public:
 	virtual void Serialize(TArchive& archive);
 
 
-	virtual TString GetName() { return name; } // NONMATCHING: needs TString copy constructor in StdString.h
+	virtual TString GetName() { return name; }
 };
 
 TArchive& operator<<(TArchive& archive, TGExpCameraCompact& camera);
@@ -307,7 +307,7 @@ public:
 	virtual void Serialize(TArchive& archive);
 
 
-	virtual TString GetName() { return name; } // NONMATCHING: needs TString copy constructor in StdString.h
+	virtual TString GetName() { return name; }
 	void CreateCompactCameraData(TGExpCameraCompact& dst);
 };
 

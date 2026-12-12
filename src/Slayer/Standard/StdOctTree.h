@@ -4,8 +4,8 @@
 #include "StdMathBound.h"
 #include "StdDynArray.h"
 
-// StdMemory declaration pending integration with stdMemory.h.
-void MemSet(void* pDst, int pData, unsigned int pLen);
+
+
 
 class TOctTreeQueryFilter;
 class TOctTreeDataInterface

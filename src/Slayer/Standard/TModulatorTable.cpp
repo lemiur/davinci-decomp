@@ -8,7 +8,7 @@
 
 
 
-TModulatorTable::TModulatorTable() // NONMATCHING: string pool offsets need StdString.h literals
+TModulatorTable::TModulatorTable()
 {
 
 	StrCpy(m_pszName, "Unnamed");
@@ -20,7 +20,7 @@ TModulatorTable::~TModulatorTable()
 
 
 
-float TModulatorTable::GetValue(float aTime) // NONMATCHING: sample interpolation evaluation order
+float TModulatorTable::GetValue(float aTime)
 {
 	float fIndex = (MOD_TABLE_SIZE - 2) * aTime;
 	int nIndex = static_cast<int>(fIndex);
@@ -29,10 +29,10 @@ float TModulatorTable::GetValue(float aTime) // NONMATCHING: sample interpolatio
 
 	float fFrac = fIndex - nIndex;
 
-	const float scale = 1.0f / 255.0f;
 
-	return (1.0f - fFrac) * (scale * m_LookupTable[nIndex]) +
-	       fFrac * (scale * m_LookupTable[nIndex + 1]);
+
+	return (float)(m_LookupTable[nIndex] * (1.0f / 255.0f)) * (1.0f - fFrac) +
+	       (float)(m_LookupTable[nIndex + 1] * (1.0f / 255.0f)) * fFrac;
 
 }
 
@@ -58,7 +58,7 @@ bool TModulatorTable::SetName(const char* pszName)
 
 
 
-bool TModulatorTable::SetName(TString aString) { return SetName(aString.pData); } // NONMATCHING: needs TString copy constructor in StdString.h
+bool TModulatorTable::SetName(TString aString) { return SetName(aString.GetBufPtr()); }
 
 
 
@@ -84,18 +84,18 @@ void TModulatorTable::CopyArchive(TModulatorTableArchive* pSrc)
 		m_LookupTable[ii] = pSrc->m_LookupTable[ii];
 	}
 }
-/*
-bool TModulatorTable::Serialize(TArchive& aArchive) // NONMATCHING: needs IsLoading and stream operators in StdArchive.h
+
+bool TModulatorTable::Serialize(TArchive& aArchive)
 {
 
 	int tableSize = MOD_TABLE_SIZE;
 
 	aArchive << tableSize;
 
-	if (aArchive.IsLoading())
+	if (aArchive.IsReading())
 	{
-		if (tableSize > MOD_TABLE_SIZE)
-			tableSize = MOD_TABLE_SIZE;
+		if (tableSize > MOD_TABLE_SIZE) tableSize = MOD_TABLE_SIZE;
+
 	}
 	for (int ii = 0; ii < tableSize; ii++)
 	{
@@ -104,7 +104,6 @@ bool TModulatorTable::Serialize(TArchive& aArchive) // NONMATCHING: needs IsLoad
 
 	return true;
 }
-*/
 
 
 
@@ -120,21 +119,22 @@ bool TModulatorTable::Serialize(TArchive& aArchive) // NONMATCHING: needs IsLoad
 
 
 
-/*
-bool TModulatorTableArchive::Serialize(TArchive& aArchive) // NONMATCHING: needs StdArchive.h stream operators and TString::Set in StdString.h
+
+
+bool TModulatorTableArchive::Serialize(TArchive& aArchive)
 {
 
 
 	TString strName;
 
-	if (aArchive.IsLoading())
+	if (aArchive.IsReading())
 	{
 		aArchive << strName;
-		StrCpy(m_pszName, strName.pData);
+		StrCpy(m_pszName, strName.GetBufPtr());
 	}
 	else
 	{
-		strName.Set(m_pszName);
+		strName.Set("%s", m_pszName);
 		aArchive << strName;
 	}
 
@@ -142,9 +142,9 @@ bool TModulatorTableArchive::Serialize(TArchive& aArchive) // NONMATCHING: needs
 	{
 		aArchive << m_LookupTable[ii];
 	}
+
 	return true;
 }
-*/
 
 TArchive& operator<<(TArchive& archive, TModulatorTableArchive& aModulatorTableArchive)
 {

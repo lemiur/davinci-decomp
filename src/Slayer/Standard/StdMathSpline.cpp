@@ -1,6 +1,6 @@
 #include "StdMathSpline.h"
 #include "StdMathPlane.h"
-int TSpline::UserFrameId(int id) // NONMATCHING: frame clamp branch differs at +0xa4
+int TSpline::UserFrameId(int id)
 {
 	if (!userFrames.Length())
 	{
@@ -11,8 +11,8 @@ int TSpline::UserFrameId(int id) // NONMATCHING: frame clamp branch differs at +
 	{
 		while (id < 0) id += userFrames.Length();
 		while (id >= userFrames.Length()) id -= userFrames.Length();
-		return id;
 	}
+
 	else
 	{
 		if (id < 0)
@@ -27,6 +27,13 @@ int TSpline::UserFrameId(int id) // NONMATCHING: frame clamp branch differs at +
 
 
 
+static inline void Interpolation(float u, const TPosSegment* segment, TVector& interpolation)
+{
+	const TVectorP* cvs = segment->cvs;
+	interpolation.x = cvs[0].x + u * (cvs[1].x + u * (cvs[2].x + u * cvs[3].x));
+	interpolation.y = cvs[0].y + u * (cvs[1].y + u * (cvs[2].y + u * cvs[3].y));
+	interpolation.z = cvs[0].z + u * (cvs[1].z + u * (cvs[2].z + u * cvs[3].z));
+}
 
 
 
@@ -45,29 +52,22 @@ int TSpline::UserFrameId(int id) // NONMATCHING: frame clamp branch differs at +
 
 
 
-
-
-
-
-
-
-/*
-void TKBPosSpline::InsertKeyframe(float time, const TVector& position, TKBParameters* parameters, bool allowDuplicates, TArray<T_Keyframe*>* frames) // NONMATCHING: needs TArrayImpl::Insert in StdDynArray.hpp
+void TKBPosSpline::InsertKeyframe(float time, const TVector& position, TKBParameters* parameters, bool allowDuplicates, TArray<T_Keyframe*>* frames) // NONMATCHING: forward call to RemoveKeyframe does not inline
 {
 
 
 	if (!frames)
 	{
-		frames = &userFrames;
 		if (!allowDuplicates)
 			RemoveKeyframe(time);
+		frames = &userFrames;
 	}
 
 
 	int slot;
 	for (slot = 0; slot < frames->Length(); slot++)
-		if (time <= (*frames)[slot]->time)
-			break;
+		if (time <= (*frames)[slot]->time) break;
+
 
 
 	TKBPosKeyframe* keyframe = new TKBPosKeyframe;
@@ -82,7 +82,7 @@ void TKBPosSpline::InsertKeyframe(float time, const TVector& position, TKBParame
 		keyframe->parameters.bias = parameters->bias;
 	}
 
-	frames->Insert(&(*frames)[slot], keyframe);
+	frames->InsertAtIndex(slot, keyframe);
 
 
 
@@ -92,7 +92,7 @@ void TKBPosSpline::InsertKeyframe(float time, const TVector& position, TKBParame
 	}
 }
 
-void TKBPosSpline::RemoveKeyframe(float time) // NONMATCHING: needs TArrayImpl::Remove in StdDynArray.hpp
+void TKBPosSpline::RemoveKeyframe(float time)
 {
 	int slot;
 	TArray<T_Keyframe*>* frames = &userFrames;
@@ -100,9 +100,9 @@ void TKBPosSpline::RemoveKeyframe(float time) // NONMATCHING: needs TArrayImpl::
 
 
 
-	for (slot = 0; slot < frames->Length(); slot++)
-		if (MAbs(time - (*frames)[slot]->time) <= 1.0e-6f)
-			break;
+	for (slot = 0; slot < frames->Length() &&
+		!(MAbs(time - (*frames)[slot]->time) <= 1.0e-6f); slot++) ;
+
 
 
 	if (slot == frames->Length())
@@ -121,23 +121,23 @@ void TKBPosSpline::RemoveKeyframe(float time) // NONMATCHING: needs TArrayImpl::
 		Initialize();
 	}
 }
-*/
-bool TKBPosSpline::IsEmpty() // NONMATCHING: needs const array indexing in StdDynArray.hpp
+
+bool TKBPosSpline::IsEmpty()
 {
 	if (userFrames.Length() == 1)
 	{
-		TPositionKeyframe* key = GetUserFrame(0);
-		return 0.0f == key->position.x && 0.0f == key->position.y && 0.0f == key->position.z;
+		const TKBPosKeyframe* key = GetKeyframe(0);
+		return key->position.IsZero();
 	}
 	return false;
 }
 
-void TKBPosSpline::Interpolate(float fTime, TVector& interpolation, bool bIgnoreLoop) const // NONMATCHING: packed cubic evaluation and segment indexing
+void TKBPosSpline::Interpolate(float fTime, TVector& interpolation, bool bIgnoreLoop) const
 {
 	if (userFrames.Length() == 1)
 	{
-		interpolation = TVector(GetUserFrame(0)->position);
-
+		const TVectorP& position = GetKeyframe(0)->position;
+		interpolation = TVector(position);
 		return;
 	}
 
@@ -148,8 +148,8 @@ void TKBPosSpline::Interpolate(float fTime, TVector& interpolation, bool bIgnore
 
 
 
-	const TPositionKeyframe* last = GetUserFrame(userFrames.Length() - 1);
-	const TPositionKeyframe* first = GetUserFrame(0);
+	const TPositionKeyframe* last = GetKeyframe(userFrames.Length() - 1);
+	const TPositionKeyframe* first = GetKeyframe(0);
 
 
 
@@ -184,22 +184,22 @@ void TKBPosSpline::Interpolate(float fTime, TVector& interpolation, bool bIgnore
 
 			if (fTime < segment->segmentInfo.max)
 			{
-				interpolationSegment = segment;
 				u = (fTime - segment->segmentInfo.min) / segment->segmentInfo.range;
+				interpolationSegment = segment;
 				break;
 			}
 		}
+
 		if (i == posSplineInfo->numSegments)
 		{
-			interpolationSegment = &posSplineInfo->segments[i - 1];
 			u = 1.0f;
+			interpolationSegment = &posSplineInfo->segments[posSplineInfo->numSegments - 1];
 		}
 	}
 
-	const TVectorP* cvs = interpolationSegment->cvs;
 
 
-	interpolation = TVector(cvs[0] + (cvs[1] + (cvs[2] + cvs[3] * u) * u) * u);
+	Interpolation(u, interpolationSegment, interpolation);
 }
 
 
@@ -434,7 +434,7 @@ float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // NONMATCHIN
 
 	for (unsigned int i = 0; i < numFrames; i++)
 	{
-		key = static_cast<TKBPosKeyframe*>(GetUserFrame(i));
+		key = GetKeyframe(i);
 		float dist = (key->position - TVectorP(pos)).LengthSquared();
 		if (dist < closestDist)
 		{
@@ -451,22 +451,22 @@ float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // NONMATCHIN
 		int index = closest + i - 2;
 		if (index < 0)
 		{
-			TVector v0 = GetUserFrame(0)->position;
-			TVector v1 = GetUserFrame(1)->position;
+			TVector v0 = GetKeyframe(0)->position;
+			TVector v1 = GetKeyframe(1)->position;
 			v[i] = v0 + (v1 - v0) * index;
-			t[i] = GetUserFrame(0)->time;
+			t[i] = GetKeyframe(0)->time;
 		}
 		else if (index > maxFrame)
 		{
-			TVector v1 = GetUserFrame(maxFrame)->position;
-			TVector v0 = GetUserFrame(maxFrame - 1)->position;
+			TVector v1 = GetKeyframe(maxFrame)->position;
+			TVector v0 = GetKeyframe(maxFrame - 1)->position;
 			v[i] = v1 + (v1 - v0) * (index - maxFrame);
-			t[i] = GetUserFrame(maxFrame)->time;
+			t[i] = GetKeyframe(maxFrame)->time;
 		}
 		else
 		{
-			v[i] = GetUserFrame(index)->position;
-			t[i] = GetUserFrame(index)->time;
+			v[i] = GetKeyframe(index)->position;
+			t[i] = GetKeyframe(index)->time;
 		}
 	}
 
@@ -606,7 +606,7 @@ float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // NONMATCHIN
 
 
 
-void TKBPosSpline::Initialize() // NONMATCHING: needs TArrayImplPOD and the VU0 vector operators
+void TKBPosSpline::Initialize() // NONMATCHING: segment array initialization and VU0 vector operators
 {
 	int numFrames = userFrames.Length();
 	if (numFrames < 2)
@@ -615,8 +615,8 @@ void TKBPosSpline::Initialize() // NONMATCHING: needs TArrayImplPOD and the VU0 
 
 
 
-	TKBPosKeyframe* lastPosKeyframe = static_cast<TKBPosKeyframe*>(GetUserFrame(UserFrameId(numFrames - 1)));
-	TKBPosKeyframe* firstPosKeyframe = static_cast<TKBPosKeyframe*>(GetUserFrame(UserFrameId(0)));
+	TKBPosKeyframe* lastPosKeyframe = GetKeyframe(UserFrameId(numFrames - 1));
+	TKBPosKeyframe* firstPosKeyframe = GetKeyframe(UserFrameId(0));
 
 
 
@@ -627,8 +627,8 @@ void TKBPosSpline::Initialize() // NONMATCHING: needs TArrayImplPOD and the VU0 
 
 	if (IsLooped())
 	{
-		TKBPosKeyframe* posKeyframe1 = static_cast<TKBPosKeyframe*>(GetUserFrame(UserFrameId(numFrames - 1)));
-		TKBPosKeyframe* posKeyframe2 = static_cast<TKBPosKeyframe*>(GetUserFrame(UserFrameId(numFrames - 2)));
+		TKBPosKeyframe* posKeyframe1 = GetKeyframe(UserFrameId(numFrames - 1));
+		TKBPosKeyframe* posKeyframe2 = GetKeyframe(UserFrameId(numFrames - 2));
 
 		float time1 = firstPosKeyframe->time - (lastPosKeyframe->time - posKeyframe1->time);
 		float time2 = time1 - (posKeyframe1->time - posKeyframe2->time);
@@ -647,7 +647,7 @@ void TKBPosSpline::Initialize() // NONMATCHING: needs TArrayImplPOD and the VU0 
 
 	if (IsLooped())
 	{
-		TKBPosKeyframe* posKeyframe1 = static_cast<TKBPosKeyframe*>(GetUserFrame(UserFrameId(1)));
+		TKBPosKeyframe* posKeyframe1 = GetKeyframe(UserFrameId(1));
 
 		float time1 = lastPosKeyframe->time + (posKeyframe1->time - firstPosKeyframe->time);
 

@@ -1,8 +1,15 @@
 # source	function	evidence
-src/Slayer/Standard/StdMathTrig.h	MSqrt	Original EE sqrt.s helper inlines as sqrt.s and two nops in vector math.
+src/Slayer/Standard/StdMathTrig.h	MSqrt	EE sqrt.s followed by an indirect swc1 as in MSqrt at 0049e2a0.
 src/Slayer/Standard/StdTimer.cpp	ReadCount	Reads the EE COP0 Count register ($9), which C cannot express; retail TTimerManager::GetClocks is mfc0 v0, $9.
 src/Slayer/Standard/StdMathQuat.cpp	Vu0QuatSlerp	VU0 macro-mode code (lqc2, vmul, vadda, vmadd), which C cannot express; inlined into MQuatSlerp, whose rows are C (560, 992, 1004, 1005); no retail copy of its own.
 src/Slayer/Engine/ERender/R_PS2/Math/ps2_vu0.h	Vu0MatrixMul	VU0 macro-mode matrix multiply (lqc2/vmula/vmadd/sqc2), which C cannot express; inlined by StdMathHomogeneousMatrix.h; no retail copy of its own.
 src/Slayer/Engine/ERender/R_PS2/Math/ps2_vu0.h	Vu0Identity	VU0 macro-mode identity store (sqc2 of vf0-derived rows), which C cannot express; inlined by StdMathHomogeneousMatrix.h; no retail copy of its own.
 src/Slayer/Standard/StdCollideHedron.cpp	CutPlaneDistance	VU0 macro-mode plane distance, which C cannot express; inlined into the hedron cutting functions; no retail copy of its own.
 src/Slayer/Standard/StdCollideHedron.cpp	LoadCutPlane	VU0 macro-mode load of the cut plane into vf registers, which C cannot express; inlined into the hedron cutting functions; no retail copy of its own.
+src/Slayer/Standard/Std3DGeneric.cpp	Vu0DecodeRot	Shared VU0 rotation expansion from lqc2 through sqc2 in DecodeRot_2 through DecodeRot_14.
+src/Slayer/Standard/StdMathTrig.h	MSqrtFast	Inferred name for register-only sqrt.s in TVector2 and TVectorP, distinct from the indirect store in MSqrt.
+src/Slayer/Standard/StdMathTrig.h	MAbs	EE abs.s at 0033cc24 and in RemoveKeyframe at 00418740.
+src/Slayer/Standard/Std3DGeneric.cpp	SyncLoadStore	EE sync at 00406e04 before DMA start.
+src/Slayer/Standard/Std3DGeneric.cpp	SyncPipeline	EE sync.p at 00406e08 before DMA start.
+src/Slayer/Engine/ERender/R_PS2/Math/ps2_vu0.h	Vu0ACos	VU0 polynomial and square root in MACos at 0033cc60 and MQuatScale at 00415bd8.
+src/Slayer/Engine/ERender/R_PS2/Math/ps2_vu0.h	Vu0Negate4	VU0 four-lane negation lqc2/vmulx/vsub/qmfc2 at 00416b94 and 00416bfc.

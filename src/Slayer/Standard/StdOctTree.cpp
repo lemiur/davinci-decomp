@@ -302,8 +302,8 @@ bool TOctTreeNode::GatherObjectsRootedAtNode(const TOctTreeNode* pNode, TArray<T
 {
 	if (pNode->m_dObjects)
 		if (pNode->m_dObjects->Length() > 0)
-			for (int j = 0; j < pNode->m_dObjects->Length(); j++)
-				dObjectArray.Add((*pNode->m_dObjects)[j]);
+			dObjectArray.Add(*pNode->m_dObjects);
+
 	for (unsigned int i = 0; i < NUM_CHILDREN; i++)
 	{
 		if (pNode->m_children[i])
@@ -389,8 +389,8 @@ bool TOctTreeNode::GetAllObjects_Filtered(const TOctTreeNode* pNode, const TOctT
 		break;
 	case TOctTreeQueryFilter::PARTIAL:
 		if (pNode->m_dObjects)
-			for (int j = 0; j < pNode->m_dObjects->Length(); j++)
-				dObjectArray.Add((*pNode->m_dObjects)[j]);
+			if (pNode->m_dObjects->Length() > 0)
+				dObjectArray.Add(*pNode->m_dObjects);
 
 		for (unsigned int i = 0; i < NUM_CHILDREN; i++)
 		{

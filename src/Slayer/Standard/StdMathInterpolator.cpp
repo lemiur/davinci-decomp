@@ -144,8 +144,7 @@ TTrajectory::TTrajectory()
 {
 	m_active = false;
 }
-
-TTrajectory::~TTrajectory() // NONMATCHING: needs TArrayImplPOD and Clear in StdDynArray.hpp
+TTrajectory::~TTrajectory() // NONMATCHING: needs trivial TVector destruction in StdSequenceOptimizers.hpp
 {
 	m_dDeltas.Clear();
 }

@@ -732,7 +732,7 @@ public:
 	TVectorP Normal() const;
 	float LengthSquared() const { return x * x + y * y + z * z; }
 
-
+	bool IsZero() const { return 0.0f == x && 0.0f == y && 0.0f == z; }
 
 	TVectorP operator*(float pMul) const { return TVectorP(x * pMul, y * pMul, z * pMul); }
 
@@ -845,13 +845,14 @@ public:
 	};
 
 	TVector4() {}
-	TVector4 operator-() const;
-
+	TVector4(float px, float py, float pz, float pw) { Set(px, py, pz, pw); }
+	TVector4 operator-() const { TVector4 result; result.vec = Vu0Negate4(this); return result; }
 
 
 
 
 	void Set(float pX, float pY, float pZ, float pW) { x = pX; y = pY; z = pZ; w = pW; }
+
 };
 #pragma cpp_extensions reset
 #endif

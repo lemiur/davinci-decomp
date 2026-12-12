@@ -264,27 +264,27 @@
 
 
 
-/*
-void TGExpCamera::Serialize(TArchive& archive) // NONMATCHING: needs virtual operator<<(int&) in StdArchive.h
+
+void TGExpCamera::Serialize(TArchive& archive)
 {
 	archive << name;
 	archive << dWorldTM;
 	archive << dFOV;
 
-	if (archive.version >= 0xa0047)
+	if (archive.version > 0xa0046)
 	{
 		archive << originalFPS;
 	}
 }
-*/
+
 
 TArchive& operator<<(TArchive& archive, TGExpCamera& camera)
 {
 	camera.Serialize(archive);
 	return archive;
 }
-/*
-void TGExpCamera::CreateCompactCameraData(TGExpCameraCompact& dst) // NONMATCHING: needs SetLength and assignment in StdDynArray.hpp
+
+void TGExpCamera::CreateCompactCameraData(TGExpCameraCompact& dst) // NONMATCHING: dvc rebuild resolves both float defaults to @7530 instead of @7530 and @7532
 {
 
 
@@ -300,16 +300,19 @@ void TGExpCamera::CreateCompactCameraData(TGExpCameraCompact& dst) // NONMATCHIN
 	{
 
 		dst.dWorldRot[i] = MQuatFromMatrix3(reinterpret_cast<const TMatrix3&>(dWorldTM[i]));
+
+
 		dst.dWorldTrans[i] = dWorldTM[i].rl;
 	}
 
+
 	bool mismatch = false;
 	float target = dFOV[0];
-
 	for (int i = 1; i < nFrames && !mismatch; i++)
 	{
 		mismatch = target != dFOV[i];
 	}
+
 	if (mismatch)
 	{
 
@@ -318,14 +321,11 @@ void TGExpCamera::CreateCompactCameraData(TGExpCameraCompact& dst) // NONMATCHIN
 	}
 	else
 	{
+
 		dst.dFOV.SetLength(1);
 		dst.dFOV[0] = dFOV[0];
 	}
 }
-*/
-
-
-
 
 void TGExpCameraCompact::Serialize(TArchive& archive)
 {

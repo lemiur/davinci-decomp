@@ -39,9 +39,9 @@ private:
 	ModFunction m_Function;
 	float m_fProgram;
 };
-inline float TModulatorFunction::GetValue(float input) // NONMATCHING: switch dispatch and VU0 sine expansion
+inline float TModulatorFunction::GetValue(float input)
 {
-	float fReturn;
+	float fReturn = input;
 
 	switch (m_Function)
 	{
@@ -62,22 +62,21 @@ inline float TModulatorFunction::GetValue(float input) // NONMATCHING: switch di
 
 	case MOD_CUBED: return input * input * input;
 
-	case MOD_ROOT_SQUARE: return MSqrt(input);
+	case MOD_ROOT_SQUARE: return MSqrtFast(input);
 
 	case MOD_ROOT_CUBE:
-		fReturn = MSqrt(MSqrt(input)); // QUIRK: the "Root Cube" arm takes two square roots.
-		break;
+		fReturn = MSqrtFast(MSqrtFast(input)); // QUIRK: the "Root Cube" arm takes two square roots.
 
-	case MOD_ONE_MINUS_INPUT:
-		fReturn = 1.0f - input;
+
+
 		break;
-	case MOD_RANDOM:
-		fReturn = (1.0f / RAND_MAX) * rand();
+	case MOD_ONE_MINUS_INPUT: fReturn = 1.0f - input;
+		break;
+	case MOD_RANDOM: fReturn = (1.0f / RAND_MAX) * rand();
 		break;
 
 	case MOD_TRIANGLE:
-		if (input < 0.5f)
-			fReturn = 2.0f * input;
+		if (input < 0.5f) fReturn = 2.0f * input;
 		else fReturn = 2.0f * (1.0f - input);
 		break;
 	case MOD_PROGRAM1:
@@ -87,7 +86,8 @@ inline float TModulatorFunction::GetValue(float input) // NONMATCHING: switch di
 		fReturn = m_fProgram;
 		break;
 	case MOD_COLLISION: fReturn = m_fCollision; break;
-	default: return input;
+
+
 	}
 	return fReturn;
 }
