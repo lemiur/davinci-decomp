@@ -241,8 +241,9 @@ Use them for names and shapes only; the bytes here decide.
   from the main checkout.
 - Lanes are disjoint by unit. A lane that changes a shared header owns that header until it merges.
 - **Workers (owner ruling 2026-12-12):** GPT-6.3 Astra at medium effort through `codex exec -m gpt-6.3-astra -c
-  model_reasoning_effort="medium" -s workspace-write -C <slot>`. Its sandbox cannot write the worktree's git
-  metadata or start WSL, so the orchestrator commits for it and keeps the compile service running. Codex reads
-  only the first 32 KB of this file.
+  model_reasoning_effort="medium" -s workspace-write -C <slot>`. If GPT-6.3 Astra doesn't work, the only fallback
+  is GPT-6.2 Sol at high effort (`-m gpt-6.2-sol -c model_reasoning_effort="high"`). Never use GPT-6.2 Astra. Its
+  sandbox cannot write the worktree's git metadata or start WSL, so the orchestrator commits for it and keeps the
+  compile service running. Codex reads only the first 32 KB of this file.
 - The compile service is shared by every slot. When `dvc` reports that cromper is not answering, stop and report
   it; don't work around it.
