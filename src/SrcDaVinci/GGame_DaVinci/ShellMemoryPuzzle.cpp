@@ -1,0 +1,892 @@
+#include "ShellMemoryPuzzle.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: char* IMemoryPuzzleTrigger::GetScriptName() const { }
+// UNWRITTEN: IMemoryPuzzleTrigger::IMemoryPuzzleTrigger()
+// {
+
+
+// }
+
+// UNWRITTEN: unsigned char IMemoryPuzzleTrigger::Init()
+// {
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void IMemoryPuzzleTrigger::Trigger()
+// {
+//   TNewGui* gui;
+//   TString scrambledText;
+//   TString unscrambledText;
+//   unsigned char valid;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+// UNWRITTEN: void IMemoryPuzzleTrigger::Prop_Serialize()
+// {
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void IMemoryPuzzleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
+// {
+
+
+// }
+
+
+
+
+TShellMemoryPuzzleScrambledText::TShellMemoryPuzzleScrambledText(TNewGui* pGui, TNewScreenItem* pParent)
+	: TShellCryptoBase(pGui, pParent), m_timesPressedClueButton(0),
+	  m_bClueRendering(false), m_bSolved(false)
+{
+	m_actionText = 0;
+	m_deleteButton = 0;
+	m_lettersUsed = 0;
+	m_numOfSpaces = 0;
+	m_charSize = 32;
+	m_useCharOffset = false;
+	m_maxWidth = 13;
+	m_alphabetMoveMode = true;
+	m_vertOffset = 10;
+}
+
+// UNWRITTEN: void TShellMemoryPuzzleScrambledText::Init()
+// {
+//   int width;
+//   int height;
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: unsigned char TShellMemoryPuzzleScrambledText::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TShellMemoryPuzzleScrambledText::Render()
+// {
+//   unsigned int renderFlags;
+//   TVector2 upperLeftPosition;
+//   TVector2 lowerRightPosition;
+//   int widthCounter;
+//   int heightCounter;
+//   int i;
+//   char currentLetter;
+//   void* texture;
+//   TRGBA color;
+//   TVector2 frameUpperLeftPosition;
+//   TVector2 frameLowerRightPosition;
+//   TVector2 mainRenderPosition;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: TRGBA& TShellMemoryPuzzleScrambledText::GetTextureColor(int index)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TShellMemoryPuzzleScrambledText::Tick(float elapsed)
+// {
+//   TString letter;
+//   TIDString hudName;
+//   signed char @34647;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: /* static */ TString TShellMemoryPuzzleScrambledText::ProcessText(TString text)
+// {
+//   TString newText;
+//   int i;
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TShellMemoryPuzzleScrambledText::Trigger(const TString& scrambledText, const TString& completeText, IObject* pTriggerWhenComplete, IPuzzleHint* pPuzzleHint, bool puzzleExit)
+// {
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+void* TShellMemoryPuzzleScrambledText::RemapLetter(char letter)
+{
+	int index = GetIndexFromLetter(letter);
+
+	return RemapLetterFromAlphabet(index);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TShellMemoryPuzzleUnscrambledText::TShellMemoryPuzzleUnscrambledText(TNewGui* pGui, TNewScreenItem* pParent)
+	: TShellCryptoBase(pGui, pParent)
+{
+	m_actionText = 0;
+	m_deleteButton = 0;
+	m_charSize = 32;
+	m_useCharOffset = false;
+	m_maxWidth = 13;
+	m_alphabetMoveMode = true;
+	m_vertOffset = 10;
+}
+
+// UNWRITTEN: void TShellMemoryPuzzleUnscrambledText::Init()
+// {
+//   int width;
+//   int height;
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: /* static */ TString TShellMemoryPuzzleUnscrambledText::ProcessText(TString text)
+// {
+//   TString newText;
+//   int i;
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TShellMemoryPuzzleUnscrambledText::Reset()
+// {
+//   int i;
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TShellMemoryPuzzleUnscrambledText::Render()
+// {
+//   unsigned int renderFlags;
+//   TVector2 upperLeftPosition;
+//   TVector2 lowerRightPosition;
+//   int widthCounter;
+//   int heightCounter;
+//   int i;
+//   char currentLetter;
+//   void* texture;
+//   TRGBA color;
+//   float alpha;
+//   TVector2 frameUpperLeftPosition;
+//   TVector2 frameLowerRightPosition;
+//   TVector2 mainRenderPosition;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TShellMemoryPuzzleUnscrambledText::Tick(float elapsed)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: TRGBA& TShellMemoryPuzzleUnscrambledText::GetTextureColor(int index)
+// {
+
+
+
+
+
+
+
+
+// }
+
+void* TShellMemoryPuzzleUnscrambledText::RemapLetter(char letter)
+{
+	int index = GetIndexFromLetter(letter);
+
+	return RemapLetterFromAlphabet(index);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TShellMemoryPuzzleUnscrambledText::Delete()
+// {
+//   char current;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+// UNWRITTEN: unsigned char TShellMemoryPuzzleUnscrambledText::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+// {
+//   signed char currentChar;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }

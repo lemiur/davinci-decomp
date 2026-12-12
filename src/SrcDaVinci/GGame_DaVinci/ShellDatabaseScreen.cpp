@@ -1,0 +1,1340 @@
+#include "ShellDatabaseScreen.h"
+
+TIDString TDaVinciDatabaseScreen::m_sAutomaticOpenCategory;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TDaVinciDatabaseScreen::TDaVinciDatabaseScreen(TNewGui* pGui, TNewScreenItem* pParent)
+	: TDaVinciDirectoryScreen(pGui, pParent), m_currentOffset(0.0f), m_targetOffset(0.0f),
+	  m_startOffset(0.0f), m_movementElapsed(0.0f), m_rulerCurrentOffset(0.0f),
+	  m_rulerTargetOffset(0.0f), m_rulerStartOffset(0.0f), m_rulerMovementElapsed(0.0f)
+{
+
+}
+
+// UNWRITTEN: void TDaVinciDatabaseScreen::Init()
+// {
+//   TNewScreenItem* pScreenContainer;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDatabaseScreen::OnTransitionInCompleted()
+// {
+//   TIDString tableName;
+//   TDaVinciDatabaseCategory category;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDatabaseScreen::Tick(float elapsed)
+// {
+//   float t;
+//   float lastT;
+//   float offset;
+//   float offset;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: /* static */ void TDaVinciDatabaseScreen::SetAutomaticOpenCategory(TIDString categoryName)
+// {
+//   TDaVinciDatabaseCategory category;
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+void TDaVinciDatabaseScreen::ResetAutomaticOpenCategory()
+{
+	m_sAutomaticOpenCategory = TIDStringLiteral("");
+}
+
+
+
+
+
+
+
+
+TDaVinciDatabaseCell::TDaVinciDatabaseCell(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TTextModified in StdGlobal headers
+	: TDaVinciDirectoryCell(pGui, pParent), m_maxTextLength(20.0f)
+{
+
+
+}
+
+// UNWRITTEN: void TDaVinciDatabaseCell::Init()
+// {
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDatabaseCell::Render()
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciDatabaseCell::Reset()
+// {
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDatabaseCell::XML_Serialize(TXMLPropertyFormatter& f)
+// {
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciDatabaseMenu::Init()
+// {
+
+
+// }
+
+void TDaVinciDatabaseMenu::OnSetFocus()
+{
+	TDaVinciDirectoryMenu::OnSetFocus();
+	SetMiddleCellColor(8);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciDatabaseMenu::PopulateCells()
+// {
+//   int totalCells;
+//   int indexOfMiddleCell;
+//   int i;
+//   int inventoryIndex;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDatabaseMenu::SetMiddleCellColor(int colorID)
+// {
+//   int indexOfMiddleCell;
+
+
+
+
+
+
+
+// }
+
+void TDaVinciDatabaseMenu::StartMovingDownward()
+{
+	TDaVinciDirectoryMenu::StartMovingDownward();
+	SetMiddleCellColor(7);
+}
+
+void TDaVinciDatabaseMenu::StartMovingUpward()
+{
+	TDaVinciDirectoryMenu::StartMovingUpward();
+	SetMiddleCellColor(7);
+}
+
+void TDaVinciDatabaseMenu::OnStoppedMoving()
+{
+	TDaVinciDirectoryMenu::OnStoppedMoving();
+	SetMiddleCellColor(8);
+}
+
+
+
+
+int TDaVinciDatabaseMenu::GetListLength() const { return m_dCategories.Length(); }
+
+// UNWRITTEN: void AlphabetizeBubbleSort(TArray<TDaVinciDatabaseCategory>& dCategories)
+// {
+//   int length;
+//   int i;
+//   int j;
+//   char* firstString;
+//   TDaVinciDatabaseCategory temp;
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void AlphabetizeBubbleSort(TArray<TIDString>& dCategories)
+// {
+//   int length;
+//   int i;
+//   int j;
+//   TDaVinciDatabaseCategory firstCategory;
+//   TDaVinciDatabaseCategory secondCategory;
+//   char* firstString;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDatabaseMenu::SetDataTable(TIDString tableName)
+// {
+//   TDaVinciDatabaseTable dataTable;
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char TDaVinciDatabaseMenu::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+// {
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TDaVinciDatabaseMainMenu::TDaVinciDatabaseMainMenu(TNewGui* pGui, TNewScreenItem* pParent)
+	: TDaVinciDatabaseMenu(pGui, pParent)
+{
+
+}
+
+// UNWRITTEN: void TDaVinciDatabaseMainMenu::Init()
+// {
+
+
+
+
+
+
+
+// }
+
+void TDaVinciDatabaseMainMenu::InitInLevel()
+{
+
+	SetDataTable(TIDStringLiteral("MainMenuTable"));
+}
+
+// UNWRITTEN: void TDaVinciDatabaseMainMenu::OnSetFocus()
+// {
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDatabaseMainMenu::OnScreenSetFocus()
+// {
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDatabaseMainMenu::ActivateSubMenu()
+// {
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: unsigned char TDaVinciDatabaseMainMenu::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+TDaVinciDatabaseSubMenu::TDaVinciDatabaseSubMenu(TNewGui* pGui, TNewScreenItem* pParent)
+	: TDaVinciDatabaseMenu(pGui, pParent), m_bDeactivating(false)
+{
+
+
+}
+
+// UNWRITTEN: void TDaVinciDatabaseSubMenu::Init()
+// {
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+void TDaVinciDatabaseSubMenu::OnScreenSetFocus() { SetChildrenVisible(false); }
+
+
+// UNWRITTEN: void TDaVinciDatabaseSubMenu::OnSetFocus()
+// {
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciDatabaseSubMenu::OnHelperFinished(TScreenItemHelper* pHelper)
+// {
+
+
+
+
+
+
+
+
+
+// }
+
+void TDaVinciDatabaseSubMenu::SetRunTimeAlpha(float alpha) // NONMATCHING: needs the PS2 float clamp in StdMath.h
+{
+	TNewScreenItem::SetRunTimeAlpha(alpha);
+	SetChildrenAlpha(alpha);
+}
+
+// UNWRITTEN: void TDaVinciDatabaseSubMenu::Activate(TIDString tableName)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciDatabaseSubMenu::ActivateTextWindow(TDaVinciDatabaseCategory selectedCategory)
+// {
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char TDaVinciDatabaseSubMenu::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDatabaseSubMenu::SwitchCategory(TIDString categoryName)
+// {
+//   TIDString tableName;
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+TDaVinciDatabaseLinkMenu::TDaVinciDatabaseLinkMenu(TNewGui* pGui, TNewScreenItem* pParent)
+	: TDaVinciDirectoryMenu(pGui, pParent)
+{
+
+}
+
+// UNWRITTEN: void TDaVinciDatabaseLinkMenu::Init()
+// {
+
+
+
+
+// }
+
+void TDaVinciDatabaseLinkMenu::OnScreenSetFocus()
+{
+	TDaVinciDirectoryMenu::OnScreenSetFocus();
+	SetChildrenVisible(false);
+}
+
+void TDaVinciDatabaseLinkMenu::OnSetFocus()
+{
+	TDaVinciDirectoryMenu::OnSetFocus();
+	SetMiddleCellColor(8);
+
+	if (m_pSelectedFrame)
+		m_pSelectedFrame->SetVisible(true);
+	if (m_pSelectedFrameGlow)
+		m_pSelectedFrameGlow->SetVisible(true);
+}
+
+void TDaVinciDatabaseLinkMenu::OnRemoveFocus()
+{
+	TDaVinciDirectoryMenu::OnRemoveFocus();
+	SetMiddleCellColor(7);
+
+	if (m_pSelectedFrame)
+		m_pSelectedFrame->SetVisible(false);
+	if (m_pSelectedFrameGlow)
+		m_pSelectedFrameGlow->SetVisible(false);
+
+}
+
+// UNWRITTEN: void TDaVinciDatabaseLinkMenu::SetMiddleCellColor(int colorID)
+// {
+//   int indexOfMiddleCell;
+
+
+
+
+
+// }
+
+void TDaVinciDatabaseLinkMenu::StartMovingDownward()
+{
+	TDaVinciDirectoryMenu::StartMovingDownward();
+	SetMiddleCellColor(7);
+}
+
+void TDaVinciDatabaseLinkMenu::StartMovingUpward()
+{
+	TDaVinciDirectoryMenu::StartMovingUpward();
+	SetMiddleCellColor(7);
+}
+
+void TDaVinciDatabaseLinkMenu::OnStoppedMoving()
+{
+	TDaVinciDirectoryMenu::OnStoppedMoving();
+	SetMiddleCellColor(8);
+}
+
+// UNWRITTEN: unsigned char TDaVinciDatabaseLinkMenu::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+// {
+//   TDaVinciDatabaseCategory lastCategory;
+//   TDaVinciDatabaseCategory category;
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDatabaseLinkMenu::Activate(TDaVinciDatabaseCategory selectedCategory)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDatabaseLinkMenu::PopulateCells()
+// {
+//   int totalCells;
+//   int indexOfMiddleCell;
+//   int i;
+//   int inventoryIndex;
+//   TDaVinciDatabaseCategory category;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+TDaVinciDatabaseLineWrappedText::TDaVinciDatabaseLineWrappedText(TNewGui* pGui, TNewScreenItem* pParent)
+	: TLineWrappedTextScreenItem(pGui, pParent), m_pulseElapsed(0.0f)
+{
+
+
+}
+
+// UNWRITTEN: void TDaVinciDatabaseLineWrappedText::Init()
+// {
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: /* static */ void TDaVinciDatabaseLineWrappedText::OnLineBreak(const unsigned char*, unsigned short&, TRGBA&, const TRectangle&, int& newCursorX, int&, unsigned char nLineHeight, int lineNumber, bool bMeasureOnly, void*)
+// {
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDatabaseLineWrappedText::Tick(float elapsed)
+// {
+//   float alpha;
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDatabaseLineWrappedText::Render()
+// {
+//   TRGBA color;
+//   TVector2 location;
+//   TRGBA dropShadowColor;
+//   int leftMargin;
+//   int topMargin;
+//   int i;
+//   int originalLeftMargin;
+//   int originalTopMargin;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+TDaVinciDatabaseTextWindow::TDaVinciDatabaseTextWindow(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TTextModified in StdGlobal headers
+	: TNewScreenItem(pGui, pParent), m_pCachedTexture(0), m_bDeactivating(false)
+{
+
+
+}
+
+// UNWRITTEN: void TDaVinciDatabaseTextWindow::Init()
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+void TDaVinciDatabaseTextWindow::OnScreenSetFocus() { SetChildrenVisible(false); }
+
+
+// UNWRITTEN: void TDaVinciDatabaseTextWindow::SetCurrentCategory(TDaVinciDatabaseCategory selectedCategory)
+// {
+//   int textureHeight;
+//   int textureWidth;
+//   void* pTexture;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciDatabaseTextWindow::SetRunTimeAlpha(float alpha)
+// {
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciDatabaseTextWindow::SwitchCategory(TDaVinciDatabaseCategory selectedCategory)
+// {
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciDatabaseTextWindow::OnHelperFinished(TScreenItemHelper* pHelper)
+// {
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDatabaseTextWindow::Activate(TDaVinciDatabaseCategory selectedCategory)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciDatabaseTextWindow::OnSetFocus()
+// {
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDatabaseTextWindow::OnRemoveFocus()
+// {
+
+
+// }
+
+// UNWRITTEN: unsigned char TDaVinciDatabaseTextWindow::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }

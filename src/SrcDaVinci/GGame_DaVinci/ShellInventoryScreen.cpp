@@ -1,0 +1,1608 @@
+#include "ShellInventoryScreen.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TDaVinciDirectoryScreen::TDaVinciDirectoryScreen(TNewGui* pGui, TNewScreenItem* pParent)
+	: TGuiScreen(pGui, pParent), m_pScreenContainer(0), m_pSelectedFramePointer(0),
+	  m_initialScreenOffset(0.0f)
+{
+
+}
+
+// UNWRITTEN: void TDaVinciDirectoryScreen::Init()
+// {
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDirectoryScreen::AddScreenItemToFade(TIDString screenItem)
+// {
+//   TNewScreenItem* pScreenItem;
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDirectoryScreen::StartTransitionIn()
+// {
+//   int i;
+
+
+
+
+
+
+
+
+
+
+// }
+
+void TDaVinciDirectoryScreen::StartTransitionOut(TIDString nextScreen)
+{
+	TGuiScreen::StartTransitionOut(nextScreen);
+
+	if (m_pSelectedFramePointer)
+		m_pSelectedFramePointer->SetTextureIndex(0);
+}
+
+// UNWRITTEN: void TDaVinciDirectoryScreen::OnTransitionInCompleted()
+// {
+//   int i;
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+void TDaVinciDirectoryScreen::OnTransitionOutCompleted() { }
+
+// UNWRITTEN: void TDaVinciDirectoryScreen::TransitionTick(float elapsed)
+// {
+//   float percentage;
+//   float offset;
+//   float alpha;
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDirectoryScreen::XML_Serialize(TXMLPropertyFormatter& f)
+// {
+
+
+
+// }
+
+
+
+TDaVinciInventoryScreen::TDaVinciInventoryScreen(TNewGui* pGui, TNewScreenItem* pParent)
+	: TDaVinciDirectoryScreen(pGui, pParent)
+{
+
+}
+
+void TDaVinciInventoryScreen::Init()
+{
+	TDaVinciDirectoryScreen::Init();
+
+	TNewScreenItem* pScreenContainer = GetParentGui()->FindItem(TIDStringLiteral("InventoryContainer"));
+	m_pScreenContainer = pScreenContainer;
+}
+
+// UNWRITTEN: void TDaVinciInventoryScreen::StartTransitionIn()
+// {
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciInventoryScreen::StartTransitionOut(TIDString nextScreen)
+// {
+
+
+
+
+
+// }
+
+
+
+TDaVinciDirectoryCell::TDaVinciDirectoryCell(TNewGui* pGui, TNewScreenItem* pParent)
+	: TTextureScreenItem(pGui, pParent), m_skewMultiplier(0.0f), m_movementOffset(50.0f),
+	  m_movementTime(0.25f)
+{
+
+}
+
+// UNWRITTEN: void TDaVinciDirectoryCell::GetTextureCoordinates(TGuiTextureCoordinates& textureCoordinates) const
+// {
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDirectoryCell::GetColorCoordinates(TGuiColorCoordinates& colorCoordinates) const
+// {
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: float TDaVinciDirectoryCell::GetAlphaFromCoordinates() const
+// {
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciDirectoryCell::XML_Serialize(TXMLPropertyFormatter& f)
+// {
+
+
+
+
+
+// }
+
+
+
+
+
+TDaVinciInventoryCell::TDaVinciInventoryCell(TNewGui* pGui, TNewScreenItem* pParent)
+	: TDaVinciDirectoryCell(pGui, pParent), m_pInventoryTexture(0),
+	  m_bInventoryTextureRenderMode(false)
+{
+
+}
+
+void TDaVinciInventoryCell::Init()
+{
+	TTextureScreenItem::Init();
+
+	m_pSelectedFrameGlow = GetParentGui()->FindItem(TIDStringLiteral("SelectedFrameGlow"));
+}
+
+// UNWRITTEN: void TDaVinciInventoryCell::Render()
+// {
+
+
+
+
+
+
+
+
+
+
+// }
+
+float TDaVinciInventoryCell::GetWidth() const // NONMATCHING: width scaling omits the original branch around the multiply
+{
+	float width = TTextureScreenItem::GetWidth();
+
+
+	if (!m_bInventoryTextureRenderMode)
+		return width;
+	return 0.75f * width;
+}
+
+float TDaVinciInventoryCell::GetHeight() const // NONMATCHING: height scaling omits the original branch around the multiply
+{
+	float height = TTextureScreenItem::GetHeight();
+
+
+	if (!m_bInventoryTextureRenderMode)
+		return height;
+	return 0.75f * height;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciInventoryCell::GetTextureCoordinates(TGuiTextureCoordinates& textureCoordinates) const
+// {
+//   float horizontalOffset;
+//   float verticalOffset;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciInventoryCell::GetColorCoordinates(TGuiColorCoordinates& colorCoordinates) const
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+void TDaVinciInventoryCell::Reset() { m_pInventoryTexture = 0; }
+
+
+
+
+
+
+
+
+
+TDaVinciDirectoryMenu::TDaVinciDirectoryMenu(TNewGui* pGui, TNewScreenItem* pParent)
+	: TNewScreenItem(pGui, pParent), m_currentIndex(0), m_cellOffset(0.0f), m_pulseElapsed(0.0f)
+{
+
+
+}
+
+void TDaVinciDirectoryMenu::Init()
+{
+
+	InitializeCells();
+
+	m_pSelectedFrame = GetParentGui()->FindItem(TIDStringLiteral("SelectedFrame"));
+	m_pSelectedFrameGlow = GetParentGui()->FindItem(TIDStringLiteral("SelectedFrameGlow"));
+}
+
+// UNWRITTEN: void TDaVinciDirectoryMenu::InitializeCells()
+// {
+//   TArray dChildren;
+//   int i;
+//   TDaVinciDirectoryCell* pCell;
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+void TDaVinciDirectoryMenu::OnScreenSetFocus() { PopulateCells(); }
+
+
+void TDaVinciDirectoryMenu::OnSetFocus()
+{
+
+
+	if (m_pSelectedFrame)
+		m_pSelectedFrame->SetVisible(true);
+	if (m_pSelectedFrameGlow)
+		m_pSelectedFrameGlow->SetVisible(true);
+}
+
+void TDaVinciDirectoryMenu::OnRemoveFocus()
+{
+
+
+	if (m_pSelectedFrame)
+		m_pSelectedFrame->SetVisible(false);
+	if (m_pSelectedFrameGlow)
+		m_pSelectedFrameGlow->SetVisible(false);
+}
+
+// UNWRITTEN: void TDaVinciDirectoryMenu::ResetCells()
+// {
+//   int i;
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDirectoryMenu::AdjustCells(float elapsed)
+// {
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDirectoryMenu::Tick(float elapsed)
+// {
+//   float alpha;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDirectoryMenu::StartMovingDownward()
+// {
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDirectoryMenu::StartMovingUpward()
+// {
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDirectoryMenu::OnStoppedMoving()
+// {
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+int TDaVinciDirectoryMenu::GetIndexOfMiddleCell() const
+{
+	return m_dCellList.Length() / 2;
+}
+
+// UNWRITTEN: unsigned char TDaVinciDirectoryMenu::ProcessInput(COMMAND command, INPUT_STREAM)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+TDaVinciInventoryMenu::TDaVinciInventoryMenu(TNewGui* pGui, TNewScreenItem* pParent)
+	: TDaVinciDirectoryMenu(pGui, pParent), m_pActiveCombineItem(0), m_pResultOfCombine(0),
+	  m_rightLight(0), m_leftLight(0), m_combineOffset(0.0f), m_activeExamineItem(0)
+{
+
+}
+
+// UNWRITTEN: void TDaVinciInventoryMenu::Init()
+// {
+//   TNewScreenItem* container;
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciInventoryMenu::PopulateInventory()
+// {
+//   ICharacterDaVinci* pCurrentCharacter;
+//   TArray& dCharacterInventory;
+//   int i;
+//   IPickupDaVinci* pPickup;
+//   unsigned char bAlreadyInserted;
+//   int j;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciInventoryMenu::PopulateCells()
+// {
+//   int totalCells;
+//   int indexOfMiddleCell;
+//   int i;
+//   int inventoryIndex;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciInventoryMenu::OnScreenSetFocus()
+// {
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciInventoryMenu::OnScreenRemoveFocus()
+// {
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciInventoryMenu::Tick(float elapsed)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciInventoryMenu::UpdateSelectedItemName()
+// {
+//   IPickupDaVinci* pCurrentItem;
+//   TIDString iconName;
+//   TString itemNumber;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciInventoryMenu::SetSubMenuVisible(bool bVisible)
+// {
+//   TNewScreenItem* pSelectionsContainer;
+//   TArray dChildren;
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciInventoryMenu::StartMovingDownward()
+// {
+
+
+// }
+
+// UNWRITTEN: void TDaVinciInventoryMenu::StartMovingUpward()
+// {
+
+
+// }
+
+// UNWRITTEN: void TDaVinciInventoryMenu::ActivateCombineMode()
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciInventoryMenu::OnFinishedCombining()
+// {
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciInventoryMenu::CombineItems()
+// {
+//   int packIndex;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char TDaVinciInventoryMenu::ProcessInput(COMMAND command, INPUT_STREAM)
+// {
+//   unsigned char rotated;
+//   TVector rot;
+//   TMeshScreenItem* closeupPickup;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciInventoryMenu::ActivateExamineModeMenu()
+// {
+//   TNewScreenItem* container;
+//   TArray children;
+//   int i;
+//   TTextureScreenItem* item;
+//   TNewScreenItem* item;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char L_UpdateLeftLight(TDynLightParams& params)
+// {
+//   TMatrix4 camMtx;
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char L_UpdateRightLight(TDynLightParams& params)
+// {
+//   TMatrix4 camMtx;
+
+
+
+
+
+// }
+
+
+// UNWRITTEN: void TDaVinciInventoryMenu::ActivateExamineMode()
+// {
+//   TMeshScreenItem* closeupPickup;
+//   TGMMeshSpec* spec;
+//   TGMMesh* mesh;
+//   TGMAttachment* att;
+//   TMatrix4 matrix;
+//   TLineWrappedTextScreenItem* text;
+//   TArray examineTriggers;
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciInventoryMenu::ExamineModeOpeningTick()
+// {
+//   float scale;
+//   float xOffset;
+//   float alpha;
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciInventoryMenu::ExamineModeTick()
+// {
+//   TMeshScreenItem* closeupPickup;
+//   TGMAttachment* att;
+//   TVector examineVec;
+//   TMatrix3 pickupMtx;
+//   TMatrix4 camMtx;
+//   float dot;
+//   TArray examineTriggers;
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+TDaVinciInventorySelection::TDaVinciInventorySelection(TNewGui* pGui, TNewScreenItem* pParent)
+	: TTextScreenItem(pGui, pParent), m_pulseElapsed(0.0f), m_turnOnAlpha(0.25f)
+{
+
+
+}
+
+// UNWRITTEN: void TDaVinciInventorySelection::Init()
+// {
+
+
+
+// }
+
+void TDaVinciInventorySelection::SetVisible(bool visible)
+{
+	TNewScreenItem::SetVisible(visible);
+
+	if (m_pFrame)
+		m_pFrame->SetVisible(visible);
+}
+
+void TDaVinciInventorySelection::OnSetFocus()
+{
+
+
+	m_pulseElapsed = 0.0f;
+
+	if (m_pFrame)
+		m_pFrame->SetTextureIndex(1);
+
+	SetColorID(8);
+}
+
+// UNWRITTEN: void TDaVinciInventorySelection::OnRemoveFocus()
+// {
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciInventorySelection::Tick(float elapsed)
+// {
+//   float alpha;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciInventorySelection::OnSelectedCombine()
+// {
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: unsigned char TDaVinciInventorySelection::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciInventorySelection::XML_Serialize(TXMLPropertyFormatter& f)
+// {
+
+
+
+// }
+
+
+
+TDaVinciHealthChalice::TDaVinciHealthChalice(TNewGui* pGui, TNewScreenItem* pParent)
+	: TTextureScreenItem(pGui, pParent)
+{
+
+}
+
+// UNWRITTEN: void TDaVinciHealthChalice::Init()
+// {
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciHealthChalice::Tick(float elapsed)
+// {
+//   float maxHealth;
+//   float currentHealth;
+//   float percentage;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+TDavinciDirectoryHeader::TDavinciDirectoryHeader(TNewGui* pGui, TNewScreenItem* pParent)
+	: TNewScreenItem(pGui, pParent), m_elapsedAnimatonTime(0.0f), m_maxAnimationTime(0.5f),
+	  m_maxAnimationOffset(250.0f), m_bTriggered(false)
+{
+
+}
+
+// UNWRITTEN: void TDavinciDirectoryHeader::Init()
+// {
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDavinciDirectoryHeader::Tick(float elapsed)
+// {
+//   float percentage;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: char* ITriggerInventoryClose::GetScriptName() const { }
+
+// UNWRITTEN: ITriggerInventoryClose::ITriggerInventoryClose()
+// {
+
+// }
+
+// UNWRITTEN: void ITriggerInventoryClose::Trigger()
+// {
+//   TNewGui* pGui;
+
+
+
+
+
+
+
+
+// }

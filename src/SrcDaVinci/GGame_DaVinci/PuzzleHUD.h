@@ -1,0 +1,33 @@
+#ifndef PUZZLEHUD_H
+#define PUZZLEHUD_H
+
+#include "ShellCommonScreenItems.h"
+
+
+
+
+class TPuzzleHUD : public TGuiScreen
+{
+public:
+	GUI_XML_NAME("PuzzleHUD")
+	PROPERTY_RTTI(TPuzzleHUD, TGuiScreen)
+	virtual void Init();
+	virtual void Tick(float elapsed);
+	virtual void TransitionTick(float elapsed);
+	virtual void StartTransitionIn();
+	virtual void OnTransitionInCompleted();
+	virtual void OnTransitionOutCompleted();
+	virtual void StartTransitionOut();
+	TNewScreenItem* m_puzzleFrame;
+	TNewScreenItem* m_sideBars;
+	TNewScreenItem* m_pointersOn;
+	TNewScreenItem* m_puzzleControls;
+	bool m_isActive;
+	TString m_currentPuzzle;
+	bool m_cutSceneWasRunning;
+	void Hide(bool modal);
+	void Show(const char* puzzleName, bool modal, bool pauseGame, bool ignorePauseScan, bool disableControllerInput);
+	TPuzzleHUD(TNewGui* gui, TNewScreenItem* parent);
+};
+
+#endif // PUZZLEHUD_H

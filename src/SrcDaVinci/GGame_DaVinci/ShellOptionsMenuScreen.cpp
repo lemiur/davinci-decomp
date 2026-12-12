@@ -1,0 +1,1430 @@
+#include "ShellOptionsMenuScreen.h"
+
+bool TDaVinciOptionsMenuItem::m_sbSettingsHaveChanged;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TDaVinciOptionsMenuItem::TDaVinciOptionsMenuItem(TNewGui* pGui, TNewScreenItem* pParent)
+	: TDaVinciMenuItem(pGui, pParent), m_bRestoreDefaultsVersion(false), m_bConfirmSave(false),
+	  m_bConfirmRestore(false)
+{
+
+
+
+}
+
+void TDaVinciOptionsMenuItem::Init()
+{
+	TDaVinciMenuItem::Init();
+
+	if (m_name == TIDStringLiteral("Restore"))
+		m_bRestoreDefaultsVersion = true;
+}
+
+void TDaVinciOptionsMenuItem::OnContinueWithoutSaving()
+{
+	OnNavigatePreviousPage();
+	m_sbSettingsHaveChanged = false;
+}
+
+void TDaVinciOptionsMenuItem::OnFinishedSaving()
+{
+	OnNavigatePreviousPage();
+	m_sbSettingsHaveChanged = false;
+}
+
+
+
+
+
+
+void TDaVinciOptionsMenuItem::OnNotContinueWithoutSaving() { }
+
+// UNWRITTEN: void TDaVinciOptionsMenuItem::OnFinishedLoadingPreviews()
+// {
+//   TString sessionName;
+
+
+// }
+
+// UNWRITTEN: void TDaVinciOptionsMenuItem::OnFinishedFormatting()
+// {
+//   TString sessionName;
+
+
+// }
+
+
+
+
+
+
+void TDaVinciOptionsMenuItem::OnMemoryCardChanged() { }
+
+
+
+
+
+
+void TDaVinciOptionsMenuItem::OnMemoryCardRemoved() { }
+
+// UNWRITTEN: void TDaVinciOptionsMenuItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage)
+// {
+//   TString sessionName;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char TDaVinciOptionsMenuItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+// {
+//   TGuiPopupMessage* pPopupMessage;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+TDaVinciDifficultyMenuItem::TDaVinciDifficultyMenuItem(TNewGui* pGui, TNewScreenItem* pParent)
+	: TDaVinciMenuItem(pGui, pParent), m_bPuzzleDifficultyVersion(false)
+{
+
+
+}
+
+void TDaVinciDifficultyMenuItem::Init()
+{
+	m_pDifficultyText = rtti_cast<TTextScreenItem>(FindChild(TIDStringLiteral("DifficultyText")));
+	m_pLeftArrow = FindChild(TIDStringLiteral("LeftArrow"));
+	m_pRightArrow = FindChild(TIDStringLiteral("RightArrow"));
+	m_pLeftArrowDrop = FindChild(TIDStringLiteral("LeftArrowDrop"));
+	m_pRightArrowDrop = FindChild(TIDStringLiteral("RightArrowDrop"));
+
+	TDaVinciMenuItem::Init();
+
+	if (m_name == TIDStringLiteral("Puzzles"))
+		m_bPuzzleDifficultyVersion = true;
+}
+
+void TDaVinciDifficultyMenuItem::SetColorID(short colorID)
+{
+	TTextScreenItem::SetColorID(colorID);
+
+	if (m_pDifficultyText)
+		m_pDifficultyText->SetColorID(colorID);
+}
+
+// UNWRITTEN: void TDaVinciDifficultyMenuItem::SetRunTimeAlpha(float alpha)
+// {
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciDifficultyMenuItem::OnScreenSetFocus()
+// {
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciDifficultyMenuItem::UpdateDifficulty()
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char TDaVinciDifficultyMenuItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+TDaVinciResolutionMenuItem::TDaVinciResolutionMenuItem(TNewGui* pGui, TNewScreenItem* pParent)
+	: TDaVinciMenuItem(pGui, pParent)
+{
+
+}
+
+void TDaVinciResolutionMenuItem::Init()
+{
+	m_pResolutionText = rtti_cast<TTextScreenItem>(FindChild(TIDStringLiteral("ResolutionText")));
+
+	TDaVinciMenuItem::Init();
+
+
+
+
+
+
+	SetVisible(false);
+	SetChildrenVisible(false);
+
+	if (m_pResolutionText)
+		m_pResolutionText->SetVisible(false);
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TDaVinciResolutionMenuItem::SetColorID(short colorID)
+{
+	TTextScreenItem::SetColorID(colorID);
+
+	if (m_pResolutionText)
+		m_pResolutionText->SetColorID(colorID);
+}
+
+// UNWRITTEN: void TDaVinciResolutionMenuItem::SetRunTimeAlpha(float alpha)
+// {
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciResolutionMenuItem::OnScreenSetFocus()
+// {
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciResolutionMenuItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage)
+// {
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: unsigned char TDaVinciResolutionMenuItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+TDaVinciOptionToggleMenuItem::TDaVinciOptionToggleMenuItem(TNewGui* pGui, TNewScreenItem* pParent)
+	: TDaVinciMenuItem(pGui, pParent)
+{
+
+}
+
+void TDaVinciOptionToggleMenuItem::Init()
+{
+	m_pToggleText = rtti_cast<TTextScreenItem>(FindChild(TIDStringLiteral("ToggleText")));
+
+	TDaVinciMenuItem::Init();
+
+	if (m_name == TIDStringLiteral("Subtitles"))
+		m_eToggleType = TOGGLE_SUBTITLES;
+	else if (m_name == TIDStringLiteral("Vibration"))
+		m_eToggleType = TOGGLE_VIBRATION;
+
+
+
+
+
+
+
+
+}
+
+void TDaVinciOptionToggleMenuItem::SetColorID(short colorID)
+{
+	TTextScreenItem::SetColorID(colorID);
+
+	if (m_pToggleText)
+		m_pToggleText->SetColorID(colorID);
+}
+
+// UNWRITTEN: void TDaVinciOptionToggleMenuItem::SetRunTimeAlpha(float alpha)
+// {
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciOptionToggleMenuItem::OnScreenSetFocus()
+// {
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: unsigned char TDaVinciOptionToggleMenuItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+TDaVinciVolumeBar::TDaVinciVolumeBar(TNewGui* pGui, TNewScreenItem* pParent)
+	: TNewScreenItem(pGui, pParent)
+{
+
+}
+
+// UNWRITTEN: void TDaVinciVolumeBar::Init()
+// {
+//   int width;
+//   int height;
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciVolumeBar::Render()
+// {
+//   int totalOnBars;
+//   int totalOffBars;
+//   int onBars;
+//   int offBars;
+//   TVector2 leftPosition;
+//   TVector2 rightPosition;
+//   unsigned int renderFlags;
+//   TRGBA color;
+//   int i;
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TDaVinciAudioMenuItem::TDaVinciAudioMenuItem(TNewGui* pGui, TNewScreenItem* pParent)
+	: TDaVinciMenuItem(pGui, pParent)
+{
+
+}
+
+void TDaVinciAudioMenuItem::Init()
+{
+	m_pVolumeBar = rtti_cast<TDaVinciVolumeBar>(FindChild(TIDStringLiteral("VolumeBar")));
+
+	TDaVinciMenuItem::Init();
+
+	if (m_name == TIDStringLiteral("Music"))
+		m_eAudioType = AUDIO_MUSIC;
+	else if (m_name == TIDStringLiteral("Dialogue"))
+		m_eAudioType = AUDIO_DIALOGUE;
+	else if (m_name == TIDStringLiteral("Effects"))
+		m_eAudioType = AUDIO_EFFECTS;
+}
+
+// UNWRITTEN: void TDaVinciAudioMenuItem::OnScreenSetFocus()
+// {
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+void TDaVinciAudioMenuItem::OnSetFocus()
+{
+	TDaVinciMenuItem::OnSetFocus();
+	m_pVolumeBar->m_bActive = true;
+}
+
+void TDaVinciAudioMenuItem::OnRemoveFocus()
+{
+	TDaVinciMenuItem::OnRemoveFocus();
+	m_pVolumeBar->m_bActive = false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TDaVinciAudioMenuItem::SetRunTimeAlpha(float alpha)
+// {
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char TDaVinciAudioMenuItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+TDaVinciPlatformSpecificText::TDaVinciPlatformSpecificText(TNewGui* pGui, TNewScreenItem* pParent)
+	: TLineWrappedTextScreenItem(pGui, pParent), m_bXBoxOnly(false), m_bPS2Only(false),
+	  m_bPCOnly(false)
+{
+
+}
+
+void TDaVinciPlatformSpecificText::Init()
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	if (m_bPCOnly || m_bXBoxOnly)
+
+		SetVisible(false);
+
+
+
+}
+
+// UNWRITTEN: void TDaVinciPlatformSpecificText::SetVisible(bool visible)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciPlatformSpecificText::XML_Serialize(TXMLPropertyFormatter& f)
+// {
+
+
+
+
+
+// }
+
+
+
+
+
+
+TDaVinciKeyboardConfigList::TDaVinciKeyboardConfigList(TNewGui* pGui, TNewScreenItem* pParent)
+	: TNewScreenItem(pGui, pParent), m_currentIndex(0)
+{
+
+
+}
+
+
+void TDaVinciKeyboardConfigList::Init()
+{
+	m_dCommandsList.Add(m_dChildList);
+}
+
+// UNWRITTEN: void TDaVinciKeyboardConfigList::OnScreenSetFocus()
+// {
+//   TNewScreenItem* pDPadIcon;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TDaVinciKeyboardConfigList::UpdateLists()
+// {
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char TDaVinciKeyboardConfigList::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+TDaVinciCodesItem::TDaVinciCodesItem(TNewGui* pGui, TNewScreenItem* pParent)
+	: TNewScreenItem(pGui, pParent)
+{
+}
+
+
+
+// UNWRITTEN: void TDaVinciCodesItem::OnScreenSetFocus()
+// {
+
+// }
+
+
+
+// UNWRITTEN: void TDaVinciCodesItem::OnScreenRemoveFocus()
+// {
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: unsigned char TDaVinciCodesItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+// {
+//   char character;
+//   TPlayerSession* pCurrentSession;
+//   TIDString message;
+//   TString* pCurrText;
+//   TString enteredText;
+//   TCheatProtector context;
+//   TString value;
+//   TGuiPopupMessage* pPopupMessage;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+// UNWRITTEN: TCheatProtector::TCheatProtector(unsigned char* input, unsigned int len)
+// {
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TCheatProtector::Update(unsigned char* input, unsigned int len)
+// {
+//   unsigned int bufIndex;
+//   unsigned int space;
+//   unsigned int inputIndex;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TCheatProtector::Finalize()
+// {
+//   unsigned char bits[8];
+//   unsigned int index;
+//   unsigned char padding[64];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: TString TCheatProtector::ToString() const
+// {
+//   char buf[33];
+//   int i;
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TCheatProtector::Transform(unsigned char* block)
+// {
+//   unsigned int a;
+//   unsigned int b;
+//   unsigned int c;
+//   unsigned int d;
+//   unsigned int tmp[16];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }

@@ -1,0 +1,221 @@
+#ifndef SHELLOPTIONSMENUSCREEN_H
+#define SHELLOPTIONSMENUSCREEN_H
+
+#include "ShellCommonScreenItems.h"
+enum ToggleTypes { TOGGLE_VIBRATION, TOGGLE_SUBTITLES };
+enum AudioType { AUDIO_DIALOGUE, AUDIO_EFFECTS, AUDIO_MUSIC };
+enum Resolutions { };
+class TDaVinciOptionsMenuItem : public TDaVinciMenuItem
+{
+public:
+	GUI_XML_NAME("OptionsMenuItem")
+	PROPERTY_RTTI(TDaVinciOptionsMenuItem, TDaVinciMenuItem)
+	virtual void Init();
+	virtual bool ProcessInput(COMMAND command, INPUT_STREAM inputStream);
+	virtual void OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage);
+	virtual void OnFinishedSaving();
+	virtual void OnFinishedFormatting();
+	virtual void OnFinishedLoadingPreviews();
+	virtual void OnContinueWithoutSaving();
+	virtual void OnNotContinueWithoutSaving();
+	virtual void OnMemoryCardChanged();
+	virtual void OnMemoryCardRemoved();
+	static bool m_sbSettingsHaveChanged;
+	TDaVinciOptionsMenuItem(TNewGui* pGui, TNewScreenItem* pParent);
+	bool m_bRestoreDefaultsVersion;
+	bool m_bConfirmSave;
+	bool m_bConfirmRestore;
+};
+
+
+
+class TDaVinciDifficultyMenuItem : public TDaVinciMenuItem
+{
+public:
+	GUI_XML_NAME("DifficultyMenuItem")
+	PROPERTY_RTTI(TDaVinciDifficultyMenuItem, TDaVinciMenuItem)
+	virtual void Init();
+	virtual bool ProcessInput(COMMAND command, INPUT_STREAM inputStream);
+	virtual void OnScreenSetFocus();
+	virtual void SetRunTimeAlpha(float alpha);
+	virtual void SetColorID(short colorID);
+	TDaVinciDifficultyMenuItem(TNewGui* pGui, TNewScreenItem* pParent);
+	void UpdateDifficulty();
+	TTextScreenItem* m_pDifficultyText;
+	TNewScreenItem* m_pLeftArrow;
+	TNewScreenItem* m_pRightArrow;
+	TNewScreenItem* m_pLeftArrowDrop;
+	TNewScreenItem* m_pRightArrowDrop;
+	bool m_bPuzzleDifficultyVersion;
+	int m_eDifficultyLevel; // GameDifficulty
+};
+
+
+
+
+
+
+
+
+class TDaVinciResolutionMenuItem : public TDaVinciMenuItem
+{
+public:
+	GUI_XML_NAME("ResolutionMenuItem")
+	PROPERTY_RTTI(TDaVinciResolutionMenuItem, TDaVinciMenuItem)
+	virtual void Init();
+	virtual bool ProcessInput(COMMAND command, INPUT_STREAM inputStream);
+	virtual void OnScreenSetFocus();
+	virtual void OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage);
+	virtual void SetRunTimeAlpha(float alpha);
+	virtual void SetColorID(short colorID);
+	TDaVinciResolutionMenuItem(TNewGui* pGui, TNewScreenItem* pParent);
+	TArray<Resolutions> m_dSupportedResolutions;
+	TTextScreenItem* m_pResolutionText;
+	Resolutions m_eResolutionLevel;
+	Resolutions m_eLastResolution;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TDaVinciOptionToggleMenuItem : public TDaVinciMenuItem
+{
+public:
+	GUI_XML_NAME("ToggleMenuItem")
+	PROPERTY_RTTI(TDaVinciOptionToggleMenuItem, TDaVinciMenuItem)
+	virtual void Init();
+	virtual bool ProcessInput(COMMAND command, INPUT_STREAM inputStream);
+	virtual void OnScreenSetFocus();
+	virtual void SetRunTimeAlpha(float alpha);
+	virtual void SetColorID(short colorID);
+	TDaVinciOptionToggleMenuItem(TNewGui* pGui, TNewScreenItem* pParent);
+	TTextScreenItem* m_pToggleText;
+	ToggleTypes m_eToggleType;
+	bool m_bToggleOn;
+};
+
+
+
+
+
+
+
+
+class TDaVinciVolumeBar : public TNewScreenItem
+{
+public:
+	GUI_XML_NAME("VolumeBar")
+	PROPERTY_RTTI(TDaVinciVolumeBar, TNewScreenItem)
+	virtual void Init();
+	virtual void Render();
+	TDaVinciVolumeBar(TNewGui* pGui, TNewScreenItem* pParent);
+	int m_barLevel;
+	bool m_bActive;
+	void* m_pOffBarTexture;
+	void* m_pOnBarTexture;
+	void* m_pActiveBarTexture;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TDaVinciAudioMenuItem : public TDaVinciMenuItem
+{
+public:
+	GUI_XML_NAME("AudioMenuItem")
+	PROPERTY_RTTI(TDaVinciAudioMenuItem, TDaVinciMenuItem)
+	virtual void Init();
+	virtual bool ProcessInput(COMMAND command, INPUT_STREAM inputStream);
+	virtual void OnSetFocus();
+	virtual void OnRemoveFocus();
+	virtual void OnScreenSetFocus();
+	virtual void SetRunTimeAlpha(float alpha);
+	TDaVinciAudioMenuItem(TNewGui* pGui, TNewScreenItem* pParent);
+	TDaVinciVolumeBar* m_pVolumeBar;
+	AudioType m_eAudioType;
+	int m_volumeLevel;
+};
+
+
+
+
+
+
+
+
+
+class TDaVinciPlatformSpecificText : public TLineWrappedTextScreenItem
+{
+public:
+	GUI_XML_NAME("PlatformSpecificText")
+	PROPERTY_RTTI(TDaVinciPlatformSpecificText, TLineWrappedTextScreenItem)
+	virtual void Init();
+	virtual void SetVisible(bool visible);
+	virtual void XML_Serialize(TXMLPropertyFormatter& f);
+	TDaVinciPlatformSpecificText(TNewGui* pGui, TNewScreenItem* pParent);
+	bool m_bXBoxOnly;
+	bool m_bPS2Only;
+	bool m_bPCOnly;
+};
+
+
+class TDaVinciKeyboardConfigList : public TNewScreenItem
+{
+public:
+	GUI_XML_NAME("KeyboardConfigList")
+	PROPERTY_RTTI(TDaVinciKeyboardConfigList, TNewScreenItem)
+	virtual void Init();
+	virtual bool ProcessInput(COMMAND command, INPUT_STREAM inputStream);
+	virtual void OnScreenSetFocus();
+	TDaVinciKeyboardConfigList(TNewGui* pGui, TNewScreenItem* pParent);
+	void UpdateLists();
+	TArray<TNewScreenItem*> m_dCommandsList;
+	int m_currentIndex;
+};
+
+
+
+
+class TDaVinciCodesItem : public TNewScreenItem
+{
+public:
+	GUI_XML_NAME("CodesItem")
+	PROPERTY_RTTI(TDaVinciCodesItem, TNewScreenItem)
+	virtual bool ProcessInput(COMMAND command, INPUT_STREAM inputStream);
+	virtual void OnScreenSetFocus();
+	virtual void OnScreenRemoveFocus();
+	TDaVinciCodesItem(TNewGui* pGui, TNewScreenItem* pParent);
+};
+
+#endif // SHELLOPTIONSMENUSCREEN_H
