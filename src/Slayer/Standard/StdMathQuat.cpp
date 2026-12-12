@@ -442,7 +442,7 @@ TQuat MQuatConjugate(const TQuat& q)
 
 
 
-inline void Vu0QuatSlerp(TQuat* result, const TQuat* p, const TQuat* q, float t) // ORIGINAL-ASM
+inline void Vu0QuatSlerp(TQuat* result, const TQuat* p, const TQuat* q, float t)
 {
 	asm
 	{
@@ -556,7 +556,7 @@ inline void Vu0QuatSlerp(TQuat* result, const TQuat* p, const TQuat* q, float t)
 
 
 
-TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool) // ORIGINAL-ASM
+TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool)
 {
 	TQuat qt;
 

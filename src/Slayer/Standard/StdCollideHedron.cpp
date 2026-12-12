@@ -1409,7 +1409,7 @@ void TPartialHedron::Construct(TPartialHedron* pBound, TPartialHedron* pFaceSet,
 }
 
 // The clipping loop keeps the cutting plane in vf11. vf31 supplies the unit components.
-inline float CutPlaneDistance(const TVector* vertex) // ORIGINAL-ASM
+inline float CutPlaneDistance(const TVector* vertex)
 {
 	int bits;
 	float distance;
@@ -1427,7 +1427,7 @@ inline float CutPlaneDistance(const TVector* vertex) // ORIGINAL-ASM
 	return distance;
 }
 
-inline void LoadCutPlane(const TPlane* plane) // ORIGINAL-ASM
+inline void LoadCutPlane(const TPlane* plane)
 {
 	asm
 	{

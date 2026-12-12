@@ -119,7 +119,7 @@ void Vu0CalSinCos(float* r, float a) // ORIGINAL-ASM
 }
 
 // Both operands are four aligned rows. All rows are loaded before the first store.
-inline void Vu0MatrixMul(void* dst, const void* a, const void* b) // ORIGINAL-ASM
+inline void Vu0MatrixMul(void* dst, const void* a, const void* b)
 {
 	asm
 	{
@@ -154,7 +154,7 @@ inline void Vu0MatrixMul(void* dst, const void* a, const void* b) // ORIGINAL-AS
 	}
 }
 
-inline void Vu0Identity(void* dst) // ORIGINAL-ASM
+inline void Vu0Identity(void* dst)
 {
 	asm
 	{
