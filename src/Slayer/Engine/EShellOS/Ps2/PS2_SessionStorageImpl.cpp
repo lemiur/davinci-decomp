@@ -2,8 +2,8 @@
 #include "PS2_SessionStorageImpl.h"
 #include "crc32.h"
 using namespace Sessions;
-
-enum { BLOCK_SHIFT = 10 };
+enum { BLOCK_SHIFT = 10, CARD_BLOCKS = 8000, SESSION_NAME_BUFFER_SIZE = 32 };
+// TSessionStorageImpl -- Set up the shared manager and register the event handler.
 TSessionStorageImpl::TSessionStorageImpl(const char* pSceName, const char* pIconName, unsigned char numCards, unsigned char iconBreak, unsigned char maxFiles, unsigned char maxSessions)
 	: m_iconBreak(iconBreak), m_maxSessions(maxSessions)
 {
@@ -24,7 +24,7 @@ TSessionStorageInterface* ShellCreateSessionStorageInterface(const char* pSceNam
 
 
 
-
+// ClearCardEvents
 inline void TSessionStorageImpl::ClearCardEvents()
 {
 	TMemCardEventHandler* handler = m_pManager->GetEventHandler();
@@ -37,7 +37,7 @@ inline void TSessionStorageImpl::ClearCardEvents()
 #include "StdFilePS2MemCard.h"
 #include "ps2MemoryCardUtil.h"
 #include "stdMemory.h"
-
+// ReplaceCharacter -- Translate the session name in place.
 static inline void ReplaceCharacter(char* text, char from, char to)
 {
 	while (*text != 0)
@@ -47,13 +47,13 @@ static inline void ReplaceCharacter(char* text, char from, char to)
 		++text;
 	}
 }
-
+// Find -- Return the first matching index or -1.
 static inline int Find(const char* text, const char* search)
 {
 	const char* found = StrStr(text, search);
 	return found ? found - text : -1;
 }
-
+// Sessions::TSessionStorageImpl::HandleMemoryDeviceChanges -- Remove missing units and append the newly available ones.
 void TSessionStorageImpl::HandleMemoryDeviceChanges(unsigned int insertions, unsigned int removals, TArray<TMemoryUnit>& memoryUnits)
 {
 	TMemCard* pCard;
@@ -143,7 +143,7 @@ void TSessionStorageImpl::HandleMemoryDeviceChanges(unsigned int insertions, uns
 
 
 
-
+// Sessions::TSessionStorageImpl::System_InitializeMemoryUnits -- Probe slot zero on each supported port.
 bool TSessionStorageImpl::System_InitializeMemoryUnits(TArray<TMemoryUnit>& memoryUnits)
 {
 	TMemoryUnit memUnit;
@@ -163,7 +163,7 @@ bool TSessionStorageImpl::System_InitializeMemoryUnits(TArray<TMemoryUnit>& memo
 
 	return true;
 }
-
+// Sessions::TSessionStorageImpl::System_UpdateMemoryUnits -- Apply pending insertions and removals to the unit list.
 bool TSessionStorageImpl::System_UpdateMemoryUnits(TArray<TMemoryUnit>& memoryUnits)
 {
 	TMemCardEventHandler* pEventHandler = m_pManager->GetEventHandler();
@@ -228,7 +228,7 @@ bool TSessionStorageImpl::System_UpdateMemoryUnits(TArray<TMemoryUnit>& memoryUn
 
 	return false;
 }
-
+// Sessions::TSessionStorageImpl::System_UpdateMemoryUnit
 bool TSessionStorageImpl::System_UpdateMemoryUnit(TMemoryUnit& memoryUnit)
 {
 	TMemCard* pCard = m_pManager->GetCard(memoryUnit.m_port);
@@ -280,13 +280,13 @@ bool TSessionStorageImpl::System_UpdateMemoryUnit(TMemoryUnit& memoryUnit)
 		memoryUnit.m_personalizedName.Set("MU%d", memoryUnit.m_port + 1);
 		memoryUnit.m_status = READY;
 		memoryUnit.m_availableBlocks = pPS2Card->m_FreeBlocks;
-		memoryUnit.m_totalBlocks = 8000;
+		memoryUnit.m_totalBlocks = CARD_BLOCKS;
 		memoryUnit.m_id = pCard->GetCardId();
 	}
 
 	return true;
 }
-
+// Sessions::TSessionStorageImpl::System_SyncWaitUpdateMemoryUnit
 bool TSessionStorageImpl::System_SyncWaitUpdateMemoryUnit(TMemoryUnit& memoryUnit)
 {
 
@@ -294,7 +294,7 @@ bool TSessionStorageImpl::System_SyncWaitUpdateMemoryUnit(TMemoryUnit& memoryUni
 	m_pManager->GetMemoryCardInfo(memoryUnit.m_port);
 	return System_UpdateMemoryUnit(memoryUnit);
 }
-
+// Sessions::TSessionStorageImpl::System_FormatMemoryUnit
 bool TSessionStorageImpl::System_FormatMemoryUnit(TMemoryUnit& memoryUnit)
 {
 
@@ -314,7 +314,7 @@ bool TSessionStorageImpl::System_FormatMemoryUnit(TMemoryUnit& memoryUnit)
 
 	return true;
 }
-
+// Sessions::TSessionStorageImpl::Session_UpdateFileDateTime
 bool TSessionStorageImpl::Session_UpdateFileDateTime(const char* sessionName, const TMemoryUnit& memoryUnit)
 {
 
@@ -322,7 +322,7 @@ bool TSessionStorageImpl::Session_UpdateFileDateTime(const char* sessionName, co
 		return false;
 
 
-	char formattedName[32];
+	char formattedName[SESSION_NAME_BUFFER_SIZE];
 	StrCpy(formattedName, sessionName);
 	ReplaceCharacter(formattedName, ' ', '_');
 
@@ -339,7 +339,7 @@ bool TSessionStorageImpl::Session_UpdateFileDateTime(const char* sessionName, co
 
 	return true;
 }
-
+// Sessions::TSessionStorageImpl::Session_Open -- Resolve the card directory and open the session file in the requested mode.
 TSessionFile TSessionStorageImpl::Session_Open(const char* sessionName, TFileMode fileMode, const TMemoryUnit& memoryUnit)
 {
 
@@ -349,7 +349,7 @@ TSessionFile TSessionStorageImpl::Session_Open(const char* sessionName, TFileMod
 		return TSessionFile(0);
 	}
 
-	char formattedName[32];
+	char formattedName[SESSION_NAME_BUFFER_SIZE];
 	StrCpy(formattedName, sessionName);
 	ReplaceCharacter(formattedName, ' ', '_');
 
@@ -401,7 +401,7 @@ TSessionFile TSessionStorageImpl::Session_Open(const char* sessionName, TFileMod
 		TString fullSaveGameName("%s/%s.%s", fullGameDirectory.pData, formattedName, "bin");
 
 
-		if (!pCard->CreateFile(fullSaveGameName.pData, 6))
+		if (!pCard->CreateFile(fullSaveGameName.pData, TMemCard::ATTR_READ | TMemCard::ATTR_WRITE))
 		{
 
 
@@ -452,7 +452,7 @@ TSessionFile TSessionStorageImpl::Session_Open(const char* sessionName, TFileMod
 
 	return TSessionFile(file);
 }
-
+// Sessions::TSessionStorageImpl::Session_PostCreate
 bool TSessionStorageImpl::Session_PostCreate(const char* sessionName, const TMemoryUnit& memoryUnit)
 {
 	if (StrLen(sessionName) > 8)
@@ -468,7 +468,7 @@ bool TSessionStorageImpl::Session_PostCreate(const char* sessionName, const TMem
 	if (!pCard)
 		return false;
 
-	char formattedName[32];
+	char formattedName[SESSION_NAME_BUFFER_SIZE];
 	StrCpy(formattedName, sessionName);
 	ReplaceCharacter(formattedName, ' ', '_');
 
@@ -487,7 +487,7 @@ bool TSessionStorageImpl::Session_PostCreate(const char* sessionName, const TMem
 
 	return true;
 }
-
+// Sessions::TSessionStorageImpl::GetAllGameDirectories
 bool TSessionStorageImpl::GetAllGameDirectories(TArray<TString>& directoryList, const TMemoryUnit& memoryUnit)
 {
 	MemCardStatus status;
@@ -528,7 +528,7 @@ bool TSessionStorageImpl::GetAllGameDirectories(TArray<TString>& directoryList, 
 
 	return true;
 }
-
+// Sessions::TSessionStorageImpl::Session_Erase -- Remove the browser icons and save directory, then refresh card space.
 bool TSessionStorageImpl::Session_Erase(const char* sessionName, TMemoryUnit& memoryUnit)
 {
 	MemCardStatus status;
@@ -559,7 +559,7 @@ bool TSessionStorageImpl::Session_Erase(const char* sessionName, TMemoryUnit& me
 			TMemCard::DirEntryItem sessionEntry;
 			TString saveSessionPath("/%s/*.%s", directoryList[i].pData, "bin");
 			// QUIRK: the original passes a capacity of 18 for one entry.
-			if (!pCard->GetFileList(saveSessionPath.pData, &sessionEntry, 18, &status))
+			if (!pCard->GetFileList(saveSessionPath.pData, &sessionEntry, PS2_CARD_MAX_ENTRIES, &status))
 				continue;
 
 
@@ -596,7 +596,7 @@ bool TSessionStorageImpl::Session_Erase(const char* sessionName, TMemoryUnit& me
 
 	return true;
 }
-
+// Sessions::TSessionStorageImpl::Session_LastModified -- Read the modification fields from the matching save entry.
 bool TSessionStorageImpl::Session_LastModified(TDateTime& output, const char* sessionName, const TMemoryUnit& memoryUnit) const
 {
 	MemCardStatus status;
@@ -615,7 +615,7 @@ bool TSessionStorageImpl::Session_LastModified(TDateTime& output, const char* se
 		return false;
 	}
 
-	char formattedName[32];
+	char formattedName[SESSION_NAME_BUFFER_SIZE];
 	StrCpy(formattedName, sessionName);
 	ReplaceCharacter(formattedName, ' ', '_');
 
@@ -630,7 +630,7 @@ bool TSessionStorageImpl::Session_LastModified(TDateTime& output, const char* se
 			TMemCard::DirEntryItem sessionEntry;
 			TString saveSessionPath("/%s/*.%s", directoryList[i].pData, "bin");
 			// QUIRK: one entry with a maximum count of 18.
-			if (!pCard->GetFileList(saveSessionPath.pData, &sessionEntry, 18, &status))
+			if (!pCard->GetFileList(saveSessionPath.pData, &sessionEntry, PS2_CARD_MAX_ENTRIES, &status))
 				return false;
 
 			output.m_year = sessionEntry.Modify.Year;
@@ -646,7 +646,7 @@ bool TSessionStorageImpl::Session_LastModified(TDateTime& output, const char* se
 	return false;
 }
 
-
+// Sessions::TSessionStorageImpl::Persistent_Open -- Wrap the session buffer in a memory file.
 TSessionFile TSessionStorageImpl::Persistent_Open(TFileMode)
 {
 	TFileMemory* pFile = new TFileMemory;
@@ -661,7 +661,7 @@ TSessionFile TSessionStorageImpl::Persistent_Open(TFileMode)
 
 	return TSessionFile(pFile);
 }
-
+// Sessions::TSessionStorageImpl::Persistent_Close -- Copy the used portion back to the persistent buffer.
 bool TSessionStorageImpl::Persistent_Close(const TSessionFile& file, unsigned int usedSize)
 {
 	TFileMemory* pFile = static_cast<TFileMemory*>(file.m_file);
@@ -675,7 +675,7 @@ bool TSessionStorageImpl::Persistent_Close(const TSessionFile& file, unsigned in
 
 	return true;
 }
-
+// Sessions::TSessionStorageImpl::Query_SessionPreviews -- Translate on-card filenames back into display names.
 bool TSessionStorageImpl::Query_SessionPreviews(TArray<TSessionPreview>& output, const TMemoryUnit& memoryUnit)
 {
 	MemCardStatus status;
@@ -694,11 +694,11 @@ bool TSessionStorageImpl::Query_SessionPreviews(TArray<TSessionPreview>& output,
 
 			TString saveSessionPath("/%s/*.%s", directoryList[i].pData, "bin");
 			TMemCard::DirEntryItem sessionEntry;
-			if (!pCard->GetFileList(saveSessionPath.pData, &sessionEntry, 18, &status)) // QUIRK: one entry for 18 results.
+			if (!pCard->GetFileList(saveSessionPath.pData, &sessionEntry, PS2_CARD_MAX_ENTRIES, &status)) // QUIRK: one entry for 18 results.
 				continue;
 
 
-			char formattedName[32];
+			char formattedName[SESSION_NAME_BUFFER_SIZE];
 			StrCpy(formattedName, sessionEntry.Name);
 			ReplaceCharacter(formattedName, '_', ' ');
 
@@ -708,7 +708,7 @@ bool TSessionStorageImpl::Query_SessionPreviews(TArray<TSessionPreview>& output,
 
 	return true;
 }
-
+// Sessions::TSessionStorageImpl::CalculateSignature -- Write the CRC of dataSize bytes starting at pData.
 bool Sessions::TSessionStorageImpl::CalculateSignature(unsigned char* pSignature, const unsigned char& pData, unsigned int dataSize) const
 {
 	*reinterpret_cast<unsigned int*>(pSignature) = memcrc32(&pData, dataSize);
@@ -718,34 +718,34 @@ bool Sessions::TSessionStorageImpl::CalculateSignature(unsigned char* pSignature
 
 
 
-
+// Sessions::TSessionStorageImpl::Query_NumPorts
 int TSessionStorageImpl::Query_NumPorts() const { return 2; }
 
 
 
-
+// Sessions::TSessionStorageImpl::Query_NumSlots
 int TSessionStorageImpl::Query_NumSlots() const { return 1; }
 
 
 
 
-
+// Sessions::TSessionStorageImpl::Query_BytesPerBlock
 int TSessionStorageImpl::Query_BytesPerBlock() const { return 1 << BLOCK_SHIFT; }
 
 
 
-
+// Sessions::TSessionStorageImpl::Query_ConvertToBytes
 int TSessionStorageImpl::Query_ConvertToBytes(int blocks) { return blocks << BLOCK_SHIFT; }
 
 
 
-
+// Sessions::TSessionStorageImpl::Query_ConvertToBlocks
 int TSessionStorageImpl::Query_ConvertToBlocks(int bytes) { return bytes >> BLOCK_SHIFT; }
 
 
 
 
-
+// Sessions::TPS2SessionHelperImpl::IsCurrentAsyncDone -- Require both completion and a successful result.
 bool TPS2SessionHelperImpl::IsCurrentAsyncDone()
 {
 	if (m_sessionIF->m_pManager->GetAsyncStatus() == MemCardStatus::COMPLETE)
@@ -763,12 +763,12 @@ bool TPS2SessionHelperImpl::IsCurrentAsyncDone()
 
 
 
-
+// Sessions::TPS2SessionHelperImpl::WaitDoneAllAsyncProcesses
 bool TPS2SessionHelperImpl::WaitDoneAllAsyncProcesses() { return m_sessionIF->m_pManager->WaitForAllPendingAsync(); }
 
 
 
-
+// Sessions::TPS2SessionHelperImpl::PollMemoryCards
 void TPS2SessionHelperImpl::PollMemoryCards()
 {
 	if (m_sessionIF->m_pollCards)

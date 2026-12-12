@@ -4,7 +4,7 @@
 #include "MemoryCard.h"
 #include <libmc.h>
 #include "TModulatorTable.h" // StrCpy
-
+enum { PS2_CARD_MAX_ENTRIES = 18 };
 MemCardStatus _SyncWait(int& r1, int& r2, bool convertStatus = false);
 
 class TPS2MemCardFile;
@@ -113,7 +113,7 @@ public:
 
 
 
-
+	// TPS2MemCard::GetValid
 	virtual bool GetValid() { return m_bValid; }
 
 	unsigned int m_uniqueCardId;
@@ -127,7 +127,7 @@ public:
 	MemCardStatus m_LastAsyncReturnStatus;
 	bool m_bValid;
 	TMemCardManager* m_pManager;
-	sceMcTblGetDir m_EntryTable[18];
+	sceMcTblGetDir m_EntryTable[PS2_CARD_MAX_ENTRIES];
 	DirEntryItem* m_UserEntryList;
 	static MemCardBootError MemCardPortBootCheck(unsigned int memCardSaveSize, unsigned char port, const char*, int& freeSpace);
 	static bool ValidSavesExists(unsigned char port, const char* saveDirectoryRoot);
@@ -180,7 +180,7 @@ public:
 
 
 
-
+	// SetGameName and GetGameName share the manager's name buffer.
 	virtual void SetGameName(char* name) { StrCpy(m_gameName, name); }
 	virtual char* GetGameName() { return m_gameName; }
 	virtual bool Update(bool waitForResult);
@@ -261,7 +261,7 @@ public:
 
 
 
-
+	// TPS2MemCardFile::IsInitialized
 	virtual bool IsInitialized() { return m_bInitialized; }
 	virtual int GetPosition();
 	virtual int Length();

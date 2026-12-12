@@ -6,7 +6,7 @@ TPS2MemCardManager* TPS2MemCardManager::s_pManager;
 
 
 
-
+// CreateManager
 inline TPS2MemCardManager* TPS2MemCardManager::CreateManager(unsigned int MaxFiles, unsigned int MaxCards)
 {
 	if (s_pManager)
@@ -24,7 +24,7 @@ inline TPS2MemCardManager* TPS2MemCardManager::CreateManager(unsigned int MaxFil
 
 
 
-
+// TMemCardManager::Create
 TMemCardManager* TMemCardManager::Create(char* StringID, unsigned int MaxFiles, unsigned int MaxCards) // MATCH-PENDING: R17, platform branches have no PS2 implementation
 {
 	if (!StrCmp(StringID, "ps2"))
@@ -93,5 +93,5 @@ TMemCardManager* TMemCardManager::Create(char* StringID, unsigned int MaxFiles, 
 
 
 
-
+// TPS2MemCardManager::GetManager
 TPS2MemCardManager* TPS2MemCardManager::GetManager() { return s_pManager; }

@@ -83,7 +83,7 @@ int multiStreamIopModulesID = -1;
 
 
 
-
+// IOPErrorHandler -- Translate module loader errors for TTY output.
 bool IOPErrorHandler(int err, const char* module)
 {
 	char* errorCode;
@@ -142,7 +142,7 @@ bool IOPErrorHandler(int err, const char* module)
 
 
 
-
+// LoadModule -- Build the disc path and request the module through SIF.
 static inline int LoadModule(const char* module)
 {
 	char path[256];
@@ -169,7 +169,7 @@ static inline int LoadModule(const char* module)
 
 
 
-
+// IOPLoadModules -- Load the driver stack in dependency order.
 bool IOPLoadModules()
 {
 
@@ -406,7 +406,7 @@ bool IOPLoadModules()
 
 
 
-
+// RebootIOP -- Restart the IOP before reconnecting its services.
 static inline void RebootIOP()
 {
 	sceSifInitRpc(0);
@@ -437,7 +437,7 @@ static inline void RebootIOP()
 
 
 
-
+// IOP_Setup
 int IOP_Setup()
 {
 
@@ -449,7 +449,7 @@ int IOP_Setup()
 	return 1;
 }
 
-
+// IopMemory_Init
 void IopMemory_Init()
 {
 	gIopTotalMemory = IOP_MEMORY_SIZE;
@@ -460,13 +460,13 @@ void IopMemory_Init()
 
 
 
-
+// IopMemory_Alloc -- The returned address belongs to the IOP heap.
 void* IopMemory_Alloc(unsigned int nBytes)
 {
 	return sceSifAllocIopHeap(nBytes);
 }
 
-
+// IopMemory_Release -- Release a non-null IOP heap address.
 void IopMemory_Release(void* pointer)
 {
 	if (pointer)

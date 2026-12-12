@@ -12,8 +12,9 @@ public:
 	unsigned char* m_text;
 	float m_charWidth;
 	float m_charScale;
-
+	// TDefaultMultiLine
 	TDefaultMultiLine() : m_nLines(0), m_text(0), m_charWidth(1.0f), m_charScale(1.0f) {}
+	// ~TDefaultMultiLine
 	~TDefaultMultiLine() { ClearText(); }
 	void ClearText();
 	void Set(const unsigned char* pData, int textLength, float maxWidth, float charWidth, float scale);

@@ -1,7 +1,7 @@
 // Boot warning text and presentation.
 #include "PS2BootTRCChecks.h"
 #include "ps2main.h"
-
+// ClearText -- Release the previous text buffer before wrapping new text.
 void TDefaultMultiLine::ClearText()
 {
 	delete m_text; // QUIRK: scalar delete follows array allocation.
@@ -11,7 +11,7 @@ void TDefaultMultiLine::ClearText()
 unsigned int controllerWarningHack;
 bool IsNoSelected = true;
 bool HasDisplayAutoSave;
-
+// CheckCards -- Stop at the first port that fails a boot check.
 inline void TPS2BootTRCCheck::CheckCards(TPS2MemCard::MemCardBootError& error, int& freeSpace)
 {
 	for (int i = 0; i < m_numCardsToCheck; i++)
@@ -24,7 +24,7 @@ inline void TPS2BootTRCCheck::CheckCards(TPS2MemCard::MemCardBootError& error, i
 	}
 	error = TPS2MemCard::BOOT_OK;
 }
-
+// HasValidSave
 inline bool TPS2BootTRCCheck::HasValidSave()
 {
 	for (int i = 0; i < m_numCardsToCheck; i++)
@@ -58,7 +58,7 @@ inline bool TPS2BootTRCCheck::HasValidSave()
 // 		gI->pInput->Update(1);
 // }
 
-
+// TDefaultMultiLine::Set
 void TDefaultMultiLine::Set(const unsigned char* pData, int textLength, float maxWidth, float charWidth, float scale) // NONMATCHING: bytes exact, allocation size and wrapping branches have different line rows
 {
 	m_nLines = 0;

@@ -19,7 +19,7 @@
 
 
 
-
+// TTY_Text
 static inline void TTY_Text(char*, ...)
 {
 
@@ -56,7 +56,7 @@ static inline void TTY_Text(char*, ...)
 
 
 
-
+// TTY_DebugText
 static void TTY_DebugText(char*, ...) { }
 
 #endif

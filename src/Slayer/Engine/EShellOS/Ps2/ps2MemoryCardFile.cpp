@@ -23,7 +23,7 @@
 
 
 
-
+// TPS2MemCardFile::TPS2MemCardFile
 TPS2MemCardFile::TPS2MemCardFile()
 	: m_bInitialized(false), m_LastAsyncReturnStatus(MemCardStatus::SUCCESS)
 {
@@ -35,7 +35,7 @@ TPS2MemCardFile::TPS2MemCardFile()
 
 
 
-
+// TPS2MemCardFile::~TPS2MemCardFile
 TPS2MemCardFile::~TPS2MemCardFile()
 {
 }
@@ -44,7 +44,7 @@ TPS2MemCardFile::~TPS2MemCardFile()
 
 
 
-
+// TPS2MemCardFile::Read -- Report a zero-byte transfer as a failed read.
 int TPS2MemCardFile::Read(const unsigned char* Buf, unsigned int NumBytes, MemCardStatus* pStatus)
 {
 	if (pStatus)
@@ -82,7 +82,7 @@ int TPS2MemCardFile::Read(const unsigned char* Buf, unsigned int NumBytes, MemCa
 
 
 
-
+// TPS2MemCardFile::ReadAsync
 bool TPS2MemCardFile::ReadAsync(const unsigned char* Buf, unsigned int NumBytes, unsigned int* pNumRead)
 {
 
@@ -113,7 +113,7 @@ bool TPS2MemCardFile::ReadAsync(const unsigned char* Buf, unsigned int NumBytes,
 
 
 
-
+// TPS2MemCardFile::Write
 int TPS2MemCardFile::Write(const unsigned char* Buf, unsigned int NumBytes, MemCardStatus* pStatus)
 {
 	if (pStatus)
@@ -150,7 +150,7 @@ int TPS2MemCardFile::Write(const unsigned char* Buf, unsigned int NumBytes, MemC
 
 
 
-
+// TPS2MemCardFile::WriteAsync
 bool TPS2MemCardFile::WriteAsync(const unsigned char* Buf, unsigned int NumBytes, unsigned int* pNumWritten)
 {
 
@@ -181,7 +181,7 @@ bool TPS2MemCardFile::WriteAsync(const unsigned char* Buf, unsigned int NumBytes
 
 
 
-
+// TPS2MemCardFile::Seek
 MemCardStatus TPS2MemCardFile::Seek(int Offset, SeekMode Mode, int* pos)
 {
 	int ps2mode;
@@ -211,7 +211,7 @@ MemCardStatus TPS2MemCardFile::Seek(int Offset, SeekMode Mode, int* pos)
 
 
 
-
+// TPS2MemCardFile::SeekAsync
 bool TPS2MemCardFile::SeekAsync(int Offset, SeekMode Mode)
 {
 	printf("SeekAsync()\n");
@@ -247,7 +247,7 @@ bool TPS2MemCardFile::SeekAsync(int Offset, SeekMode Mode)
 
 
 
-
+// TPS2MemCardFile::Flush
 MemCardStatus TPS2MemCardFile::Flush()
 {
 	int r1 = sceMcFlush(m_FileDescriptor);
@@ -265,7 +265,7 @@ MemCardStatus TPS2MemCardFile::Flush()
 
 
 
-
+// TPS2MemCardFile::FlushAsync
 bool TPS2MemCardFile::FlushAsync()
 {
 
@@ -290,7 +290,7 @@ bool TPS2MemCardFile::FlushAsync()
 
 
 
-
+// TPS2MemCardFile::Close
 MemCardStatus TPS2MemCardFile::Close()
 {
 	int r1 = sceMcClose(m_FileDescriptor);
@@ -311,7 +311,7 @@ MemCardStatus TPS2MemCardFile::Close()
 
 
 
-
+// TPS2MemCardFile::_Initialize -- Take ownership of the descriptor returned by the card manager.
 bool TPS2MemCardFile::_Initialize(int FileDescriptor)
 {
 	m_bInitialized = true;
@@ -324,7 +324,7 @@ bool TPS2MemCardFile::_Initialize(int FileDescriptor)
 
 
 
-
+// TPS2MemCardFile::Length -- Seek to the end for the size and rewind the file.
 int TPS2MemCardFile::Length()
 {
 	int position;
@@ -343,7 +343,7 @@ int TPS2MemCardFile::Length()
 
 
 
-
+// TPS2MemCardFile::GetPosition -- Query the current offset with a relative seek of zero.
 int TPS2MemCardFile::GetPosition()
 {
 	int position;

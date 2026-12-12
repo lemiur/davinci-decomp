@@ -31,7 +31,7 @@ volatile int PS2VSyncMgr::s_vsyncCount; // volatile: decremented by the vertical
 
 
 
-
+// PS2VSyncMgr::Update -- Run enabled callbacks from the vertical blank interrupt.
 int PS2VSyncMgr::Update(int)
 {
 
@@ -64,7 +64,7 @@ int PS2VSyncMgr::Update(int)
 	return 0;
 }
 
-
+// PS2VSyncMgr::Init
 void PS2VSyncMgr::Init()
 {
 	for (int i = 0; i < MAX_CALLBACKS; i++)
@@ -83,12 +83,12 @@ void PS2VSyncMgr::Init()
 
 }
 
-
+// PS2VSyncMgr::SetCallback -- Return a slot index. Enabling the slot is a separate step.
 int PS2VSyncMgr::SetCallback(Callback pCbk)
 {
 	int callBackID = m_numCallbacks;
 
-	if (m_numCallbacks + 1 >= MAX_CALLBACKS) return -1;
+	if (m_numCallbacks + 1 >= MAX_CALLBACKS) return -1; // QUIRK: The last slot is never assigned.
 
 
 
@@ -99,7 +99,7 @@ int PS2VSyncMgr::SetCallback(Callback pCbk)
 	return callBackID;
 }
 
-
+// PS2VSyncMgr::RemoveCallback -- Compact the list, shifting the indices of later callbacks.
 void PS2VSyncMgr::RemoveCallback(int idx)
 {
 	if (idx == -1)
@@ -132,7 +132,7 @@ void PS2VSyncMgr::RemoveCallback(int idx)
 	m_lockout = false;
 }
 
-
+// PS2VSyncMgr::RemoveAllCallbacks -- Clear the slots and unregister the interrupt handler.
 void PS2VSyncMgr::RemoveAllCallbacks()
 {
 	m_lockout = true;
@@ -152,7 +152,7 @@ void PS2VSyncMgr::RemoveAllCallbacks()
 }
 
 
-
+// PS2VSyncMgr::EnableCallback
 void PS2VSyncMgr::EnableCallback(int idx)
 {
 	m_enableCall[idx] = true;

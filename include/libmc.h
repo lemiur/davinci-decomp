@@ -1,6 +1,7 @@
 #ifndef PS2_LIBMC_H
 #define PS2_LIBMC_H
 
+// On-card icon.sys record read by the console browser.
 struct sceMcIconSys
 {
 	unsigned char Head[4];
@@ -19,6 +20,7 @@ struct sceMcIconSys
 	unsigned char Reserve3[512];
 };
 
+// Calendar fields used by the card directory, with the year stored last.
 struct sceMcStDateTime
 {
 	unsigned char Resv2;
@@ -30,6 +32,7 @@ struct sceMcStDateTime
 	unsigned short Year;
 };
 
+// One 64-byte directory entry per result from sceMcGetDir.
 struct sceMcTblGetDir
 {
 	sceMcStDateTime _Create;

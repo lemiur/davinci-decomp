@@ -5,14 +5,14 @@
 #include "StdDynArray.h"
 
 
-enum { BLOCK_SIZE = 1024, ATTR_WRITE = 0x02, ATTR_READ = 0x04 };
+enum { BLOCK_SIZE = 1024, MAX_ROOT_ENTRIES = 200, MC_DIRECTORY = 0x20 };
 
 #include "stdMemory.h"
 #include <libcdvd.h>
 #include <libscf.h>
 
 
-
+// FromBCD -- Decode one packed decimal field from the console clock.
 static inline int FromBCD(unsigned char value)
 {
 	return (value & 15) + (value >> 4) * 10;
@@ -31,7 +31,7 @@ static inline int FromBCD(unsigned char value)
 
 
 
-
+// TPS2MemCard::TPS2MemCard
 TPS2MemCard::TPS2MemCard()
 	: m_bFormatted(false),
 	  m_FreeBlocks(0),
@@ -49,7 +49,7 @@ TPS2MemCard::TPS2MemCard()
 
 
 
-
+// TPS2MemCard::~TPS2MemCard
 TPS2MemCard::~TPS2MemCard()
 {
 	if (m_pFiles)
@@ -60,7 +60,7 @@ TPS2MemCard::~TPS2MemCard()
 
 
 
-
+// TPS2MemCard::GetBlockSize
 int TPS2MemCard::GetBlockSize(MemCardStatus* pStatus)
 {
 	if (pStatus)
@@ -73,7 +73,7 @@ int TPS2MemCard::GetBlockSize(MemCardStatus* pStatus)
 
 
 
-
+// TPS2MemCard::Format
 MemCardStatus TPS2MemCard::Format()
 {
 	int r1 = sceMcFormat(m_Port, m_Slot);
@@ -94,7 +94,7 @@ MemCardStatus TPS2MemCard::Format()
 
 
 
-
+// TPS2MemCard::FormatAsync
 bool TPS2MemCard::FormatAsync()
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
@@ -117,7 +117,7 @@ bool TPS2MemCard::FormatAsync()
 
 
 
-
+// TPS2MemCard::Unformat
 MemCardStatus TPS2MemCard::Unformat()
 {
 	int r1 = sceMcUnformat(m_Port, m_Slot);
@@ -138,7 +138,7 @@ MemCardStatus TPS2MemCard::Unformat()
 
 
 
-
+// TPS2MemCard::UnformatAsync
 bool TPS2MemCard::UnformatAsync()
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
@@ -162,14 +162,14 @@ bool TPS2MemCard::UnformatAsync()
 
 
 
-
+// TPS2MemCard::UnformatAsyncCompletionFunc
 bool TPS2MemCard::UnformatAsyncCompletionFunc(int) { return true; }
 
 
 
 
 
-
+// TPS2MemCard::GetCardId
 unsigned int TPS2MemCard::GetCardId()
 {
 
@@ -185,7 +185,7 @@ unsigned int TPS2MemCard::GetCardId()
 
 
 
-
+// TPS2MemCard::SetCardId
 void TPS2MemCard::SetCardId(int id) { m_uniqueCardId = id; }
 
 
@@ -193,15 +193,15 @@ void TPS2MemCard::SetCardId(int id) { m_uniqueCardId = id; }
 
 
 
-
+// TPS2MemCard::GetDirectoryList -- Append the root entries to the caller's array.
 int TPS2MemCard::GetDirectoryList(TArray<TString>& entries, MemCardStatus* pStatus)
 {
 	int r2, NumEntries;
 	if (pStatus)
 		pStatus->Set(MemCardStatus::ERROR);
 
-	sceMcTblGetDir* foundDirectories = new sceMcTblGetDir[200];
-	int r1 = sceMcGetDir(m_Port, m_Slot, "/*", 0, 200, foundDirectories);
+	sceMcTblGetDir* foundDirectories = new sceMcTblGetDir[MAX_ROOT_ENTRIES];
+	int r1 = sceMcGetDir(m_Port, m_Slot, "/*", 0, MAX_ROOT_ENTRIES, foundDirectories);
 
 	if (r1 < 0)
 		return 0; // QUIRK: failures leave the directory buffer allocated.
@@ -236,7 +236,7 @@ int TPS2MemCard::GetDirectoryList(TArray<TString>& entries, MemCardStatus* pStat
 
 
 
-
+// TPS2MemCard::GetFileList -- Copy the card's directory records into the engine format.
 int TPS2MemCard::GetFileList(const char* Name, DirEntryItem* entries, unsigned int MaxEntries, MemCardStatus* pStatus)
 {
 	int r2, NumEntries;
@@ -246,11 +246,11 @@ int TPS2MemCard::GetFileList(const char* Name, DirEntryItem* entries, unsigned i
 	if (pStatus)
 		pStatus->Set(MemCardStatus::ERROR);
 
-	if (MaxEntries > 18)
+	if (MaxEntries > PS2_CARD_MAX_ENTRIES)
 	{
 
-		printf("Warning: Max Entries for Sony Memory Cards is %d\n", 18);
-		MaxEntries = 18;
+		printf("Warning: Max Entries for Sony Memory Cards is %d\n", PS2_CARD_MAX_ENTRIES);
+		MaxEntries = PS2_CARD_MAX_ENTRIES;
 	}
 
 	int r1 = sceMcGetDir(m_Port, m_Slot, Name, 0, MaxEntries, m_EntryTable);
@@ -279,8 +279,8 @@ int TPS2MemCard::GetFileList(const char* Name, DirEntryItem* entries, unsigned i
 		entries[i].Size = m_EntryTable[i].FileSizeByte;
 
 
-		if (m_EntryTable[i].AttrFile & 0x20)
-			entries[i].Attributes |= 1;
+		if (m_EntryTable[i].AttrFile & MC_DIRECTORY)
+			entries[i].Attributes |= ATTR_DIRECTORY; // QUIRK: Only the directory bit is added to the caller's existing flags.
 
 
 		entries[i].Creation.Year = m_EntryTable[i]._Create.Year;
@@ -310,7 +310,7 @@ int TPS2MemCard::GetFileList(const char* Name, DirEntryItem* entries, unsigned i
 
 
 
-
+// TPS2MemCard::GetFileListAsync -- The list is read before the completion is registered.
 bool TPS2MemCard::GetFileListAsync(const char* Name, TMemCard::DirEntryItem* Entries, unsigned int MaxEntries, unsigned int* pNumFound)
 {
 
@@ -331,7 +331,7 @@ bool TPS2MemCard::GetFileListAsync(const char* Name, TMemCard::DirEntryItem* Ent
 
 
 
-
+// TPS2MemCard::SetFileDateTime -- Convert the console clock fields before updating the directory record.
 bool TPS2MemCard::SetFileDateTime(const char* filename, bool setModified)
 {
 	sceCdCLOCK LocalTime;
@@ -380,7 +380,7 @@ bool TPS2MemCard::SetFileDateTime(const char* filename, bool setModified)
 
 
 
-
+// TPS2MemCard::CreateFile
 MemCardStatus TPS2MemCard::CreateFile(const char* FileName, unsigned int Attr)
 {
 	if (!_CreateFile(FileName, Attr))
@@ -409,7 +409,7 @@ MemCardStatus TPS2MemCard::CreateFile(const char* FileName, unsigned int Attr)
 
 
 
-
+// TPS2MemCard::CreateFileAsync
 bool TPS2MemCard::CreateFileAsync(const char* FileName, unsigned int Attr)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
@@ -429,7 +429,7 @@ bool TPS2MemCard::CreateFileAsync(const char* FileName, unsigned int Attr)
 
 
 
-
+// TPS2MemCard::CreateFileAsyncCompletionFunc
 bool TPS2MemCard::CreateFileAsyncCompletionFunc(int rval)
 {
 	int rr1, rr2;
@@ -451,7 +451,7 @@ bool TPS2MemCard::CreateFileAsyncCompletionFunc(int rval)
 
 
 
-
+// TPS2MemCard::_CreateFile -- Translate the access bits and issue the open request.
 MemCardStatus TPS2MemCard::_CreateFile(const char* FileName, unsigned int Attr)
 {
 
@@ -481,7 +481,7 @@ MemCardStatus TPS2MemCard::_CreateFile(const char* FileName, unsigned int Attr)
 
 
 
-
+// TPS2MemCard::DeleteFile
 MemCardStatus TPS2MemCard::DeleteFile(const char* FileName)
 {
 
@@ -501,7 +501,7 @@ MemCardStatus TPS2MemCard::DeleteFile(const char* FileName)
 
 
 
-
+// TPS2MemCard::DeleteFileAsync
 bool TPS2MemCard::DeleteFileAsync(const char* FileName)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
@@ -524,10 +524,10 @@ bool TPS2MemCard::DeleteFileAsync(const char* FileName)
 
 
 
-
+// TPS2MemCard::OpenFile -- Bind the descriptor to a file object from the card's pool.
 TMemCardFile* TPS2MemCard::OpenFile(const char* FileName)
 {
-	TPS2MemCardFile* pFile; // QUIRK: the scan leaves the last MemCardStatus::BUSY file selected, or no value if m_MaxFiles is zero.
+	TPS2MemCardFile* pFile; // QUIRK: the scan leaves the last initialized file selected, or no value if m_MaxFiles is zero.
 
 
 	for (int i = 0; i < m_MaxFiles; i++)
@@ -569,7 +569,7 @@ TMemCardFile* TPS2MemCard::OpenFile(const char* FileName)
 
 
 
-
+// TPS2MemCard::OpenFileAsync
 bool TPS2MemCard::OpenFileAsync(const char* FileName, TMemCardFile** ppFile)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
@@ -589,7 +589,7 @@ bool TPS2MemCard::OpenFileAsync(const char* FileName, TMemCardFile** ppFile)
 
 
 
-
+// TPS2MemCard::CopyFile -- Copy through a single card block.
 MemCardStatus TPS2MemCard::CopyFile(const char* SourceName, const char* DestName)
 {
 
@@ -639,7 +639,7 @@ MemCardStatus TPS2MemCard::CopyFile(const char* SourceName, const char* DestName
 
 
 
-
+// TPS2MemCard::CopyFileAsync
 bool TPS2MemCard::CopyFileAsync(const char* SourceName, const char* DestName)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
@@ -659,7 +659,7 @@ bool TPS2MemCard::CopyFileAsync(const char* SourceName, const char* DestName)
 
 
 
-
+// TPS2MemCard::RenameFile
 MemCardStatus TPS2MemCard::RenameFile(const char* OldName, const char* NewName)
 {
 	int r1 = sceMcRename(m_Port, m_Slot, OldName, NewName);
@@ -677,7 +677,7 @@ MemCardStatus TPS2MemCard::RenameFile(const char* OldName, const char* NewName)
 
 
 
-
+// TPS2MemCard::RenameFileAsync
 bool TPS2MemCard::RenameFileAsync(const char* OldName, const char* NewName)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
@@ -697,7 +697,7 @@ bool TPS2MemCard::RenameFileAsync(const char* OldName, const char* NewName)
 
 
 
-
+// TPS2MemCard::GetCurrentDirectory
 MemCardStatus TPS2MemCard::GetCurrentDirectory(char* CurrentDirectory, int)
 {
 
@@ -718,7 +718,7 @@ MemCardStatus TPS2MemCard::GetCurrentDirectory(char* CurrentDirectory, int)
 
 
 
-
+// TPS2MemCard::CreateDirectory
 MemCardStatus TPS2MemCard::CreateDirectory(const char* DirName, int)
 {
 
@@ -738,7 +738,7 @@ MemCardStatus TPS2MemCard::CreateDirectory(const char* DirName, int)
 
 
 
-
+// TPS2MemCard::CreateDirectoryAsync
 bool TPS2MemCard::CreateDirectoryAsync(const char* DirName, int)
 {
 
@@ -762,11 +762,11 @@ bool TPS2MemCard::CreateDirectoryAsync(const char* DirName, int)
 
 
 
-
+// TPS2MemCard::DeleteDirectory -- Remove the directory contents before deleting the directory itself.
 MemCardStatus TPS2MemCard::DeleteDirectory(const char* DirName)
 {
 	MemCardStatus status;
-	DirEntryItem entries[18];
+	DirEntryItem entries[PS2_CARD_MAX_ENTRIES];
 
 	TString workingDirectory;
 	if (DirName[0] != '/')
@@ -784,7 +784,7 @@ MemCardStatus TPS2MemCard::DeleteDirectory(const char* DirName)
 		return status;
 
 	TString searchString("%s/*", workingDirectory.pData);
-	unsigned int numFiles = GetFileList(searchString.pData, entries, 18, 0);
+	unsigned int numFiles = GetFileList(searchString.pData, entries, PS2_CARD_MAX_ENTRIES, 0);
 
 	if (!numFiles)
 	{
@@ -812,7 +812,7 @@ MemCardStatus TPS2MemCard::DeleteDirectory(const char* DirName)
 
 
 
-
+// TPS2MemCard::DeleteDirectoryAsync
 bool TPS2MemCard::DeleteDirectoryAsync(const char* DirName)
 {
 
@@ -837,7 +837,7 @@ bool TPS2MemCard::DeleteDirectoryAsync(const char* DirName)
 
 
 
-
+// TPS2MemCard::ChangeDirectory
 MemCardStatus TPS2MemCard::ChangeDirectory(const char* DirName)
 {
 	int r1 = sceMcChdir(m_Port, m_Slot, DirName, 0);
@@ -854,7 +854,7 @@ MemCardStatus TPS2MemCard::ChangeDirectory(const char* DirName)
 
 
 
-
+// TPS2MemCard::IsValidDirectory -- Change to the directory and check for its browser icon descriptor.
 MemCardStatus TPS2MemCard::IsValidDirectory(const char* DirName)
 {
 	int r1 = sceMcChdir(m_Port, m_Slot, DirName, 0);
@@ -891,7 +891,7 @@ MemCardStatus TPS2MemCard::IsValidDirectory(const char* DirName)
 
 
 
-
+// TPS2MemCard::ChangeDirectoryAsync
 bool TPS2MemCard::ChangeDirectoryAsync(const char* DirName)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
@@ -916,7 +916,7 @@ bool TPS2MemCard::ChangeDirectoryAsync(const char* DirName)
 
 
 
-
+// TPS2MemCard::RenameDirectory
 MemCardStatus TPS2MemCard::RenameDirectory(const char* OldName, const char* NewName) { return RenameFile(OldName, NewName); }
 
 
@@ -927,7 +927,7 @@ MemCardStatus TPS2MemCard::RenameDirectory(const char* OldName, const char* NewN
 
 
 
-
+// TPS2MemCard::RenameDirectoryAsync
 bool TPS2MemCard::RenameDirectoryAsync(const char* OldName, const char* NewName) { return RenameFileAsync(OldName, NewName); }
 
 
@@ -935,7 +935,7 @@ bool TPS2MemCard::RenameDirectoryAsync(const char* OldName, const char* NewName)
 
 
 
-
+// TPS2MemCard::_SetMaxFiles
 void TPS2MemCard::_SetMaxFiles(unsigned int MaxFiles)
 {
 	m_MaxFiles = MaxFiles;
@@ -947,14 +947,14 @@ void TPS2MemCard::_SetMaxFiles(unsigned int MaxFiles)
 
 
 
-
+// TPS2MemCard::ValidSavesExists -- Check the root for a save belonging to this title.
 bool TPS2MemCard::ValidSavesExists(unsigned char port, const char* saveDirectoryRoot)
 {
 	int r1, r2;
 
 	// QUIRK: The error exits below leave the directory buffer allocated.
-	sceMcTblGetDir* foundDirectories = new sceMcTblGetDir[200];
-	r1 = sceMcGetDir(port, 0, "/*", 0, 200, foundDirectories);
+	sceMcTblGetDir* foundDirectories = new sceMcTblGetDir[MAX_ROOT_ENTRIES];
+	r1 = sceMcGetDir(port, 0, "/*", 0, MAX_ROOT_ENTRIES, foundDirectories);
 
 	if (r1 < 0)
 		return false;
@@ -995,7 +995,7 @@ bool TPS2MemCard::ValidSavesExists(unsigned char port, const char* saveDirectory
 
 
 
-
+// TPS2MemCard::MemCardPortBootCheck -- Determine whether the port can accept a save.
 TPS2MemCard::MemCardBootError TPS2MemCard::MemCardPortBootCheck(unsigned int memCardSaveSize, unsigned char port, const char*, int& freeSpace)
 {
 	int type, formatted;

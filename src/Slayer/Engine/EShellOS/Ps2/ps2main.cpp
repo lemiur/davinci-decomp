@@ -45,7 +45,7 @@ struct LocalisationStuff
 
 int LocalisationStuff::s_numLanguages;
 static LocalisationStuff s_pLangData[9];
-
+// GetLanguageName
 static inline char* GetLanguageName(int languageId)
 {
 	int count = LocalisationStuff::s_numLanguages;
@@ -58,7 +58,7 @@ static inline char* GetLanguageName(int languageId)
 	}
 	return 0;
 }
-
+// InitHeaps -- Split usable memory between the main and reserve heaps.
 static inline void InitHeaps()
 {
 	Reinit::GetUsableMemory(largestPtr, largestPtrTop);
@@ -72,7 +72,7 @@ static inline void InitHeaps()
 	g_ReserveHeap.Init(reserveBase, (unsigned int)largePtrEnd, 0, 0);
 	g_staticSystemMemoryUsage = reinterpret_cast<unsigned int>(largestPtr);
 }
-
+// InitPersistentBuffers -- Allocate the session and variable buffers on the IOP.
 static inline bool InitPersistentBuffers()
 {
 	if (!g_pPS2SessionBuffer)
@@ -97,7 +97,7 @@ static inline bool InitPersistentBuffers()
 	}
 	return true;
 }
-
+// AddLanguageParameters
 static inline void AddLanguageParameters(char* langName)
 {
 	char param[64];
@@ -497,7 +497,7 @@ void ShellWarning(TWarningCategory, const char*);
 
 
 
-
+// main
 int main(int argc, char** argv) // NONMATCHING: needs StdAssert.h, EGInterface.h, input.h and ps2_sprmanager.h
 {
 
@@ -988,13 +988,13 @@ int main(int argc, char** argv) // NONMATCHING: needs StdAssert.h, EGInterface.h
 	return 0;
 }
 
-
+// ShellSetLaunchParameterList
 void ShellSetLaunchParameterList(const TString& params) // NONMATCHING: needs the TEInterface crash context methods in EGInterface.h
 {
 	s_parameterList.Set(params);
 }
 
-
+// ShellQueryBaseMemory
 int ShellQueryBaseMemory()
 {
 	return g_staticSystemMemoryUsage;
@@ -1006,7 +1006,7 @@ int ShellQueryBaseMemory()
 
 
 
-
+// ShellPasteToClipboard
 bool ShellPasteToClipboard(const TString&)
 {
 	return false;
@@ -1025,41 +1025,41 @@ bool ShellPasteToClipboard(const TString&)
 
 
 
-
+// ShellAddPanicCondition
 void ShellAddPanicCondition(const TString&)
 {
 
 }
 
 
-
+// ShellDisplayQueuedWarnings
 void ShellDisplayQueuedWarnings() {}
 
 
-
+// ShellSetFloatingPointState
 void ShellSetFloatingPointState() {}
 
 
 
 
-
+// ShellSetTitle
 void ShellSetTitle(const TString&)
 {
 
 
 
 }
-
+// ShellSetLogName
 void ShellSetLogName(const TString&, bool, bool)
 {
 }
-
+// ShellGetWindowRectangle
 void ShellGetWindowRectangle(TRectangle&)
 {
 }
 
 
-
+// ShellGetMemory -- Include static storage in the allocation total.
 bool ShellGetMemory(int& allocated, int& available)
 {
 	allocated = g_staticSystemMemoryUsage + Heap_GetAllocated();
@@ -1067,17 +1067,17 @@ bool ShellGetMemory(int& allocated, int& available)
 
 	return true;
 }
-
+// GlobalMemory
 void GlobalMemory(int* allocated, int* remaining)
 {
 	ShellGetMemory(*allocated, *remaining);
 }
-
+// ShellGetWindowHandle
 void* ShellGetWindowHandle()
 {
 	return 0;
 }
-
+// ShellGetInstanceHandle
 void* ShellGetInstanceHandle()
 {
 	return 0;
@@ -1116,7 +1116,7 @@ void* ShellGetInstanceHandle()
 
 
 
-
+// ShellAbort
 bool ShellAbort(const char* lpszBuf) // NONMATCHING: needs TCommandManager::GetStreamDeviceInfo and the input member of g_pGInterface
 {
 	IStandard->base.m_pMemoryPool = 0;
@@ -1163,29 +1163,29 @@ bool ShellAbort(const char* lpszBuf) // NONMATCHING: needs TCommandManager::GetS
 
 
 
-
+// ShellChangedResolution -- Reactivate the game after a display mode change.
 void ShellChangedResolution()
 {
 	gGameManager->Activate(true);
 }
-
+// ShellSetWindowSize
 void ShellSetWindowSize(int, int)
 {
 }
 
 
-
+// ShellRestoreFocus
 void ShellRestoreFocus() {}
 
 
-
+// ShellQuit
 void ShellQuit() {}
 
 
 
 
 
-
+// ShellGetAttractModeMoviePath
 char* ShellGetAttractModeMoviePath()
 {
 	return "cdrom0:\\ENGINE\\MOVIES\\INTRO.PSS;1";
@@ -1200,7 +1200,7 @@ char* ShellGetAttractModeMoviePath()
 
 
 
-
+// Debug_InitBase
 void Debug_InitBase(bool) // NONMATCHING: needs the inline TIF_BaseGlobal constructor in StdSimple.h
 {
 	TIF_BaseGlobal bg;

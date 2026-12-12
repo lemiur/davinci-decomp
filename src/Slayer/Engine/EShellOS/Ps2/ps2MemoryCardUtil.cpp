@@ -2,7 +2,7 @@
 #include "ps2MemoryCardUtil.h"
 #include <string.h>
 
-
+// Build the PS2 browser record and encode the title as Shift JIS.
 class PS2IconSys
 {
 public:
@@ -13,6 +13,7 @@ public:
 	char m_szListIcon[64];
 	char m_szTitle[32];
 	sceMcIconSys m_IconSysStruct;
+	// PS2IconSys
 	PS2IconSys()
 	{
 		memset(&m_IconSysStruct, 0, sizeof(m_IconSysStruct));
@@ -20,6 +21,7 @@ public:
 	static unsigned short AsciiToSJIS(unsigned char ascii_code);
 	void SetTitleString(TString title);
 	bool Write(TMemCardFile* pFile);
+	// SetAmbient
 	void SetAmbient(float r, float g, float b)
 	{
 		m_IconSysStruct.Ambient[0] = r;
@@ -29,9 +31,7 @@ public:
 };
 
 
-
-
-
+// PS2IconSys::Write -- Encode the title and filenames before writing icon.sys.
 inline bool PS2IconSys::Write(TMemCardFile* pFile)
 {
 	m_IconSysStruct.Head[0] = 'P';
@@ -118,7 +118,7 @@ inline bool PS2IconSys::Write(TMemCardFile* pFile)
 
 
 
-
+// SetupPS2Dir
 bool SetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString directoryName, TString, int)
 {
 	if (!pManager->IsOccupied(port))
@@ -140,13 +140,13 @@ bool SetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString directory
 		dataFileName.Remove(0, 1);
 	}
 
-	status = pCard->CreateFile(dataFileName.pData, 6);
+	status = pCard->CreateFile(dataFileName.pData, TMemCard::ATTR_READ | TMemCard::ATTR_WRITE);
 	if (status != MemCardStatus::SUCCESS)
 		return false;
 
 	return true;
 }
-
+// PostSetupPS2Dir -- Write the icon image and its browser display settings.
 bool PostSetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString directoryName, TString iconTitle, int iconTitleBreak)
 {
 	if (!pManager->IsOccupied(port))
@@ -161,7 +161,7 @@ bool PostSetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString direc
 		return false;
 
 
-	TString dataFileName(directoryName);
+	TString dataFileName(directoryName); // QUIRK: The stripped name is unused when writing the icons.
 	if (dataFileName.pData[0] == '/')
 	{
 
@@ -175,7 +175,7 @@ bool PostSetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString direc
 	int filesize = Icon_end - Icon_start;
 	unsigned char* start = Icon_start;
 
-	status = pCard->CreateFile("icon.ico", 6);
+	status = pCard->CreateFile("icon.ico", TMemCard::ATTR_READ | TMemCard::ATTR_WRITE);
 	if (status != MemCardStatus::SUCCESS)
 		return false;
 
@@ -302,7 +302,7 @@ bool PostSetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString direc
 
 
 
-	status = pCard->CreateFile("icon.sys", 6);
+	status = pCard->CreateFile("icon.sys", TMemCard::ATTR_READ | TMemCard::ATTR_WRITE);
 	if (status != MemCardStatus::SUCCESS)
 		return false;
 
@@ -387,7 +387,7 @@ bool PostSetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString direc
 
 
 
-
+// PS2IconSys::SetTitleString -- Copy the title into the fixed-width icon field.
 void PS2IconSys::SetTitleString(TString title)
 {
 	strncpy(m_szTitle, title.pData, sizeof(m_szTitle));
@@ -526,7 +526,7 @@ static unsigned short ascii_special[][2] =
 
 
 
-
+// PS2IconSys::AsciiToSJIS -- Use the symbol table for punctuation and ranges for letters and digits.
 unsigned short PS2IconSys::AsciiToSJIS(unsigned char ascii_code)
 {
 	unsigned short sjis_code;

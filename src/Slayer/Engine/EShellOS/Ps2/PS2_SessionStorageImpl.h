@@ -28,7 +28,7 @@ public:
 
 
 
-
+	// Sessions::TSessionStorageImpl::Shell_Reboot
 	virtual void Shell_Reboot(char, unsigned int) {}
 	virtual bool Query_SessionPreviews(TArray<TSessionPreview>& output, const TMemoryUnit& memoryUnit);
 	virtual int Query_NumPorts() const;
@@ -60,13 +60,14 @@ public:
 
 
 
-
+	// Sessions::TSessionStorageImpl::Query_PersistentSaveSize
 	virtual unsigned int Query_PersistentSaveSize() const { return PS2BOOTPARAMS::iopSessionBufSize; }
 };
 
 class TPS2SessionHelperImpl : public TPS2SessionHelperInterface
 {
 public:
+	// TPS2SessionHelperImpl -- The storage interface owns this helper.
 	TPS2SessionHelperImpl(TSessionStorageImpl* sessionIF) : m_sessionIF(sessionIF) {}
 
 	TSessionStorageImpl* m_sessionIF;
@@ -82,8 +83,7 @@ public:
 
 
 
-
-
+	// BeginMemoryCardPolling, EndMemoryCardPolling and the settings below share the storage instance.
 	virtual void BeginMemoryCardPolling() { m_sessionIF->m_pollCards = true; }
 	virtual void EndMemoryCardPolling() { m_sessionIF->m_pollCards = false; }
 	virtual bool IsMemoryCardPolling() const { return m_sessionIF->m_pollCards; }

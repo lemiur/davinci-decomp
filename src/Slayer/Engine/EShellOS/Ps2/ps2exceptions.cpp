@@ -6,7 +6,7 @@
 // The link places InitDebugExceptionHandler first and CONSOLE_ClearVRAM last.
 #include "stdMemory.h"
 bool PS2Read(int, void*, int, int&, sceCdRMode*);
-
+enum { MAX_CANDIDATES = 10, SYMBOL_LENGTH = 50, CONSOLE_COLUMNS = 35 };
 extern "C"
 {
 	void _start();
@@ -18,9 +18,9 @@ bool XMapOpen();
 static int _consID;
 static unsigned int stackTop;
 static unsigned short nCandidate;
-static unsigned int dCandidate[10];
-static char dCandidateText[10][50];
-static char lastText[50];
+static unsigned int dCandidate[MAX_CANDIDATES];
+static char dCandidateText[MAX_CANDIDATES][SYMBOL_LENGTH];
+static char lastText[SYMBOL_LENGTH];
 static char buildBuff[256];
 static bool builtText;
 
@@ -43,7 +43,7 @@ void BuildingDebugReportNotice();
 static int currentY;
 static int gReportHashMarks = 1;
 static int gReportTicks;
-
+// PrintLine
 static inline void PrintLine(const char* text, int spacing)
 {
 	char line[256];
@@ -55,14 +55,14 @@ static inline void PrintLine(const char* text, int spacing)
 	}
 	currentY += spacing;
 }
-
+// PrintWrapped -- Advance through the report in console-width chunks.
 static inline void PrintWrapped(const char* text)
 {
 	unsigned int length = StrLen(text);
 	while (length)
 	{
-		if (length > 35)
-			length = 35;
+		if (length > CONSOLE_COLUMNS)
+			length = CONSOLE_COLUMNS;
 		PrintLine(text, 1); // QUIRK: each call prints the remaining suffix.
 		text += length;
 		length = StrLen(text);
@@ -147,7 +147,7 @@ static char* exceptionNameText[14] =
 
 
 
-
+// CONSOLE_ClearVRAM
 void CONSOLE_ClearVRAM(unsigned char r, unsigned char g, unsigned char b, unsigned char a, short)
 {
 	sceGifPacket gif_pkt;
@@ -249,7 +249,7 @@ struct ConsoleAlphaPacket
 	sceGsAlphaEnv env;
 	int count;
 };
-
+// InitDebugConsole
 static inline void InitDebugConsole()
 {
 	ShutDownLoadingScreenThread();
@@ -306,7 +306,7 @@ static inline void InitDebugConsole()
 
 
 
-
+// BuildCrashLog
 static inline void BuildCrashLog()
 {
 	// Needs TEInterface::context, tickCrashArea, tickCrashId and TGO::GetObject.
@@ -476,7 +476,7 @@ static inline void BuildCrashLog()
 
 
 
-
+// ReadBuffer
 static inline bool ReadBuffer()
 {
 	unsigned int size = xMap_size - xMap_virtualFilePointer;
@@ -505,7 +505,7 @@ static inline bool ReadBuffer()
 
 
 
-
+// XMapReadLine
 void XMapReadLine(char* dLineBuff, unsigned int maxChars)
 {
 	unsigned int iLineBuff = 0;
@@ -548,7 +548,7 @@ void XMapReadLine(char* dLineBuff, unsigned int maxChars)
 
 
 
-
+// XMapOpen -- Build the symbol map path for the running executable.
 bool XMapOpen()
 {
 	sceCdlFILE cdFileInfo;
@@ -617,7 +617,7 @@ bool XMapOpen()
 
 
 
-
+// DrawDebugConsole
 static inline void DrawDebugConsole()
 {
 	CONSOLE_ClearVRAM(0, 0, 255, 0, 0);
@@ -673,7 +673,7 @@ static inline void DrawDebugConsole()
 
 
 
-
+// BuildingDebugReportNotice
 void BuildingDebugReportNotice() // NONMATCHING: needs the gI->pRenderExt guard in EGInterface.h
 {
 	char textBuff[32];
@@ -716,7 +716,7 @@ void BuildingDebugReportNotice() // NONMATCHING: needs the gI->pRenderExt guard 
 
 
 
-
+// GetAddress
 unsigned int GetAddress(char* line)
 {
 	unsigned int val = 0;
@@ -766,7 +766,7 @@ static inline bool IsCall(unsigned int instruction)
 
 
 
-
+// IsTextEntry
 static inline bool IsTextEntry(const char* line)
 {
 	return StrLen(line) >= 25 && StrNCmp(line + 20, ".text", 5) == 0;
@@ -781,7 +781,7 @@ static inline bool IsTextEntry(const char* line)
 
 
 
-
+// BuildCallstackCandidates -- Collect aligned return addresses following calls in either code image.
 void BuildCallstackCandidates(unsigned int stackBottom, unsigned int skip)
 {
 
@@ -802,7 +802,7 @@ void BuildCallstackCandidates(unsigned int stackBottom, unsigned int skip)
 
 
 
-	while (stackBottom < stackTop && nCandidate < 10)
+	while (stackBottom < stackTop && nCandidate < MAX_CANDIDATES)
 	{
 		unsigned int* pStackSearch = reinterpret_cast<unsigned int*>(stackBottom);
 		if ((*pStackSearch >= textStart && *pStackSearch < textEnd) ||
@@ -835,7 +835,7 @@ void BuildCallstackCandidates(unsigned int stackBottom, unsigned int skip)
 }
 
 
-
+// BuildCallstackCandidateText -- Resolve the candidate addresses against the link map.
 void BuildCallstackCandidateText()
 {
 	bool listStarted = false;
@@ -877,15 +877,15 @@ void BuildCallstackCandidateText()
 					{
 
 
-						StrNCpy(dCandidateText[iCandidate], lastText, 49);
-						dCandidateText[iCandidate][49] = 0;
+						StrNCpy(dCandidateText[iCandidate], lastText, SYMBOL_LENGTH - 1);
+						dCandidateText[iCandidate][SYMBOL_LENGTH - 1] = 0;
 						builtText = true;
 					}
 				}
 
 
-				StrNCpy(lastText, buildBuff + 28, 49);
-				lastText[49] = 0;
+				StrNCpy(lastText, buildBuff + 28, SYMBOL_LENGTH - 1);
+				lastText[SYMBOL_LENGTH - 1] = 0;
 				lastAddr = addr;
 			}
 
@@ -895,7 +895,7 @@ void BuildCallstackCandidateText()
 
 
 }
-
+// DrawCallStackCandidates
 void DrawCallStackCandidates()
 {
 	PrintLine("Callstack:", 2);
@@ -912,7 +912,7 @@ void DrawCallStackCandidates()
 		PrintWrapped(buildBuff);
 	}
 }
-
+// DrawGeneralErrorText
 void DrawGeneralErrorText() // NONMATCHING: needs TEInterface crash data in EGInterface.h and TGO::GetObject
 {
 	BuildCrashLog();
@@ -996,7 +996,7 @@ void DrawGeneralErrorText() // NONMATCHING: needs TEInterface crash data in EGIn
 
 
 
-
+// DebugLogWindows
 void DebugLogWindows(const char* msg, unsigned int num) // NONMATCHING: needs gI->pRenderExt in EGInterface.h
 {
 	InitDebugConsole();
@@ -1046,7 +1046,7 @@ void DebugLogWindows(const char* msg, unsigned int num) // NONMATCHING: needs gI
 	}
 }
 
-
+// DebugAbortHandler
 void DebugAbortHandler(const char* msg) // NONMATCHING: needs gI->pRenderExt in EGInterface.h
 {
 	InitDebugConsole();
@@ -1088,7 +1088,7 @@ void DebugAbortHandler(const char* msg) // NONMATCHING: needs gI->pRenderExt in 
 }
 
 
-
+// DebugExceptionHandler
 void DebugExceptionHandler(unsigned int stat, unsigned int cause, unsigned int epc, unsigned int bva, unsigned int bpa, u_long128* gpr) // NONMATCHING: needs TEInterface crash context in EGInterface.h
 {
 	char* exceptionName = exceptionNameText[(cause >> 2) & 15];
@@ -1216,7 +1216,7 @@ void DebugExceptionHandler(unsigned int stat, unsigned int cause, unsigned int e
 	}
 }
 
-
+// InitDebugExceptionHandler
 void InitDebugExceptionHandler(unsigned int setStackTop)
 {
 	stackTop = setStackTop;

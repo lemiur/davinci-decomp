@@ -45,7 +45,7 @@ public:
 
 
 
-
+	// TGameManager::~TGameManager
 	virtual ~TGameManager() {}
 	virtual bool Load(bool firstTime, bool firstTimeLoad) = 0;
 	virtual bool Unload(bool done) = 0;
@@ -53,7 +53,7 @@ public:
 	virtual bool Pause(bool pEnterMode) = 0;
 	virtual bool Frame() = 0;
 	virtual bool ReportBug(const char* pMessage) = 0;
-
+	// TGameManager::RemoteKey
 	virtual void RemoteKey(char) {}
 	virtual bool Fullscreen() = 0;
 	virtual float GetElapsed() = 0;
@@ -77,13 +77,13 @@ public:
 	int offset;
 
 
-
+	// Set
 	void Set(const TString& params)
 	{
 		Set(params.pData);
 	}
 
-
+	// Set
 	void Set(const char* params)
 	{
 		// TCrashDataContext saved;
@@ -109,7 +109,7 @@ public:
 		// if (IStandard->base.pIF)
 		// 	IStandard->base.pIF->PopCrashDataContext(saved);
 	}
-
+	// Set
 	void Set(int argc, char** argv)
 	{
 		// static char crashInfo[256];
@@ -141,7 +141,7 @@ public:
 
 
 
-
+	// TParameterList::AddParam -- Append a null-terminated argument and record its address.
 	void AddParam(const char* pParam) // NONMATCHING: dParam base load follows the nParam increment instead of preceding it
 	{
 

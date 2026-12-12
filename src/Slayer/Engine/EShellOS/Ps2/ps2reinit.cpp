@@ -2,7 +2,7 @@
 // Deferred emission gives Reinit::Init its recorded 312 bytes and puts the overlay loader first.
 #include "ps2reinit.h"
 #include "ps2TTY_Text.h"
-
+enum { MAX_ARGUMENTS = 64, ARGUMENT_SIZE = 256 };
 static char aSDATA_SaveBuffer[32 * 1024];
 
 namespace Reinit
@@ -16,7 +16,7 @@ void* p_sdata_SaveBuff;
 unsigned int sbssSize;
 void* p_sbss;
 PerOverlayInfo m_CoreOverlay;
-
+// LoadOverlay
 static inline bool LoadOverlay(char* filename, int overlayID)
 {
 	void* address = _overlay_group_addresses[overlayID];
@@ -27,7 +27,7 @@ static inline bool LoadOverlay(char* filename, int overlayID)
 		return false;
 	return true;
 }
-
+// OptionalOverlaySelected
 static inline bool OptionalOverlaySelected()
 {
 	bool selected = m_iActiveOptionalOverlayID >= 0;
@@ -164,11 +164,11 @@ static inline bool OptionalOverlaySelected()
 
 
 
-
+// Reinit::ZeroMainApplicationData -- Preserve the argument pointers and strings while clearing BSS.
 void ZeroMainApplicationData(int argc, char** argv) // NONMATCHING: the compiler reuses argv[i] across the pointer save instead of reloading it
 {
-	char* argv_pointers[64];
-	char argv_strings[64][256];
+	char* argv_pointers[MAX_ARGUMENTS];
+	char argv_strings[MAX_ARGUMENTS][ARGUMENT_SIZE];
 
 	// The argument strings can live in the memory we are about to clear.
 
@@ -177,8 +177,8 @@ void ZeroMainApplicationData(int argc, char** argv) // NONMATCHING: the compiler
 	for (int i = 0; i < argc; ++i)
 	{
 		argv_pointers[i] = argv[i];
-		strncpy(argv_strings[i], argv[i], 255);
-		argv_strings[i][255] = 0;
+		strncpy(argv_strings[i], argv[i], ARGUMENT_SIZE - 1);
+		argv_strings[i][ARGUMENT_SIZE - 1] = 0;
 	}
 
 
@@ -189,14 +189,14 @@ void ZeroMainApplicationData(int argc, char** argv) // NONMATCHING: the compiler
 	for (int i = 0; i < argc; ++i)
 	{
 		argv[i] = argv_pointers[i];
-		strncpy(argv[i], argv_strings[i], 255);
-		argv[i][255] = 0;
+		strncpy(argv[i], argv_strings[i], ARGUMENT_SIZE - 1);
+		argv[i][ARGUMENT_SIZE - 1] = 0;
 	}
 
 }
 
 
-
+// Reinit::Init
 bool Init(PerOverlayInfo* pOptionalOverlays, int iNumOptionalOverlays)
 {
 
@@ -234,7 +234,7 @@ bool Init(PerOverlayInfo* pOptionalOverlays, int iNumOptionalOverlays)
 
 }
 
-
+// Reinit::GetUnloadedOverlayMemory -- Return the aligned interval beyond the last loaded overlay.
 void GetUnloadedOverlayMemory(void*& pPointer, unsigned int& size)
 {
 	if (OptionalOverlaySelected())
@@ -326,7 +326,7 @@ void GetUnloadedOverlayMemory(void*& pPointer, unsigned int& size)
 
 
 
-
+// Reinit::GetUsableMemory -- Find the largest allocation once and reuse its bounds.
 void GetUsableMemory(void*& pBottomPointer, void*& pTopPointer)
 {
 	static bool bFirstTime = true;
@@ -416,7 +416,7 @@ void GetUsableMemory(void*& pBottomPointer, void*& pTopPointer)
 
 
 
-
+// InitializeOverlayData
 static inline bool InitializeOverlayData()
 {
 	memcpy(p_sdata, p_sdata_SaveBuff, sdataSize);
@@ -489,18 +489,18 @@ static inline bool InitializeOverlayData()
 
 
 
-
+// GameSpecificOverlayInit
 void GameSpecificOverlayInit(int, const char**)
 {
 	Reinit::Init(0, 0);
 }
-
+// GameSpecificOverlaySelect
 void GameSpecificOverlaySelect(int, const char**)
 {
 	Reinit::m_iActiveOptionalOverlayID = -1;
 }
 
-
+// GameSpecificInitializeOverlayData
 void GameSpecificInitializeOverlayData(int, const char**, unsigned int)
 {
 

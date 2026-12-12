@@ -4,7 +4,7 @@
 template <class T> class TArray;
 class TString;
 class TMemCard;
-
+// The progress code and the result of the completed operation are tracked separately.
 struct MemCardStatus
 {
 	enum StatusCode
@@ -15,33 +15,40 @@ struct MemCardStatus
 
 	bool m_bStatus;
 	StatusCode m_StatusCode;
-
+	// MemCardStatus -- Callers fill the result after polling the device.
 	MemCardStatus() {}
+	// ~MemCardStatus
 	~MemCardStatus() {}
+	// MemCardStatus
 	MemCardStatus(StatusCode code) { Set(code); }
+	// Set -- SUCCESS and COMPLETE both pass the boolean test.
 	void Set(StatusCode code)
 	{
 		m_StatusCode = code;
 		m_bStatus = code == SUCCESS || code == COMPLETE;
 	}
-
+	// MemCardStatus -- Copy both fields without reinterpreting the status code.
 	MemCardStatus(const MemCardStatus& status)
 		: m_bStatus(status.m_bStatus), m_StatusCode(status.m_StatusCode) {}
-
+	// operator= -- Copy the stored flag and status code together.
 	MemCardStatus& operator=(const MemCardStatus& status)
 	{
 		Set(status.m_bStatus, status.m_StatusCode);
 		return *this;
 	}
-
+	// Set -- Preserve the supplied flag when copying an existing result.
 	void Set(bool success, StatusCode code)
 	{
 		m_bStatus = success;
 		m_StatusCode = code;
 	}
+	// operator==
 	bool operator==(StatusCode code) const { return m_StatusCode == code; }
+	// operator!=
 	bool operator!=(StatusCode code) const { return m_StatusCode != code; }
+	// operator bool
 	operator bool() const { return m_bStatus; }
+	// operator!
 	bool operator!() const { return m_bStatus == false; }
 };
 
@@ -52,20 +59,23 @@ public:
 	EventType* m_EventRecord;
 	TMemCardEventHandler();
 };
-
+// A port and the change detected during its most recent poll.
 struct TMemCardStatusChangeEvent
 {
 	int m_CardNum;
 	TMemCardEventHandler::EventType m_EventType;
-
+	// TMemCardStatusChangeEvent
 	TMemCardStatusChangeEvent() {}
+	// TMemCardStatusChangeEvent
 	TMemCardStatusChangeEvent(int port, TMemCardEventHandler::EventType type = TMemCardEventHandler::NO_EVENT)
 		: m_CardNum(port), m_EventType(type) {}
+	// Set -- Reset the event when polling the next port.
 	void Set(int port, TMemCardEventHandler::EventType type = TMemCardEventHandler::NO_EVENT)
 	{
 		m_CardNum = port;
 		m_EventType = type;
 	}
+	// operator=
 	TMemCardStatusChangeEvent& operator=(const TMemCardStatusChangeEvent& event)
 	{
 		m_CardNum = event.m_CardNum;
@@ -104,17 +114,7 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+	// TMemCardManager::~TMemCardManager
 	virtual ~TMemCardManager() {}
 };
 
@@ -139,6 +139,7 @@ public:
 class TMemCard
 {
 public:
+	enum FileAttribute { ATTR_DIRECTORY = 1, ATTR_WRITE = 2, ATTR_READ = 4 };
 	struct DirEntryItem;
 	virtual int GetBlockSize(MemCardStatus* pStatus) = 0;
 	virtual MemCardStatus Format() = 0;
@@ -174,6 +175,7 @@ public:
 	virtual bool GetValid() = 0;
 };
 
+// Engine directory record. Creation and modification times use calendar fields.
 struct TMemCard::DirEntryItem
 {
 	struct TimeInfo

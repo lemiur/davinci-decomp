@@ -2,9 +2,9 @@
 #include "StdString.h"
 #include "ps2StdFile.h"
 #include <libcdvd.h>
-
+enum { MAX_DISK_PAK_FILES = 10 };
 TString* pPS2DiskPakFile;
-int ps2PakFileLSN[10];
+int ps2PakFileLSN[MAX_DISK_PAK_FILES];
 
 void ConstructPS2FilePakHashTable(const char* filename);
 
@@ -27,7 +27,7 @@ void ConstructPS2FilePakHashTable(const char* filename);
 
 
 
-
+// InitDiskPakSystem -- Cache the starting sectors up to the first absent pack.
 void InitDiskPakSystem()
 {
 	sceCdlFILE cdFileInfo;
@@ -47,14 +47,14 @@ void InitDiskPakSystem()
 
 
 	int* pCurrLSN = ps2PakFileLSN;
-	for (unsigned int i = 0; i < 10; ++i, ++pCurrLSN)
+	for (unsigned int i = 0; i < MAX_DISK_PAK_FILES; ++i, ++pCurrLSN)
 	{
 		*pCurrLSN = -1;
 	}
 
 	pCurrLSN = ps2PakFileLSN;
 
-	for (unsigned int i = 0; i < 10; ++i, ++pCurrLSN)
+	for (unsigned int i = 0; i < MAX_DISK_PAK_FILES; ++i, ++pCurrLSN)
 	{
 		TString ps2DiskPakFileName("\\%sENGINE\\%s_%d.%s;1", "", gamePakName.pData, i, "PK2");
 		if (!sceCdSearchFile(&cdFileInfo, ps2DiskPakFileName.pData))

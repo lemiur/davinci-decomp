@@ -4,7 +4,7 @@
 
 
 static const unsigned int BLOCK_SIZE = 30 * 1024;
-
+// FlushBlock -- Send the buffered bytes and reset the write cursor.
 inline void TFilePS2MemCard::FlushBlock()
 {
 	m_pFile->Write(m_pBuffer, m_blockOffset, 0);
@@ -42,7 +42,7 @@ inline void TFilePS2MemCard::FlushBlock()
 
 
 
-
+// TFilePS2MemCard::TFilePS2MemCard
 TFilePS2MemCard::TFilePS2MemCard(bool readFile, const TFileName& fileName)
 {
 	name = fileName;
@@ -61,7 +61,7 @@ TFilePS2MemCard::TFilePS2MemCard(bool readFile, const TFileName& fileName)
 
 
 
-
+// TFilePS2MemCard::~TFilePS2MemCard
 TFilePS2MemCard::~TFilePS2MemCard()
 {
 	if (m_pFile->IsInitialized()) // QUIRK: m_pFile is only assigned by Open.
@@ -74,7 +74,7 @@ TFilePS2MemCard::~TFilePS2MemCard()
 
 
 
-
+// TFilePS2MemCard::GetName
 const char* TFilePS2MemCard::GetName()
 {
 	return name.GetFile();
@@ -84,7 +84,7 @@ const char* TFilePS2MemCard::GetName()
 
 
 
-
+// TFilePS2MemCard::GetFilePath
 const char* TFilePS2MemCard::GetFilePath() const
 {
 	return name.GetFilePath();
@@ -96,7 +96,7 @@ const char* TFilePS2MemCard::GetFilePath() const
 
 
 
-
+// TFilePS2MemCard::Open
 bool TFilePS2MemCard::Open(unsigned int nMode) { return Open(name, nMode); }
 
 
@@ -104,7 +104,7 @@ bool TFilePS2MemCard::Open(unsigned int nMode) { return Open(name, nMode); }
 
 
 
-
+// TFilePS2MemCard::Open
 bool TFilePS2MemCard::Open(const TFileName& tfnFileName, unsigned int nMode)
 {
 	const char* pszFileName = tfnFileName.GetFullFilePath();
@@ -142,7 +142,7 @@ bool TFilePS2MemCard::Open(const TFileName& tfnFileName, unsigned int nMode)
 
 
 
-
+// TFilePS2MemCard::Close -- Flush any partial write before closing the card file.
 bool TFilePS2MemCard::Close()
 {
 	if (m_accessMode == FILE_WRITE && m_blockOffset)
@@ -159,7 +159,7 @@ bool TFilePS2MemCard::Close()
 
 
 
-
+// TFilePS2MemCard::Pos
 unsigned int TFilePS2MemCard::Pos()
 {
 	return m_blockBegin + m_blockOffset;
@@ -171,7 +171,7 @@ unsigned int TFilePS2MemCard::Pos()
 
 
 
-
+// TFilePS2MemCard::Eof
 unsigned int TFilePS2MemCard::Eof()
 {
 	return m_fileSize == m_blockBegin + m_blockOffset;
@@ -181,7 +181,7 @@ unsigned int TFilePS2MemCard::Eof()
 
 
 
-
+// TFilePS2MemCard::SeekStart
 unsigned int TFilePS2MemCard::SeekStart(int offset)
 {
 
@@ -212,7 +212,7 @@ unsigned int TFilePS2MemCard::SeekStart(int offset)
 
 
 
-
+// TFilePS2MemCard::SeekCur
 unsigned int TFilePS2MemCard::SeekCur(int offset)
 {
 	m_blockOffset += offset;
@@ -237,14 +237,14 @@ unsigned int TFilePS2MemCard::SeekCur(int offset)
 
 
 
-
-unsigned int TFilePS2MemCard::SeekEnd(int) { return m_fileSize; }
-
-
+// TFilePS2MemCard::SeekEnd
+unsigned int TFilePS2MemCard::SeekEnd(int) { return m_fileSize; } // QUIRK: Ignores the offset and leaves the cursor in place.
 
 
 
 
+
+// TFilePS2MemCard::Length
 unsigned int TFilePS2MemCard::Length()
 {
 
@@ -268,7 +268,7 @@ unsigned int TFilePS2MemCard::Length()
 
 
 
-
+// TFilePS2MemCard::LoadBlock -- Advance to the requested block and refill the read buffer.
 void TFilePS2MemCard::LoadBlock()
 {
 	if (Eof())
@@ -317,7 +317,7 @@ void TFilePS2MemCard::LoadBlock()
 
 
 
-
+// TFilePS2MemCard::Read
 bool TFilePS2MemCard::Read(void* pDst, unsigned int pLen)
 {
 
@@ -390,7 +390,7 @@ bool TFilePS2MemCard::Read(void* pDst, unsigned int pLen)
 
 
 
-
+// TFilePS2MemCard::Write -- Fill and flush whole blocks, retaining the partial tail.
 bool TFilePS2MemCard::Write(const void* pData, unsigned int pLen) // NONMATCHING: the loop entry branch is optimized away and the return moves out of its delay slot
 {
 
@@ -438,7 +438,7 @@ bool TFilePS2MemCard::Write(const void* pData, unsigned int pLen) // NONMATCHING
 
 
 
-
+// TFilePS2MemCard::WriteAsync -- Pass the caller's buffer directly to the card file.
 bool TFilePS2MemCard::WriteAsync(const void* pData, unsigned int pLen)
 {
 

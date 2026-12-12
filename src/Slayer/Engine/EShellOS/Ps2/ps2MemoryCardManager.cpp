@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <libgraph.h>
 
-
+enum { MC_CHANGED = -1, MC_UNFORMATTED = -2, MC_NO_SPACE = -3, MC_NOT_FOUND = -4, MC_DENIED = -5, MC_NOT_EMPTY = -7 };
 
 const unsigned int MAX_CARDS = 2;
 MemCardStatus _ConvertStatus(int r);
@@ -29,7 +29,7 @@ MemCardStatus _ConvertStatus(int r);
 
 
 
-
+// TMemCardEventHandler::TMemCardEventHandler
 TMemCardEventHandler::TMemCardEventHandler()
 {
 	m_EventRecord = new EventType[MAX_CARDS];
@@ -37,7 +37,7 @@ TMemCardEventHandler::TMemCardEventHandler()
 	for (int i = 0; i < MAX_CARDS; ++i)
 		m_EventRecord[i] = NO_EVENT;
 }
-
+// GetCardEvent -- Translate the result of sceMcGetInfo for the specified port.
 static inline TMemCardStatusChangeEvent GetCardEvent(int port, int result)
 {
 	TMemCardStatusChangeEvent event;
@@ -45,9 +45,9 @@ static inline TMemCardStatusChangeEvent GetCardEvent(int port, int result)
 	switch (result)
 	{
 	case 0: event.m_EventType = TMemCardEventHandler::NO_EVENT; break;
-	case -1: event.m_EventType = TMemCardEventHandler::INSERTED; break;
-	case -2: event.m_EventType = TMemCardEventHandler::UNFORMATTED_CARD; break;
-	case -5: event.m_EventType = TMemCardEventHandler::DENIED_ACCESS; break;
+	case MC_CHANGED: event.m_EventType = TMemCardEventHandler::INSERTED; break;
+	case MC_UNFORMATTED: event.m_EventType = TMemCardEventHandler::UNFORMATTED_CARD; break;
+	case MC_DENIED: event.m_EventType = TMemCardEventHandler::DENIED_ACCESS; break;
 	default: event.m_EventType = TMemCardEventHandler::REMOVED; break;
 	}
 	return event;
@@ -56,7 +56,7 @@ static inline TMemCardStatusChangeEvent GetCardEvent(int port, int result)
 
 
 
-
+// HandleCardEvent -- Refresh the card identity on insertion and invalidate it on removal.
 inline bool TPS2MemCardManager::HandleCardEvent(TPS2MemCard* pCard, TMemCardStatusChangeEvent event)
 {
 	switch (event.m_EventType)
@@ -139,7 +139,7 @@ inline bool TPS2MemCardManager::HandleCardEvent(TPS2MemCard* pCard, TMemCardStat
 
 
 
-
+// _SyncWait -- Wait for completion and optionally translate the device result.
 MemCardStatus _SyncWait(int& r1, int& r2, bool convertStatus) // NONMATCHING: needs TEInterface::pSound and pInput in EGInterface.h and TSoundInterface::UpdateStatus
 {
 
@@ -184,7 +184,7 @@ MemCardStatus _SyncWait(int& r1, int& r2, bool convertStatus) // NONMATCHING: ne
 
 
 
-
+// _AsyncWait -- Poll once. A pending command returns BUSY.
 MemCardStatus _AsyncWait(int& r1, int& r2, bool convertStatus)
 {
 
@@ -205,25 +205,25 @@ MemCardStatus _AsyncWait(int& r1, int& r2, bool convertStatus)
 
 
 
-
+// _ConvertStatus -- Map negative libmc results to the engine status codes.
 MemCardStatus _ConvertStatus(int r)
 {
 	if (r >= 0)
 		return MemCardStatus::SUCCESS;
 
-	if (r == -2)
+	if (r == MC_UNFORMATTED)
 		return MemCardStatus::UNFORMATTED;
 
-	if (r == -3)
+	if (r == MC_NO_SPACE)
 		return MemCardStatus::NO_SPACE;
 
-	if (r == -4)
+	if (r == MC_NOT_FOUND)
 		return MemCardStatus::NOT_FOUND;
 
-	if (r == -5)
+	if (r == MC_DENIED)
 		return MemCardStatus::DENIED;
 
-	if (r == -7)
+	if (r == MC_NOT_EMPTY)
 		return MemCardStatus::NOT_EMPTY;
 
 	if (r < -9)
@@ -236,7 +236,7 @@ MemCardStatus _ConvertStatus(int r)
 
 
 
-
+// TPS2MemCardManager::TPS2MemCardManager
 TPS2MemCardManager::TPS2MemCardManager(unsigned int MaxFilesPerCard, unsigned int numSupportedCards)
 	: m_pAsyncCompletionFunction(0),
 	  m_pAsyncCompletionFunctionObject(0),
@@ -268,7 +268,7 @@ TPS2MemCardManager::TPS2MemCardManager(unsigned int MaxFilesPerCard, unsigned in
 
 
 
-
+// TPS2MemCardManager::~TPS2MemCardManager
 TPS2MemCardManager::~TPS2MemCardManager()
 {
 
@@ -287,7 +287,7 @@ TPS2MemCardManager::~TPS2MemCardManager()
 
 
 
-
+// TPS2MemCardManager::GetMemoryCardInfo
 bool TPS2MemCardManager::GetMemoryCardInfo(int port)
 {
 	if (port >= m_NumCards)
@@ -311,7 +311,7 @@ bool TPS2MemCardManager::GetMemoryCardInfo(int port)
 
 
 
-	if (r2 == -2 || r2 == -1)
+	if (r2 == MC_UNFORMATTED || r2 == MC_CHANGED)
 	{
 		sceMcGetInfo(port, 0, &type, &free, &formatted);
 		_SyncWait(r1, r2, true);
@@ -327,7 +327,7 @@ bool TPS2MemCardManager::GetMemoryCardInfo(int port)
 		return false;
 
 
-	if (r2 == -5)
+	if (r2 == MC_DENIED)
 		return false;
 
 	m_pCards[port].m_bFormatted = formatted != 0;
@@ -339,7 +339,7 @@ bool TPS2MemCardManager::GetMemoryCardInfo(int port)
 
 }
 
-
+// TPS2MemCardManager::UpdateMemoryCardStatus
 void TPS2MemCardManager::UpdateMemoryCardStatus(int port, TPS2MemCard::MemCardBootError error, int)
 {
 	TPS2MemCardManager* manager = GetManager();
@@ -367,14 +367,14 @@ void TPS2MemCardManager::UpdateMemoryCardStatus(int port, TPS2MemCard::MemCardBo
 
 
 
-
+// TPS2MemCardManager::GetNumSupportedCards
 unsigned int TPS2MemCardManager::GetNumSupportedCards() { return m_NumCards; }
 
 
 
 
 
-
+// TPS2MemCardManager::WaitForAllPendingAsync
 bool TPS2MemCardManager::WaitForAllPendingAsync() // NONMATCHING: needs TEInterface::pSound and pInput in EGInterface.h and TSoundInterface::UpdateStatus
 {
 	int r1, r2;
@@ -397,7 +397,7 @@ bool TPS2MemCardManager::WaitForAllPendingAsync() // NONMATCHING: needs TEInterf
 
 
 
-
+// TPS2MemCardManager::IsOccupied
 bool TPS2MemCardManager::IsOccupied(unsigned int portNumber) // NONMATCHING: the compiler folds the formatted test because both paths return true
 {
 	int type = 0;
@@ -417,11 +417,11 @@ bool TPS2MemCardManager::IsOccupied(unsigned int portNumber) // NONMATCHING: the
 		return false;
 
 
-	if (r2 == -5)
+	if (r2 == MC_DENIED)
 		return false;
 
 
-	if (r2 == -2 && formatted == 0) // QUIRK: the unformatted card case and the fallthrough both return true.
+	if (r2 == MC_UNFORMATTED && formatted == 0) // QUIRK: the unformatted card case and the fallthrough both return true.
 		return true;
 
 
@@ -435,7 +435,7 @@ bool TPS2MemCardManager::IsOccupied(unsigned int portNumber) // NONMATCHING: the
 
 
 
-
+// TPS2MemCardManager::GetCard
 TMemCard* TPS2MemCardManager::GetCard(unsigned int cardNumber)
 {
 	if (cardNumber > m_NumCards - 1)
@@ -449,7 +449,7 @@ TMemCard* TPS2MemCardManager::GetCard(unsigned int cardNumber)
 
 
 
-
+// TPS2MemCardManager::SetEventHandler
 bool TPS2MemCardManager::SetEventHandler(TMemCardEventHandler* pHandler)
 {
 	m_pEventHandler = pHandler;
@@ -461,7 +461,7 @@ bool TPS2MemCardManager::SetEventHandler(TMemCardEventHandler* pHandler)
 
 
 
-
+// TPS2MemCardManager::GetAsyncStatus -- Return the progress of the current request.
 MemCardStatus TPS2MemCardManager::GetAsyncStatus()
 {
 	_UpdateAsync();
@@ -473,7 +473,7 @@ MemCardStatus TPS2MemCardManager::GetAsyncStatus()
 
 
 
-
+// TPS2MemCardManager::GetAsyncReturnStatus -- Return the device result of the completed request.
 MemCardStatus TPS2MemCardManager::GetAsyncReturnStatus()
 {
 	return m_AsyncReturnStatus;
@@ -483,7 +483,7 @@ MemCardStatus TPS2MemCardManager::GetAsyncReturnStatus()
 
 
 
-
+// TPS2MemCardManager::RegisterAsyncFunction -- Reserve the shared completion slot until the command finishes.
 bool TPS2MemCardManager::RegisterAsyncFunction(unsigned int* pReturn, bool (TPS2MemCard::*func)(int), void* ObjPtr)
 {
 
@@ -503,7 +503,7 @@ bool TPS2MemCardManager::RegisterAsyncFunction(unsigned int* pReturn, bool (TPS2
 	m_pAsyncCompletionFunction = reinterpret_cast<bool (TPS2MemCardManager::*)(int)>(func);
 
 
-	m_pAsyncCompletionFunctionObject = static_cast<TPS2MemCardManager*>(ObjPtr);
+	m_pAsyncCompletionFunctionObject = static_cast<TPS2MemCardManager*>(ObjPtr); // QUIRK: Card callbacks pass this as a TPS2MemCard, but the stored receiver is typed as a manager.
 
 	return true;
 }
@@ -512,7 +512,7 @@ bool TPS2MemCardManager::RegisterAsyncFunction(unsigned int* pReturn, bool (TPS2
 
 
 
-
+// TPS2MemCardManager::Update
 bool TPS2MemCardManager::Update(bool waitForResult)
 {
 
@@ -560,7 +560,7 @@ bool TPS2MemCardManager::Update(bool waitForResult)
 
 
 
-
+// TPS2MemCardManager::_UpdateEventsAsync -- Alternate between starting a query and collecting its result.
 void TPS2MemCardManager::_UpdateEventsAsync()
 {
 
@@ -613,7 +613,7 @@ void TPS2MemCardManager::_UpdateEventsAsync()
 
 
 
-
+// TPS2MemCardManager::_UpdateEventsSync -- Check every port while the card interface is idle.
 void TPS2MemCardManager::_UpdateEventsSync()
 {
 
@@ -647,7 +647,7 @@ void TPS2MemCardManager::_UpdateEventsSync()
 
 
 
-
+// TPS2MemCardManager::_UpdateAsync -- Publish the command result before calling the completion handler.
 void TPS2MemCardManager::_UpdateAsync() // NONMATCHING: the compiler fills the sync branch delay slot and reuses the callback address
 {
 
@@ -710,5 +710,5 @@ void TPS2MemCardManager::_UpdateAsync() // NONMATCHING: the compiler fills the s
 
 
 
-
+// TPS2MemCardManager::GetEventHandler
 TMemCardEventHandler* TPS2MemCardManager::GetEventHandler() { return m_pEventHandler; }

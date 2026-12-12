@@ -13,10 +13,12 @@ enum TStatus { REMOVED, READY, UNUSABLE, UNFORMATTED, FULL };
 class TSessionPreview
 {
 public:
+	// TSessionPreview
 	TSessionPreview(const TString& name) : m_sessionName(name) {}
 	TString m_sessionName;
 };
 
+// Calendar fields copied from the card directory entry.
 class TDateTime
 {
 public:
@@ -28,6 +30,7 @@ public:
 class TMemoryUnit
 {
 public:
+	// TMemoryUnit -- A detached unit has no assigned port or slot.
 	TMemoryUnit() : m_id(0), m_drive(0), m_port(-1), m_slot(-1),
 		m_availableBlocks(0), m_totalBlocks(0), m_status(REMOVED) {}
 
