@@ -32,8 +32,8 @@
 
 
 
-float TVector2::Normalize() { float mag = MSqrtFast(x * x + y * y); if (!mag) return 0.0f; float rcp = 1.0f / mag; x *= rcp; y *= rcp; return mag; }
-float TVector2::Length() const { return MSqrtFast(x * x + y * y); }
+float TVector2::Normalize() { float mag = sqrtf(x * x + y * y); if (!mag) return 0.0f; float rcp = 1.0f / mag; x *= rcp; y *= rcp; return mag; }
+float TVector2::Length() const { return sqrtf(x * x + y * y); }
 
 
 
@@ -190,7 +190,7 @@ float TVectorP::Normalize()
 	float mag = x * x + y * y + z * z;
 	if (0.0f == mag)
 		return 0.0f;
-	mag = MSqrtFast(mag);
+	mag = sqrtf(mag);
 	float rcp = 1.0f / mag;
 	x *= rcp;
 	y *= rcp;
@@ -199,7 +199,7 @@ float TVectorP::Normalize()
 }
 float TVectorP::Length() const
 {
-	return MSqrtFast(x * x + y * y + z * z);
+	return sqrtf(x * x + y * y + z * z);
 }
 
 

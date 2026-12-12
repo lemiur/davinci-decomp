@@ -101,7 +101,7 @@ void TMatrix4x4::SetToRotation(const TVector& _axis, float rad) // NONMATCHING: 
 
 
 
-bool TMatrix4x4Methods::BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse) // NONMATCHING: local class mangling uses code_cpp instead of StdMathHomogeneousMatrix_cpp
+bool TMatrix4x4Methods::BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse)
 {
 	struct TInline
 	{

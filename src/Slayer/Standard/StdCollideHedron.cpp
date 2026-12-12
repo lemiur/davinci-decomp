@@ -1407,7 +1407,7 @@ void TPartialHedron::Construct(TPartialHedron* pBound, TPartialHedron* pFaceSet,
 
 	ConstructFaceSet(pFaceSet, cylinderCenter, cylinderRadius, cylinderHeight, sign, dFullDynamicPlaneList);
 }
-
+// No debug names survive for the inline CutPlaneDistance and LoadCutPlane helpers.
 // The clipping loop keeps the cutting plane in vf11. vf31 supplies the unit components.
 inline float CutPlaneDistance(const TVector* vertex)
 {

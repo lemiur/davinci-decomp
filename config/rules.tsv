@@ -7,8 +7,7 @@ src/Slayer/Engine/ERender/R_PS2/Math/ps2_vu0.h	Vu0Identity	VU0 macro-mode identi
 src/Slayer/Standard/StdCollideHedron.cpp	CutPlaneDistance	VU0 macro-mode plane distance, which C cannot express; inlined into the hedron cutting functions; no retail copy of its own.
 src/Slayer/Standard/StdCollideHedron.cpp	LoadCutPlane	VU0 macro-mode load of the cut plane into vf registers, which C cannot express; inlined into the hedron cutting functions; no retail copy of its own.
 src/Slayer/Standard/Std3DGeneric.cpp	Vu0DecodeRot	Shared VU0 rotation expansion from lqc2 through sqc2 in DecodeRot_2 through DecodeRot_14.
-src/Slayer/Standard/StdMathTrig.h	MSqrtFast	Inferred name for register-only sqrt.s in TVector2 and TVectorP, distinct from the indirect store in MSqrt.
-src/Slayer/Standard/StdMathTrig.h	MAbs	EE abs.s at 0033cc24 and in RemoveKeyframe at 00418740.
+src/Slayer/Standard/StdMathTrig.h	MAbs	Separate source and result for abs.s at 0033cc24 and 004162a0, also inlined at 00418740. CW b52 has no __fabs or __fabsf builtin. With C declarations, fabsf and __fabsf tail-call, fabs and __fabs convert through double and call. Both sign ternaries branch (32 or 44 bytes vs 8).
 src/Slayer/Standard/Std3DGeneric.cpp	SyncLoadStore	EE sync at 00406e04 before DMA start.
 src/Slayer/Standard/Std3DGeneric.cpp	SyncPipeline	EE sync.p at 00406e08 before DMA start.
 src/Slayer/Engine/ERender/R_PS2/Math/ps2_vu0.h	Vu0ACos	VU0 polynomial and square root in MACos at 0033cc60 and MQuatScale at 00415bd8.

@@ -62,10 +62,10 @@ inline float TModulatorFunction::GetValue(float input)
 
 	case MOD_CUBED: return input * input * input;
 
-	case MOD_ROOT_SQUARE: return MSqrtFast(input);
+	case MOD_ROOT_SQUARE: return sqrtf(input);
 
 	case MOD_ROOT_CUBE:
-		fReturn = MSqrtFast(MSqrtFast(input)); // QUIRK: the "Root Cube" arm takes two square roots.
+		fReturn = sqrtf(sqrtf(input)); // QUIRK: the "Root Cube" arm takes two square roots.
 
 
 

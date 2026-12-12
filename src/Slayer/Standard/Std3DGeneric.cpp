@@ -109,7 +109,7 @@ public:
 		unsigned short ui16[8];
 	};
 };
-
+// Vu0DecodeRot is a descriptive name. No symbol names the inline sequence.
 // VU0 expands the three quantized components and reconstructs positive w.
 inline void Vu0DecodeRot(TQuat* output, const TQuatRange* range, qwd128* pInput)
 {
@@ -4010,7 +4010,7 @@ void GetThresholdsFromQuality(unsigned char quality, float& tranErrorThreshold, 
 #define D0_MADR (*(volatile unsigned int*)0x10008010) // volatile: VIF0 DMA memory address
 #define D0_QWC  (*(volatile unsigned int*)0x10008020) // volatile: VIF0 DMA quadword count
 enum { DMA_STR = 0x100, DMA_FROM_MEMORY = 1 };
-
+// SyncLoadStore and SyncPipeline name the two barriers here. Neither name is recorded.
 inline void SyncLoadStore()
 {
 	asm { sync }

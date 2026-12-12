@@ -441,7 +441,7 @@ TQuat MQuatConjugate(const TQuat& q)
 
 
 
-
+// Vu0QuatSlerp is a descriptive name for the inline VU0 sequence. No symbol names it.
 inline void Vu0QuatSlerp(TQuat* result, const TQuat* p, const TQuat* q, float t)
 {
 	asm

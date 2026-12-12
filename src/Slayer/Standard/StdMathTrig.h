@@ -261,13 +261,13 @@
 
 
 
+// The project math.h stand-in lacks the single-precision declaration.
+extern "C" float sqrtf(float);
 
-inline float MSqrtFast(float value)
-{
-	float retVal;
-	asm { sqrt.s retVal, value }
-	return retVal;
-}
+
+
+
+
 
 
 
@@ -444,7 +444,7 @@ inline float MACos(float value)
 
 
 
-inline float MAbs(float value) { asm { abs.s value, value } return value; }
+inline float MAbs(float value) { float retVal; asm { abs.s retVal, value } return retVal; }
 
 inline double MAbs(double value)
 {

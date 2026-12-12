@@ -117,7 +117,7 @@ void Vu0CalSinCos(float* r, float a) // ORIGINAL-ASM
 
 
 }
-
+// No symbol names the inline VU0 helpers below. Their names describe the operations.
 // Both operands are four aligned rows. All rows are loaded before the first store.
 inline void Vu0MatrixMul(void* dst, const void* a, const void* b)
 {
