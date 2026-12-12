@@ -1,25 +1,71 @@
 #ifndef GO_H
 #define GO_H
 
+#include "StdRtti.h"
+#include "StdMathTrig.h"
 #include "StdDynArray.h"
 #include "StdColor.h"
 #include "StdMathMatrix.h"
-
+class TSurfaceMini;
+class TTextureProperties;
 class TReactionDescDetailed;
 class TNoiseMask;
+class TNoiseListener;
+class TEventParams_HearNoise;
 class ISectorInfo;
 class IMasterCamera;
 class TDialogueEngine;
 class TRotation;
-class TString;
+#include "StdString.h"
+#include "StdHash.h"
+#include "StdHashString.h"
 class TLightDescriptor;
+class TDynLightParams;
 class TTriggerInfo;
 class THudDrawTextParams;
+class TEventParams_Bump;
+class TEventParams_PhysicsPush
+{
+public:
+	const TEventParams_Bump* m_pBump;
+	TVector m_delta;
+	float m_borrowTime;
+	bool m_moveWithoutColliding;
+};
+
+class TParamsMapSet
+{
+public:
+	bool jumpToShell;
+	bool nextInSequence;
+	const char* pNewName;
+	int spawnIndex;
+	bool mapCompleted;
+};
+
 class TProximity
 {
 public:
 	TProximity() : ignoreProximity(true) {}
-	enum { } type;
+	enum { CYLINDER, SPHERE, BOX } type;
+
+	bool InProximity(const TVector& point) const
+	{
+		if (!ignoreProximity)
+		{
+			TVector delta = location - point;
+			switch (type)
+			{
+			case CYLINDER:
+				return MAbs(delta.y) <= range.y && delta.x * delta.x + delta.z * delta.z <= range.x * range.x;
+			case SPHERE:
+				return delta.LengthSquared() <= range.x * range.x;
+			case BOX:
+				return MAbs(delta.x) <= range.x && MAbs(delta.y) <= range.y && MAbs(delta.z) <= range.z;
+			}
+		}
+		return true;
+	}
 	bool ignoreProximity;
 	TVector location;
 	TVector range;
@@ -36,9 +82,31 @@ class TVector;
 class TCollisionParams;
 class TCapsulesTrivialBoundData;
 
+class TGUIFont;
+class TIDString;
+class TGOFont
+{
+public:
+	struct TFontRecord
+	{
+		TString m_filename;
+		int m_fontId;
+		TGUIFont* m_pData;
+	};
+	static THash<TFontRecord*>* sm_pFontIDMap;
+	static THashString<TFontRecord*, 101>* sm_pFontFileMap;
+	static THashString<TFontRecord*, 101>* sm_pFontNameMap;
+	static void Release();
+	static int GetFontIDFromFileName(const char* filename);
+	static bool IsFontAvailableFromFileName(const char* filename);
+	static void* GetFontHandle(int id);
+	static TFontRecord* GetRecord(int key);
+};
+
 class TGORender
 {
 public:
+	static void CoordinateSystem(const TMatrix4&, const TVector&, const TVector&, const TRGBA&, const TRGBA&, const TRGBA&);
 	static void FrameSetFOV(float fov);
 	static void FrameRender_Enable(bool status);
 	static void PrimSphere(const TMatrix4&, float, const TRGBA&, int, int, bool, bool);
@@ -53,6 +121,15 @@ private:
 class TGOLight
 {
 public:
+	static THash<TLightDescriptor*>* hLight;
+	static unsigned int handleCounter;
+	static void Term();
+	static void SceneShutdown();
+	static void Light_GatherInRange(TArray<unsigned int>& dDst, unsigned int mask, const TVector& center, float radius, bool objectIsStatic, bool moveableLightsOnly, bool excludeDynamic);
+	static bool Light_Free(unsigned int handle);
+	static unsigned int Light_Allocate();
+	static void Light_CreateModify(TLightDescriptor* pDescriptor);
+	static TLightDescriptor* DynLight_Spawn(void* pAppData, bool (*updateCallback)(TDynLightParams&), float lifeTime, const TVector& location, float range, unsigned int type, const TRGB& color, float intensity, const TVector& direction);
 	static bool DynLight_Delete(TLightDescriptor* pLight);
 	static TLightDescriptor* Light_Get(unsigned int handle);
 	static TLightDescriptor* Light_ForceGet(unsigned int handle);
@@ -64,11 +141,23 @@ public:
 	static TReactionDescDetailed& GetDetailedReaction();
 	static void WakeObject(IObject* pObject);
 	static bool IsGameFrozen();
+	static int Lookup_SectorToSegment(int iSector);
+	static bool Map_Set(const TParamsMapSet& params);
+	static bool TestCollision_PointInSolid(const TVector& location, float radius, bool testAgainstLocalBSPs, unsigned int typeOverride);
 	static ISectorInfo* TestCollision_GetSectorInfoOfSector(int idxSector);
+	static void NoiseListenerAdd(int SeveritySensitivity, const TVector* pPosition, IObject* pListener, void* pUserData, void (*pCallback)(TNoiseListener*, const TEventParams_HearNoise*));
 	static void NoiseMaskAdd(float Range, IObject* pObject, float severity);
 	static void NoiseMaskRemove(IObject* pObject);
 	static IMasterCamera* Interface_MasterCamera();
 	static TDialogueEngine* Interface_DialogueEngine();
+	static TArray<unsigned int> s_dLightChanged;
+	static void SceneShutdown();
+	static int s_nRunningDirectorCount;
+	static void SetPortalBlockState(IObject* pObject, int portalId, bool isBlocked);
+	static TTextureProperties* Collision_GetSurfaceFlags(int id, TSurfaceMini* pOutput);
+	static bool PlayerDeathReload(const char* message);
+	static THash<IObject*>* HashedInstances();
+	static IObject* GetObjectByName(const TIDString& name);
 	static bool Map_QueryName(TString& dst);
 	static float Rand(float max);
 	static float RandUnit();
@@ -79,11 +168,16 @@ public:
 	static TVector RandNormal();
 	static TVector2 RandInUnitCircle();
 	static TVector RandInUnitSphere();
+	static bool MovePush(IObject* pObject, const TVector& delta, float borrowTime, const TEventParams_Bump* pAssociatedBump);
 	static void MoveRelative(IObject* pObject, float dynamicsTime, const TVector& worldDelta, const TRotation* pExtraRotation, bool checkForCollisions);
 	static void MoveRotate(IObject* pObject, const TRotation& rotation);
 	static void MoveRotatePan(IObject* pObject, float angle);
 	static void HudDrawText(const char*, const THudDrawTextParams&);
 	static void CreateObjectTimer(IObject* pObject, int handle, int milisecondDelay, bool continuallyRepeat);
+	static IObject* Object_SpawnBegin(TTypeInfoPrim id);
+	static void UpdatePhysicsMatrix(IObject* pObject, const TMatrix4& matrix, bool bTranslationHappened);
+	static void MoveTo(IObject* pObject, float dynamicsTime, const TMatrix4& matrix, bool checkForCollisions);
+	static void Transform_GetDelta(const TMatrix4& matrixFrom, const TMatrix4& matrixTo, TVector& output_delta, TRotation& output_rotation);
 	static IObject* Object_SpawnBegin(TScriptDef* pDef);
 	static void SetPauseScreenDelayCount(int count);
 	static void Collision_GlobalExcludeFlags(unsigned int type);
@@ -110,6 +204,7 @@ public:
 	static bool Object_IsPersistent(IObject* pObject);
 	static IObject* GetPlayer();
 	static IObject* GetObject(int id);
+	static void List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximity, unsigned int managerFlag);
 	static void List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximity, TScriptDef* pScriptDef, bool includeChildren, unsigned int requiredManagerFlags, bool bIncludeGhosted);
 	static TVector GetEyeLocation(IObject* pObject);
 	static TVector GetChestLocation(IObject* pObject);
@@ -161,6 +256,8 @@ public:
 	static void Collision_UpdateCapsules(IObject* pObject, int handle, const TCapsulesTrivialBoundData& trivialBound, bool bFirstTime);
 
 private:
+	static TArray<IObject*> s_dDummyList;
+	static TArray<TNoiseListener*> m_dNoiseListener;
 	static TArray<TNoiseMask*> m_dNoiseMask;
 	static int s_pauseScreenDelayCount;
 	static bool s_physicsEngineEnabled;

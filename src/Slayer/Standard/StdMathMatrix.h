@@ -3,43 +3,43 @@
 
 #include "StdMathVector.h"
 class TPlane;
+class TMatrix3;
+class TMatrix4;
+void Matrix3Mul(TMatrix3* pDst, const TMatrix3* pM1, const TMatrix3* pM2);
+void Matrix4Mul(TMatrix4* pDst, const TMatrix4* pM1, const TMatrix4* pM2);
+void Matrix4Transform(TVector* pDst, const TMatrix4* pM1, const TVector* pVector);
+
 class TMatrix3
 {
 public:
 	TVector rx;
 	TVector ry;
 	TVector rz;
+
+	TMatrix3() {}
+	TMatrix3(const TVector& x, const TVector& y, const TVector& z) : rx(x), ry(y), rz(z) {}
+
+	TMatrix3 operator*(const TMatrix3& other) const
+	{
+		TMatrix3 result;
+		Matrix3Mul(&result, this, &other);
+		return result;
+	}
+
+	void Identity();
 };
-class TMatrix4;
-void Matrix4Transform(TVector* pDst, const TMatrix4* pM1, const TVector* pVector);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline void TMatrix3::Identity() // ORIGINAL-ASM
+{
+	asm
+	{
+		vmr32.xyzw vf5, vf0
+		vmr32.xyzw vf6, vf5
+		vmr32.xyzw vf7, vf6
+		sqc2 vf5, 32(this)
+		sqc2 vf6, 16(this)
+		sqc2 vf7, 0(this)
+	}
+}
 
 
 
@@ -92,7 +92,7 @@ public:
 	// TMatrix4::TMatrix4
 	TMatrix4() {}
 	TMatrix4(bool bInit) { if (bInit) Identity(); }
-
+	TMatrix4(const TVector& x, const TVector& y, const TVector& z, const TVector& l) : rx(x), ry(y), rz(z), rl(l) {}
 	// TMatrix4::TMatrix4
 	TMatrix4(const TMatrix4& copy) : rx(copy.rx), ry(copy.ry), rz(copy.rz), rl(copy.rl) {}
 	// Identity
@@ -105,15 +105,15 @@ public:
 		archive << rx << ry << rz << rl;
 		archive.LabelEnd();
 	}
-
-
-
-
-
-
-
-
-	// Row0 through Row3 expose all four lanes, including the translation row.
+	void Inverse(const TMatrix4& src);
+	TMatrix3* Get_Matrix3() { return reinterpret_cast<TMatrix3*>(this); }
+	TMatrix4 operator*(const TMatrix4& other) const
+	{
+		TMatrix4 result;
+		Matrix4Mul(&result, this, &other);
+		return result;
+	}
+	const TMatrix3* Get_Matrix3() const { return reinterpret_cast<const TMatrix3*>(this); }
 	u_long128 Row0() const { return rx.vec; }
 	u_long128 Row1() const { return ry.vec; }
 	u_long128 Row2() const { return rz.vec; }
@@ -124,8 +124,8 @@ public:
 	TVector operator*(const TVector& p) const { TVector ret; Matrix4Transform(&ret, this, &p); return ret; }
 };
 
-void Matrix4Mul(TMatrix4* pDst, const TMatrix4* pM1, const TMatrix4* pM2);
-void Matrix3Mul(TMatrix3* pDst, const TMatrix3* pM1, const TMatrix3* pM2);
+
+
 
 void Matrix3Transform(TVector* pDst, const TMatrix3* pM1, const TVector* pVector);
 bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t);
@@ -141,5 +141,61 @@ bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& from, const TMatrix
 
 // operator<<
 inline TArchive& operator<<(TArchive& archive, TMatrix4& matrix) { matrix.Serialize(archive); return archive; }
+
+// Invert a rigid transform by transposing the basis and rotating the negated translation.
+inline void TMatrix4::Inverse(const TMatrix4& src) // ORIGINAL-ASM
+{
+	const TMatrix4* pSrc = &src;
+	asm
+	{
+		.set noreorder
+		lq t0, 0(pSrc)
+		lq t1, 16(pSrc)
+		lq t2, 32(pSrc)
+		lqc2 vf4, 48(pSrc)
+		qmfc2 t3, vf0
+		vsub.xyz vf4, vf0, vf4
+		pextlw t4, t1, t0
+		pextuw t5, t1, t0
+		pextlw t6, t3, t2
+		pextuw t7, t3, t2
+		pcpyld t0, t6, t4
+		pcpyud t1, t4, t6
+		pcpyld t2, t7, t5
+		qmtc2 t0, vf6
+		qmtc2 t1, vf7
+		qmtc2 t2, vf8
+		vmove.w vf4, vf0
+		vmulax.xyz ACC, vf6, vf4x
+		vmadday.xyz ACC, vf7, vf4y
+		vmaddz.xyz vf4, vf8, vf4z
+		sq t0, 0(this)
+		sq t1, 16(this)
+		sq t2, 32(this)
+		sqc2 vf4, 48(this)
+	}
+}
+
+// The inverse of an orthonormal basis is its transpose.
+inline void Matrix3Inverse(TMatrix3* pDst, const TMatrix3* pSrc) // ORIGINAL-ASM
+{
+	asm
+	{
+		.set noreorder
+		lq t0, 0(pSrc)
+		lq t1, 16(pSrc)
+		lq t2, 32(pSrc)
+		pextlw t4, t1, t0
+		pextuw t5, t1, t0
+		pextlw t6, zero, t2
+		pextuw t7, zero, t2
+		pcpyld t0, t6, t4
+		pcpyud t1, t4, t6
+		pcpyld t2, t7, t5
+		sq t0, 0(pDst)
+		sq t1, 16(pDst)
+		sq t2, 32(pDst)
+	}
+}
 
 #endif

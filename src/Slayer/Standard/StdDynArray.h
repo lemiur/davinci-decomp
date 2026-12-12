@@ -59,7 +59,7 @@ public:
 
 
 
-
+	bool RemoveItem(const T& value) { return Base::Remove(Base::Idx(value)); }
 
 
 

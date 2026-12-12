@@ -3,6 +3,10 @@
 #include "StdString.h"
 
 #include "ICharacter.h"
+// The hash specializations also supply the out-of-line copies used by Insert.
+template class THashAllocator<unsigned int>;
+template class THashAllocator<TSequenceUsageTracker::TSequenceUsageForMesh*>;
+template class THashString<TSequenceUsageTracker::TSequenceUsageForMesh*, 17>;
 
 
 
@@ -15,22 +19,18 @@
 
 
 
-
-
-
-
-TSequenceUsageTracker::TSequenceUsageTracker() // NONMATCHING: needs the inline THashString constructor in StdHashString.h
+TSequenceUsageTracker::TSequenceUsageTracker()
 	: m_hMesh(false)
 {
 	m_pCurrent = 0;
 }
-TSequenceUsageTracker::~TSequenceUsageTracker() // NONMATCHING: needs the matching THashString destructor in StdHashString.h
+TSequenceUsageTracker::~TSequenceUsageTracker()
 {
 	TArray<TSequenceUsageForMesh*> dData;
 	m_hMesh.AccumulateData(dData);
 	ClearAndDelete(dData);
 }
-void TSequenceUsageTracker::Mesh_Begin(const ICharacter* pCharacter) // NONMATCHING: needs inline THashString construction and HashKey in StdHashString.h
+void TSequenceUsageTracker::Mesh_Begin(const ICharacter* pCharacter) // NONMATCHING: inner hash construction and insertion helpers stay out of line
 {
 	char scriptName[64];
 	StrCpy(scriptName, pCharacter->pBaseInformation->m_ScriptName);
@@ -53,7 +53,7 @@ void TSequenceUsageTracker::Mesh_Begin(const ICharacter* pCharacter) // NONMATCH
 
 
 }
-void TSequenceUsageTracker::Mesh_InsertSequence(const char* pName) // NONMATCHING: needs inline HashKey in StdHashString.h
+void TSequenceUsageTracker::Mesh_InsertSequence(const char* pName) // NONMATCHING: hash lookup helpers stay out of line
 {
 	unsigned int* pData;
 
@@ -92,7 +92,7 @@ void TSequenceUsageTracker::GetDataForScript(TArray<THashString<unsigned int, 53
 		}
 	}
 }
-THashString<unsigned int, 53>* TSequenceUsageTracker::GetDataForMesh(const TFileName& filename) // NONMATCHING: needs inline HashKey in StdHashString.h
+THashString<unsigned int, 53>* TSequenceUsageTracker::GetDataForMesh(const TFileName& filename)
 {
 	TSequenceUsageForMesh* pMesh = m_hMesh.Find(filename.GetFilePath());
 	if (!pMesh)

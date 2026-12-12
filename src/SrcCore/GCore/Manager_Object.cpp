@@ -6,8 +6,8 @@
 static const int FIRST_PERSISTENT_ID = 0x70000000;
 static const unsigned int MANAGER_PHYSICS = 0x40;
 static const unsigned char SPAWNCATEGORY_STATIC = 2;
-
-static int L_GetLowestBitIndex(unsigned int flags, int start)
+#include "Standard.h"
+static inline int L_GetLowestBitIndex(unsigned int flags, int start)
 {
 	if (!flags)
 		return -1;
@@ -20,11 +20,11 @@ static int L_GetLowestBitIndex(unsigned int flags, int start)
 	}
 	return index;
 }
-
-
-
-
-
+#include "Manager_Time.h"
+#include "RenderManager.h"
+#include "stdMemory.h"
+// flags: -inline noauto
+// Sleep_InformRenderSectors calls Sleep_SectorWake twice out of line.
 
 
 
@@ -243,8 +243,8 @@ void L_ListAdd(IObject* pObject, TDListFields* pObjectDList, TObjectLinkedList& 
 
 
 
-
-
+// The manager destructor calls ClearAndDelete on its object list.
+template void ClearAndDelete(TArray<IObject*>&);
 
 
 
@@ -369,7 +369,7 @@ template class T_TriSortList<IObject>;
 
 // 	m_nextUniqueId = 0x40000000; m_nextSingularId = FIRST_PERSISTENT_ID; m_nextPersistentId = FIRST_PERSISTENT_ID + 0x1000;
 // }
-// TManager_Object::~TManager_Object() // NONMATCHING: needs THash in StdHash.h and TEInterface::pTexture in EEngine.h for TDebugRender cleanup
+// TManager_Object::~TManager_Object() // NONMATCHING: needs TEInterface::pTexture in EEngine.h for TDebugRender cleanup
 // {
 
 
@@ -628,9 +628,10 @@ template class T_TriSortList<IObject>;
 
 
 void TManager_Object::LogMemory() { }
-// UNWRITTEN: /* static */ void TManager_Object::ReportInitFail(IObject* pObject)
-// {
-//   TString owner;
+void TManager_Object::ReportInitFail(IObject* pObject) // NONMATCHING: missing owner destruction row 651
+{
+	if (!pObject->m_reportInitializeFailureAsWarning)
+		return;
 
 
 
@@ -640,34 +641,33 @@ void TManager_Object::LogMemory() { }
 
 
 
+	TString owner; // QUIRK: the warning is stripped but the owner description is still built.
+	if (pObject->m_ownership.parent)
+		owner.Append(TString(" [owned by class %s, id %d]", pObject->m_ownership.parent->GetScriptName(), pObject->m_ownership.parent->id));
 
 
 
 
 
+}
+void TManager_Object::SetSectorCount(int count)
+{
+	if (m_nSector)
+	{
+		delete[] (m_pListBySector - 1);
+	}
+	m_nSector = count;
+	m_pListBySector = new TSectorList[count + 1];
+	MemSet(m_pListBySector, 0, sizeof(TSectorList) * (count + 1));
+	++m_pListBySector;
+	m_dObjectRenderBoundToSectorSecondary = new TArray<IObject*>[m_nSector];
 
+	MemSet(m_pListPrioritized_Tick, 0, sizeof(m_pListPrioritized_Tick));
+	MemSet(m_pListPrioritized_FixedTick, 0, sizeof(m_pListPrioritized_FixedTick));
 
-
-
-// }
-// UNWRITTEN: void TManager_Object::SetSectorCount(int count)
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_dSleepInfoPerSector = new TSleepInfoPerSector[m_nSector];
+	MemSet(m_dSleepInfoPerSector, 0, m_nSector * sizeof(TSleepInfoPerSector));
+}
 void TManager_Object::Push_Initializing(IObject* pObject)
 {
 
@@ -1216,10 +1216,22 @@ void TManager_Object::SetSectorOfCamera(int index)
 		m_lastCameraSector = index;
 	}
 }
-// UNWRITTEN: void TManager_Object::Sleep_InformRenderSectors(TArray<TSectorStatus*>& dList)
-// {
-//   int i;
-//   int iSector;
+void TManager_Object::Sleep_InformRenderSectors(TArray<TSectorStatus*>& dList)
+{
+
+
+
+	Sleep_SectorWake(m_pListBySector[-1]);
+	for (int i = 0; i < dList.Length(); ++i)
+	{
+		int iSector = dList[i]->iRenderSector;
+		m_dSleepInfoPerSector[iSector].m_timeSincePinged = 0;
+
+
+		Sleep_SectorWake(m_pListBySector[iSector]);
+		m_dSleepInfoPerSector[iSector].m_hasBeenSleeped = false;
+
+	}
 
 
 
@@ -1256,19 +1268,7 @@ void TManager_Object::SetSectorOfCamera(int index)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
@@ -2011,10 +2011,10 @@ void TManager_Object::RenderEntities() { }
 
 
 
-// float TManager_Object::QueryTimeToTickSynch() const // NONMATCHING: needs TTickTime::m_tickTime in Standard.h
-// {
-// 	return TTickTime::m_tickTime - m_timeIntoTick;
-// }
+float TManager_Object::QueryTimeToTickSynch() const
+{
+	return TTickTime::m_tickTime - m_timeIntoTick;
+}
 
 // UNWRITTEN: void TManager_Object::TickApply(float elapsed)
 // {
@@ -2320,42 +2320,42 @@ void TManager_Object::RenderEntities() { }
 
 // }
 
-// UNWRITTEN: void TManager_Object::CallAllElapse(float t, bool lastElapseInFrame)
-// {
-//   TGInterpolateParams interpParams;
-//   int i;
-//   IObject* pInstance;
+void TManager_Object::CallAllElapse(float t, bool lastElapseInFrame)
+{
+
+
+	gGame->m_pManagerTime->Advance_GameElapsed(t);
 
 
 
 
+	m_ticking = true;
+
+	TGInterpolateParams interpParams;
+	interpParams.elapsed = t;
+	interpParams.lastElapseInFrame = lastElapseInFrame;
+
+	for (int i = 0; i < 6; ++i)
+	{
+		IObject* pInstance = m_pListPrioritized_FixedTick[i].pHead;
+		while (pInstance)
+		{
 
 
 
+			if (!pInstance->m_tickDisabled)
+			{
+
+				pInstance->Interpolate(interpParams);
+			}
+			pInstance = pInstance->m_lPrioritized_FixedTick.pNext;
+		}
+	}
+
+	m_ticking = false;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 // UNWRITTEN: void TManager_Object::ProcessObjectTimers(float elapsed)
 // {
@@ -2416,38 +2416,38 @@ void TManager_Object::RenderEntities() { }
 
 
 
-// UNWRITTEN: IObject* TManager_Object::ObjectById(int id)
-// {
-//   int i;
-//   int i;
-//   int i;
+IObject* TManager_Object::ObjectById(int id)
+{
+	if (!id)
+		return 0;
 
 
 
 
 
 
+	IObject* pObject = hashedInstances.Find(id);
+	if (pObject)
+	{
+
+		return pObject->Disabled() ? 0 : pObject;
+	}
 
 
+	for (int i = 0; i < m_dAddingObject.Length(); ++i)
+		if (id == m_dAddingObject[i]->id)
+			return m_dAddingObject[i];
 
+	for (int i = 0; i < m_dInitting.Length(); ++i)
+		if (id == m_dInitting[i].id)
+			return m_dInitting[i].pObject;
 
+	for (int i = 0; i < m_dAddable.Length(); ++i)
+		if (id == m_dAddable[i]->id)
+			return m_dAddable[i];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return 0;
+}
 
 
 
@@ -2551,33 +2551,33 @@ void TManager_Object::Physics_InitObject(IObject* pObject)
 
 
 // }
-// UNWRITTEN: TTextureProperties* TManager_Object::Surface_GetMini(TSurfaceMini& dst, int id)
+// TTextureProperties* TManager_Object::Surface_GetMini(TSurfaceMini& dst, int id) // NONMATCHING: needs EGlobalSurface.h and EGlobalTextureProperties.h
 // {
-//   TTextureProperties* pTexProps;
+// 	MemSet(&dst, 0, sizeof(dst));
+// 	dst.textureIndex = -1;
+// 	if (!m_pSurfaceManager)
+// 		return 0;
+
+// 	if (id < 0 || id >= m_pSurfaceManager->nSurface)
+// 		return 0;
+
+// 	dst = m_pSurfaceManager->dSurface[id];
+
+// 	if (dst.textureIndex == -1 || !m_pSurfaceManager->dTextureTable)
+// 		return 0;
 
 
+// 	TTextureProperties* pTexProps = &m_pSurfaceManager->dTextureTable[dst.textureIndex].properties;
 
 
+// 	if (dst.textureMaterialOverride != -1)
+// 	{
+// 		m_pSurfaceManager->dTextureTypeOverride[dst.textureIndex] = *pTexProps;
+// 		m_pSurfaceManager->dTextureTypeOverride[dst.textureIndex].nMaterial = (TTextureMaterialType)dst.textureMaterialOverride;
+// 		pTexProps = &m_pSurfaceManager->dTextureTypeOverride[dst.textureIndex];
+// 	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// 	return pTexProps;
 // }
 // UNWRITTEN: void TManager_Object::UpdateInstanceManagerFlags(IObject* instance)
 // {

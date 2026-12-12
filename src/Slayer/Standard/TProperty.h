@@ -111,13 +111,13 @@ public:
 
 
 
+template <class T> class TControllerItemInterface
+{
+public:
+	static void* PropConstructor() { return new T; }
 
-
-
-
-
-
-
+	static void Destructor(void* pItem) { delete static_cast<T*>(pItem); } // NONMATCHING: AI controller cleanup inlines the base destructor
+};
 
 
 
@@ -133,7 +133,7 @@ class TControllerHandler
 public:
 	void* (*aConstructor)();
 	void (*aDestructor)(void*);
-	TControllerHandler(void* (*_aConstructor)(), void (*_aDestructor)(void*)) : aConstructor(_aConstructor), aDestructor(_aDestructor) {}
+	TControllerHandler(void* (*_aConstructor)() = 0, void (*_aDestructor)(void*) = 0) : aConstructor(_aConstructor), aDestructor(_aDestructor) {}
 };
 
 

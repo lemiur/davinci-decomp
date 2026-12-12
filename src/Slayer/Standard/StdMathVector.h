@@ -606,10 +606,10 @@ public:
 	TVector(float pX, float pY, float pZ) { Set(pX, pY, pZ); }
 	TVector(const TVector& pSrc) : vec(pSrc.vec) {}
 	TVector(const TVectorP& pSrc);
-
+	TVector(u_long128 v) : vec(v) {}
 	float Normalize();
 	void Set(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }
-
+	float Length() const;
 
 
 	TVector operator*(float f) const;
@@ -617,8 +617,8 @@ public:
 	TVector& operator*=(float f);
 	float LengthSquared() const;
 	TVector operator-(const TVector& v1) const;
-
-
+	TVector& operator+=(const TVector& v1);
+	TVector& operator-=(const TVector& v1);
 
 
 
@@ -658,7 +658,7 @@ TVector Normal(const TVector& source);
 float Dot(const TVector& v1, const TVector& v2);
 TVector Cross(const TVector& v1, const TVector& v2);
 
-
+#include "ps2StdMathVector.h"
 
 
 

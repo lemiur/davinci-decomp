@@ -7,8 +7,8 @@
 static const float DEGREES_TO_RADIANS = 0.01745329252f;
 static const float RADIANS_TO_DEGREES = 57.29578f;
 
-
-
+// Emit the type list operations until their caller is reconstructed.
+template class detail::TArrayImpl<TTypeInfoPrim>;
 
 
 
@@ -183,7 +183,7 @@ void TCollisionParams_OBB::Create8Vectors(TVector* pDst) const
 
 
 
-TRotation& TRotation::operator+=(const TRotation& other) // NONMATCHING: needs inline TVector arithmetic in ps2StdMathVector.h
+TRotation& TRotation::operator+=(const TRotation& other) // NONMATCHING: vector temporaries and prologue differ
 {
 	TVector vThis = Normal(axis);
 	vThis *= DEGREES_TO_RADIANS * angle;
@@ -261,43 +261,43 @@ TMatrix3 TRotation::ToMatrix() const
 
 
 
-// TMatrix3 TRotator::ToMatrix3(int pitchOrder, int yawOrder, int rollOrder) const // NONMATCHING: needs TMatrix3 constructors, Identity and operator* in StdMathMatrix.h
-// {
-// 	float sin, cos;
+TMatrix3 TRotator::ToMatrix3(int pitchOrder, int yawOrder, int rollOrder) const
+{
+	float sin, cos;
 
-// 	sin = MSin(-m_pitch);
-// 	cos = MCos(m_pitch);
-// 	TMatrix3 mx(TVector(1, 0, 0), TVector(0, cos, -sin), TVector(0, sin, cos));
-// 	sin = MSin(-m_yaw);
-// 	cos = MCos(m_yaw);
-// 	TMatrix3 my(TVector(cos, 0, sin), TVector(0, 1, 0), TVector(-sin, 0, cos));
-// 	sin = MSin(m_roll);
-// 	cos = MCos(m_roll);
-// 	TMatrix3 mz(TVector(cos, -sin, 0), TVector(sin, cos, 0), TVector(0, 0, 1));
+	sin = MSin(-m_pitch);
+	cos = MCos(m_pitch);
+	TMatrix3 mx(TVector(1, 0, 0), TVector(0, cos, -sin), TVector(0, sin, cos));
+	sin = MSin(-m_yaw);
+	cos = MCos(m_yaw);
+	TMatrix3 my(TVector(cos, 0, sin), TVector(0, 1, 0), TVector(-sin, 0, cos));
+	sin = MSin(m_roll);
+	cos = MCos(m_roll);
+	TMatrix3 mz(TVector(cos, -sin, 0), TVector(sin, cos, 0), TVector(0, 0, 1));
 
-// 	TMatrix3 m;
-// 	m.Identity();
-// 	for (int i = 1; i < 4; ++i)
-// 	{
-// 		if (i == pitchOrder)
-// 			m = m * mx;
-// 		else if (i == yawOrder)
-// 			m = m * my;
-// 		else if (i == rollOrder)
-// 			m = m * mz;
-// 	}
-// 	return m;
+	TMatrix3 m;
+	m.Identity();
+	for (int i = 1; i < 4; ++i)
+	{
+		if (i == pitchOrder)
+			m = m * mx;
+		else if (i == yawOrder)
+			m = m * my;
+		else if (i == rollOrder)
+			m = m * mz;
+	}
+	return m;
 
-// }
+}
 
 
 
-// TMatrix4 TRotator::ToMatrix4(int pitchOrder, int yawOrder, int rollOrder) const // NONMATCHING: needs TMatrix4::Get_Matrix3 in StdMathMatrix.h
-// {
-// 	TMatrix4 m(true);
-// 	*m.Get_Matrix3() = ToMatrix3(pitchOrder, yawOrder, rollOrder);
-// 	return m;
-// }
+TMatrix4 TRotator::ToMatrix4(int pitchOrder, int yawOrder, int rollOrder) const
+{
+	TMatrix4 m(true);
+	*m.Get_Matrix3() = ToMatrix3(pitchOrder, yawOrder, rollOrder);
+	return m;
+}
 
 
 
@@ -334,7 +334,7 @@ TCollisionBound::TCollisionBound()
 }
 
 
-void TCollisionBound::Init(IObject* owner, unsigned int myClass, unsigned int myTestAgainstClass, const TVector& offset) // NONMATCHING: needs inline TVector arithmetic in ps2StdMathVector.h
+void TCollisionBound::Init(IObject* owner, unsigned int myClass, unsigned int myTestAgainstClass, const TVector& offset) // NONMATCHING: extra instructions in vector initialization and point generation
 {
 	TGO::Collision_SetParams(owner, 2, 0);
 	switch (m_type)
@@ -469,20 +469,20 @@ void TCollisionBound::Prop_Serialize(TScriptDef* pScriptDef) // NONMATCHING: ver
 
 
 
-// bool TCollisionBound::ContainsWorldPoint(const TVector& v) const // NONMATCHING: needs the rigid transform inverse in StdMathMatrix.h
-// {
-// 	if (m_pOwner)
-// 	{
-// 		TMatrix4 inverse;
-// 		inverse.Inverse(m_pOwner->Mtx_GetWorld());
-// 		return ContainsPoint(inverse * v);
-// 	}
-// 	return false;
-// }
+bool TCollisionBound::ContainsWorldPoint(const TVector& v) const // NONMATCHING: ContainsPoint stays out of line
+{
+	if (m_pOwner)
+	{
+		TMatrix4 inverse;
+		inverse.Inverse(m_pOwner->Mtx_GetWorld());
+		return ContainsPoint(inverse * v);
+	}
+	return false;
+}
 
 
 
-bool TCollisionBound::ContainsPoint(const TVector& v) const // NONMATCHING: needs inline TVector::LengthSquared in ps2StdMathVector.h
+bool TCollisionBound::ContainsPoint(const TVector& v) const // NONMATCHING: branch scheduling differs around lines 496 and 497
 {
 	switch (m_type)
 	{
@@ -492,8 +492,8 @@ bool TCollisionBound::ContainsPoint(const TVector& v) const // NONMATCHING: need
 		return v.LengthSquared() <= m_radius * m_radius;
 	case CB_BOX:
 	{
-		float halfX = 0.5f * m_length;
-		float halfZ = 0.5f * m_width;
+		float halfX = m_length * 0.5f;
+		float halfZ = m_width * 0.5f;
 		return v.y >= 0.0f && v.y <= m_height && v.x >= -halfX && v.x <= halfX && v.z >= -halfZ && v.z <= halfZ;
 	}
 	}

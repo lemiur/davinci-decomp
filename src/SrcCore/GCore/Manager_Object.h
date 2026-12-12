@@ -1,12 +1,22 @@
 #ifndef MANAGER_OBJECT_H
 #define MANAGER_OBJECT_H
 
+#include "StdHash.h"
 #include "Manager_Base.h"
 #include "GOTypes.h"
 
 #include "CommandManager.h"
-
+class TTextureProperties;
+class TSurfaceMini;
+class TGInterpolateParams
+{
+public:
+	TGInterpolateParams() : elapsed(0), lastElapseInFrame(false) { }
+	float elapsed;
+	bool lastElapseInFrame;
+};
 class TSectorList;
+class TSectorStatus;
 
 class TTraceObject
 {
@@ -29,16 +39,6 @@ public:
 	float remainingDelay;
 	TGDamage damage;
 };
-
-
-
-
-
-
-
-
-
-
 
 class TDebugRender;
 class TFileInterface;
@@ -96,14 +96,19 @@ template <class T> T_TriSortList<T>::~T_TriSortList() { }
 class TManager_Object : public TManager_Base
 {
 public:
+	TTextureProperties* Surface_GetMini(TSurfaceMini& dst, int id);
 	TManager_Object(TGameStatus* pStatus);
 	virtual ~TManager_Object();
 	virtual void Startup(TStartupParameters&);
 	virtual void Frame_Tick(float elapsed);
+	void CallAllElapse(float t, bool lastElapseInFrame);
+	void ReportInitFail(IObject* pObject);
 	float QueryTimeToTickSynch() const;
 	void AdditionalGameObjectTick(float deltaTime);
 	void AddToDirtySectorList(IObject* pObject);
 	void SetSectorOfCamera(int index);
+	void Sleep_InformRenderSectors(TArray<TSectorStatus*>& dList);
+	void SetSectorCount(int count);
 	void Sleep_SectorSleep(TSectorList& list);
 	void Sleep_SectorWake(TSectorList& list);
 	void LogMemory();
@@ -156,11 +161,13 @@ private:
 	TArray<IObject*>* m_dObjectRenderBoundToSectorSecondary;
 	unsigned char unk330[12]; // m_dTempLight
 	TArray<IObject*> m_dInitStack;
-	unsigned char unk348[12]; // hashedInstances
+	friend class TGO;
+	THash<IObject*> hashedInstances;
 	TArray<IObject*> dUncheckedInstanceLinks;
-	// m_dAddable, m_dDeletable, m_dDeletablePtr,
+	TArray<IObject*> m_dAddable;
+	// m_dDeletable, m_dDeletablePtr,
 	// m_dDirtySector, m_dManagerFlagUpdateObject, m_dLaterTick, m_dFunctionTemp
-	unsigned char unk360[0x3b4 - 0x360];
+	unsigned char unk36C[0x3b4 - 0x36c];
 	TCallbackTimer* m_pAllCallbackTimer;
 
 	struct TObjectInitting
@@ -179,8 +186,9 @@ private:
 	TDebugRender* m_pDefaultDebugRender;
 	bool m_validPhysics;
 	TSurfaceManager* m_pSurfaceManager;
-	// m_pSurfaceManagerControllerLookup, m_dAddingObject
-	unsigned char unk3E8[0x400 - 0x3e8];
+	// m_pSurfaceManagerControllerLookup
+	unsigned char unk3E8[12];
+	TArray<IObject*> m_dAddingObject;
 	TFileInterface* m_pCheckpoint;
 	unsigned char unk404[0x46c - 0x404]; // m_cachedTimer, m_cachedTimerGroup
 	TArray<TTickOrderSwap> m_orderSwaps;

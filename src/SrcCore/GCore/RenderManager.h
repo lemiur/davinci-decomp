@@ -5,6 +5,14 @@ class TShadowInfo;
 class TRenderGameData;
 class IObject;
 
+class TSectorStatus
+{
+public:
+	TSectorStatus* pNextInList;
+	int iRenderSector;
+	// Later members not reconstructed yet.
+};
+
 class TRenderManager
 {
 public:

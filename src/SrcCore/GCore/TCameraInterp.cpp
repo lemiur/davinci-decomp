@@ -1,6 +1,6 @@
 #include "TCameraInterp.h"
 #include "InstanceManager.h"
-
+// flags: -inline noauto
 const char* g_pInterpModes[] =
 {
 	"No Interpolation (snap)",
@@ -10,7 +10,7 @@ const char* g_pInterpModes[] =
 	"Slow to Fast to Slow",
 	0
 };
-
+// Both PFFR methods call their PFF base, and GetMat calls Get out of line.
 static const float PI = 3.14159265f;
 
 
@@ -149,7 +149,7 @@ void TInterpTime::Prop_Serialize(TScriptDef* pScriptDef)
 
 
 
-void TCameraPFF::Interp(TCameraPFF& to, float t, TCameraPFF& out) // NONMATCHING: needs inline TVector arithmetic in ps2StdMathVector.h
+void TCameraPFF::Interp(TCameraPFF& to, float t, TCameraPFF& out) // NONMATCHING: vector store order differs at line 159
 {
 
 
@@ -166,7 +166,7 @@ void TCameraPFF::Interp(TCameraPFF& to, float t, TCameraPFF& out) // NONMATCHING
 
 
 
-void TCameraPFF::GetMat(TMatrix4& out) const // NONMATCHING: needs inline TVector operations in ps2StdMathVector.h
+void TCameraPFF::GetMat(TMatrix4& out) const // NONMATCHING: missing matrix construction temporary stores
 {
 
 
@@ -189,7 +189,7 @@ void TCameraPFF::GetMat(TMatrix4& out) const // NONMATCHING: needs inline TVecto
 
 
 
-void TCameraPFFR::Interp(TCameraPFFR& to, float t, TCameraPFFR& out) // NONMATCHING: the compiler inlines TCameraPFF::Interp
+void TCameraPFFR::Interp(TCameraPFFR& to, float t, TCameraPFFR& out)
 {
 
 
@@ -202,7 +202,7 @@ void TCameraPFFR::Interp(TCameraPFFR& to, float t, TCameraPFFR& out) // NONMATCH
 
 
 
-void TCameraPFFR::GetMat(TMatrix4& out) const // NONMATCHING: needs the four-vector TMatrix4 constructor and matrix product in StdMathMatrix.h
+void TCameraPFFR::GetMat(TMatrix4& out) const
 {
 
 	TCameraPFF::GetMat(out);
@@ -213,15 +213,15 @@ void TCameraPFFR::GetMat(TMatrix4& out) const // NONMATCHING: needs the four-vec
 
 	float c = MCos(m_roll);
 	float s = MSin(m_roll);
-	TMatrix4 rollMat;
-	rollMat.rx.Set(c, s, 0.0f);
-	rollMat.ry.Set(-s, c, 0.0f);
-	rollMat.rz.Set(0.0f, 0.0f, 1.0f);
-	rollMat.rl.Set(0.0f, 0.0f, 0.0f);
-	TMatrix4 result;
-	Matrix4Mul(&result, &rollMat, &out);
-	out = result;
+	TMatrix4 rollMat(TVector(c, s, 0), TVector(-s, c, 0), TVector(0, 0, 1), TVector(0, 0, 0));
+	out = rollMat * out;
+
 }
+
+
+
+
+
 
 
 
@@ -357,14 +357,14 @@ void TCameraInterpMat::Init(TCameraMat& start, TCameraMat& end, TINTERPTYPE type
 }
 
 
-void TCameraInterpMat::Get(TCameraMat& out) // NONMATCHING: needs inline TVector arithmetic in ps2StdMathVector.h
+void TCameraInterpMat::Get(TCameraMat& out) // NONMATCHING: TInterpTime::Get stays out of line
 {
 	float t = m_interp.Get(m_elapsed);
 	m_start.Interp(m_end, t, out);
 }
 
 
-void TCameraInterpMat::GetMat(TMatrix4& out) // NONMATCHING: the compiler inlines Get
+void TCameraInterpMat::GetMat(TMatrix4& out)
 {
 	TCameraMat cam;
 	Get(cam);

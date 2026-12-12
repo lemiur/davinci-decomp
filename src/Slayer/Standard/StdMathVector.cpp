@@ -277,7 +277,7 @@ float TVectorP::Length() const
 
 
 
-TVector Normal(const TVector& source) // NONMATCHING: needs TVector::Normalize in ps2/ps2StdMathVector.h
+TVector Normal(const TVector& source)
 {
 	TVector dst(source);
 	dst.Normalize();

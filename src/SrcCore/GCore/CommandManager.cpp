@@ -683,56 +683,100 @@ void TCommandManager::Tick()
 // }
 
 
-// UNWRITTEN: void TCommandManager::LockInputStream(INPUT_STREAM stream, bool lock, bool blockUntilRelease, const char*)
+// void TCommandManager::LockInputStream(INPUT_STREAM stream, bool lock, bool blockUntilRelease, const char*) // NONMATCHING: needs TEInterface::pInput in EEngine.h and TCharScriptData::lCommandLockCount in ICharacter.h
 // {
+// 	if (stream < 0 || stream >= INPUT_STREAM_COUNT || !m_InputStream[stream] || !m_InputStream[stream]->m_pConsumer)
+// 		return;
+
+// 	ICharacter* pPlayer = rtti_cast<ICharacter*>(m_InputStream[stream]->m_pConsumer);
+
+// 	if (pPlayer)
+// 	{
+// 		if (lock)
+// 		{
+// 			++pPlayer->pScriptData->lCommandLockCount;
+// 		}
+// 		else if (pPlayer->pScriptData->lCommandLockCount > 0)
+// 		{
+// 			--pPlayer->pScriptData->lCommandLockCount;
+
+// 			if (blockUntilRelease)
+// 			{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// 				g_pGInterface->pInput->BlockAllDevicesUntilRelease(INPUT_DEVICE_INVALID);
+// 			}
+// 		}
+// 	}
 
 
 // }
 
 
-// UNWRITTEN: unsigned char TCommandManager::GetActive(INPUT_STREAM stream)
+// bool TCommandManager::GetActive(INPUT_STREAM stream) // NONMATCHING: needs TEInterface::pInput in EEngine.h and TIF_Input::GetDevice in input.h
 // {
+// 	if (stream == INPUT_STREAM_INVALID || !m_InputStream[stream] ||
+// 		m_InputStream[stream]->m_device == INPUT_DEVICE_INVALID ||
+// 		m_InputStream[stream]->m_bDevID == INVALID_DEVICE_ID)
+// 	{
+// 		return false;
+// 	}
 
-
-
-
-
-
-
-
-
+// 	TInputDevice* pDevice = g_pGInterface->pInput->GetDevice(m_InputStream[stream]->m_device, m_InputStream[stream]->m_bDevID);
+// 	return pDevice && pDevice->IsEnabled();
 // }
 
 
-// UNWRITTEN: void TCommandManager::SetBinding(INPUT_STREAM stream, COMMAND command, INPUT_DEVICE device, unsigned char bDevID, INPUT_OBJECT object, unsigned char bBinding, float rMinRange, float rMaxRange, float rScaler, bool)
-// {
-//   TInputStream* pStream;
-//   TCommandBinding CommandBind;
-//   TCommandStateContainer& CommandMap;
-//   int i;
+void TCommandManager::SetBinding(INPUT_STREAM stream, COMMAND command, INPUT_DEVICE device, unsigned char bDevID, INPUT_OBJECT object, unsigned char bBinding, float rMinRange, float rMaxRange, float rScaler, bool) // NONMATCHING: binding construction and array insertion produce a larger frame
+{
+
+
+	if (stream == INPUT_STREAM_INVALID)
+		return;
+
+
+	if (!m_InputStream[stream])
+	{
+
+		m_InputStream[stream] = new TInputStream;
+	}
+
+
+
+	TInputStream* pStream = m_InputStream[stream];
+
+
+	if (pStream->m_device == INPUT_DEVICE_INVALID)
+	{
+		pStream->m_device = device;
+		pStream->m_bDevID = bDevID;
+	}
+
+
+
+	TCommandBinding CommandBind;
+	CommandBind.m_BindingInfo.m_Device = device;
+	CommandBind.m_BindingInfo.m_InputObject = object;
+	CommandBind.m_BindingInfo.m_DeviceID = bDevID;
+	CommandBind.m_BindingInfo.m_InputBinding = bBinding;
+	CommandBind.m_MinRange = rMinRange;
+	CommandBind.m_MaxRange = rMaxRange;
+	CommandBind.m_Scaler = rScaler;
+
+	int index = pStream->AddBinding(CommandBind);
+
+
+	TCommandStateContainer& CommandMap = pStream->m_CommandBindsIndex[command];
+
+
+	for (int i = 0; i < TCommandStateContainer::MAX_BINDINGS; ++i)
+	{
+		if (CommandMap.m_CommandStateIndex[i] == 0xff)
+		{
+			CommandMap.m_CommandStateIndex[i] = index;
+			break;
+		}
+	}
 
 
 
@@ -740,51 +784,7 @@ void TCommandManager::Tick()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
@@ -832,38 +832,38 @@ void TCommandManager::SetConfigBinding(int deviceUID, int configID, COMMAND cmd,
 }
 
 
-// UNWRITTEN: void TCommandManager::ActivateConfig(INPUT_STREAM inputStream, int deviceUID, int configID)
-// {
+void TCommandManager::ActivateConfig(INPUT_STREAM inputStream, int deviceUID, int configID) // NONMATCHING: register allocation differs across the binding loop
+{
 
 
-//   TArray& dConfigs;
-//   TInputStream* pStream;
-//   int i;
-//   TCommandBinding NewBind;
-//   TCommandStateContainer& map;
-//   int i;
+	TArray<TCommandConfigRecord>& dConfigs = m_bindConfigs[deviceUID][configID];
 
+	if (dConfigs.Length() <= 0)
+		return;
 
 
 
 
+	TInputStream* pStream = m_InputStream[inputStream];
+	if (!pStream)
+		return;
+
+	for (int i = 0; i < dConfigs.Length(); ++i)
+	{
+		const TCommandConfigRecord& config = dConfigs[i];
+
+		TCommandBinding NewBind(config, pStream->m_bDevID);
+
+		int index = pStream->AddBinding(NewBind);
 
 
+		TCommandStateContainer& map = pStream->m_CommandBindsIndex[config.m_cmd];
+		for (int i = 0; i < TCommandStateContainer::MAX_BINDINGS; ++i)
+			map.m_CommandStateIndex[i] = 0xff;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		map.m_CommandStateIndex[0] = index;
+	}
+}
 
 
 
@@ -899,7 +899,7 @@ void TCommandManager::SetStreamDeviceID(INPUT_STREAM stream, INPUT_DEVICE device
 
 
 
-bool TCommandManager::GetCommandState(INPUT_STREAM stream, TCommandState** ppcs, COMMAND command, bool fBuffered, unsigned int ulBackTicks) // NONMATCHING: the compiler retains the stream slot address across the lookup
+bool TCommandManager::GetCommandState(INPUT_STREAM stream, TCommandState** ppcs, COMMAND command, bool fBuffered, unsigned int ulBackTicks)
 {
 	if (stream == INPUT_STREAM_INVALID || command == COMMAND_INVALID || !m_InputStream[stream] || !ppcs)
 	{
@@ -912,25 +912,25 @@ bool TCommandManager::GetCommandState(INPUT_STREAM stream, TCommandState** ppcs,
 
 
 
+	TInputStream* pStream = m_InputStream[stream];
+	TCommandStateContainer& CommandMap = pStream->m_CommandBindsIndex[command];
 
-	TCommandStateContainer& CommandMap = m_InputStream[stream]->m_CommandBindsIndex[command];
-
-	if (m_InputStream[stream]->m_CommandLocks[command] || m_InputStream[stream]->m_buttonIgnore[command])
+	if (pStream->m_CommandLocks[command] || pStream->m_buttonIgnore[command])
 	{
 		*ppcs = &m_BlankCommandState;
 	}
 	else if (fBuffered)
 	{
-		*ppcs = &CommandMap.m_CommandFrame[GetFrameIndex(-(int)ulBackTicks)].m_CommandState;
+		int frame = GetFrameIndex(-(int)ulBackTicks);
 
 
 
 
 
+		*ppcs = &CommandMap.m_CommandFrame[frame].m_CommandState;
 	}
 	else
 	{
-
 
 
 
@@ -954,7 +954,7 @@ bool TCommandManager::GetCommandState(INPUT_STREAM stream, TCommandState** ppcs,
 
 
 
-	return !m_InputStream[stream]->m_buttonIgnore[command];
+	return !pStream->m_buttonIgnore[command];
 
 
 
@@ -1281,42 +1281,42 @@ bool TCommandManager::StopRumble(INPUT_STREAM, const char* pName)
 // 	}
 // }
 
-// UNWRITTEN: void TCommandManager::UpdateCommandState(TCommandState* pCommandState, bool fOn, unsigned int ClockStamp)
+// void TCommandManager::UpdateCommandState(TCommandState* pCommandState, bool fOn, unsigned int ClockStamp) // NONMATCHING: needs TEInterface::pTimer in EEngine.h
 // {
-//   float rDelta;
+// 	if (fOn)
+// 	{
+
+// 		float rDelta = g_pGInterface->pTimer->ConvertClocksToMs(ClockStamp - pCommandState->m_Info.m_last);
+
+// 		if (!pCommandState->m_Info.m_on ||
+// 			(pCommandState->m_Info.m_repeats == 1 && rDelta > m_rRepeatDelay) ||
+// 			(pCommandState->m_Info.m_repeats >= 2 && rDelta > m_rRepeatRate))
+// 		{
+// 			pCommandState->m_Info.m_repeated = true;
+// 			pCommandState->m_Info.m_last = ClockStamp;
+// 			++pCommandState->m_Info.m_repeats;
+// 		}
+// 		else
+// 		{
+// 			pCommandState->m_Info.m_repeated = false;
+// 		}
+
+
+// 		++pCommandState->m_Info.m_on;
 
 
 
+// 		pCommandState->m_Info.m_off = 0;
+// 	}
+// 	else
+// 	{
+// 		++pCommandState->m_Info.m_off;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// 		pCommandState->m_Info.m_on = 0;
+// 		pCommandState->m_Info.m_repeats = 0;
+// 		pCommandState->m_Info.m_last = 0;
+// 		pCommandState->m_Info.m_repeated = false;
+// 	}
 // }
 
 
@@ -1393,42 +1393,42 @@ bool TCommandManager::StopRumble(INPUT_STREAM, const char* pName)
 
 
 
-// UNWRITTEN: void TCommandManager::FlushStream(INPUT_STREAM stream, bool fBlock)
+// void TCommandManager::FlushStream(INPUT_STREAM stream, bool fBlock) // NONMATCHING: needs TEInterface::pInput in EEngine.h
 // {
-//   TInputStream* pInputStream;
-//   TCommandBinding* Index;
-//   TCommandBinding* End;
-//   int i;
-//   TCommandStateContainer& CommandMap;
-//   TCommandFrame* pCommandFrame;
-//   int j;
+// 	if (stream < 0 || stream >= INPUT_STREAM_COUNT)
+// 		return;
+
+// 	TInputStream* pInputStream = m_InputStream[stream];
+
+// 	if (!pInputStream)
+// 		return;
 
 
+// 	TCommandBinding* Index = pInputStream->m_CommandBinds.Begin();
 
+// 	TCommandBinding* End = pInputStream->m_CommandBinds.End();
 
+// 	while (Index != End)
+// 	{
+// 		Index->m_BoundCommandState.m_quadData = 0;
+// 		Index->m_BoundCommandStateBuffered.m_quadData = 0;
+// 		++Index;
+// 	}
+// 	for (int i = 0; i < COMMAND_COUNT; ++i)
+// 	{
+// 		TCommandStateContainer& CommandMap = pInputStream->m_CommandBindsIndex[i];
+// 		CommandMap.m_CommandState.m_quadData = 0;
 
+// 		TCommandFrame* pCommandFrame = CommandMap.m_CommandFrame;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// 		for (int j = 0; j < MAX_INPUT_FRAMES; ++j)
+// 		{
+// 			pCommandFrame->m_CommandState.m_quadData = 0;
+// 			++pCommandFrame;
+// 		}
+// 	}
+// 	if (fBlock)
+// 		g_pGInterface->pInput->BlockAllDevicesUntilRelease(INPUT_DEVICE_INVALID);
 // }
 
 
@@ -2481,7 +2481,7 @@ bool TCommandManager::StringToCommand(COMMAND* pcmd, const char* pszBuf)
 
 
 
-bool TCommandManager::StringToBindTarget(unsigned char* pbBind, INPUT_OBJECT* pObject, INPUT_DEVICE device, const char* pszBuf) // NONMATCHING: needs INPUT_KEY=0, INPUT_BUTTON=2 and INPUT_POV=3 in input.h
+bool TCommandManager::StringToBindTarget(unsigned char* pbBind, INPUT_OBJECT* pObject, INPUT_DEVICE device, const char* pszBuf)
 {
 	int iLen;
 
@@ -2496,12 +2496,12 @@ bool TCommandManager::StringToBindTarget(unsigned char* pbBind, INPUT_OBJECT* pO
 			if (GetBindKeysStringArray()[i] && !StrICmp(pszBuf, GetBindKeysStringArray()[i]))
 			{
 				*pbBind = (unsigned char)i;
-
 				*pObject = INPUT_KEY;
 				return true;
 			}
 		}
 		break;
+
 
 	case INPUT_MOUSE:
 	case INPUT_CONTROLLER:
@@ -2541,13 +2541,13 @@ bool TCommandManager::StringToBindTarget(unsigned char* pbBind, INPUT_OBJECT* pO
 			}
 		}
 
-		break;
-
 	default:
-		return false;
+		break;
 	}
+
 	return false;
 }
+
 
 
 

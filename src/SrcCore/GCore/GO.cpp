@@ -17,13 +17,13 @@
 #include <stdlib.h>
 #include "Manager_Light.h"
 #include "GameUI.h"
-
+#include "StdLightTypes.h"
 float TGO::s_streamCinematicTime;
 bool TGO::s_hudEnabled = true;
 bool TGO::s_physicsEngineEnabled = true;
 bool TGORender::s_frameRenderEnabled = true;
 int TGO::s_pauseScreenDelayCount;
-
+#include "ICameraMod.h"
 class TNoiseMask
 {
 public:
@@ -31,48 +31,48 @@ public:
 	float m_NoiseSeverity;
 	IObject* m_pNoiseMask;
 };
-
+#include "ISectorInfo.h"
 TArray<TNoiseMask*> TGO::m_dNoiseMask;
+THash<TGOFont::TFontRecord*>* TGOFont::sm_pFontIDMap;
 
+#include "TMenuTypes.h"
+THash<TLightDescriptor*>* TGOLight::hLight;
+unsigned int TGOLight::handleCounter = 1;
+TArray<unsigned int> TGO::s_dLightChanged;
 
+THashString<TGOFont::TFontRecord*, 101>* TGOFont::sm_pFontFileMap;
+THashString<TGOFont::TFontRecord*, 101>* TGOFont::sm_pFontNameMap;
+// Stand in for RegisterFont's insertion code until it is recovered.
+template class THashString<TGOFont::TFontRecord*, 101>;
+template class THashAllocator<TGOFont::TFontRecord*>;
+template class THashNode<TGOFont::TFontRecord*>;
 
+class TNoiseListener
+{
+public:
+	TNoiseListener() : m_pListener(0), m_pUserData(0), m_pCallback(0), m_pPosition(0),
+		m_bIgnoreRange(false), m_SeveritySensitivity(0) {}
 
+	IObject* m_pListener;
+	void* m_pUserData;
+	void (*m_pCallback)(TNoiseListener*, const TEventParams_HearNoise*);
+	const TVector* m_pPosition;
+	bool m_bIgnoreRange;
+	int m_SeveritySensitivity;
+};
 
+TArray<TNoiseListener*> TGO::m_dNoiseListener;
 
+class TPortalBlockState
+{
+public:
+	int m_id;
+	TArray<IObject*> m_dBlocker;
+	TArray<IObject*> m_dUnblocker;
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static THash<TPortalBlockState*>* s_hPortalBlockState;
+static TArray<TPortalBlockState*> s_dPortalBlockStateDirty;
 
 
 
@@ -326,39 +326,39 @@ void TGORender::PrimMatrix(const TMatrix4&, float, float) { }
 
 
 
-// UNWRITTEN: /* static */ void TGORender::DebugText(float x, float y, const char* szStr, TColor color, float scale)
+// void TGORender::DebugText(float x, float y, const char* szStr, TColor color, float scale) // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 // {
-
+// 	IStandard->base.pIF->pEngine->Draw_ASCIIText(x, y, szStr, color, scale, scale, 0.0f);
 // }
 
 
-// UNWRITTEN: /* static */ void TGORender::CoordinateSystem(const TMatrix4&, const TVector& lengths, const TVector& negLengths, const TRGBA&, const TRGBA&, const TRGBA&)
+void TGORender::CoordinateSystem(const TMatrix4& matrix, const TVector& lengths, const TVector& negLengths, const TRGBA& colorX, const TRGBA& colorY, const TRGBA& colorZ)
+{
+	TArray<TVector> dAxes;
+	dAxes.SetLength(2);
+	dAxes[0].Set(-negLengths.x, 0, 0);
+	dAxes[1].Set(lengths.x, 0, 0);
+	PrimList(matrix, dAxes, 0, colorX, false, false);
+	dAxes[0].Set(0, -negLengths.y, 0);
+	dAxes[1].Set(0, lengths.y, 0);
+	PrimList(matrix, dAxes, 0, colorY, false, false);
+	dAxes[0].Set(0, 0, -negLengths.z);
+	dAxes[1].Set(0, 0, lengths.z);
+	PrimList(matrix, dAxes, 0, colorZ, false, false);
+}
+
+
+
+
+
+
+
+
+
+// void TGORender::DrawScreenFilter(const TRGBA& color, bool waitTillEndOfFrame, bool noOverlap) // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 // {
-//   TArray dAxes;
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: /* static */ void TGORender::DrawScreenFilter(const TRGBA& color, bool waitTillEndOfFrame, bool noOverlap)
-// {
-
-
+// 	if (color.a != 0.0f)
+// 		g_pGInterface->pEngine->Context_DrawScreenFilter(color, waitTillEndOfFrame, noOverlap);
 // }
 void TGORender::FrameSetFOV(float fov)
 {
@@ -408,17 +408,17 @@ void TGORender::FrameSetFOV(float fov)
 
 void TGORender::ChangeResolution(int) { }
 
-// UNWRITTEN: /* static */ int TGORender::GetResolution_Width()
+// int TGORender::GetResolution_Width() // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 // {
-//   int w;
-//   int h;
-
+// 	int w, h;
+// 	IStandard->base.pIF->pEngine->Draw_QueryResolution(&w, &h, 0);
+// 	return w;
 // }
-// UNWRITTEN: /* static */ int TGORender::GetResolution_Height()
+// int TGORender::GetResolution_Height() // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 // {
-//   int w;
-//   int h;
-
+// 	int w, h;
+// 	IStandard->base.pIF->pEngine->Draw_QueryResolution(&w, &h, 0);
+// 	return h;
 // }
 
 
@@ -428,7 +428,7 @@ void TGORender::ChangeResolution(int) { }
 
 
 
-// UNWRITTEN: /* static */ unsigned char TGORender::GetResolution(int* pDstWidth, int* pDstHeight) { }
+// bool TGORender::GetResolution(int* pDstWidth, int* pDstHeight) { return IStandard->base.pIF->pEngine->Draw_QueryResolution(pDstWidth, pDstHeight, 0); } // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 
 
 
@@ -482,24 +482,24 @@ void TGORender::ChangeResolution(int) { }
 
 
 
-// UNWRITTEN: /* static */ void TGORender::GetSafeRect(TRectangle* safeRect, bool isText)
+// void TGORender::GetSafeRect(TRectangle* safeRect, bool isText) // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 // {
+// 	if (isText)
+// 	{
 
+// 		safeRect->x = (int)(0.075f * GetResolution_Width());
+// 		safeRect->y = (int)(0.075f * GetResolution_Height());
+// 		safeRect->width = (int)(0.85f * GetResolution_Width());
+// 		safeRect->height = (int)(0.85f * GetResolution_Height());
+// 	}
+// 	else
+// 	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// 		safeRect->x = (int)(0.075f * GetResolution_Width());
+// 		safeRect->y = (int)(0.035f * GetResolution_Height());
+// 		safeRect->width = (int)(0.85f * GetResolution_Width());
+// 		safeRect->height = (int)(0.93f * GetResolution_Height());
+// 	}
 // }
 
 
@@ -588,19 +588,19 @@ void TGORender::ChangeResolution(int) { }
 
 // TMeshModelInterface* TGORender::TrivialMesh_GetMeshIF(const TTrivialMesh& input) { return input.handle[1]; } // NONMATCHING: needs TTrivialMesh::handle in StdTrivialMesh.h
 
-// UNWRITTEN: /* static */ void TGORender::QueryResolution(int* width, int* height)
+// void TGORender::QueryResolution(int* width, int* height) // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 // {
-
-
-
-
+// 	if (IStandard->base.pIF->pStaticParams)
+// 		IStandard->base.pIF->pEngine->Draw_QueryResolution(width, height, 0);
+// 	else
+// 		*width = *height = 0;
 // }
-// UNWRITTEN: /* static */ void TGORender::QueryUIVectors(TVector& screenOffset, TVector& screenScale)
+// void TGORender::QueryUIVectors(TVector& screenOffset, TVector& screenScale) // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 // {
-//   int w;
-//   int h;
-
-
+// 	int w, h;
+// 	IStandard->base.pIF->pEngine->Draw_QueryResolution(&w, &h, 0);
+// 	screenScale.Set(w / 640.0f, h / 480.0f, 0);
+// 	screenOffset.Set(0, 0, 0);
 // }
 
 
@@ -893,12 +893,12 @@ void TGORender::ChangeResolution(int) { }
 
 
 
-// UNWRITTEN: /* static */ void TGORender::AddProjector(TProjectorLight* light) { }
+// void TGORender::AddProjector(TProjectorLight* light) { IStandard->base.pIF->pEngine->Scene_AddProjector(light); } // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 
 
 
 
-// UNWRITTEN: /* static */ void TGORender::RemoveProjector(TProjectorLight* light) { }
+// void TGORender::RemoveProjector(TProjectorLight* light) { IStandard->base.pIF->pEngine->Scene_RemoveProjector(light); } // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 
 
 
@@ -986,7 +986,7 @@ void TGORender::ChangeResolution(int) { }
 
 
 
-// UNWRITTEN: /* static */ TCollisionInterface* TGOMover::GetCollisionData(int persistentBrushHandle) { }
+// TCollisionInterface* TGOMover::GetCollisionData(int persistentBrushHandle) { return g_pGInterface->pEngine->Collision_QueryFromScene(persistentBrushHandle); } // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 
 
 
@@ -998,7 +998,7 @@ void TGORender::ChangeResolution(int) { }
 
 
 
-// UNWRITTEN: /* static */ unsigned char TGOMover::IsBrushLoaded(int handle) { }
+// bool TGOMover::IsBrushLoaded(int handle) { return IStandard->base.pIF->pEngine->Context_IsBrushLoaded(handle); } // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 
 
 
@@ -1014,21 +1014,21 @@ void TGORender::ChangeResolution(int) { }
 
 
 
-// UNWRITTEN: /* static */ unsigned char TGOMover::MoverGetBoundSphere(int brushHandle, TVector& center, float& radius, const TMatrix4& matrix) { }
+// bool TGOMover::MoverGetBoundSphere(int brushHandle, TVector& center, float& radius, const TMatrix4& matrix) { return g_pGInterface->pEngine->Scene_MoverGetBoundSphere(brushHandle, center, radius, matrix); } // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 
 
 
-// UNWRITTEN: /* static */ unsigned char TGOMover::Render(int brushHandle, const TMatrix4& matrix, unsigned int flags, const TRGBA& color, const TLightingDesc* pDesc) { }
+// bool TGOMover::Render(int brushHandle, const TMatrix4& matrix, unsigned int flags, const TRGBA& color, const TLightingDesc* pDesc) { return g_pGInterface->pEngine->Context_Render(brushHandle, matrix, flags, color, pDesc); } // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 
 
 
 
 
-// UNWRITTEN: /* static */ unsigned char TGOMovie::Play(const TFileName& movieFile, bool async, bool, bool (*syncCallback)(void))
+// bool TGOMovie::Play(const TFileName& movieFile, bool async, bool, bool (*syncCallback)(void)) // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 // {
-//   TMovieCallbacks callbacks;
-
-
+// 	TMovieCallbacks callbacks;
+// 	callbacks.m_pInput = syncCallback;
+// 	return IStandard->base.pIF->pEngine->Sys_PlayMovie(movieFile, async, false, &callbacks);
 // }
 
 
@@ -1075,34 +1075,34 @@ void TGORender::ChangeResolution(int) { }
 
 
 
-// UNWRITTEN: /* static */ void TGOLight::Term()
+void TGOLight::Term()
+{
+	TArray<TLightDescriptor*> dDesc;
+	hLight->AccumulateData(dDesc);
+	for (int i = 0; i < dDesc.Length(); ++i)
+		if (!dDesc[i]->isDynamic)
+			delete dDesc[i];
+
+	delete hLight;
+	hLight = 0;
+}
+
+
+void TGOLight::SceneShutdown()
+{
+	TArray<TLightDescriptor*> dDesc;
+	hLight->AccumulateData(dDesc);
+	ClearAndDelete(dDesc);
+
+	hLight->Clear();
+}
+
+
+
+// TLightDescriptor* TGOLight::Light_Get(unsigned int handle) // NONMATCHING: enabling this body inlines it into Light_ForceGet, losing the recorded tail call
 // {
-//   TArray dDesc;
-//   int i;
-
-
-
-
-
-
-// }
-
-
-// UNWRITTEN: /* static */ void TGOLight::SceneShutdown()
-// {
-//   TArray dDesc;
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: /* static */ TLightDescriptor* TGOLight::Light_Get(unsigned int handle)
-// {
-
-
+//
+// 	return hLight->Find(handle);
 // }
 
 
@@ -1115,53 +1115,32 @@ TLightDescriptor* TGOLight::Light_ForceGet(unsigned int handle)
 
 
 
-// UNWRITTEN: /* static */ unsigned int TGOLight::Light_Allocate()
-// {
-//   int debug;
+unsigned int TGOLight::Light_Allocate()
+{
+	TLightDescriptor* pLight;
+	pLight = new TLightDescriptor;
+	int debug = pLight->debugId;
+	MemSet(pLight, 0, sizeof(TLightDescriptor));
+	pLight->debugId = debug;
+	pLight->colormodHandle = -1;
+	pLight->mask = ~0u;
+	pLight->handle = handleCounter++;
+	hLight->Insert(pLight->handle, pLight);
+	return pLight->handle;
+}
 
 
+bool TGOLight::Light_Free(unsigned int handle) // NONMATCHING: line 1142 starts four bytes early
+{
 
+	if (hLight->Contains(handle))
+	{
+		if (gGame && gGame->m_pManagerLight)
+			gGame->m_pManagerLight->RemoveLight(handle);
 
-
-
-
-
-
-// }
-
-
-// UNWRITTEN: /* static */ unsigned char TGOLight::Light_Free(unsigned int handle)
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: /* static */ TLightDescriptor* TGOLight::DynLight_Spawn(void*,bool (*)(TDynLightParams& pAppData),float,const TVector&,float,unsigned int,const TRGB&,float,const TVect
-// {
-//   TLightDescriptor desc;
-//   TLightDescriptor* pDesc;
+		TLightDescriptor* pLight = hLight->Find(handle);
+		hLight->Remove(handle);
+		delete pLight;
 
 
 
@@ -1172,16 +1151,37 @@ TLightDescriptor* TGOLight::Light_ForceGet(unsigned int handle)
 
 
 
+		return true;
+	}
+	return false;
+}
 
 
 
+TLightDescriptor* TGOLight::DynLight_Spawn(void* pAppData, bool (*updateCallback)(TDynLightParams&), float lifeTime, const TVector& location, float range, unsigned int type, const TRGB& color, float intensity, const TVector& direction) // NONMATCHING: two color component loads are reversed
+{
+	TLightDescriptor desc;
+	TLightDescriptor* pDesc;
+	desc.mix = 0;
+	desc.dynFlags = 0;
+	desc.stdFlags = 64;
+	desc.attenuation = 1;
+	desc.pHandle = 0;
 
+	desc.intensity = intensity;
+	desc.range = range;
+	desc.color = TRGBA(1.0f, color.r, color.g, color.b);
+	desc.type = type;
 
+	desc.direction = direction;
+	desc.location = location;
+	desc.mask = ~0u;
 
+	desc.isVolatile = true;
 
-
-
-// }
+	pDesc = gGame->m_pManagerLight->CreateDynamicLight(updateCallback, lifeTime, desc, pAppData);
+	return pDesc;
+}
 
 
 bool TGOLight::DynLight_Delete(TLightDescriptor* pLight)
@@ -1207,18 +1207,18 @@ bool TGOLight::DynLight_Delete(TLightDescriptor* pLight)
 
 
 
-// UNWRITTEN: /* static */ void TGOLight::Light_CreateModify(TLightDescriptor* pDescriptor)
-// {
+void TGOLight::Light_CreateModify(TLightDescriptor* pDescriptor)
+{
+	if (!TGO::s_dLightChanged.Contains(pDescriptor->handle))
+		TGO::s_dLightChanged.Add(pDescriptor->handle);
+}
 
 
-// }
-
-
-// UNWRITTEN: /* static */ void TGOLight::Light_GatherInRange(TArray<unsigned int>& dDst, unsigned int mask, const TVector& center, float radius, bool objectIsStatic, bool moveableLightsOnly, bool excludeDynamic)
-// {
-
-
-// }
+void TGOLight::Light_GatherInRange(TArray<unsigned int>& dDst, unsigned int mask, const TVector& center, float radius, bool objectIsStatic, bool moveableLightsOnly, bool excludeDynamic)
+{
+	if (gGame && gGame->m_pManagerLight)
+		gGame->m_pManagerLight->UpdateList(dDst, mask, center, radius, 0, objectIsStatic, moveableLightsOnly, excludeDynamic);
+}
 
 
 
@@ -1400,13 +1400,13 @@ TDialogueEngine* TGO::Interface_DialogueEngine()
 
 
 
-// UNWRITTEN: /* static */ char* TGO::Interface_GetGameName()
+// const char* TGO::Interface_GetGameName() // NONMATCHING: needs TEInterface::pStaticParams in EEngine.h
 // {
-
-
-
-
-
+// 	if (gGame && IStandard->base.pIF->pStaticParams)
+// 	{
+// 		return TGCoreInterface::GetGCoreInterface()->GetGameName();
+// 	}
+// 	return "";
 // }
 
 
@@ -1456,17 +1456,17 @@ unsigned int TGO::GetSceneVersion()
 
 
 // }
-// UNWRITTEN: /* static */ unsigned char TGO::DialogUnload(void* sample)
+// bool TGO::DialogUnload(void* sample) // NONMATCHING: needs TEInterface::pSound in EEngine.h
 // {
+// 	if (sample)
+// 	{
 
 
 
+// 		g_pGInterface->pSound->FreeSample(sample, true);
+// 	}
 
-
-
-
-
-
+// 	return true;
 // }
 
 
@@ -1837,10 +1837,10 @@ float TGO::TimeGetTotalElapsed()
 
 
 
-// UNWRITTEN: /* static */ unsigned char TGO::InShellMode()
+// bool TGO::InShellMode() // NONMATCHING: needs TEInterface::pMapSequencer in EEngine.h
 // {
 
-
+// 	return g_pGInterface->pMapSequencer ? g_pGInterface->pMapSequencer->InShellMode() : true;
 
 // }
 
@@ -1857,28 +1857,28 @@ bool TGO::Map_QueryName(TString& dst)
 }
 
 
-// UNWRITTEN: /* static */ unsigned char TGO::Map_Set(const TParamsMapSet& params)
-// {
+bool TGO::Map_Set(const TParamsMapSet& params)
+{
+
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StopAllRumble();
+
+
+	if (params.jumpToShell)
+	{
+
+		gGame->m_pManager_Map->Queue_MainMenu();
+		return true;
+	}
+
+
+	if (params.mapCompleted)
+		gGame->m_status.mapCompleted = true;
 
 
 
+	return gGame->m_pManager_Map->Queue_MapChange(params.nextInSequence ? "" : params.pNewName, true, true, "", !params.nextInSequence);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
@@ -1904,55 +1904,55 @@ void TGO::WakeObject(IObject* pObject)
 }
 
 
-// UNWRITTEN: /* static */ unsigned char TGO::PlayerDeathReload(const char* message)
+bool TGO::PlayerDeathReload(const char* message)
+{
+	TString curName;
+	if (Map_QueryName(curName))
+	{
+		gGame->m_pManager_Map->m_sameMap = true;
+		if (!gGame->m_pManager_Map->Queue_MapChange(curName, false, false, message, true))
+		{
+			return false;
+		}
+		return true;
+	}
+	else
+	{
+		return false;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// bool TGO::RunningEngine() // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 // {
-//   TString curName;
-
-
-
-
-
-
-
-
-
-
-
-
-
+// 	return g_pGInterface->pEngine != 0;
 // }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: /* static */ unsigned char TGO::RunningEngine()
+// bool TGO::RunningEditor() // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 // {
-
+// 	return g_pGInterface->pEngine == 0;
 // }
 
-
-// UNWRITTEN: /* static */ unsigned char TGO::RunningEditor()
+// bool TGO::GameShuttingDown() // NONMATCHING: needs TEInterface::bSlayEd in EEngine.h
 // {
-
-// }
-
-// UNWRITTEN: /* static */ unsigned char TGO::GameShuttingDown()
-// {
-
-
-
+// 	if (g_pGInterface->bSlayEd)
+// 		return false;
+// 	return !gGame->m_pManagerObject || gGame->m_pManagerObject->m_shuttingDown;
 // }
 
 
@@ -2023,7 +2023,7 @@ TVector2 TGO::RandNormal2()
 	}
 }
 
-TVector TGO::RandNormal() // NONMATCHING: needs inline TVector::LengthSquared in ps2StdMathVector.h
+TVector TGO::RandNormal() // NONMATCHING: random component arithmetic scheduled across rand calls
 {
 	for (;;)
 	{
@@ -2103,16 +2103,16 @@ TVector TGO::RandInUnitSphere() // NONMATCHING: MSinCos address load and vector 
 // }
 
 
-// UNWRITTEN: /* static */ void TGO::Transform_GetDelta(const TMatrix4& matrixFrom, const TMatrix4& matrixTo, TVector& output_delta, TRotation& output_rotation)
-// {
-//   TMatrix3 matrix3Current;
-//   TMatrix3 matrix3PrevInverse;
-//   TMatrix3 matrix3Delta;
+void TGO::Transform_GetDelta(const TMatrix4& matrixFrom, const TMatrix4& matrixTo, TVector& output_delta, TRotation& output_rotation) // NONMATCHING: rotation temporaries differ and the delta result loses its stack store
+{
+	TMatrix3 matrix3Current = *matrixTo.Get_Matrix3();
+	TMatrix3 matrix3PrevInverse;
+	Matrix3Inverse(&matrix3PrevInverse, matrixFrom.Get_Matrix3());
+	TMatrix3 matrix3Delta = matrix3PrevInverse * matrix3Current;
 
-
-
-
-// }
+	output_rotation.Set(matrix3Delta);
+	output_delta = matrixTo.rl - matrixFrom.rl;
+}
 
 
 
@@ -2392,20 +2392,20 @@ void TGO::Object_UpdateManagerFlags(IObject* pObject)
 // }
 
 
-// UNWRITTEN: /* static */ IObject* TGO::Object_SpawnBegin(TTypeInfoPrim id)
-// {
-//   TScriptDef* pCreationDef;
+IObject* TGO::Object_SpawnBegin(TTypeInfoPrim id) // MATCH-PENDING: R17, diagnostic inside the invalid-ID check is missing
+{
 
-
-
-
-
-
-
-
-
-
-// }
+	TScriptDef* pCreationDef = TInstanceManager::FindScriptDef(id);
+	if (!pCreationDef)
+	{
+		if (id != TTypeInfoPrim())
+		{
+			// The diagnostic is disabled in this build.
+		}
+		return 0;
+	}
+	return static_cast<IObject*>(TInstanceManager::CreateInstance(pCreationDef));
+}
 
 
 
@@ -2644,7 +2644,7 @@ bool TGO::Object_DestroyDelayed(IObject* pObject, float time, const TGDamage& da
 
 
 
-TVector TGO::GetEyeLocation(IObject* pObject) // NONMATCHING: needs inline TVector arithmetic in ps2StdMathVector.h
+TVector TGO::GetEyeLocation(IObject* pObject) // NONMATCHING: scalar saved across the virtual GetCenter call
 {
 
 
@@ -2653,7 +2653,7 @@ TVector TGO::GetEyeLocation(IObject* pObject) // NONMATCHING: needs inline TVect
 	{
 		TPBoundInterface* pBound = pObject->m_pPhysics->m_dItem[0].m_pBound;
 		if (pBound)
-			base = base + (pBound->GetCenter() - base) * 1.9f;
+			base += (pBound->GetCenter() - base) * 1.9f;
 	}
 
 
@@ -2735,20 +2735,20 @@ ICameraControlManager* TGO::GetCameraManager()
 }
 
 
-// UNWRITTEN: /* static */ IObject* TGO::GetPlayer()
+// IObject* TGO::GetPlayer() // NONMATCHING: needs TEInterface::pStaticParams in EEngine.h
 // {
-//   IObject* pReturn;
-//   TStandardPersistent* pData;
+// 	IObject* pReturn = 0;
 
+// 	if (IStandard->base.pIF->pStaticParams && !gGame->m_bNoPlayer)
+// 	{
+// 		TStandardPersistent* pData = TStandardPersistent::Get(false);
+// 		if (pData)
+// 			pReturn = pData->pCharacter;
+// 	}
 
-
-
-
-
-
-
-
+// 	return pReturn;
 // }
+
 
 
 ICharacter* TGO::GetPrimaryCharacter()
@@ -2816,9 +2816,9 @@ IObject* TGO::GetObject(int id)
 }
 
 
-// UNWRITTEN: /* static */ unsigned char TGO::AIDisabled()
+// bool TGO::AIDisabled() // NONMATCHING: needs TEInterface::pDynamicParams in EEngine.h
 // {
-
+// 	return IStandard->base.pIF->pDynamicParams->aiDisabled;
 // }
 
 
@@ -2835,15 +2835,15 @@ IObject* TGO::GetObject(int id)
 
 
 
-// UNWRITTEN: /* static */ unsigned char TGO::GodMode()
+// bool TGO::GodMode() // NONMATCHING: needs TEInterface::pDynamicParams in EEngine.h
 // {
-
+// 	return IStandard->base.pIF->pDynamicParams->godMode;
 // }
 
 
-// UNWRITTEN: /* static */ unsigned char TGO::UseAttackRanges()
+// bool TGO::UseAttackRanges() // NONMATCHING: needs TEInterface::pDynamicParams in EEngine.h
 // {
-
+// 	return IStandard->base.pIF->pDynamicParams->useRanges;
 // }
 
 
@@ -2937,42 +2937,42 @@ bool TGO::PlayCinematics() { return true; }
 
 
 
-// UNWRITTEN: /* static */ unsigned char TGO::InViewFrustum(const TVector& position, float radius)
+// bool TGO::InViewFrustum(const TVector& position, float radius) // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 // {
+// 	if (RunningEngine())
+// 		return IStandard->base.pIF->pEngine->Context_ClipSphere(position, radius) != 1;
 
-
-
-
+// 	return true;
 // }
 
 
-// UNWRITTEN: /* static */ unsigned char TGO::InViewFrustumEntirely(const TVector& position, float radius)
+// bool TGO::InViewFrustumEntirely(const TVector& position, float radius) // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 // {
-//   unsigned int result;
+// 	if (!RunningEngine())
+// 		return false;
 
+// 	unsigned int result = IStandard->base.pIF->pEngine->Context_ClipSphere(position, radius);
 
-
-
-
+// 	return result == 0 || result == 3;
 // }
 
 
-// UNWRITTEN: /* static */ unsigned char TGO::WorldToScreen(TVector2& screen, const TVector& world)
+// bool TGO::WorldToScreen(TVector2& screen, const TVector& world) // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 // {
+// 	if (RunningEngine())
+// 		return IStandard->base.pIF->pEngine->Context_WorldToScreen(screen, world);
 
-
-
-
+// 	return false;
 // }
 
 
 
-// UNWRITTEN: /* static */ unsigned char TGO::ScreenToWorld(TVector& world, const TVector2& screen, bool clipNearDepth, float depth)
+// bool TGO::ScreenToWorld(TVector& world, const TVector2& screen, bool clipNearDepth, float depth) // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 // {
+// 	if (RunningEngine())
+// 		return IStandard->base.pIF->pEngine->Context_ScreenToWorld(world, screen, clipNearDepth, depth);
 
-
-
-
+// 	return false;
 // }
 
 
@@ -3501,29 +3501,29 @@ TVector TGO::Collision_GetCenter(IObject* pObject, int handle)
 }
 
 
-// UNWRITTEN: /* static */ TTextureProperties* TGO::Collision_GetSurfaceFlags(int id, TSurfaceMini* pOutput)
+// TTextureProperties* TGO::Collision_GetSurfaceFlags(int id, TSurfaceMini* pOutput) // NONMATCHING: needs TSurfaceMini in EGlobalSurface.h
 // {
-//   TTextureProperties* pTextureProperties;
 
 
+// 	if (pOutput)
+// 	{
+// 		if (id >= 0)
+// 		{
+// 			TTextureProperties* pTextureProperties = gGame->m_pManagerObject->Surface_GetMini(*pOutput, id);
 
+// 			if (pTextureProperties)
+// 				return pTextureProperties;
+// 		}
+// 		else
+// 		{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// 			pOutput->flags = 0;
+// 			pOutput->attachmentIndex = -1;
+// 			pOutput->attachmentCount = 0;
+// 			pOutput->textureIndex = -1;
+// 		}
+// 	}
+// 	return 0;
 // }
 
 
@@ -3553,20 +3553,20 @@ TSurfaceManager* TGO::GetSurfaceManager()
 
 
 
-// UNWRITTEN: /* static */ void TGO::GetAttachments(TArray<IObject*>& dOutput, const TSurfaceMini& input)
+// void TGO::GetAttachments(TArray<IObject*>& dOutput, const TSurfaceMini& input) // NONMATCHING: needs TSurfaceManager and TSurfaceMini in EGlobalSurface.h
 // {
-//   TSurfaceManager* pManager;
-//   int i;
-//   IObject* pObj;
+// 	TSurfaceManager* pManager = gGame->m_pManagerObject->GetSurfaceManager();
 
+// 	if (!pManager || !pManager->dSurfaceAttachmentID)
+// 		return;
 
+// 	for (int i = 0; i < input.attachmentCount; ++i)
+// 	{
 
-
-
-
-
-
-
+// 		IObject* pObj = gGame->m_pManagerObject->ObjectById(pManager->dSurfaceAttachmentID[input.attachmentIndex + i]);
+// 		if (pObj)
+// 			dOutput.Add(pObj);
+// 	}
 // }
 
 
@@ -4304,10 +4304,10 @@ TSurfaceManager* TGO::GetSurfaceManager()
 // }
 
 
-// UNWRITTEN: /* static */ unsigned char TGO::TestCollision_PointInSolid(const TVector& location, float radius, bool testAgainstLocalBSPs, unsigned int typeOverride)
-// {
-
-// }
+bool TGO::TestCollision_PointInSolid(const TVector& location, float radius, bool testAgainstLocalBSPs, unsigned int typeOverride)
+{
+	return TPCollisionSystem::GetPrimarySystem()->Query_PointInSolid(location, radius, true, testAgainstLocalBSPs, typeOverride);
+}
 
 
 
@@ -4315,18 +4315,18 @@ TSurfaceManager* TGO::GetSurfaceManager()
 // UNWRITTEN: /* static */ int TGO::TestCollision_GetSectorOfPoint(const TVector& location) { }
 
 
-// UNWRITTEN: /* static */ int TGO::Lookup_SectorToSegment(int iSector)
-// {
+int TGO::Lookup_SectorToSegment(int iSector)
 
+{
+	if (!gGame)
+		return -1;
 
+	ISectorInfo* pSector = gGame->m_pManager_Map->GetSectorInfo(iSector);
+	if (!pSector)
+		return -1;
 
-
-
-
-
-
-
-// }
+	return pSector->indexSegment;
+}
 
 
 // UNWRITTEN: /* static */ ISectorInfo* TGO::TestCollision_GetSectorInfoOfPoint(const TVector& location)
@@ -4394,14 +4394,14 @@ ISectorInfo* TGO::TestCollision_GetSectorInfoOfSector(int idxSector)
 
 // }
 
-
-// UNWRITTEN: /* static */ IObject* TGO::GetObjectByName(const TIDString& name)
-// {
-//   TArray& dpAll;
-//   int j;
-//   int end;
-
-// }
+IObject* TGO::GetObjectByName(const TIDString& name)
+{
+	const TArray<IObject*>& dpAll = gGame->m_pManagerObject->GetAllObjects();
+	for (int j = 0, end = dpAll.Length(); j != end; ++j)
+		if (dpAll[j]->m_instanceName == name)
+			return dpAll[j];
+	return 0;
+}
 
 
 
@@ -5139,46 +5139,46 @@ void TGO::MoveRotatePan(IObject* pObject, float angle)
 }
 
 
-// UNWRITTEN: /* static */ unsigned char TGO::MovePush(IObject* pObject, const TVector& delta, float borrowTime, const TEventParams_Bump* pAssociatedBump)
-// {
-//   TEventParams_PhysicsPush push;
-//   TIC_Physics* pPhysics;
-//   TMatrix4 mat;
+bool TGO::MovePush(IObject* pObject, const TVector& delta, float borrowTime, const TEventParams_Bump* pAssociatedBump) // NONMATCHING: compiler keeps the address of the push flag in s3
+{
 
 
 
+	TEventParams_PhysicsPush push;
+	push.m_pBump = pAssociatedBump;
+	push.m_delta = delta;
+	push.m_borrowTime = borrowTime;
+	push.m_moveWithoutColliding = false;
+	pObject->Event_PhysicsPush(push);
+
+	TIC_Physics* pPhysics = pObject->m_pPhysics;
+	pPhysics->m_collisionCount = 0;
+
+	pObject->m_pPhysics->m_ignoreDynamics = true;
+	if (push.m_moveWithoutColliding)
+	{
+		TMatrix4 mat(pObject->Mtx_GetWorld());
+		mat.rl += delta;
+		pObject->Mtx_SetWorld(mat);
+	}
+	else
+	{
+		MoveRelative(pObject, borrowTime, delta, 0, true);
+	}
+	pObject->m_pPhysics->m_ignoreDynamics = false;
+
+	return pPhysics->m_collisionCount == 0;
+}
 
 
+void TGO::MoveTo(IObject* pObject, float dynamicsTime, const TMatrix4& matrix, bool checkForCollisions) // NONMATCHING: Transform_GetDelta inlines when its definition is present
+{
+	TVector vDelta;
+	TRotation rotation;
+	Transform_GetDelta(pObject->Mtx_GetWorld(), matrix, vDelta, rotation);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-// UNWRITTEN: /* static */ void TGO::MoveTo(IObject* pObject, float dynamicsTime, const TMatrix4& matrix, bool checkForCollisions)
-// {
-//   TVector vDelta;
-//   TRotation rotation;
-
-
-
-// }
+	MoveRelative(pObject, dynamicsTime, vDelta, &rotation, checkForCollisions);
+}
 
 
 
@@ -5276,23 +5276,46 @@ bool TGO::RenderEnabled(IObject* pObject)
 
 
 
-// UNWRITTEN: /* static */ unsigned char TGO::RenderHUDEnabled()
+// bool TGO::RenderHUDEnabled() // NONMATCHING: needs TEInterface::pDynamicParams in EEngine.h
 // {
-
-
+// 	return IStandard->base.pIF->pDynamicParams->drawHUD && s_hudEnabled &&
+// 		!static_cast<ILetterBox*>(ILetterBox::GetSingleton())->IsClosed();
 
 // }
 
 
 
-// UNWRITTEN: /* static */ void TGO::SetPortalBlockState(IObject* pObject, int portalId, bool isBlocked)
-// {
-//   TPortalBlockState* pDst;
+void TGO::SetPortalBlockState(IObject* pObject, int portalId, bool isBlocked)
+{
+	if (!portalId)
+		return;
 
 
+	if (!s_hPortalBlockState->Contains(portalId))
+	{
+		TPortalBlockState* pNew = new TPortalBlockState;
+		pNew->m_id = portalId;
+		s_hPortalBlockState->Insert(portalId, pNew);
+	}
 
+	TPortalBlockState* pDst = s_hPortalBlockState->Find(portalId);
+	if (isBlocked)
+	{
+		if (!s_dPortalBlockStateDirty.Contains(pDst))
+			s_dPortalBlockStateDirty.Add(pDst);
 
+		pDst->m_dBlocker.Add(pObject);
+		pDst->m_dUnblocker.RemoveItem(pObject);
+	}
+	else
+	{
+		pDst->m_dBlocker.RemoveItem(pObject);
+		pDst->m_dUnblocker.Add(pObject);
 
+		if (!s_dPortalBlockStateDirty.Contains(pDst))
+			s_dPortalBlockStateDirty.Add(pDst);
+	}
+}
 
 
 
@@ -5315,7 +5338,6 @@ bool TGO::RenderEnabled(IObject* pObject)
 
 
 
-// }
 
 
 
@@ -5383,118 +5405,96 @@ bool TGO::RenderEnabled(IObject* pObject)
 
 
 
+void TGO::List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximity, TScriptDef* pScriptDef, bool includeChildren, unsigned int requiredManagerFlags, bool bIncludeGhosted) // NONMATCHING: cylinder XZ products use opposite FP registers, first load rows differ
+{
+	s_dDummyList.Clear();
+	IObject::Object_QueryList(s_dDummyList, pScriptDef, includeChildren);
 
+	IObject** pScan = s_dDummyList.Begin();
+	int n = s_dDummyList.Length();
 
+	if (requiredManagerFlags == 0xffffffff)
+	{
+		while (n)
+		{
+			if (!(*pScan)->m_waitingForDeletion && !(*pScan)->Disabled() && proximity.InProximity((*pScan)->Mtx_GetPosition()))
+			{
+				if (bIncludeGhosted || !(*pScan)->Ghosted())
+				{
+					dList.Add(*pScan);
+				}
+			}
+			--n;
+			++pScan;
+		}
+	}
+	else
+	{
+		while (n)
+		{
+			if (!(*pScan)->m_waitingForDeletion && !(*pScan)->Disabled() && ((*pScan)->managerFlags & requiredManagerFlags))
+			{
+				if (proximity.InProximity((*pScan)->Mtx_GetPosition()))
+				{
+					if (bIncludeGhosted || !(*pScan)->Ghosted())
+					{
+						dList.Add(*pScan);
+					}
+				}
+			}
+			--n;
+			++pScan;
+		}
+	}
+}
 
 
 
+void TGO::List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximity, unsigned int managerFlag) // NONMATCHING: cylinder XZ products use opposite FP registers, first load rows differ
+{
+	TArray<IObject*>& dSource = gGame->m_pManagerObject->QueryGroup(managerFlag);
 
+	if (proximity.ignoreProximity)
+	{
+		for (int i = 0; i < dSource.Length(); ++i)
+		{
+			IObject* obj = dSource[i];
 
+			if (!obj->m_waitingForDeletion && !obj->Disabled() && !obj->Ghosted())
+			{
 
 
 
 
+				dList.Add(dSource[i]);
+			}
 
+		}
+		return;
+	}
 
+	s_dDummyList.Clear(); // QUIRK: This overload scans dSource but still clears the shared list.
 
+	IObject** pScan = dSource.Begin();
+	int n = dSource.Length();
 
+	while (n)
+	{
+		if (!(*pScan)->m_waitingForDeletion && !(*pScan)->Disabled() &&
+			proximity.InProximity((*pScan)->Mtx_GetPosition()) &&
+			!(*pScan)->Ghosted())
+		{
 
 
 
+			dList.Add(*pScan);
+		}
 
 
-
-
-// UNWRITTEN: /* static */ void TGO::List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximity, TScriptDef* pScriptDef, bool includeChildren, unsigned int requiredManagerFlags, bool bIncludeGhosted)
-// {
-//   IObject** pScan;
-//   int n;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: /* static */ void TGO::List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximity, unsigned int managerFlag)
-// {
-//   TArray& dSource;
-//   int i;
-//   IObject* obj;
-//   IObject** pScan;
-//   int n;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		--n;
+		++pScan;
+	}
+}
 
 
 // UNWRITTEN: /* static */ void TGO::List_GetTypeNames(TArray<TString>& dName, TTypeInfoPrim runTimeId, bool includeSlayerOnlyInstances)
@@ -5636,7 +5636,7 @@ void TGO::ScaleSFXVolume(float scale)
 
 
 
-// UNWRITTEN: /* static */ unsigned char TGO::StopSound(int handle) { }
+// bool TGO::StopSound(int handle) { return g_pGInterface->pSound->Stop(handle, -1.0f); } // NONMATCHING: needs TEInterface::pSound in EEngine.h
 
 
 
@@ -5654,19 +5654,19 @@ void TGO::ScaleSFXVolume(float scale)
 
 
 
-// UNWRITTEN: /* static */ void TGO::NoiseListenerAdd(int SeveritySensitivity, const TVector* pPosition, IObject* pListener, void* pUserData, void (*pCallback)(TNoiseListener*, const TEventParams_HearNoise*))
-// {
-//   TNoiseListener* pNoiseListener;
+void TGO::NoiseListenerAdd(int SeveritySensitivity, const TVector* pPosition, IObject* pListener, void* pUserData, void (*pCallback)(TNoiseListener*, const TEventParams_HearNoise*))
+{
 
 
 
-
-
-
-
-
-
-// }
+	TNoiseListener* pNoiseListener = new TNoiseListener;
+	pNoiseListener->m_pListener = pListener;
+	pNoiseListener->m_pUserData = pUserData;
+	pNoiseListener->m_pCallback = pCallback;
+	pNoiseListener->m_pPosition = pPosition;
+	pNoiseListener->m_SeveritySensitivity = SeveritySensitivity;
+	m_dNoiseListener.Add(pNoiseListener);
+}
 
 
 
@@ -5720,7 +5720,7 @@ void TGO::NoiseMaskAdd(float Range, IObject* pObject, float severity)
 
 
 
-void TGO::NoiseMaskRemove(IObject* pObject) // NONMATCHING: needs a typed TArray<T*>::Erase overload in StdDynArray.hpp
+void TGO::NoiseMaskRemove(IObject* pObject)
 {
 	TNoiseMask** NoiseMaskIndex = m_dNoiseMask.Begin();
 	TNoiseMask** NoiseMaskEnd = m_dNoiseMask.End();
@@ -5730,7 +5730,7 @@ void TGO::NoiseMaskRemove(IObject* pObject) // NONMATCHING: needs a typed TArray
 
 		if ((*NoiseMaskIndex)->m_pNoiseMask == pObject)
 		{
-			m_dNoiseMask.Remove(NoiseMaskIndex - m_dNoiseMask.Begin()); // QUIRK: The original erases the pointer without deleting the noise mask.
+			m_dNoiseMask.Erase(NoiseMaskIndex, NoiseMaskIndex + 1); // QUIRK: The original erases the pointer without deleting the noise mask.
 			return;
 		}
 	}
@@ -5963,38 +5963,38 @@ unsigned int TGO::AddNewTriggerEvent(const TTriggerInfo&) { return 0; }
 
 
 
-// UNWRITTEN: /* static */ unsigned char TGO::GetButton(COMMAND com, INPUT_STREAM is, bool debounce)
+// bool TGO::GetButton(COMMAND com, INPUT_STREAM is, bool debounce) // NONMATCHING: needs TEInterface::pDynamicParams in EEngine.h
 // {
-//   TCommandState* lpcs;
+// 	if (is == INPUT_STREAM_INVALID)
+// 		is = (INPUT_STREAM)IStandard->base.pIF->pDynamicParams->inputstream;
 
+// 	TCommandState* lpcs;
 
+// 	if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(is, &lpcs, com, false, 0))
+// 	{
+// 		if (lpcs->m_Info.m_on)
+// 		{
+// 			if (debounce)
+// 				static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(is, com, true);
 
+// 			return true;
+// 		}
+// 	}
 
-
-
-
-
-
-
-
-
-
-
-
-
+// 	return false;
 // }
 
 
 
-// UNWRITTEN: /* static */ float TGO::GetControl(COMMAND com, INPUT_STREAM is)
+// float TGO::GetControl(COMMAND com, INPUT_STREAM is) // NONMATCHING: needs TEInterface::pDynamicParams in EEngine.h
 // {
-//   TCommandState* lpcs;
+// 	if (is == INPUT_STREAM_INVALID)
+// 		is = (INPUT_STREAM)IStandard->base.pIF->pDynamicParams->inputstream;
+// 	TCommandState* lpcs;
+// 	if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(is, &lpcs, com, false, 0))
+// 		return lpcs->m_Info.m_value;
 
-
-
-
-
-
+// 	return 0.0f;
 // }
 
 
@@ -6003,51 +6003,51 @@ unsigned int TGO::AddNewTriggerEvent(const TTriggerInfo&) { return 0; }
 
 
 
-// UNWRITTEN: /* static */ void TGO::UpdatePhysicsMatrix(IObject* pObject, const TMatrix4& matrix, bool bTranslationHappened)
-// {
-//   TIC_Physics* pPhysics;
-//   unsigned char bReviseTouchList;
-//   int i;
+void TGO::UpdatePhysicsMatrix(IObject* pObject, const TMatrix4& matrix, bool bTranslationHappened)
+{
+
+
+	TIC_Physics* pPhysics = pObject->m_pPhysics;
+	bool bReviseTouchList = bTranslationHappened;
 
 
 
+	if (pPhysics)
+	{
+		for (int i = 0; i < pPhysics->m_dItem.Length(); ++i)
+		{
+			if (pPhysics->m_dItem[i].m_pBound)
+			{
+				pPhysics->m_dItem[i].m_pBound->SetTransform(matrix);
 
 
 
+				if (!bReviseTouchList)
+				{
+					if (!pPhysics->m_dItem[i].m_pBound->IsTypeOf(TPBoundCylinder::GetRTTI()))
+						bReviseTouchList = true;
+				}
+			}
 
 
+		}
+
+		if (bReviseTouchList)
+			pPhysics->ReviseTouchList();
+	}
+}
 
 
+void TGO::SceneShutdown() // NONMATCHING: TGOLight::SceneShutdown is inlined
+{
+	TGOLight::SceneShutdown();
 
+	s_dLightChanged.Clear();
+	s_dPortalBlockStateDirty.Clear();
+	s_nRunningDirectorCount = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-// UNWRITTEN: /* static */ void TGO::SceneShutdown()
-// {
-
-
-
-
-
-
-
-// }
+	ICameraMod::Event_SceneShutdown();
+}
 
 
 
@@ -6247,13 +6247,13 @@ unsigned int TGO::AddNewTriggerEvent(const TTriggerInfo&) { return 0; }
 // }
 
 
-// UNWRITTEN: /* static */ THash* TGO::HashedInstances()
-// {
 
+THash<IObject*>* TGO::HashedInstances()
+{
 
+	return gGame->m_pManagerObject ? &gGame->m_pManagerObject->hashedInstances : 0;
 
-
-// }
+}
 
 
 
@@ -6600,10 +6600,10 @@ float TGO::InWater(const TVector&, float*, IObject**)
 
 
 
-// UNWRITTEN: /* static */ void TGO::AppendAudioLanguageString(TString& strFile)
+// void TGO::AppendAudioLanguageString(TString& strFile) // NONMATCHING: needs TEInterface::pLanguageString_audio in EEngine.h
 // {
-
-
+// 	if (IStandard->base.pIF)
+// 		strFile.Append(IStandard->base.pIF->pLanguageString_audio);
 // }
 
 
@@ -6651,42 +6651,42 @@ float TGO::InWater(const TVector&, float*, IObject**)
 
 
 
-// UNWRITTEN: /* static */ void TGOFont::Release()
+void TGOFont::Release()
+{
+	sm_pFontIDMap->Clear();
+	sm_pFontNameMap->Clear();
+	sm_pFontFileMap->ClearAndDelete();
+	delete sm_pFontIDMap;
+	delete sm_pFontNameMap;
+	delete sm_pFontFileMap;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// void* TGOFont::FontCreateFromFile(TETexture* pImage, TTextReader* pFilename, float masterScale) // NONMATCHING: needs TEInterface::pRenderExt in EEngine.h
 // {
-
-
-
-
-
-
+// 	return StdGetInterface()->base.pIF->pRenderExt->Font_CreateFromFile(pImage, pFilename, masterScale);
 // }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: /* static */ void* TGOFont::FontCreateFromFile(TETexture* pImage, TTextReader* pFilename, float masterScale)
+// bool TGOFont::FontDestroy(void* fontHandle) // NONMATCHING: needs TEInterface::pRenderExt in EEngine.h
 // {
-
-// }
-
-
-
-// UNWRITTEN: /* static */ unsigned char TGOFont::FontDestroy(void* fontHandle)
-// {
-
+// 	return StdGetInterface()->base.pIF->pRenderExt->Font_Destroy(fontHandle);
 // }
 
 
@@ -6889,9 +6889,23 @@ float TGO::InWater(const TVector&, float*, IObject**)
 
 
 
-// UNWRITTEN: /* static */ TFontRecord* TGOFont::GetRecord(int key)
-// {
+TGOFont::TFontRecord* TGOFont::GetRecord(int key)
+{
+	return sm_pFontIDMap->Find(key);
+}
 
+
+
+
+
+
+
+
+
+
+// void TGOFont::SetCurrentFont(const char* name) // NONMATCHING: needs TEInterface::pRenderExt in EEngine.h and the name lookup in GO.h
+// {
+// 	IStandard->base.pIF->pRenderExt->Font_SetFont(GetFontHandle(name));
 // }
 
 
@@ -6903,10 +6917,6 @@ float TGO::InWater(const TVector&, float*, IObject**)
 
 
 
-// UNWRITTEN: /* static */ void TGOFont::SetCurrentFont(const char* name)
-// {
-
-// }
 
 
 
@@ -6914,24 +6924,14 @@ float TGO::InWater(const TVector&, float*, IObject**)
 
 
 
+void* TGOFont::GetFontHandle(int id) // NONMATCHING: GetRecord is inlined
+{
+	TFontRecord* pRec = GetRecord(id);
+	if (pRec)
+		return pRec->m_pData->m_RealFontRealHandle;
 
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: /* static */ void* TGOFont::GetFontHandle(int id)
-// {
-//   TFontRecord* pRec;
-
-
-
-
-// }
+	return 0;
+}
 
 
 
@@ -7049,11 +7049,11 @@ float TGO::InWater(const TVector&, float*, IObject**)
 
 
 
-// UNWRITTEN: /* static */ void TGOFont::DrawStringAbsoluteCoordinate(int id, float x, float y, const unsigned char* str, const TColor& color, float scaleX, float scaleY, float angle)
+// void TGOFont::DrawStringAbsoluteCoordinate(int id, float x, float y, const unsigned char* str, const TColor& color, float scaleX, float scaleY, float angle) // NONMATCHING: needs TEInterface::pRenderExt in EEngine.h
 // {
-
-
-
+// 	IStandard->base.pIF->pRenderExt->Font_SetFont(GetFontHandle(id));
+// 	IStandard->base.pIF->pRenderExt->Font_DrawString(x, y, str, color, scaleX, scaleY, -1, angle);
+// 	IStandard->base.pIF->pRenderExt->Font_SetFont(0);
 // }
 
 
@@ -7086,9 +7086,9 @@ float TGO::InWater(const TVector&, float*, IObject**)
 
 
 
-// UNWRITTEN: /* static */ void TGOFont::DrawASCIIStringAbsoluteCoordinate(float x, float y, const char* str, const TColor& color, float scaleX, float scaleY, float angle)
+// void TGOFont::DrawASCIIStringAbsoluteCoordinate(float x, float y, const char* str, const TColor& color, float scaleX, float scaleY, float angle) // NONMATCHING: needs TEInterface::pRenderExt in EEngine.h
 // {
-
+// 	IStandard->base.pIF->pRenderExt->Font_DrawASCIIString(x, y, str, color, scaleX, scaleY, -1, angle);
 // }
 
 
@@ -7102,103 +7102,73 @@ float TGO::InWater(const TVector&, float*, IObject**)
 
 
 
-// UNWRITTEN: /* static */ int TGOFont::GetFontIDFromFileName(const char* filename)
+int TGOFont::GetFontIDFromFileName(const char* filename)
+{
+	if (TFontRecord* pRec = sm_pFontFileMap->Find(filename))
+	{
+		return pRec->m_fontId;
+	}
+	return 0;
+}
+
+
+
+
+bool TGOFont::IsFontAvailableFromFileName(const char* filename)
+{
+	if (sm_pFontFileMap->Find(filename))
+	{
+		return true;
+	}
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// float TGOFont::GetStringWidth(int id, const unsigned char* str, float scale) // NONMATCHING: needs TEInterface::pRenderExt in EEngine.h
 // {
+// 	void* handle = GetFontHandle(id);
 
+// 	if (handle) return IStandard->base.pIF->pRenderExt->Font_GetStringWidth(handle, str, scale);
 
-
-
-
-// }
-
-
-
-
-// UNWRITTEN: /* static */ unsigned char TGOFont::IsFontAvailableFromFileName(const char* filename)
-// {
-
-
-
-
-
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: /* static */ float TGOFont::GetStringWidth(int id, const unsigned char* str, float scale)
-// {
-//   void* handle;
-
-
-
-
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: /* static */ float TGOFont::GetASCIIStringWidth(int id, const char* str, float scale)
-// {
-//   void* handle;
-
-
-
-
+// 	return 0.0f;
 // }
 
 
@@ -7221,13 +7191,14 @@ float TGO::InWater(const TVector&, float*, IObject**)
 
 
 
-// UNWRITTEN: /* static */ float TGOFont::GetHeight(int id, float scale)
+
+// float TGOFont::GetASCIIStringWidth(int id, const char* str, float scale) // NONMATCHING: needs TEInterface::pRenderExt in EEngine.h
 // {
-//   void* handle;
+// 	void* handle = GetFontHandle(id);
 
+// 	if (handle) return IStandard->base.pIF->pRenderExt->Font_GetASCIIStringWidth(handle, str, scale);
 
-
-
+// 	return 0.0f;
 // }
 
 
@@ -7250,13 +7221,13 @@ float TGO::InWater(const TVector&, float*, IObject**)
 
 
 
-// UNWRITTEN: /* static */ float TGOFont::GetMasterScale(int id)
+// float TGOFont::GetHeight(int id, float scale) // NONMATCHING: needs TEInterface::pRenderExt in EEngine.h
 // {
-//   void* handle;
+// 	void* handle = GetFontHandle(id);
 
+// 	if (handle) return IStandard->base.pIF->pRenderExt->Font_GetHeight(handle, scale);
 
-
-
+// 	return 0.0f;
 // }
 
 
@@ -7272,7 +7243,36 @@ float TGO::InWater(const TVector&, float*, IObject**)
 
 
 
-// UNWRITTEN: /* static */ unsigned char TGOFont::Draw2D_Rectangle(const TRectangle* pRect, bool fill, TColor color, bool alphaBlend, float depth, bool ignoreDepthRead)
-// {
 
+
+
+
+
+
+
+// float TGOFont::GetMasterScale(int id) // NONMATCHING: needs TEInterface::pRenderExt in EEngine.h
+// {
+// 	void* handle = GetFontHandle(id);
+// 	if (handle)
+// 		return IStandard->base.pIF->pRenderExt->Font_GetMasterScale(handle);
+
+// 	return 0.0f;
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// bool TGOFont::Draw2D_Rectangle(const TRectangle* pRect, bool fill, TColor color, bool alphaBlend, float depth, bool ignoreDepthRead) // NONMATCHING: needs TEInterface::pRenderExt in EEngine.h
+// {
+// 	return IStandard->base.pIF->pRenderExt->Draw2D_Rectangle(pRect, fill, color, alphaBlend, depth, ignoreDepthRead);
 // }

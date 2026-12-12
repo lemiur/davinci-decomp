@@ -5,7 +5,7 @@
 #include "StdMathMatrix.h"
 #include "StdMathQuat.h"
 #include "StdIDString.h"
-
+#include "TProperty.h"
 class TPRep;
 class TPCollisionSystem;
 class TGridSortNode;
@@ -53,7 +53,7 @@ public:
 
 
 
-
+	PROPERTY_RTTI(TPBoundInterface, TRTTI)
 
 
 
@@ -98,7 +98,156 @@ public:
 	TMatrix4 m_tm;
 	TVector m_linearVelocity;
 	TQuat m_angularDelta;
-	// Members after m_angularDelta not yet reconstructed.
+	union
+	{
+		struct
+		{
+			unsigned int m_fClass;
+			unsigned int m_fTestAgainst;
+		};
+		unsigned long m_classTestIDs;
+	};
+	TIDString m_boundId;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TPBoundCylinder : public TPBoundInterface
+{
+public:
+	PROPERTY_RTTI(TPBoundCylinder, TPBoundInterface)
+	virtual ~TPBoundCylinder();
+	TVector m_localCenter;
+	TVector m_position;
+	float m_radius;
+	float m_height;
+	virtual TVector GetCenter() const { TVector c = m_position; c.y += m_height * 0.5f; return c; }
+	virtual void SetTransform(const TMatrix4& tm) { m_tm = tm; m_position = tm * m_localCenter; GenerateBound(); }
+	void GenerateBound();
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TPBoundSphere : public TPBoundInterface
+{
+public:
+	PROPERTY_RTTI(TPBoundSphere, TPBoundInterface)
+	virtual ~TPBoundSphere();
+	TVector m_localCenter;
+	TVector m_center;
+	float m_radius;
+	virtual TVector GetCenter() const { return m_center; }
+	virtual void SetTransform(const TMatrix4& tm) { m_tm = tm; m_center = tm * m_localCenter; GenerateBound(); }
+	void GenerateBound();
 };
 
 #endif

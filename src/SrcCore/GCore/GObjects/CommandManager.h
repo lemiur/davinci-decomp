@@ -3,7 +3,7 @@
 
 #include "IObject.h"
 #include "input.h"
-
+#include "stdMemory.h"
 enum INPUT_STREAM { INPUT_STREAM_INVALID = -1, INPUT_STREAM_COUNT = 4 };
 enum COMMAND { COMMAND_INVALID = -1, COMMAND_COUNT = 70 };
 
@@ -12,11 +12,16 @@ enum COMMAND { COMMAND_INVALID = -1, COMMAND_COUNT = 70 };
 class TBindingInfo
 {
 public:
+	TBindingInfo(INPUT_DEVICE device = INPUT_DEVICE_INVALID, unsigned char deviceID = INVALID_DEVICE_ID,
+		INPUT_OBJECT object = INPUT_INVALID, unsigned char binding = 0)
+		: m_Device(device), m_DeviceID(deviceID), m_InputObject(object), m_InputBinding(binding) {}
+
 	unsigned char m_Device;
 	unsigned char m_DeviceID;
 	unsigned char m_InputObject;
 	unsigned char m_InputBinding;
 };
+
 
 union TCommandState
 {
@@ -44,9 +49,47 @@ union TCommandState
 	}
 };
 
+class TCommandConfigRecord
+{
+public:
+	TCommandConfigRecord() {}
+	TCommandConfigRecord(COMMAND cmd, INPUT_DEVICE device, INPUT_OBJECT inputObj, unsigned char binding, float minRange, float maxRange, float scalar)
+		: m_cmd(cmd), m_device(device), m_inputObj(inputObj), m_binding(binding),
+		  m_minRange(minRange), m_maxRange(maxRange), m_scalar(scalar) {}
+
+	COMMAND m_cmd;
+	INPUT_DEVICE m_device;
+	INPUT_OBJECT m_inputObj;
+	unsigned char m_binding;
+	float m_minRange;
+	float m_maxRange;
+	float m_scalar;
+};
+
 class TCommandBinding
 {
 public:
+	TCommandBinding() : m_MinRange(0), m_MaxRange(0), m_Scaler(1) {}
+
+	TCommandBinding(const TCommandConfigRecord& config, unsigned char bDevID)
+		: m_MinRange(config.m_minRange), m_MaxRange(config.m_maxRange), m_Scaler(config.m_scalar),
+		  m_BindingInfo(config.m_device, bDevID, config.m_inputObj, config.m_binding) {}
+
+
+
+
+
+
+
+	bool operator==(const TCommandBinding& other) const
+	{
+		return m_BindingInfo.m_DeviceID == other.m_BindingInfo.m_DeviceID &&
+			m_BindingInfo.m_InputBinding == other.m_BindingInfo.m_InputBinding &&
+			m_BindingInfo.m_Device == other.m_BindingInfo.m_Device &&
+			m_BindingInfo.m_InputObject == other.m_BindingInfo.m_InputObject &&
+			m_MinRange == other.m_MinRange && m_MaxRange == other.m_MaxRange && m_Scaler == other.m_Scaler;
+	}
+
 	float m_MinRange;
 	float m_MaxRange;
 	float m_Scaler;
@@ -64,8 +107,8 @@ public:
 class TCommandStateContainer
 {
 public:
-	TCommandStateContainer();
-	unsigned char m_CommandStateIndex[4];
+	enum { MAX_BINDINGS = 4 };
+	unsigned char m_CommandStateIndex[MAX_BINDINGS];
 	TCommandState m_CommandState;
 	TCommandFrame m_CommandFrame[MAX_INPUT_FRAMES];
 };
@@ -73,11 +116,40 @@ public:
 class TInputStream
 {
 public:
+	TInputStream()
+		: m_fBufferedTriggerThisFrame(false), m_fUnbufferedTriggerThisFrame(false), m_fRumbling(false),
+		  m_bDevID(INVALID_DEVICE_ID), m_rLastUnbufferedTriggerTime(0), m_rLastBufferedTriggerTime(0),
+		  m_device(INPUT_DEVICE_INVALID), m_pConsumer(0)
+	{
+		MemSet(m_CommandLocks, 0, sizeof(m_CommandLocks));
+		for (int i = 0; i < COMMAND_COUNT; ++i)
+		{
+			m_buttonIgnore[i] = false;
+			for (int j = 0; j < TCommandStateContainer::MAX_BINDINGS; ++j)
+				m_CommandBindsIndex[i].m_CommandStateIndex[j] = 0xff;
+		}
+	}
+
+	int AddBinding(const TCommandBinding& binding)
+	{
+		int index = -1;
+		for (int i = 0; i < m_CommandBinds.Length(); ++i)
+			if (binding == m_CommandBinds[i])
+			{
+				index = i;
+				break;
+			}
+		if (index == -1)
+			index = m_CommandBinds.Add(binding);
+		return index;
+	}
+
+
 	bool m_fBufferedTriggerThisFrame;
 	bool m_fUnbufferedTriggerThisFrame;
 	bool m_fRumbling;
-	bool m_CommandLocks[70];
-	bool m_buttonIgnore[70];
+	bool m_CommandLocks[COMMAND_COUNT];
+	bool m_buttonIgnore[COMMAND_COUNT];
 	unsigned char m_bDevID;
 	float m_rLastUnbufferedTriggerTime;
 	float m_rLastBufferedTriggerTime;
@@ -91,78 +163,6 @@ public:
 
 class TRumble;
 class TInputFrame;
-
-class TCommandConfigRecord
-{
-public:
-	TCommandConfigRecord(COMMAND cmd, INPUT_DEVICE device, INPUT_OBJECT inputObj, unsigned char binding,
-		float minRange, float maxRange, float scalar)
-		: m_cmd(cmd), m_device(device), m_inputObj(inputObj), m_binding(binding),
-		  m_minRange(minRange), m_maxRange(maxRange), m_scalar(scalar) {}
-
-	COMMAND m_cmd;
-	INPUT_DEVICE m_device;
-	INPUT_OBJECT m_inputObj;
-	unsigned char m_binding;
-	float m_minRange;
-	float m_maxRange;
-	float m_scalar;
-};
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -530,7 +530,7 @@ public:
 	void AddBinding(INPUT_STREAM stream, COMMAND command, INPUT_DEVICE device, unsigned char bDevID, INPUT_OBJECT object, unsigned char bBinding, float rMinRange, float rMaxRange, float rScaler);
 	void SetBinding(INPUT_STREAM stream, COMMAND command, INPUT_DEVICE device, unsigned char bDevID, INPUT_OBJECT object, unsigned char bBinding, float rMinRange, float rMaxRange, float rScaler, bool add);
 	bool GetStreamDeviceInfo(INPUT_STREAM stream, INPUT_DEVICE* pDevice, unsigned char* pbDevID);
-
+	void ActivateConfig(INPUT_STREAM inputStream, int deviceUID, int configID);
 	bool m_lastRumbleState;
 	unsigned int m_ulFrame;
 	TInputStream* m_InputStream[4];

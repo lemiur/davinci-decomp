@@ -728,11 +728,11 @@ namespace detail
 
 
 
-
 	template <class T> bool TArrayImpl<T>::Contains(const T& value) const
 	{
 		for (int i = 0; i < nItem; ++i)
-			if (value == pData[i]) return true;
+			if (value == pData[i])
+				return true;
 		return false;
 	}
 
@@ -967,10 +967,10 @@ namespace detail
 
 		void Add(const TArrayImplPOD& other) { Base::Add(other); }
 
-
-
-
-
+		void Erase(T* first, T* last)
+		{
+			Base::Erase(reinterpret_cast<Storage*>(first), reinterpret_cast<Storage*>(last));
+		}
 
 
 

@@ -10,12 +10,12 @@
 #include "AwarenessManager.h"
 #include "CharScriptImplement.h"
 #include "GCharGrappling.h"
-
+// flags: -inline noauto
 TGame* gGame;
 bool (*TGame::EngineAbort)(const char*);
-
-
-
+// Both input-stream callbacks tail-call their binding functions. GetSecondaryCharacter calls GetPrimaryCharacter.
+// The game destructor clears its manager list once engine shutdown is available.
+template void ClearAndDelete(TArray<TManager_Base*>&);
 
 
 
@@ -3589,7 +3589,7 @@ ICharacter* TGame::GetPrimaryCharacter()
 	return pPlayer;
 }
 
-ICharacter* TGame::GetSecondaryCharacter() // NONMATCHING: needs inline TVector subtraction and Length in ps2StdMathVector.h
+ICharacter* TGame::GetSecondaryCharacter() // NONMATCHING: extra register saves around distance calculation
 {
 	ICharacter* pPrimary = GetPrimaryCharacter();
 
@@ -3612,7 +3612,7 @@ ICharacter* TGame::GetSecondaryCharacter() // NONMATCHING: needs inline TVector 
 	{
 		if (dChar[n] != pPrimary)
 		{
-			float range = MSqrt((dChar[n]->Mtx_GetPosition() - pPrimary->Mtx_GetPosition()).LengthSquared());
+			float range = (dChar[n]->Mtx_GetPosition() - pPrimary->Mtx_GetPosition()).Length();
 			if (range < bestDist)
 			{
 				pClosest = static_cast<ICharacter*>(dChar[n]);
@@ -3710,12 +3710,12 @@ ICharacter* TGame::GetSecondaryCharacter() // NONMATCHING: needs inline TVector 
 
 
 
-void TGame::OnChangeInputStream(void* lpvData) // NONMATCHING: the compiler inlines BindPlayerToInputStream instead of tail-calling it
+void TGame::OnChangeInputStream(void* lpvData)
 {
 	gGame->BindPlayerToInputStream(*(int*)lpvData);
 }
 
-void TGame::OnChangeTargetInputStream(void* lpvData) // NONMATCHING: the compiler inlines BindTargetToInputStream instead of tail-calling it
+void TGame::OnChangeTargetInputStream(void* lpvData)
 {
 	gGame->BindTargetToInputStream(*(int*)lpvData);
 }
@@ -3995,13 +3995,13 @@ void TGame::OnChangeTargetInputStream(void* lpvData) // NONMATCHING: the compile
 
 
 
-// UNWRITTEN: /* static */ void TGame::InterceptWarning(TWarningCategory category, const char* pDesc)
+// void TGame::InterceptWarning(TWarningCategory category, const char* pDesc) // NONMATCHING: needs TEInterface::pEngine in EEngine.h
 // {
-
-
-
-
+// 	if (!gGame || g_pGInterface->pEngine->SysInfo_IsWindowMode())
+// 		EngineWarning(category, pDesc);
 // }
+
+
 
 
 bool TGame::InterceptAbort(const char* pDesc) { return EngineAbort(pDesc); }

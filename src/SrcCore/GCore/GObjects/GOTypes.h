@@ -566,15 +566,15 @@ public:
 
 
 
-
 class TRotation
 {
 public:
+	void Set(const TMatrix3& matrix);
 	TVector axis;
 	float angle;
 	TRotation(const TVector& axis, float angle) : axis(axis), angle(angle) { }
 	TRotation& operator+=(const TRotation& other);
-	TRotation();
+	TRotation() : axis(0, 1, 0), angle(0) { }
 	TQuat ToQuat() const;
 	TMatrix3 ToMatrix() const;
 };
@@ -590,13 +590,13 @@ public:
 	TMatrix4 ToMatrix4(int pitchOrder, int yawOrder, int rollOrder) const;
 };
 
-
-
-
-
-
-
-
+inline void TRotation::Set(const TMatrix3& matrix)
+{
+	TQuat q = MQuatFromMatrix3(matrix);
+	TAxisAngle aa = MAxisAngFromQuat(q);
+	axis.Set(aa.x, aa.y, aa.z);
+	angle = 57.29578f * aa.w;
+}
 
 
 

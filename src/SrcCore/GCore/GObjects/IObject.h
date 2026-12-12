@@ -225,7 +225,9 @@ public:
 	TString m_strTargetCinematicSequence;
 	TString m_DialogueTag;
 	TString m_SpeakerTag;
-	unsigned char unk100[0x54]; // m_dPassthroughTrigger, m_dTouching, m_dLinkedFadingObjects, m_dParentSurface, m_dLightEffects, m_lPrioritized_Tick, m_lPrioritized_FixedTick
+	unsigned char unk100[0x3c]; // m_dPassthroughTrigger, m_dTouching, m_dLinkedFadingObjects, m_dParentSurface, m_dLightEffects
+	TDListFields m_lPrioritized_Tick;
+	TDListFields m_lPrioritized_FixedTick;
 	TDListFields m_lInSector;
 	float m_fadeOpacity;
 	float m_scaleGravity;
@@ -281,9 +283,7 @@ public:
 	bool m_renderingMirrored;
 	bool m_autoCheckpointSave;
 
-
-
-
+	static void Object_QueryList(TArray<IObject*>& aObjectList, TScriptDef* pDef, bool includeChildren);
 
 
 
