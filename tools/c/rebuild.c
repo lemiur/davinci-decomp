@@ -128,6 +128,66 @@ static int by_name(const Target *t, const Elf *oe, const Sym *ys, const char *un
 }
 
 /* 2: a counter name, among the unit's map entries. */
+static int resolve(const Target *t, const Elf *oe, u32 symi, const char *unit, u32 *addr, Str *how);
+static int pooled_string(const Target *t, const Elf *oe, u32 symi, u32 addend, u32 *s, Str *how);
+
+/* whether the object has relocations inside a data symbol */
+static int has_relocs(const Elf *oe, const Sym *y)
+{
+	int nr, i, any = 0;
+	Rel *rs = elf_rels(oe, y->shndx, &nr);
+	for (i = 0; i < nr && !any; i++)
+		any = rs[i].offset >= y->value && rs[i].offset < y->value + y->size;
+	free(rs);
+	return any;
+}
+
+/* Data with relocations inside it (a table of string pointers) holds offsets until it is relocated, so its raw
+   bytes can't be compared with retail's. Relocate a copy against retail's addresses and compare that: 1 equal,
+   0 different, -1 when a pointer in it can't be resolved or isn't an R_32. */
+static int relocated_equal(const Target *t, const Elf *oe, const Sym *y, const char *unit, const u8 *ours,
+                           const u8 *theirs)
+{
+	static int depth;
+	int nr, i, rc = 1;
+	Rel *rs;
+	u8 *buf;
+	if (depth > 4)
+		return -1;
+	rs = elf_rels(oe, y->shndx, &nr);
+	buf = xmalloc(y->size);
+	memcpy(buf, ours, y->size);
+	depth++;
+	for (i = 0; i < nr && rc == 1; i++) {
+		u32 off, w, s = 0;
+		Str how = {0};
+		if (rs[i].offset < y->value || rs[i].offset >= y->value + y->size)
+			continue;
+		off = rs[i].offset - y->value;
+		if (rs[i].type != 2 || off + 4 > y->size) {
+			rc = -1;
+			break;
+		}
+		w = rd32(buf + off);
+		if (resolve(t, oe, rs[i].sym, unit, &s, &how))
+			rc = -1;
+		else {
+			int pc = pooled_string(t, oe, rs[i].sym, w, &s, &how);
+			if (pc < 0)
+				rc = 0;
+			else
+				wr32(buf + off, s + w);
+		}
+		sb_free(&how);
+	}
+	depth--;
+	if (rc == 1 && memcmp(buf, theirs, y->size))
+		rc = 0;
+	free(buf);
+	free(rs);
+	return rc;
+}
+
 static int by_counter(const Target *t, const Elf *oe, u32 symi, const char *unit, u32 *addr, Str *how)
 {
 	const Sym *y = &oe->sym[symi];
@@ -137,6 +197,7 @@ static int by_counter(const Target *t, const Elf *oe, u32 symi, const char *unit
 	                     : NULL;
 	char want[512], got[512];
 	int first, n = target_unit_entries(t, unit, &first), i, rank = 0, seen = 0;
+	int relocs = ours && has_relocs(oe, y);
 	const DataEnt *other = NULL; /* same name, section and size, different contents */
 	norm_counters(y->name, want, sizeof want);
 	/* our rank among the object's equal symbols */
@@ -162,7 +223,8 @@ static int by_counter(const Target *t, const Elf *oe, u32 symi, const char *unit
 		if (strcmp(got, want))
 			continue;
 		theirs = target_bytes(t, e->addr, e->size);
-		if (ours && theirs && memcmp(ours, theirs, y->size)) {
+		if (ours && theirs &&
+		    (relocs ? relocated_equal(t, oe, y, unit, ours, theirs) == 0 : memcmp(ours, theirs, y->size) != 0)) {
 			if (!other)
 				other = e;
 			continue;
