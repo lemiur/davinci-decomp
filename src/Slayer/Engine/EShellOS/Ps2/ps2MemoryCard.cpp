@@ -5,7 +5,7 @@
 #include "StdDynArray.h"
 
 
-enum { BLOCK_SIZE = 1024, MAX_ROOT_ENTRIES = 200, MC_DIRECTORY = 0x20 };
+enum { BLOCK_SIZE = 1024, MAX_ROOT_ENTRIES = 200 };
 
 #include "stdMemory.h"
 #include <libcdvd.h>
@@ -279,7 +279,7 @@ int TPS2MemCard::GetFileList(const char* Name, DirEntryItem* entries, unsigned i
 		entries[i].Size = m_EntryTable[i].FileSizeByte;
 
 
-		if (m_EntryTable[i].AttrFile & MC_DIRECTORY)
+		if (m_EntryTable[i].AttrFile & sceMcFileAttrSubdir)
 			entries[i].Attributes |= ATTR_DIRECTORY; // QUIRK: Only the directory bit is added to the caller's existing flags.
 
 

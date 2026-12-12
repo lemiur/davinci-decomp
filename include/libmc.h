@@ -1,6 +1,16 @@
 #ifndef PS2_LIBMC_H
 #define PS2_LIBMC_H
 
+// sceMcTblGetDir AttrFile bits
+#define sceMcFileAttrReadable 0x0001
+#define sceMcFileAttrWriteable 0x0002
+#define sceMcFileAttrExecutable 0x0004
+#define sceMcFileAttrDupProhibit 0x0008
+#define sceMcFileAttrSubdir 0x0020
+#define sceMcFileAttrClosed 0x0080
+#define sceMcFileAttrPDAExec 0x0800
+#define sceMcFileAttrPS1 0x1000
+
 // On-card icon.sys record read by the console browser.
 struct sceMcIconSys
 {
