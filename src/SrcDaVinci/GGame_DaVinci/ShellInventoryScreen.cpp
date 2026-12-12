@@ -38,13 +38,13 @@ TDaVinciDirectoryScreen::TDaVinciDirectoryScreen(TNewGui* pGui, TNewScreenItem* 
 
 // }
 
-// UNWRITTEN: void TDaVinciDirectoryScreen::AddScreenItemToFade(TIDString screenItem)
-// {
-//   TNewScreenItem* pScreenItem;
+void TDaVinciDirectoryScreen::AddScreenItemToFade(TIDString screenItem)
+{
+	TNewScreenItem* pScreenItem = GetParentGui()->FindItem(screenItem);
 
-
-
-// }
+	if (pScreenItem)
+		m_dScreenItemsToFade.Add(pScreenItem);
+}
 
 // UNWRITTEN: void TDaVinciDirectoryScreen::StartTransitionIn()
 // {
@@ -69,19 +69,19 @@ void TDaVinciDirectoryScreen::StartTransitionOut(TIDString nextScreen)
 		m_pSelectedFramePointer->SetTextureIndex(0);
 }
 
-// UNWRITTEN: void TDaVinciDirectoryScreen::OnTransitionInCompleted()
-// {
-//   int i;
+void TDaVinciDirectoryScreen::OnTransitionInCompleted()
+{
+	TGuiScreen::OnTransitionInCompleted();
 
+	if (m_pSelectedFramePointer)
+		m_pSelectedFramePointer->SetTextureIndex(1);
 
+	if (m_pScreenContainer)
+		m_pScreenContainer->m_horizontalOffset = 0.0f;
 
-
-
-
-
-
-
-// }
+	for (int i = 0; i < m_dScreenItemsToFade.Length(); ++i)
+		m_dScreenItemsToFade[i]->SetRunTimeAlpha(1.0f);
+}
 
 
 
@@ -501,18 +501,18 @@ void TDaVinciDirectoryMenu::OnRemoveFocus()
 
 // }
 
-// UNWRITTEN: void TDaVinciDirectoryMenu::OnStoppedMoving()
-// {
+void TDaVinciDirectoryMenu::OnStoppedMoving()
+{
+	m_cellOffset = 0.0f;
 
+	if (m_pSelectedFrame)
+		m_pSelectedFrame->SetVisible(true);
 
+	if (m_pSelectedFrameGlow)
+		m_pSelectedFrameGlow->SetVisible(true);
 
-
-
-
-
-
-
-// }
+	m_pulseElapsed = 0.0f;
+}
 
 
 
@@ -689,20 +689,20 @@ TDaVinciInventoryMenu::TDaVinciInventoryMenu(TNewGui* pGui, TNewScreenItem* pPar
 
 // }
 
-// UNWRITTEN: void TDaVinciInventoryMenu::OnScreenSetFocus()
-// {
+void TDaVinciInventoryMenu::OnScreenSetFocus()
+{
+	PopulateInventory();
 
+	PopulateCells();
 
+	UpdateSelectedItemName();
+	CloseSubMenu();
 
+	GetManager()->PlaySound(2, false);
 
-
-
-
-
-
-
-
-// }
+	if (m_pCombineCell)
+		m_pCombineCell->SetVisible(false);
+}
 
 // UNWRITTEN: void TDaVinciInventoryMenu::OnScreenRemoveFocus()
 // {
@@ -809,32 +809,32 @@ TDaVinciInventoryMenu::TDaVinciInventoryMenu(TNewGui* pGui, TNewScreenItem* pPar
 
 
 
-// UNWRITTEN: void TDaVinciInventoryMenu::SetSubMenuVisible(bool bVisible)
-// {
-//   TNewScreenItem* pSelectionsContainer;
-//   TArray dChildren;
-//   int i;
+void TDaVinciInventoryMenu::SetSubMenuVisible(bool bVisible)
+{
+	TNewScreenItem* pSelectionsContainer = GetParentGui()->FindItem(TIDStringLiteral("SelectionsContainer"));
 
+	if (pSelectionsContainer)
+	{
+		pSelectionsContainer->SetChildrenVisible(bVisible);
 
+		TArray<TNewScreenItem*> dChildren;
+		dChildren.Add(pSelectionsContainer->m_dChildList);
 
+		for (int i = 0; i < dChildren.Length(); ++i)
+		{
+			TDaVinciInventorySelection* pSelection = rtti_cast<TDaVinciInventorySelection>(dChildren[i]);
 
+			if (pSelection)
+			{
+				if (bVisible == true)
+					pSelection->TurnOn();
+				else
+					pSelection->TurnOff();
+			}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		}
+	}
+}
 
 
 
@@ -1283,12 +1283,12 @@ TDaVinciInventorySelection::TDaVinciInventorySelection(TNewGui* pGui, TNewScreen
 
 }
 
-// UNWRITTEN: void TDaVinciInventorySelection::Init()
-// {
+void TDaVinciInventorySelection::Init()
+{
 
 
-
-// }
+	m_pFrame = rtti_cast<TTextureScreenItem>(FindChild(TIDStringLiteral("SelectionFrame")));
+}
 
 void TDaVinciInventorySelection::SetVisible(bool visible)
 {
@@ -1310,18 +1310,18 @@ void TDaVinciInventorySelection::OnSetFocus()
 	SetColorID(8);
 }
 
-// UNWRITTEN: void TDaVinciInventorySelection::OnRemoveFocus()
-// {
+void TDaVinciInventorySelection::OnRemoveFocus()
+{
 
 
+	if (m_pFrame)
+	{
+		m_pFrame->SetTextureIndex(0);
+		m_pFrame->SetRunTimeAlpha(1.0f);
+	}
 
-
-
-
-
-
-
-// }
+	SetColorID(7);
+}
 
 
 

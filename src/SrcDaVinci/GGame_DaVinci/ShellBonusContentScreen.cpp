@@ -1,9 +1,9 @@
 #include "ShellBonusContentScreen.h"
 #include "InstanceManager.h"
-
-
+#include "TDaVinciDeviceManager.h"
+#include "ShellMemoryScreen.h"
 bool TDaVinciMissionEndItem::m_sbCloseGameHud;
-
+#include "TDaVinciLoadSaveInterface.h"
 
 
 
@@ -105,15 +105,15 @@ bool TDaVinciMissionEndItem::m_sbCloseGameHud;
 
 
 GUI_IMPLEMENT_SCRIPT(ISecretRevealer, IEntity)
-// UNWRITTEN: ISecretRevealer::ISecretRevealer()
-// {
+ISecretRevealer::ISecretRevealer() // NONMATCHING: needs out-of-line IEntity constructor in IEntity.h
+	: m_eSecretUnlockType(0), m_pTriggerIfFound(0), m_bIgnoreSecretUnlockType(false), m_missionIndex(0)
+{
 
 
 
 
 
-
-// }
+}
 
 // UNWRITTEN: unsigned char ISecretRevealer::Init()
 // {
@@ -345,7 +345,7 @@ void TDaVinciEnlightenmentItem::OnRemoveFocus()
 
 
 
-TDaVinciMissionEndItem::TDaVinciMissionEndItem(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TTextModified in StdGlobal headers
+TDaVinciMissionEndItem::TDaVinciMissionEndItem(TNewGui* pGui, TNewScreenItem* pParent)
 	: TNewScreenItem(pGui, pParent), m_bLock(false)
 {
 
@@ -555,18 +555,18 @@ TDaVinciMissionEndItem::TDaVinciMissionEndItem(TNewGui* pGui, TNewScreenItem* pP
 // }
 
 
-// UNWRITTEN: void TDaVinciMissionEndItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage)
-// {
+void TDaVinciMissionEndItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage)
+{
+	TDaVinciMemoryUnitManager::GetInstance()->HandlePopupReturnCode(this, pPopupMessage->m_popupReturnCode);
+}
 
-// }
 
 
-
-// UNWRITTEN: void TDaVinciMissionEndItem::OnFinishedLoadingPreviews()
-// {
-
-// }
-
+void TDaVinciMissionEndItem::OnFinishedLoadingPreviews()
+{
+	TDaVinciNewGameMenuItem::m_sbMissionEndSave = true;
+	OnNavigateNextPage();
+}
 
 // UNWRITTEN: void TDaVinciMissionEndItem::OnContinueWithoutSaving()
 // {
@@ -574,21 +574,21 @@ TDaVinciMissionEndItem::TDaVinciMissionEndItem(TNewGui* pGui, TNewScreenItem* pP
 
 // }
 
-// UNWRITTEN: unsigned char TDaVinciMissionEndItem::ProcessInput(COMMAND command, INPUT_STREAM)
-// {
+bool TDaVinciMissionEndItem::ProcessInput(COMMAND command, INPUT_STREAM)
+{
+	if (command == GUI_ACCEPT)
+	{
+		if (!m_bLock)
+			TDaVinciLoadSaveInterface::GetInstance()->EndLevel();
+
+		m_bLock = true;
+		TDaVinciMemoryUnitManager::GetInstance()->StartSessionPreviewsLoading(this, 0, true);
+		return true;
+	}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-// }
+	return false;
+}

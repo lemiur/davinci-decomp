@@ -1,6 +1,6 @@
 #include "ShellMainMenuScreen.h"
-
-
+#include "ShellPopupMessages.h"
+#include "TDaVinciLoadSaveInterface.h"
 
 TIDString TDaVinciConceptArtSelectItem::m_sActiveGallery;
 
@@ -46,16 +46,16 @@ TDaVinciMainMenuItem::TDaVinciMainMenuItem(TNewGui* pGui, TNewScreenItem* pParen
 
 // }
 
-// UNWRITTEN: void TDaVinciMainMenuItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage)
-// {
+void TDaVinciMainMenuItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage)
+{
 
 
-
-
-
-
-
-// }
+	if (m_bExitVersion == true)
+	{
+		if (pPopupMessage->m_popupReturnCode == POPUP_YES)
+			GetParentGui()->GetScreen()->StartTransitionOut(TIDStringLiteral("memory_screen"));
+	}
+}
 
 // UNWRITTEN: unsigned char TDaVinciMainMenuItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
 // {
@@ -111,19 +111,19 @@ TDaVinciMainMenuItem::TDaVinciMainMenuItem(TNewGui* pGui, TNewScreenItem* pParen
 
 // }
 
-// UNWRITTEN: void TDaVinciScrollingSelectItem::OnSetFocus()
-// {
-//   TVector2 renderPosition;
+void TDaVinciScrollingSelectItem::OnSetFocus()
+{
+	TDaVinciMenuItem::OnSetFocus();
 
+	TVector2 renderPosition;
+	GetDefaultRenderPosition(renderPosition);
 
+	m_movementElapsed = 0.0f;
+	m_targetOffset = -renderPosition.x;
+	m_startOffset = m_pContainer->m_horizontalOffset;
 
-
-
-
-
-
-
-// }
+	m_pParentGui->GetScreen()->SetFirstFocus(GetName());
+}
 
 
 
@@ -210,40 +210,40 @@ void TDaVinciMissionSelectItem::SetColorID(short colorID)
 		m_pRomanNumeral->SetColorID(colorID);
 }
 
-// UNWRITTEN: void TDaVinciMissionSelectItem::SetRunTimeAlpha(float alpha)
-// {
+void TDaVinciMissionSelectItem::SetRunTimeAlpha(float alpha) // NONMATCHING: needs PS2 min.s and max.s clamp in StdMath.h
+{
+	TNewScreenItem::SetRunTimeAlpha(alpha);
 
+	if (m_pRomanNumeral)
+		m_pRomanNumeral->SetRunTimeAlpha(alpha);
+}
 
+void TDaVinciMissionSelectItem::OnRemoveFocus()
+{
+	TDaVinciScrollingSelectItem::OnRemoveFocus();
+	m_pRightMissionBar->SetVisible(false);
+	m_pLeftMissionBar->SetVisible(false);
+	m_pRightNumeralBar->SetVisible(false);
+	m_pLeftNumeralBar->SetVisible(false);
+}
 
+void TDaVinciMissionSelectItem::TurnOnElements()
+{
+	m_pMissionSelectSubWindow->SetVisible(true);
+	m_pRightMissionBar->SetVisible(true);
+	m_pLeftMissionBar->SetVisible(true);
+	m_pRightNumeralBar->SetVisible(true);
+	m_pLeftNumeralBar->SetVisible(true);
+}
 
-// }
-
-// UNWRITTEN: void TDaVinciMissionSelectItem::OnRemoveFocus()
-// {
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TDaVinciMissionSelectItem::TurnOnElements()
-// {
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TDaVinciMissionSelectItem::OnReturnedFromPopup(TGuiPopupMessage* pPopup)
-// {
-
-
-
-
-
-// }
+void TDaVinciMissionSelectItem::OnReturnedFromPopup(TGuiPopupMessage* pPopup)
+{
+	if (pPopup->m_popupReturnCode == POPUP_YES)
+	{
+		TDaVinciLoadSaveInterface::GetInstance()->ClearCheckpoint();
+		GetManager()->LaunchMap(*m_mapLaunchName);
+	}
+}
 
 
 
@@ -318,25 +318,25 @@ TDaVinciConceptArtSelectItem::TDaVinciConceptArtSelectItem(TNewGui* pGui, TNewSc
 
 // }
 
-// UNWRITTEN: void TDaVinciConceptArtSelectItem::OnSetFocus()
-// {
+void TDaVinciConceptArtSelectItem::OnSetFocus()
+{
+	TDaVinciScrollingSelectItem::OnSetFocus();
+	m_sActiveGallery = m_galleryName;
+}
 
+void TDaVinciConceptArtSelectItem::OnRemoveFocus()
+{
+	TDaVinciScrollingSelectItem::OnRemoveFocus();
+	m_pRightMissionBar->SetVisible(false);
+	m_pLeftMissionBar->SetVisible(false);
+}
 
-// }
-
-// UNWRITTEN: void TDaVinciConceptArtSelectItem::OnRemoveFocus()
-// {
-
-
-
-// }
-
-// UNWRITTEN: void TDaVinciConceptArtSelectItem::TurnOnElements()
-// {
-
-
-
-// }
+void TDaVinciConceptArtSelectItem::TurnOnElements()
+{
+	m_pMissionSelectSubWindow->SetVisible(true);
+	m_pRightMissionBar->SetVisible(true);
+	m_pLeftMissionBar->SetVisible(true);
+}
 
 // UNWRITTEN: unsigned char TDaVinciConceptArtSelectItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
 // {

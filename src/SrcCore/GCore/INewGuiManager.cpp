@@ -6,28 +6,28 @@ enum { GUI_RENDER_FLAGS = 0x2360, GUI_MANAGER_FLAGS = 0x100408 };
 float TNewScreenItem::m_globalAlphaScale = 1.0f;
 static TRGBA s_defaultColor;
 
-
-
-
-
-
-
+#include "EngineMain.h"
+#include "StdSimple.h"
+#include "StdGlobalIDStringTable.h"
+#include "EGlobalInterfaceTexture.h"
+#include "StdSTImage.h"
+#include "StdFileName.h"
 // Deferred inlining expands later navigation helpers. Bottom-up inlining reproduces GetAllChildren.
 // flags: -inline deferred,auto,level=8,bottomup
 
-enum { GUI_LEFT = 38, GUI_RIGHT, GUI_UP, GUI_DOWN, GUI_ACCEPT, GUI_BACK = 45 };
 
 
-
-
-
-
-
-
-
-
-
-
+static int GetMaxLineWidth(const TLineWrappedText& text)
+{
+	int width = 0;
+	for (int i = 0; i < text.m_numLines; ++i)
+	{
+		int lineWidth = text.GetLineWidth(i);
+		if (lineWidth > width)
+			width = lineWidth;
+	}
+	return width;
+}
 
 
 // UNWRITTEN: TNewScreenItem* TNewScreenItemController::operator()(TXMLPropertyFormatter& f, const char* name) const
@@ -677,16 +677,16 @@ TTextScreenItem::~TTextScreenItem()
 	m_text = 0;
 }
 
-// UNWRITTEN: void TTextScreenItem::SetText(TIDString text)
-// {
-//   TText localizedText;
+void TTextScreenItem::SetText(TIDString text)
+{
+	localization::TText localizedText = IStandard->base.pIF->pStringTable->GetLocalText(text, 0);
+	SetText(localizedText);
+}
 
-// }
-// UNWRITTEN: void TTextScreenItem::SetText(localization::TText text)
-// {
-
-
-// }
+void TTextScreenItem::SetText(localization::TText text)
+{
+	m_text = text.UnicodeString();
+}
 
 
 
@@ -709,10 +709,10 @@ void TTextScreenItem::SetColorID(short colorID) { m_colorID = colorID; }
 const TRGBA& TTextScreenItem::GetColor() const { return GetManager()->GetColor(m_colorID); }
 
 
-// UNWRITTEN: float TTextScreenItem::GetWidth() const
+// float TTextScreenItem::GetWidth() const // NONMATCHING: needs TGOFont::GetStringWidth in GO.h
 // {
 
-
+// 	return m_text ? TGOFont::GetStringWidth(m_fontID, m_text, GetWidthScale()) : 0.0f;
 
 
 // }
@@ -736,53 +736,53 @@ void TTextScreenItem::HandleJustification(TVector2& location) // NONMATCHING: ce
 	}
 }
 
-// UNWRITTEN: void TTextScreenItem::Render()
+// void TTextScreenItem::Render() // NONMATCHING: needs TGOFont::DrawString in GO.h
 // {
-//   TVector2 location;
+// 	if (!m_bIsVisible)
+// 		return;
+
+// 	if (!m_text)
+// 		return;
+
+// 	TRGBA color = GetColor();
+
+// 	TVector2 location;
+// 	GetRenderPosition(location);
+// 	HandleJustification(location);
+
+
+// 	if (location.x < 0.0f)
+// 	{
+// 		if (location.x + GetWidth() < 0.0f)
+// 			return;
+// 	}
 
 
 
+// 	color.a *= GetAlpha();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// 	if (m_bRenderDropShadow)
+// 	{
+// 		TRGBA shadow(1.0f, 0.0f, 0.0f, 0.0f);
+// 		shadow.a *= GetAlpha();
+// 		TGOFont::DrawString(m_fontID, 2.0f + location.x, 2.0f + location.y, m_text, shadow, m_scale * GetWidthScale(), m_scale * GetHeightScale(), GetRotation());
+// 	}
+// 	TGOFont::DrawString(m_fontID, location.x, location.y, m_text, color, m_scale * GetWidthScale(), m_scale * GetHeightScale(), GetRotation());
 // }
 
-// UNWRITTEN: void TTextScreenItem::GetItemBounds(TVector2& min, TVector2& max)
+// void TTextScreenItem::GetItemBounds(TVector2& min, TVector2& max) // NONMATCHING: needs TGOFont::GetHeight in GO.h
 // {
-//   TVector2 location;
-//   float height;
-//   float width;
 
+// 	TVector2 location;
+// 	GetRenderPosition(location);
+// 	HandleJustification(location);
 
-
-
-
-
-
-
+// 	float height = TGOFont::GetHeight(m_fontID, GetHeightScale());
+// 	float width = GetWidth();
+// 	min = location;
+// 	max = location;
+// 	max.x += width;
+// 	max.y += height;
 // }
 
 // UNWRITTEN: void TTextScreenItem::XML_Serialize(TXMLPropertyFormatter& f)
@@ -840,86 +840,86 @@ void TTextScreenItem::HandleJustification(TVector2& location) // NONMATCHING: ce
 
 
 
+CFontInterface_TGOFont TLineWrappedTextScreenItem::m_fontInterface;
 
-
-TLineWrappedTextScreenItem::TLineWrappedTextScreenItem(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TLineWrappedText in StdGlobalLineWrappedText.h
+TLineWrappedTextScreenItem::TLineWrappedTextScreenItem(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TLineWrappedText constructor in StdGlobalLineWrappedText.h
 	: TTextScreenItem(pGui, pParent), m_pLineBreakCallback(0), m_pCustomGlyphCallback(0),
 	  m_maxWidth(100), m_lineHeightOverride(0)
 {
 
 }
 
-// UNWRITTEN: void TLineWrappedTextScreenItem::SetText(TIDString text)
-// {
-//   TText localizedText;
+void TLineWrappedTextScreenItem::SetText(TIDString text)
+{
+	m_textTag = text;
+	localization::TText localizedText = IStandard->base.pIF->pStringTable->GetLocalText(text, 0);
+	SetText(localizedText);
+}
 
+void TLineWrappedTextScreenItem::SetText(localization::TText text)
+{
+	TTextScreenItem::SetText(text);
 
-// }
+	int tempWidth = m_maxWidth;
+	int fontID = m_fontID;
 
-// UNWRITTEN: void TLineWrappedTextScreenItem::SetText(localization::TText text)
-// {
-//   int tempWidth;
-//   int fontID;
-
-
-
-
-
-
-
-// }
-
-
-
-
-// UNWRITTEN: void TLineWrappedTextScreenItem::SetText(const unsigned char* text, int textLength)
-// {
-//   int tempWidth;
-//   int fontID;
+	if (m_lineHeightOverride == 0)
+		m_lineWrapper.Initialize(&m_fontInterface, fontID, tempWidth, text.UnicodeString(), text.Length(), 0, 0, 0, false, m_pCustomGlyphCallback, m_pLineBreakCallback, 0, GetRotation());
+	else
+		m_lineWrapper.Initialize(&m_fontInterface, fontID, tempWidth, text.UnicodeString(), text.Length(), m_lineHeightOverride, 0, 0, false, m_pCustomGlyphCallback, m_pLineBreakCallback, 0, GetRotation());
+}
 
 
 
 
+void TLineWrappedTextScreenItem::SetText(const unsigned char* text, int textLength)
+{
+	m_text = text;
+
+	int tempWidth = m_maxWidth;
+	int fontID = m_fontID;
+
+	if (m_lineHeightOverride == 0)
+		m_lineWrapper.Initialize(&m_fontInterface, fontID, tempWidth, text, textLength, 0, 0, 0, false, m_pCustomGlyphCallback, m_pLineBreakCallback, 0, GetRotation());
+	else
+		m_lineWrapper.Initialize(&m_fontInterface, fontID, tempWidth, text, textLength, m_lineHeightOverride, 0, 0, false, m_pCustomGlyphCallback, m_pLineBreakCallback, 0, GetRotation());
+}
+
+float TLineWrappedTextScreenItem::GetWidth() const
+{
+	return GetMaxLineWidth(m_lineWrapper);
+}
+
+void TLineWrappedTextScreenItem::Render() // NONMATCHING: needs RGBA copy order in StdColor.h
+{
+	if (!m_bIsVisible)
+		return;
+
+	TRGBA color = TTextScreenItem::GetColor();
+
+	TVector2 location;
+	GetRenderPosition(location);
+	HandleJustification(location);
 
 
+	color.a *= GetAlpha();
+	bool bCenterJustify = false;
+	bool bRightJustify = false;
 
-// }
+	if (m_eTextJustification == TEXT_CENTER)
+		bCenterJustify = true;
+	else if (m_eTextJustification == TEXT_RIGHT)
+		bRightJustify = true;
 
-// UNWRITTEN: float TLineWrappedTextScreenItem::GetWidth() const
-// {
+	if (m_bRenderDropShadow == true)
+	{
+		TRGBA shadow(1.0f, 0.0f, 0.0f, 0.0f);
+		shadow.a *= GetAlpha();
+		m_lineWrapper.RenderAllLines(2.0f + location.x, 2.0f + location.y, shadow, bCenterJustify, bRightJustify);
+	}
 
-// }
-
-// UNWRITTEN: void TLineWrappedTextScreenItem::Render()
-// {
-//   TVector2 location;
-//   unsigned char bCenterJustify;
-//   unsigned char bRightJustify;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_lineWrapper.RenderAllLines(location.x, location.y, color, bCenterJustify, bRightJustify);
+}
 
 // UNWRITTEN: void TLineWrappedTextScreenItem::XML_Serialize(TXMLPropertyFormatter& f)
 // {
@@ -976,47 +976,47 @@ void TAsciiTextScreenItem::SetColorID(short colorID) { m_colorID = colorID; }
 
 const TRGBA& TAsciiTextScreenItem::GetColor() const { return GetManager()->GetColor(m_colorID); }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: void TAsciiTextScreenItem::Render()
+// void TAsciiTextScreenItem::HandleJustification(TVector2& location) // NONMATCHING: needs TGOFont::GetASCIIStringWidth in GO.h
 // {
-//   TVector2 location;
+// 	if (m_eTextJustification == TEXT_LEFT)
+// 		return;
+//
+// 	float width = TGOFont::GetASCIIStringWidth(m_fontID, *m_text, 1.0f);
+// 	switch (m_eTextJustification)
+// 	{
+// 	case TEXT_RIGHT:
+// 		location.x -= width;
+// 		break;
+// 	case TEXT_CENTER:
+// 		location.x -= width / 2.0f;
+// 		break;
+// 	}
+// }
 
 
 
 
+// void TAsciiTextScreenItem::Render() // NONMATCHING: needs TGOFont::DrawASCIIString in GO.h
+// {
+// 	if (!m_bIsVisible)
+// 		return;
+
+// 	TRGBA color = GetColor();
+
+// 	TVector2 location;
+// 	GetRenderPosition(location);
+// 	HandleJustification(location);
 
 
 
+// 	color.a *= GetAlpha();
 
-
-
-
-
-
-
-
-
-
-
+// 	if (m_bRenderDropShadow == true)
+// 	{
+// 		TRGBA shadow(GetAlpha(), 0.0f, 0.0f, 0.0f);
+// 		TGOFont::DrawASCIIString(m_fontID, 2.0f + location.x, 2.0f + location.y, *m_text, shadow, 1.0f, 1.0f, 0.0f);
+// 	}
+// 	TGOFont::DrawASCIIString(m_fontID, location.x, location.y, *m_text, color, 1.0f, 1.0f, 0.0f);
 // }
 
 // UNWRITTEN: void TAsciiTextScreenItem::XML_Serialize(TXMLPropertyFormatter& f)
@@ -1050,20 +1050,20 @@ const TRGBA& TAsciiTextScreenItem::GetColor() const { return GetManager()->GetCo
 
 
 
-// UNWRITTEN: TNewTexture::TNewTexture(void* texture)
-// {
-//   TImage* pImage;
+TNewTexture::TNewTexture(void* texture)
+	: m_renderOffset(0.0f, 0.0f),
+	  m_bXBoxOnly(false),
+	  m_bPS2Only(false),
+	  m_bPCOnly(false),
+	  m_bDelayedInit(false)
+{
 
 
-
-
-
-
-
-
-
-
-// }
+	m_textureHandle = texture;
+	TImage* pImage = StdGetInterface()->base.pIF->pTexture->AccessData(texture);
+	m_height = pImage->m_createdHeight;
+	m_width = pImage->m_createdWidth;
+}
 TNewTexture::TNewTexture(void* texture, unsigned short width, unsigned short height)
 	: m_renderOffset(0.0f, 0.0f),
 	  m_textureHandle(texture),
@@ -1077,11 +1077,11 @@ TNewTexture::TNewTexture(void* texture, unsigned short width, unsigned short hei
 
 }
 
-// UNWRITTEN: TNewTexture::~TNewTexture()
-// {
-
-
-// }
+TNewTexture::~TNewTexture()
+{
+	if (m_textureHandle)
+		StdGetInterface()->base.pIF->pTexture->Uncache(GetTextureHandle());
+}
 
 // UNWRITTEN: void TNewTexture::XML_Serialize(TXMLPropertyFormatter& f)
 // {
@@ -1095,47 +1095,47 @@ TNewTexture::TNewTexture(void* texture, unsigned short width, unsigned short hei
 
 // }
 
+inline void TNewTexture::DelayedInit()
+{
+	if (m_bPCOnly == true || m_bXBoxOnly == true)
+		return;
+
+	StdGetInterface()->base.pIF->pTexture->Cache_Loose_Asynchronous(TFileName(m_textureFileName), Callback_Loaded, this);
+}
+
+inline void TNewTexture::UnInit()
+{
+	StdGetInterface()->base.pIF->pTexture->Uncache(m_textureHandle);
+	m_textureHandle = 0;
+}
+
+inline void TNewTexture::Init()
+{
+	if (m_bPCOnly == true || m_bXBoxOnly == true || m_bDelayedInit == true)
+		return;
+
+	int width, height;
+	m_textureHandle = StdGetInterface()->base.pIF->pTexture->Cache(TFileName(m_textureFileName), &width, &height, true, false, true);
+	if (!m_width)
+		m_width = width;
+	if (!m_height)
+		m_height = height;
+}
+
+int TTextureScreenItem::m_screenResolutionHeight;
+int TTextureScreenItem::m_screenResolutionWidth;
 
 
 
+static inline TVector2 GetRotatedCorner(float centerX, float centerY, const TVector2& right, const TVector2& up, float x, float y)
+{
+	TVector2 corner;
+	corner.x = centerX + right.x * x + up.x * y;
+	corner.y = centerY + right.y * x + up.y * y;
+	return corner;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static const float DEG_TO_RAD = 0.0174532924f;
 
 
 
@@ -1238,52 +1238,52 @@ void TTextureScreenItem::ClearTextureList()
 		ClearAndDelete(m_dTextureList);
 }
 
-// UNWRITTEN: void TTextureScreenItem::Init()
+// void TTextureScreenItem::Init() // NONMATCHING: needs TGORender::QueryResolution in GO.h
 // {
-//   int i;
+// 	for (int i = 0; i < m_dTextureList.Length(); ++i)
+// 		m_dTextureList[i]->Init();
 
 
+// 	if (!m_screenResolutionHeight || !m_screenResolutionWidth)
 
-
-
-
+// 		TGORender::QueryResolution(&m_screenResolutionWidth, &m_screenResolutionHeight);
 
 // }
 
-// UNWRITTEN: void TTextureScreenItem::DelayedInitTextures()
-// {
-//   int i;
+void TTextureScreenItem::DelayedInitTextures()
+{
+	for (int i = 0; i < m_dTextureList.Length(); ++i)
+	{
+		if (m_dTextureList[i]->m_bDelayedInit == true)
+			m_dTextureList[i]->DelayedInit();
+	}
+}
 
+void TTextureScreenItem::UnInitTextures()
+{
+	for (int i = 0; i < m_dTextureList.Length(); ++i)
+	{
+		if (m_dTextureList[i]->m_bDelayedInit == true)
+			m_dTextureList[i]->UnInit();
+	}
+}
 
+void TTextureScreenItem::GetTextureCoordinates(TGuiTextureCoordinates& textureCoordinates) const
+{
+	float width = GetWidth();
+	float height = GetHeight();
 
+	GetRenderPosition(textureCoordinates.UpperLeftCorner);
 
-// }
+	textureCoordinates.UpperRightCorner.x = textureCoordinates.UpperLeftCorner.x + width;
+	textureCoordinates.UpperRightCorner.y = textureCoordinates.UpperLeftCorner.y;
 
-// UNWRITTEN: void TTextureScreenItem::UnInitTextures()
-// {
-//   int i;
+	textureCoordinates.LowerLeftCorner.x = textureCoordinates.UpperLeftCorner.x;
+	textureCoordinates.LowerLeftCorner.y = textureCoordinates.UpperLeftCorner.y + height;
 
-
-
-
-// }
-
-// UNWRITTEN: void TTextureScreenItem::GetTextureCoordinates(TGuiTextureCoordinates& textureCoordinates) const
-// {
-//   float width;
-//   float height;
-
-
-
-
-
-
-
-
-
-
-
-// }
+	textureCoordinates.LowerRightCorner.x = textureCoordinates.UpperLeftCorner.x + width;
+	textureCoordinates.LowerRightCorner.y = textureCoordinates.UpperLeftCorner.y + height;
+}
 
 void TTextureScreenItem::SetCurrentTextureRenderOffset(float x, float y)
 {
@@ -1300,13 +1300,13 @@ void TTextureScreenItem::GetUVParams(TGuiUVParams& uvParams) const
 
 }
 
-// UNWRITTEN: void TTextureScreenItem::GetColorCoordinates(TGuiColorCoordinates& colorCoordinates) const
-// {
-
-
-
-
-// }
+void TTextureScreenItem::GetColorCoordinates(TGuiColorCoordinates& colorCoordinates) const
+{
+	colorCoordinates.UpperLeftCornerColor = GetBasicTRGBA();
+	colorCoordinates.UpperRightCornerColor = colorCoordinates.UpperLeftCornerColor;
+	colorCoordinates.LowerLeftCornerColor = colorCoordinates.UpperLeftCornerColor;
+	colorCoordinates.LowerRightCornerColor = colorCoordinates.UpperLeftCornerColor;
+}
 
 void TTextureScreenItem::HandleTextureFlipping(TGuiUVParams& uvParams)
 {
@@ -1325,66 +1325,66 @@ void TTextureScreenItem::HandleTextureFlipping(TGuiUVParams& uvParams)
 	}
 }
 
-// UNWRITTEN: void TTextureScreenItem::HandleTextureRotation(TGuiTextureCoordinates& textureCoordinates)
-// {
-//   float width;
-//   float height;
-//   float centerX;
-//   float centerY;
-//   float half_w;
-//   float half_h;
+void TTextureScreenItem::HandleTextureRotation(TGuiTextureCoordinates& textureCoordinates) // NONMATCHING: rotation angle and corner products use different FPU registers
+{
+	if (m_rotation == 0.0f)
+		return;
+
+	float width = GetWidth();
+	float height = GetHeight();
+
+	float centerX = (textureCoordinates.UpperLeftCorner.x + textureCoordinates.LowerRightCorner.x) / 2.0f;
+	float centerY = (textureCoordinates.UpperLeftCorner.y + textureCoordinates.LowerRightCorner.y) / 2.0f;
+	float half_w = width / 2.0f;
+	float angle = m_rotation * DEG_TO_RAD;
+	float half_h = height / 2.0f;
+	TVector2 right(MCos(angle), MSin(angle));
+	TVector2 up(MSin(angle), -MCos(angle));
 
 
+	textureCoordinates.UpperLeftCorner = GetRotatedCorner(centerX, centerY, right, up, -half_w, half_h);
+	textureCoordinates.LowerLeftCorner = GetRotatedCorner(centerX, centerY, right, up, -half_w, -half_h);
+	textureCoordinates.UpperRightCorner = GetRotatedCorner(centerX, centerY, right, up, half_w, half_h);
+	textureCoordinates.LowerRightCorner = GetRotatedCorner(centerX, centerY, right, up, half_w, -half_h);
+}
+
+void TTextureScreenItem::Render()
+{
+	if (!m_bIsVisible)
+		return;
 
 
+	TNewTexture* pCurrentTexture = 0;
+	if (m_dTextureList.Length() > 0)
+		pCurrentTexture = GetCurrentTexture();
+
+	if (!pCurrentTexture)
+		return;
+
+	void* texture = pCurrentTexture->GetTextureHandle();
+
+	if (!texture)
+		return;
+
+	TGuiUVParams uvParams;
+	TGuiTextureCoordinates textureCoordinates;
+	TGuiColorCoordinates colorCoordinates;
+	unsigned int renderFlags = GetRenderFlags();
+
+	GetUVParams(uvParams);
+	GetTextureCoordinates(textureCoordinates);
+	GetColorCoordinates(colorCoordinates);
+
+	HandleTextureFlipping(uvParams);
+	HandleTextureRotation(textureCoordinates);
+
+	if (m_renderChangeParameters)
+
+		textureCoordinates.AddOffset(pCurrentTexture->m_renderOffset.x, pCurrentTexture->m_renderOffset.y);
 
 
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TTextureScreenItem::Render()
-// {
-//   TNewTexture* pCurrentTexture;
-//   TGuiUVParams uvParams;
-//   TGuiTextureCoordinates textureCoordinates;
-//   TGuiColorCoordinates colorCoordinates;
-//   unsigned int renderFlags;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	TGuiTextureRenderer::Render(texture, renderFlags, textureCoordinates, uvParams, colorCoordinates);
+}
 
 
 
@@ -1492,10 +1492,27 @@ void TTextureScreenItem::RemoveTexture(TNewTexture* pTexture)
 
 // }
 
-// UNWRITTEN: void TTextureScreenItem::GetItemBounds(TVector2& min, TVector2& max)
-// {
-//   TGuiTextureCoordinates textureCoordinates;
-//   TNewTexture* pCurrentTexture;
+void TTextureScreenItem::GetItemBounds(TVector2& min, TVector2& max)
+{
+	TGuiTextureCoordinates textureCoordinates;
+	GetTextureCoordinates(textureCoordinates);
+	HandleTextureRotation(textureCoordinates);
+
+	if (m_renderChangeParameters)
+	{
+
+		TNewTexture* pCurrentTexture = 0;
+		if (m_dTextureList.Length() > 0)
+			pCurrentTexture = GetCurrentTexture();
+		if (pCurrentTexture)
+			textureCoordinates.AddOffset(pCurrentTexture->m_renderOffset.x, pCurrentTexture->m_renderOffset.y);
+
+	}
+
+
+	min = textureCoordinates.UpperLeftCorner;
+	max = textureCoordinates.LowerRightCorner;
+}
 
 
 
@@ -1505,29 +1522,12 @@ void TTextureScreenItem::RemoveTexture(TNewTexture* pTexture)
 
 
 
+void TColoredTexture::Init() // NONMATCHING: needs TGORender::QueryResolution in GO.h for inlined texture initialization
+{
+	TTextureScreenItem::Init();
 
-
-
-
-
-
-
-// }
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: void TColoredTexture::Init()
-// {
-
-
-
-// }
+	m_color.m_trgba = m_color.m_color;
+}
 
 TRGBA TColoredTexture::GetBasicTRGBA() const // NONMATCHING: color component loads and alpha calculation are ordered differently
 {
@@ -1877,65 +1877,65 @@ void TGuiScreen::OnTransitionOutCompleted()
 
 
 
+#include "EGlobalSound.h"
+#include "libgraph.h"
+
+void TGuiDynamicLoadingScreen::OnScreenSetFocus()
+{
 
 
+	TArray<TNewScreenItem*> dChildren;
+	GetAllChildren(dChildren, false);
 
-// UNWRITTEN: void TGuiDynamicLoadingScreen::OnScreenSetFocus()
-// {
-//   TArray dChildren;
-//   int i;
+	for (int i = 0; i < dChildren.Length(); ++i)
+	{
+		TTextureScreenItem* pTexture = rtti_cast<TTextureScreenItem>(dChildren[i]);
 
+		if (pTexture)
 
+			pTexture->DelayedInitTextures();
 
+	}
 
+	while (StdGetInterface()->base.pIF->pTexture->IsAsyncStreaming() == true)
+	{
+		StdGetInterface()->base.pIF->pTexture->Tick();
 
-
-
-
-
-
-
-
-
-
-
-
-
+		if (IStandard->base.pIF->pSound)
+			IStandard->base.pIF->pSound->UpdateStatus(0, 0.0f);
+	}
 
 
+	sceGsSyncPath(0, 0);
+
+}
+
+void TGuiDynamicLoadingScreen::OnScreenRemoveFocus()
+{
 
 
-
-
-
-// }
-
-// UNWRITTEN: void TGuiDynamicLoadingScreen::OnScreenRemoveFocus()
-// {
-//   TArray dChildren;
-//   int i;
-
-
-
-
-
+	sceGsSyncPath(0, 0);
 
 
 
 
+	TArray<TNewScreenItem*> dChildren;
+	GetAllChildren(dChildren, false);
+
+	for (int i = 0; i < dChildren.Length(); ++i)
+	{
+		TTextureScreenItem* pTexture = rtti_cast<TTextureScreenItem>(dChildren[i]);
+
+		if (pTexture)
+
+			pTexture->UnInitTextures();
+
+	}
+}
 
 
 
-
-
-
-
-
-// }
-
-
-
-TGuiPopupMessage::TGuiPopupMessage(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TLineWrappedText construction in StdGlobalLineWrappedText.h
+TGuiPopupMessage::TGuiPopupMessage(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TLineWrappedText constructor in StdGlobalLineWrappedText.h
 	: TLineWrappedTextScreenItem(pGui, pParent), m_popupReturnCode(0), m_pCaller(0)
 {
 
@@ -1955,12 +1955,12 @@ void TGuiPopupMessage::Activate(TNewScreenItem* pCaller)
 		m_pCaller->OnCalledPopup(this);
 }
 
-// UNWRITTEN: void TGuiPopupMessage::Activate(TNewScreenItem* pCaller, localization::TText text)
-// {
+void TGuiPopupMessage::Activate(TNewScreenItem* pCaller, localization::TText text)
+{
+	SetText(text);
 
-
-
-// }
+	Activate(pCaller);
+}
 
 
 
@@ -2227,13 +2227,13 @@ bool INewGuiManager::Render_Init(TRenderGameData* pData)
 	return true;
 }
 
-// UNWRITTEN: void INewGuiManager::InitInLevel()
-// {
-//   int i;
-
-
-
-// }
+void INewGuiManager::InitInLevel()
+{
+	for (int i = 0; i < m_dGuiList.Length(); ++i)
+	{
+		m_dGuiList[i]->InitInLevel();
+	}
+}
 
 
 
@@ -2556,28 +2556,28 @@ bool INewGuiManager::SwitchToGui(const TIDString& guiName)
 	return false;
 }
 
-// UNWRITTEN: unsigned char INewGuiManager::SwitchToGui(TNewGui* pGui)
-// {
+bool INewGuiManager::SwitchToGui(TNewGui* pGui)
+{
+
+
+	if (m_pCurrentGui)
+	{
+		m_pCurrentGui->ClearFocus();
+		m_pCurrentGui->OnScreenRemoveFocus();
+	}
+
+	OnSwitchedGui(m_pCurrentGui, pGui);
+
+	m_pCurrentGui = pGui;
+
+	m_pCurrentGui->OnScreenSetFocus();
 
 
 
+	m_pCurrentGui->SetFocus(m_pCurrentGui->m_pScreen->GetName());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 TNewGui* INewGuiManager::GetLastGui()
 
 {
@@ -2772,17 +2772,17 @@ bool INewGuiManager::ProcessPopupInput(COMMAND command, INPUT_STREAM inputStream
 		return m_dPopupMessageStack.Back()->ProcessInput(command, inputStream);
 	return false;
 }
+#include "GO.h"
+void INewGuiManager::LaunchMap(const char* mapName) // NONMATCHING: needs TParamsMapSet constructor with default spawn index in GO.h
+{
+	EndShellSession();
 
-// UNWRITTEN: void INewGuiManager::LaunchMap(const char* mapName)
-// {
-//   TParamsMapSet mapParams;
-
-
-
-
+	TParamsMapSet mapParams = { false, false, mapName, 0, false };
 
 
-// }
+	if (!TGO::Map_Set(mapParams))
+		IStandard->base.pAbort(*TString("Could not launch map '%s'.", mapParams.pNewName));
+}
 
 
 
@@ -2905,38 +2905,38 @@ const TRGBA& INewGuiManager::GetColor(int) const
 
 
 
+#include "ps2_immediaterender.h"
+
+bool TGuiTextureRenderer::m_bInGroupRender;
 
 
 
 
 
 
+void TGuiTextureRenderer::Render(void* texture, unsigned int renderFlags, const TVector2& upperLeftLocation, const TVector2& lowerRightLocation, const TRGBA& color, bool bFlipHorizontally)
+{
+	TGuiColorCoordinates colorCoordinates(color);
+	TGuiUVParams uvParams;
 
 
+	if (bFlipHorizontally == true)
+	{
+		uvParams.MinU = 1.0f;
+		uvParams.MaxU = 0.0f;
+	}
+	TGuiTextureCoordinates textureCoordinates;
+	textureCoordinates.UpperLeftCorner = upperLeftLocation;
+	textureCoordinates.LowerRightCorner = lowerRightLocation;
 
-// UNWRITTEN: /* static */ void TGuiTextureRenderer::Render(void* texture, unsigned int renderFlags, const TVector2& upperLeftLocation, const TVector2& lowerRightLocation, const TRGBA& color, bool bFlipHorizontally)
-// {
-//   TGuiColorCoordinates colorCoordinates;
-//   TGuiUVParams uvParams;
-//   TGuiTextureCoordinates textureCoordinates;
+	textureCoordinates.UpperRightCorner.x = lowerRightLocation.x;
+	textureCoordinates.UpperRightCorner.y = upperLeftLocation.y;
 
+	textureCoordinates.LowerLeftCorner.x = upperLeftLocation.x;
+	textureCoordinates.LowerLeftCorner.y = lowerRightLocation.y;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	Render(texture, renderFlags, textureCoordinates, uvParams, colorCoordinates);
+}
 
 // UNWRITTEN: /* static */ void TGuiTextureRenderer::Render(void* texture, unsigned int renderFlags, const TGuiTextureCoordinates& textureCoordinates, const TGuiUVParams& uvParams, const TGuiColorCoordinates& colorCoordinates)
 // {
@@ -2974,38 +2974,38 @@ const TRGBA& INewGuiManager::GetColor(int) const
 
 // }
 
-// UNWRITTEN: /* static */ unsigned char TGuiTextureRenderer::GroupRenderBegin(void* texture, unsigned int renderFlags, int totalVerticies)
+// bool TGuiTextureRenderer::GroupRenderBegin(void* texture, unsigned int renderFlags, int totalVerticies) // NONMATCHING: needs GetTextureSurface and SetMaterial in ps2_immediaterender.h
 // {
 
 
+// 	TImmediate2DRenderer::SetMaterial(TImmediate3DRenderer::GetTextureSurface(texture, -1), renderFlags, 15);
 
+// 	if (TImmediate2DRenderer::BeginRender(totalVerticies, 2, false))
+// 	{
+// 		m_bInGroupRender = true;
+// 		return true;
+// 	}
 
-
-
-
-
-
-
-
+// 	return false;
 // }
 
-// UNWRITTEN: /* static */ void TGuiTextureRenderer::GroupRender(TVector2& upperLeftLocation, TVector2& lowerRightLocation, TRGBA& color)
-// {
-//   TGuiColorCoordinates colorCoordinates;
-//   TGuiUVParams uvParams;
-//   TGuiTextureCoordinates textureCoordinates;
+void TGuiTextureRenderer::GroupRender(TVector2& upperLeftLocation, TVector2& lowerRightLocation, TRGBA& color)
+{
+	TGuiColorCoordinates colorCoordinates(color);
+	TGuiUVParams uvParams;
 
+	TGuiTextureCoordinates textureCoordinates;
+	textureCoordinates.UpperLeftCorner = upperLeftLocation;
+	textureCoordinates.LowerRightCorner = lowerRightLocation;
 
+	textureCoordinates.UpperRightCorner.x = lowerRightLocation.x;
+	textureCoordinates.UpperRightCorner.y = upperLeftLocation.y;
 
+	textureCoordinates.LowerLeftCorner.x = upperLeftLocation.x;
+	textureCoordinates.LowerLeftCorner.y = lowerRightLocation.y;
 
-
-
-
-
-
-
-
-// }
+	GroupRender(textureCoordinates, uvParams, colorCoordinates);
+}
 
 // UNWRITTEN: /* static */ void TGuiTextureRenderer::GroupRender(TGuiTextureCoordinates& textureCoordinates, TGuiUVParams& uvParams, TGuiColorCoordinates& colorCoordinates)
 // {
@@ -3037,10 +3037,10 @@ const TRGBA& INewGuiManager::GetColor(int) const
 
 // }
 
-// UNWRITTEN: /* static */ void TGuiTextureRenderer::GroupRenderEnd()
-// {
+void TGuiTextureRenderer::GroupRenderEnd()
+{
 
 
-
-
-// }
+	TImmediate2DRenderer::EndRender();
+	m_bInGroupRender = false;
+}

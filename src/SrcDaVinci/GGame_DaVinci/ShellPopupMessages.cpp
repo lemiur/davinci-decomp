@@ -1,12 +1,12 @@
 #include "ShellPopupMessages.h"
 #include "TDaVinciDeviceManager.h"
+#include "EngineMain.h"
+#include "StdSimple.h"
+#include "StdGlobalIDStringTable.h"
 
 
 
-
-
-
-TDaVinciPopupMessage::TDaVinciPopupMessage(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs the original TRGBA component store order in StdColor.h
+TDaVinciPopupMessage::TDaVinciPopupMessage(TNewGui* pGui, TNewScreenItem* pParent)
 	: TGuiPopupMessage(pGui, pParent), m_backgroundVeilColor(0.0f, 0.0f, 0.0f, 0.0f),
 	  m_maxAnimationTime(0.3f), m_currentAnimationTime(0.0f), m_backgroundVeilAlpha(0.75f)
 {
@@ -175,24 +175,24 @@ void TDaVinciPopupMessage::Deactivate()
 	m_ePopupAnimationState = POPUP_CLOSING;
 }
 
-// UNWRITTEN: int TDaVinciPopupMessage::GetPopupHeight()
-// {
-//   TNewScreenItem* pSelectButton;
+int TDaVinciPopupMessage::GetPopupHeight()
+{
+	TNewScreenItem* pSelectButton = FindChild(TIDStringLiteral("SelectButton"));
+
+	if (pSelectButton && pSelectButton->m_bIsVisible)
+		return 24.0f + (m_lineWrapper.m_numLines + 1) * m_lineHeightOverride;
+	else
+		return (m_lineWrapper.m_numLines + 1) * m_lineHeightOverride;
+}
 
 
 
-
-
-// }
-
-
-
-// UNWRITTEN: TDaVinciChoicePopupMessage::TDaVinciChoicePopupMessage(TNewGui* pGui, TNewScreenItem* pParent)
-// {
-
-
-
-// }
+TDaVinciChoicePopupMessage::TDaVinciChoicePopupMessage(TNewGui* pGui, TNewScreenItem* pParent)
+	: TDaVinciPopupMessage(pGui, pParent)
+{
+	m_yesText = IStandard->base.pIF->pStringTable->GetLocalText(TIDStringLiteral("IDS_SHELL_YES"), 0).UnicodeString();
+	m_noText = IStandard->base.pIF->pStringTable->GetLocalText(TIDStringLiteral("IDS_SHELL_NO"), 0).UnicodeString();
+}
 
 
 
@@ -216,7 +216,7 @@ void TDaVinciPopupMessage::Deactivate()
 
 // }
 
-int TDaVinciChoicePopupMessage::GetPopupHeight() // NONMATCHING: base popup height needs TLineWrappedText in StdGlobalLineWrappedText.h
+int TDaVinciChoicePopupMessage::GetPopupHeight()
 {
 	return 30.0f + TDaVinciPopupMessage::GetPopupHeight();
 }
@@ -314,7 +314,7 @@ void TDaVinciChoicePopupMessage::OnActivated()
 
 
 
-TDaVinciControllerPopupMessage::TDaVinciControllerPopupMessage(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs the original TRGBA component store order in StdColor.h
+TDaVinciControllerPopupMessage::TDaVinciControllerPopupMessage(TNewGui* pGui, TNewScreenItem* pParent)
 	: TDaVinciPopupMessage(pGui, pParent)
 {
 
@@ -425,7 +425,7 @@ void TDaVinciMemoryCardPopup::Deactivate()
 
 
 
-TDaVinciFormattingPopupMessage::TDaVinciFormattingPopupMessage(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs the original TRGBA component store order in StdColor.h
+TDaVinciFormattingPopupMessage::TDaVinciFormattingPopupMessage(TNewGui* pGui, TNewScreenItem* pParent)
 	: TDaVinciMemoryCardPopup(pGui, pParent)
 {
 
@@ -450,7 +450,7 @@ void TDaVinciFormattingPopupMessage::Tick(float elapsed)
 
 
 
-TDaVinciLoadingPopupMessage::TDaVinciLoadingPopupMessage(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs the original TRGBA component store order in StdColor.h
+TDaVinciLoadingPopupMessage::TDaVinciLoadingPopupMessage(TNewGui* pGui, TNewScreenItem* pParent)
 	: TDaVinciMemoryCardPopup(pGui, pParent)
 {
 
@@ -474,7 +474,7 @@ void TDaVinciLoadingPopupMessage::Tick(float elapsed)
 
 
 
-TDaVinciSavingPopupMessage::TDaVinciSavingPopupMessage(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs the original TRGBA component store order in StdColor.h
+TDaVinciSavingPopupMessage::TDaVinciSavingPopupMessage(TNewGui* pGui, TNewScreenItem* pParent)
 	: TDaVinciMemoryCardPopup(pGui, pParent)
 {
 
@@ -498,7 +498,7 @@ void TDaVinciSavingPopupMessage::Tick(float elapsed)
 
 
 
-TDaVinciDeletingPopupMessage::TDaVinciDeletingPopupMessage(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs the original TRGBA component store order in StdColor.h
+TDaVinciDeletingPopupMessage::TDaVinciDeletingPopupMessage(TNewGui* pGui, TNewScreenItem* pParent)
 	: TDaVinciMemoryCardPopup(pGui, pParent)
 {
 
@@ -522,7 +522,7 @@ void TDaVinciDeletingPopupMessage::Tick(float elapsed)
 
 
 
-TDaVinciLoadingPreviewsPopupMessage::TDaVinciLoadingPreviewsPopupMessage(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs the original TRGBA component store order in StdColor.h
+TDaVinciLoadingPreviewsPopupMessage::TDaVinciLoadingPreviewsPopupMessage(TNewGui* pGui, TNewScreenItem* pParent)
 	: TDaVinciMemoryCardPopup(pGui, pParent)
 {
 

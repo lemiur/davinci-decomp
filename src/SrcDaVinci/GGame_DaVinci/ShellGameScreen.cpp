@@ -94,7 +94,7 @@
 
 
 
-TDaVinciTip::TDaVinciTip(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TLineWrappedText and font interface construction in StdGlobal headers
+TDaVinciTip::TDaVinciTip(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TLineWrappedText constructor in StdGlobalLineWrappedText.h
 	: TNewScreenItem(pGui, pParent), m_bTriggered(false), m_bFreezeGame(false),
 	  m_displayCountdown(0.0f), m_pText(0)
 {
@@ -857,7 +857,7 @@ void TDaVinciTip::OnLineBreak(const unsigned char*, unsigned short&, TRGBA&, con
 
 
 
-TDaVinciSubtitleItem::TDaVinciSubtitleItem(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs wrapped text and font interface construction in StdGlobal headers
+TDaVinciSubtitleItem::TDaVinciSubtitleItem(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TCinematicSubtitleInstance constructor in StdGlobalCinematicSubtitleInstance.h
 	: TNewScreenItem(pGui, pParent), m_subtitleFontID(5), m_displayCountdown(0.0f),
 	  m_displayElapsed(0.0f), m_bTriggered(false)
 {
@@ -909,14 +909,14 @@ void TDaVinciSubtitleItem::Init() { SetChildrenAlpha(0.0f); }
 
 // }
 
-// UNWRITTEN: void TDaVinciSubtitleItem::Render()
-// {
+void TDaVinciSubtitleItem::Render()
+{
+	if (!m_bTriggered)
+		return;
 
-
-
-
-
-// }
+	m_dropShadow.Draw();
+	m_subtitle.Draw();
+}
 
 
 
@@ -1013,7 +1013,7 @@ void TDaVinciSubtitleItem::Init() { SetChildrenAlpha(0.0f); }
 
 
 
-TDaVinciObjectiveItem::TDaVinciObjectiveItem(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TLineWrappedText and TTextModified in StdGlobal headers
+TDaVinciObjectiveItem::TDaVinciObjectiveItem(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TLineWrappedText constructor in StdGlobalLineWrappedText.h
 	: TNewScreenItem(pGui, pParent), m_maxFadeTime(0.5f), m_maxDisplayTime(5.0f), m_bTriggered(false)
 {
 
@@ -1317,13 +1317,13 @@ TDaVinciPickupWindow::TDaVinciPickupWindow(TNewGui* pGui, TNewScreenItem* pParen
 
 
 
-// UNWRITTEN: void TDaVinciPickupWindow::TriggerWindow(IPickupDaVinci* pPickup)
-// {
+void TDaVinciPickupWindow::TriggerWindow(IPickupDaVinci* pPickup)
+{
+	m_dPickupQueue.Add(pPickup);
 
-
-
-
-// }
+	if (m_dPickupQueue.Length() == 1)
+		Start();
+}
 
 
 
@@ -1614,7 +1614,7 @@ void TDaVinciHealthBar::UntriggerHealthBar() { m_bTriggered = false; }
 
 
 
-TDaVinciPuzzleSolvedAnimation::TDaVinciPuzzleSolvedAnimation(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs the original TRGBA component store order in StdColor.h
+TDaVinciPuzzleSolvedAnimation::TDaVinciPuzzleSolvedAnimation(TNewGui* pGui, TNewScreenItem* pParent)
 	: TNewScreenItem(pGui, pParent), m_blackColor(1.0f, 0.0f, 0.0f, 0.0f), m_waitingTime(8.0f),
 	  m_blackFadeTime(1.0f), m_textFadeInTimeStart(2.0f), m_textFadeInTimeEnd(3.0f),
 	  m_textFadeOutTimeStart(4.0f), m_textFadeOutTimeEnd(5.0f), m_bTriggered(false)

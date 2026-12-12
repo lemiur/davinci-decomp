@@ -1,15 +1,15 @@
 #include "ShellMemoryScreen.h"
 #include "ShellBonusContentScreen.h"
-
-
+#include "TDaVinciDeviceManager.h"
+#include "TDaVinciLoadSaveInterface.h"
 bool TDaVinciNewGameMenuItem::m_sbMissionEndSave;
+bool TDaVinciMemoryFlowItem::m_sbMemoryCardRemoved;
 
-
-
-
-
-
-
+const char* SLOT_NAMES[] =
+{
+	"Save1", "Save2", "Save3", "Save4", "Save5",
+	"Save6", "Save7", "Save8", "Save9", "Save10", 0
+};
 
 
 TDaVinciMemoryScreen::TDaVinciMemoryScreen(TNewGui* pGui, TNewScreenItem* pParent)
@@ -203,11 +203,11 @@ void TDaVinciMemoryScreenMenuItem::SetVisible(bool visible)
 
 // }
 
-// UNWRITTEN: void TDaVinciMemoryScreenMenuItem::OnContinueWithoutSaving()
-// {
-
-
-// }
+void TDaVinciMemoryScreenMenuItem::OnContinueWithoutSaving()
+{
+	TDaVinciLoadSaveInterface::GetInstance()->UnloadCurrentSession();
+	GetParentGui()->GetScreen()->StartTransitionOut(TIDStringLiteral("main_menu"));
+}
 
 // UNWRITTEN: unsigned char TDaVinciMemoryScreenMenuItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
 // {
@@ -297,13 +297,13 @@ void TDaVinciMemoryScreenMenuItem::SetVisible(bool visible)
 
 // }
 
-// UNWRITTEN: void TDaVinciMemoryFlowItem::SetRunTimeAlpha(float alpha)
-// {
+void TDaVinciMemoryFlowItem::SetRunTimeAlpha(float alpha) // NONMATCHING: needs PS2 min.s and max.s clamp in StdMath.h
+{
+	TNewScreenItem::SetRunTimeAlpha(alpha);
 
-
-
-
-// }
+	if (m_pNumber)
+		m_pNumber->SetRunTimeAlpha(alpha);
+}
 
 void TDaVinciMemoryFlowItem::SetColorID(short colorID)
 {
@@ -320,20 +320,20 @@ void TDaVinciMemoryFlowItem::SetColorID(short colorID)
 
 // }
 
-// UNWRITTEN: void TDaVinciMemoryFlowItem::Tick(float elapsed)
-// {
+void TDaVinciMemoryFlowItem::Tick(float elapsed)
+{
+	TDaVinciMenuItem::Tick(elapsed);
+
+	if (GetParentGui()->GetScreen()->m_transitionState == TRANSITION_OUT)
+		return;
 
 
-
-
-
-
-
-
-
-
-
-// }
+	if (!m_slotIndex && !m_sbMemoryCardRemoved)
+	{
+		if (TDaVinciMemoryUnitManager::GetInstance()->PollForMemoryCardStatus(this, 0) == false)
+			m_sbMemoryCardRemoved = true;
+	}
+}
 
 
 
@@ -402,19 +402,19 @@ void TDaVinciMemoryFlowItem::OnMemoryCardRemoved() { OnNavigatePreviousPage(); }
 
 
 
-// UNWRITTEN: void TDaVinciMemoryFlowItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage)
-// {
+void TDaVinciMemoryFlowItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage) // NONMATCHING: compiler fills the status branch delay slot
+{
 
 
+	if (TDaVinciMemoryUnitManager::GetInstance()->HandlePopupReturnCode(this, pPopupMessage->m_popupReturnCode) == true)
+		return;
 
+	if (m_sbMemoryCardRemoved == false && TDaVinciMemoryUnitManager::GetInstance()->PollForMemoryCardStatus(this, 0) == false)
+	{
+		m_sbMemoryCardRemoved = true;
+	}
 
-
-
-
-
-
-
-// }
+}
 
 // UNWRITTEN: void TDaVinciMemoryFlowItem::XML_Serialize(TXMLPropertyFormatter& f)
 // {
@@ -444,15 +444,15 @@ void TDaVinciNewGameMenuItem::OnContinueWithoutSaving()
 		OnNavigateNextPage();
 }
 
-// UNWRITTEN: void TDaVinciNewGameMenuItem::OnFinishedFormatting()
-// {
+void TDaVinciNewGameMenuItem::OnFinishedFormatting()
+{
+	TDaVinciMemoryUnitManager::GetInstance()->StartSessionSaving(this, SLOT_NAMES[m_slotIndex], 0, false, false);
+}
 
-// }
-
-// UNWRITTEN: void TDaVinciNewGameMenuItem::OnFinishedDeleting()
-// {
-
-// }
+void TDaVinciNewGameMenuItem::OnFinishedDeleting()
+{
+	TDaVinciMemoryUnitManager::GetInstance()->StartSessionPreviewsLoading(this, 0, true);
+}
 
 // UNWRITTEN: void TDaVinciNewGameMenuItem::OnFinishedLoadingPreviews()
 // {

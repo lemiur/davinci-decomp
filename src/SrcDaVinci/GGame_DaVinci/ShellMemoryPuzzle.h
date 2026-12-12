@@ -17,7 +17,7 @@ public:
 	virtual TScriptDef* GetScriptDef();
 	virtual unsigned int GetScriptSize();
 	virtual const char* GetScriptName() const;
-	virtual ~IMemoryPuzzleTrigger();
+
 	virtual bool Init();
 	virtual void Trigger();
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList);

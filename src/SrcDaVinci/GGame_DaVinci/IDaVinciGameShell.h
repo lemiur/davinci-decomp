@@ -94,7 +94,7 @@ public:
 	TGameHud m_currentState;
 	TArray<TGameHud> m_requestQueue;
 	TArray<TGameHud> m_hudStack;
-	unsigned char unk28C[8]; // TTextModified m_controllerRemovedText
+	localization::TTextModified m_controllerRemovedText;
 	bool m_pauseDisabled;
 	bool m_bLaunchingMap;
 	bool m_bMapWasRestarted;
@@ -109,6 +109,11 @@ public:
 	int m_leftLimit;
 	int m_rightLimit;
 	TVector2 m_oldMousePos;
+
+	static IDaVinciGameShell* m_instance;
+	static IDaVinciGameShell* GetInstance() { return m_instance; }
+	void RestartLevel();
+	void QuitLevel();
 };
 
 #endif // IDAVINCIGAMESHELL_H

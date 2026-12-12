@@ -18,7 +18,7 @@ public:
 	virtual TScriptDef* GetScriptDef();
 	virtual unsigned int GetScriptSize();
 	virtual const char* GetScriptName() const;
-	virtual ~ICryptoPuzzleTrigger();
+
 	virtual bool Init();
 	virtual void Trigger();
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList);
@@ -136,7 +136,7 @@ public:
 	virtual bool ProcessInput(COMMAND command, INPUT_STREAM inputStream);
 	virtual void* RemapLetter(char letter);
 	TShellCryptoPuzzle(TNewGui* pGui, TNewScreenItem* pParent);
-	static TString ProcessText(TString text);
+	TString ProcessText(TString text);
 	void Trigger(const TString& cryptoText, IObject* pObjectToTriggerWhenComplete, IObject* pTriggerOnExit, IPuzzleHint* pPuzzleHint, bool puzzleExit);
 	bool m_active;
 	TLetterRemap m_dLetterRemap[27];

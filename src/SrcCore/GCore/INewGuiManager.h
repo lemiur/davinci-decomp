@@ -1,6 +1,6 @@
 #ifndef INEWGUIMANAGER_H
 #define INEWGUIMANAGER_H
-
+#include "FontInterface_TGOFont.h"
 #include "IEntity.h"
 #include "CommandManager.h"
 #include "StdIDString.h"
@@ -9,7 +9,7 @@
 #include "StdMathVector.h"
 #include "StdMathMatrix.h"
 #include "StdColor.h"
-
+#include "StdGlobalLineWrappedText.h"
 class TXMLPropertyFormatter;
 class TNewScreenItem;
 class TNewGui;
@@ -20,7 +20,7 @@ class TGMMesh;
 class TGMMeshSpec;
 class TObjectLightingState;
 class TAudioItemManaged;
-namespace localization { class TText; }
+#include "StdGlobalLocalizedText.hpp"
 
 #define GUI_XML_NAME(name) \
 	static const char* XML_GetName() { return name; } \
@@ -28,7 +28,7 @@ namespace localization { class TText; }
 
 enum TextJustification { TEXT_LEFT, TEXT_RIGHT, TEXT_CENTER };
 enum ScreenTransitionState { TRANSITION_NONE, TRANSITION_IN, TRANSITION_OUT };
-
+enum { GUI_LEFT = 38, GUI_RIGHT, GUI_UP, GUI_DOWN, GUI_ACCEPT, GUI_START = 44, GUI_BACK };
 #define GUI_SCRIPT_RTTI(Type, Parent, editor) \
 	PROPERTY_RTTI(Type, Parent) \
 	virtual bool IsEditorType() const { return editor; }
@@ -40,8 +40,8 @@ public:
 	float MaxU;
 	float MinV;
 	float MaxV;
+	TGuiUVParams() : MinU(0.0f), MaxU(1.0f), MinV(0.0f), MaxV(1.0f) {}
 };
-
 class TGuiTextureCoordinates
 {
 public:
@@ -49,8 +49,8 @@ public:
 	TVector2 UpperRightCorner;
 	TVector2 LowerLeftCorner;
 	TVector2 LowerRightCorner;
+	void AddOffset(float x, float y);
 };
-
 class TGuiColorCoordinates
 {
 public:
@@ -58,9 +58,9 @@ public:
 	TColor UpperRightCornerColor;
 	TColor LowerLeftCornerColor;
 	TColor LowerRightCornerColor;
+	TGuiColorCoordinates() {}
+	TGuiColorCoordinates(const TRGBA& color);
 };
-
-
 
 
 
@@ -197,7 +197,7 @@ public:
 	virtual void OnNavigateNextItem();
 	TNewScreenItem* FindChild(TIDString childName) const;
 	void AddScreenItemHelper(TScreenItemHelper* pHelper);
-
+	TIDString GetName() const { return m_name; }
 
 
 
@@ -445,13 +445,13 @@ public:
 	virtual float GetWidth() const;
 	virtual void SetText(const unsigned char* text, int textLength);
 	TLineWrappedTextScreenItem(TNewGui* pGui, TNewScreenItem* pParent);
-	unsigned char unk78[68]; // TLineWrappedText m_lineWrapper
-	void (*m_pLineBreakCallback)(const unsigned char*, unsigned short&, TRGBA&, const TRectangle&, int&, int&, unsigned char, int, bool, void*);
-	bool (*m_pCustomGlyphCallback)(const unsigned char*, unsigned short&, TRGBA&, const TRectangle&, int&, int&, bool, void*);
+	TLineWrappedText m_lineWrapper;
+	TLineWrappedText::LineBreakCB m_pLineBreakCallback;
+	TLineWrappedText::CustomGlyphCB m_pCustomGlyphCallback;
 	short m_maxWidth;
 	short m_lineHeightOverride;
+	static CFontInterface_TGOFont m_fontInterface;
 };
-
 
 
 
@@ -488,7 +488,7 @@ public:
 	virtual void Backspace();
 	virtual void ReplaceLastChar(const TString& text);
 	virtual void AppendText(const TString& text);
-
+	void HandleJustification(TVector2& location);
 	virtual int GetStringLength() { return m_text.Length(); }
 	virtual void ClearText() { m_text.Empty(); }
 
@@ -539,8 +539,30 @@ public:
 	bool m_bPS2Only;
 	bool m_bPCOnly;
 	bool m_bDelayedInit;
+	void DelayedInit();
+	void UnInit();
+	void* GetTextureHandle() const { return m_textureHandle; }
+	void Init();
 };
+inline TGuiColorCoordinates::TGuiColorCoordinates(const TRGBA& color)
+{
+	UpperLeftCornerColor = color;
+	UpperRightCornerColor = color;
+	LowerLeftCornerColor = color;
+	LowerRightCornerColor = color;
+}
 
+inline void TGuiTextureCoordinates::AddOffset(float x, float y)
+{
+	UpperLeftCorner.x += x;
+	UpperLeftCorner.y += y;
+	UpperRightCorner.x += x;
+	UpperRightCorner.y += y;
+	LowerLeftCorner.x += x;
+	LowerLeftCorner.y += y;
+	LowerRightCorner.x += x;
+	LowerRightCorner.y += y;
+}
 
 
 
@@ -575,41 +597,17 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+class TGuiTextureRenderer
+{
+public:
+	static void Render(void* texture, unsigned int renderFlags, const TVector2& upperLeftLocation, const TVector2& lowerRightLocation, const TRGBA& color, bool bFlipHorizontally);
+	static void Render(void* texture, unsigned int renderFlags, const TGuiTextureCoordinates& textureCoordinates, const TGuiUVParams& uvParams, const TGuiColorCoordinates& colorCoordinates);
+	static bool GroupRenderBegin(void* texture, unsigned int renderFlags, int totalVerticies);
+	static void GroupRender(TVector2& upperLeftLocation, TVector2& lowerRightLocation, TRGBA& color);
+	static void GroupRender(TGuiTextureCoordinates& textureCoordinates, TGuiUVParams& uvParams, TGuiColorCoordinates& colorCoordinates);
+	static void GroupRenderEnd();
+	static bool m_bInGroupRender;
+};
 
 
 
@@ -665,6 +663,8 @@ public:
 class TTextureScreenItem : public TNewScreenItem
 {
 public:
+	static int m_screenResolutionHeight;
+	static int m_screenResolutionWidth;
 	GUI_XML_NAME("TextureScreenItem")
 	PROPERTY_RTTI(TTextureScreenItem, TNewScreenItem)
 	virtual ~TTextureScreenItem();
@@ -856,10 +856,10 @@ public:
 
 
 
-
 class TGuiScreen : public TNewScreenItem
 {
 public:
+	void SetFirstFocus(TIDString name) { m_firstFocus = name; }
 	GUI_XML_NAME("Screen")
 	PROPERTY_RTTI(TGuiScreen, TNewScreenItem)
 	virtual void Tick(float elapsed);
@@ -943,12 +943,12 @@ public:
 
 
 
-
-
-
 class TNewGui
 {
 public:
+	void InitInLevel();
+	void OnScreenSetFocus();
+	void OnScreenRemoveFocus();
 	GUI_XML_NAME("Gui")
 	~TNewGui();
 	void XML_Serialize(TXMLPropertyFormatter& f);
@@ -968,28 +968,28 @@ public:
 	TGuiScreen* GetScreen() const { return m_pScreen; }
 };
 
+inline void TNewGui::InitInLevel()
+{
+	for (int i = 0; i < m_dScreenItemGlobalList.Length(); ++i)
+		m_dScreenItemGlobalList[i]->InitInLevel();
+}
 
 
 
+inline void TNewGui::OnScreenSetFocus()
+{
+	int count = m_dScreenItemGlobalList.Length();
+	for (int i = 0; i < count; ++i)
+		m_dScreenItemGlobalList[i]->OnScreenSetFocus();
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline void TNewGui::OnScreenRemoveFocus()
+{
+	int count = m_dScreenItemGlobalList.Length();
+	for (int i = 0; i < count; ++i)
+		m_dScreenItemGlobalList[i]->OnScreenRemoveFocus();
+}
 
 
 

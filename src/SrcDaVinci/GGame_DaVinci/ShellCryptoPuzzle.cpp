@@ -1,4 +1,12 @@
 #include "ShellCryptoPuzzle.h"
+#include "InstanceManager.h"
+#include "IDaVinciGameShell.h"
+#include "StdMathTrig.h"
+#include "EngineMain.h"
+#include "StdSimple.h"
+#include "StdGlobalIDStringTable.h"
+
+TString RemapPuzzleString(TString text);
 
 
 
@@ -8,38 +16,30 @@
 
 
 
+GUI_IMPLEMENT_SCRIPT(ICryptoPuzzleTrigger, IEntity)
+ICryptoPuzzleTrigger::ICryptoPuzzleTrigger() // NONMATCHING: needs out-of-line IEntity constructor in IEntity.h
+	: m_pObjectToTriggerWhenComplete(0), m_pTriggerOnExit(0), m_pPuzzleHint(0), m_canExitPuzzle(false)
+{
 
 
 
 
 
+}
+
+bool ICryptoPuzzleTrigger::Init()
+{
+	if (IEntity::Init() == false)
+		return false;
 
 
 
-// UNWRITTEN: char* ICryptoPuzzleTrigger::GetScriptName() const { }
-// UNWRITTEN: ICryptoPuzzleTrigger::ICryptoPuzzleTrigger()
-// {
+	if (IDaVinciGameShell::GetInstance()->LoadXMLFile("interfc\\front_end\\xml\\pause\\crypto_puzzle.xml", true) == false)
+		return false;
 
 
-
-
-
-
-// }
-
-// UNWRITTEN: unsigned char ICryptoPuzzleTrigger::Init()
-// {
-
-
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 // UNWRITTEN: void ICryptoPuzzleTrigger::Trigger()
 // {
@@ -82,7 +82,7 @@
 
 
 
-TShellCryptoBase::TShellCryptoBase(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TSound in the ESound headers
+TShellCryptoBase::TShellCryptoBase(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TSound in Types_Instance.h
 	: TNewScreenItem(pGui, pParent), m_renderCryptoBox(false), m_bWordWrap(false),
 	  m_bUseAlternateAlphabet(false), m_pulseElapsed(0.0f), m_currentIndex(0), m_maxWidth(16),
 	  m_minCoord(1.0e37f, 1.0e37f), m_maxCoord(-1.0f, -1.0f), m_mousePressed(0), m_canExitPuzzle(false), m_alphabetMoveMode(false)
@@ -185,8 +185,11 @@ TRGBA& TShellCryptoBase::GetTextureColor(int index)
 
 }
 
-// UNWRITTEN: void TShellCryptoBase::Tick(float elapsed)
-// {
+void TShellCryptoBase::Tick(float elapsed)
+{
+	m_pulseElapsed += elapsed;
+
+	m_selectedLetterColor.a = 0.5f + 0.5f * (0.5f * (1.0f + MCos(8.0f * m_pulseElapsed)));
 
 
 
@@ -211,10 +214,7 @@ TRGBA& TShellCryptoBase::GetTextureColor(int index)
 
 
 
-
-
-
-// }
+}
 
 // UNWRITTEN: int TShellCryptoBase::FindCharacter(TVector2& pos)
 // {
@@ -652,25 +652,25 @@ TShellCryptoPuzzle::TShellCryptoPuzzle(TNewGui* pGui, TNewScreenItem* pParent)
 
 }
 
-// UNWRITTEN: void TShellCryptoPuzzle::Init()
-// {
+void TShellCryptoPuzzle::Init()
+{
+	CacheSymbols();
+
+	TShellCryptoBase::Init();
+
+	m_renderCryptoBox = m_bWordWrap = true;
 
 
 
+	SetCryptoText(IStandard->base.pIF->pStringTable->GetLocalText(TIDStringLiteral("IDS_SHELL_CRYPTO_TEST"), 0).ASCIIString());
+
+}
 
 
-
-
-
-
-
-// }
-
-
-// UNWRITTEN: /* static */ TString TShellCryptoPuzzle::ProcessText(TString text)
-// {
-
-// }
+TString TShellCryptoPuzzle::ProcessText(TString text)
+{
+	return RemapPuzzleString(text);
+}
 
 // UNWRITTEN: void TShellCryptoPuzzle::Trigger(const TString& cryptoText, IObject* pObjectToTriggerWhenComplete, IObject* pTriggerOnExit, IPuzzleHint* pPuzzleHint, bool puzzleExit)
 // {
@@ -934,15 +934,15 @@ TShellCryptoPuzzle::TShellCryptoPuzzle(TNewGui* pGui, TNewScreenItem* pParent)
 
 // }
 
-// UNWRITTEN: void* TShellCryptoPuzzle::RemapLetter(char letter)
-// {
+void* TShellCryptoPuzzle::RemapLetter(char letter)
+{
+	int index = GetIndexFromLetter(letter);
 
+	if (m_dLetterRemap[index].m_bMapToSymbol == true)
+		return RemapLetterFromSymbol(index);
 
-
-
-
-
-// }
+	return RemapLetterFromAlphabet(m_dLetterRemap[index].m_letterRemap);
+}
 
 
 
@@ -1129,8 +1129,9 @@ TShellCryptoAlphabet::TShellCryptoAlphabet(TNewGui* pGui, TNewScreenItem* pParen
 
 // }
 
-// UNWRITTEN: void TShellCryptoAlphabet::Tick(float elapsed)
-// {
+void TShellCryptoAlphabet::Tick(float elapsed)
+{
+	TShellCryptoBase::Tick(elapsed);
 
 
 
@@ -1149,8 +1150,7 @@ TShellCryptoAlphabet::TShellCryptoAlphabet(TNewGui* pGui, TNewScreenItem* pParen
 
 
 
-
-// }
+}
 
 // UNWRITTEN: unsigned char TShellCryptoAlphabet::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
 // {

@@ -78,11 +78,11 @@ public:
 
 
 
-
-
 class TDPadIcon : public TNewScreenItem
 {
 public:
+	void SetDPadInfo(const TDPadInfo& info);
+
 	GUI_XML_NAME("DPadIcon")
 	PROPERTY_RTTI(TDPadIcon, TNewScreenItem)
 	virtual void Init();
@@ -97,13 +97,13 @@ public:
 	TNewScreenItem* m_pRightArrow;
 	TNewScreenItem* m_pLeftArrow;
 };
-
-
-
-
-
-
-
+inline void TDPadIcon::SetDPadInfo(const TDPadInfo& info) {
+	m_dpadInfo = info;
+	m_pUpArrow->SetVisible(info.bUpArrowOn);
+	m_pDownArrow->SetVisible(info.bDownArrowOn);
+	m_pLeftArrow->SetVisible(info.bLeftArrowOn);
+	m_pRightArrow->SetVisible(info.bRightArrowOn);
+}
 class TButtonPrompt : public TNewScreenItem
 {
 public:
@@ -251,7 +251,7 @@ public:
 	TTextureScreenItem* m_pLeftTitleBar;
 	TTextureScreenItem* m_pRightTitleBar;
 	TIDString m_originalText;
-	unsigned char unk84[8]; // TTextModified m_modifiedText
+	localization::TTextModified m_modifiedText;
 	float m_animationTime;
 	float m_totalAnimationTime;
 	float m_maxAnimationTime;
@@ -423,7 +423,7 @@ public:
 	virtual TScriptDef* GetScriptDef();
 	virtual unsigned int GetScriptSize();
 	virtual const char* GetScriptName() const;
-	virtual ~IPuzzleHint();
+
 	virtual bool Init();
 	virtual void Trigger();
 	virtual void Tick(const TGTickParams& params);

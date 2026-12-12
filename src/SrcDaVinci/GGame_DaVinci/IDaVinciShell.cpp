@@ -12,12 +12,12 @@ TRGBA GUI_TEXT_COLORS[17];
 #include "ShellPopupMessages.h"
 #include "ShellStartScreen.h"
 #include "stdMemory.h"
-
-
-
-
-
-
+#include "TDaVinciDeviceManager.h"
+#include "Main.h"
+#include "EngineMain.h"
+#include "StdSimple.h"
+#include "EGlobalSound.h"
+#include "TGDaVinciInterface.h"
 
 
 
@@ -68,54 +68,54 @@ TRGBA GUI_TEXT_COLORS[17];
 
 IMPLEMENT_SINGLETON(IDaVinciShell, INewGuiManager)
 
-// UNWRITTEN: IDaVinciShell::IDaVinciShell()
-// {
+IDaVinciShell::IDaVinciShell()
+{
+	managerFlags |= 0x40000;
+}
 
-// }
+bool IDaVinciShell::Init()
+{
 
-// UNWRITTEN: unsigned char IDaVinciShell::Init()
-// {
+	if (TManager_DaVinci::m_gameMode != GAME_MODE_SHELL)
+		return false;
 
+	m_xmlListFile = "gameinfo\\shellXmlList.txt";
+	m_popupMessageFile = "popup_messages";
 
+	if (!INewGuiManager::Init())
+		return false;
 
+	TKeyboardHUDManager::Initialize();
 
+	m_oldMousePos = TVector2(-10.0f, -10.0f);
 
+	return true;
+}
 
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void IDaVinciShell::BeginShellSession()
-// {
-
-
-
-
-
-
-
-
-// }
+void IDaVinciShell::BeginShellSession()
+{
+	if (TGDaVinciInterface::GetOptions()->m_loadSessionFromIOP == true)
+	{
+		SwitchToGui("main_menu");
+	}
+	else
+	{
+		SwitchToGui("start_screen");
+	}
+}
 
 
 
 void IDaVinciShell::EndShellSession() { StopAllMusic(); }
 
 
-// UNWRITTEN: unsigned char UpdateShellMovieMusic(int)
-// {
+bool UpdateShellMovieMusic(int)
+{
+	if (IStandard->base.pIF->pSound)
+		IStandard->base.pIF->pSound->UpdateStatus(0, 0.0f);
 
-
-
-
-// }
+	return true;
+}
 
 
 
@@ -215,23 +215,23 @@ void IDaVinciShell::EndShellSession() { StopAllMusic(); }
 //   TAudioItemManaged* sound;
 //   TAudioItemManaged* sound;
 // }
-// UNWRITTEN: unsigned char IDaVinciShell::InputAllowed(COMMAND command, INPUT_STREAM inputStream)
-// {
-//   INPUT_STREAM primaryStream;
+bool IDaVinciShell::InputAllowed(COMMAND command, INPUT_STREAM inputStream) // NONMATCHING: bytes match, primary stream load returns to line 220 at +0x8
+{
+	INPUT_STREAM primaryStream = TDaVinciControllerManager::GetInstance()->GetPrimaryStream();
 
 
+	if (primaryStream != INPUT_STREAM_INVALID)
+	{
 
 
+		if (primaryStream == inputStream)
+			return true;
+	}
+	else if (command == GUI_START || command == GUI_ACCEPT)
+		return true;
 
-
-
-
-
-
-
-
-
-// }
+	return false;
+}
 
 // UNWRITTEN: void IDaVinciShell::Tick(const TGTickParams& params)
 // {

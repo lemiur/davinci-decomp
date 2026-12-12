@@ -57,12 +57,16 @@ public:
 	bool WriteCurrentSession();
 	bool LoadSession(const TString& name);
 	bool DeleteSession(const TString& name);
+	bool HandlePopupReturnCode(TNewScreenItem* pCaller, int returnCode);
+	bool StartSessionPreviewsLoading(TNewScreenItem* pCaller, int memoryCardPort, bool bSaveFlow);
+	bool StartSessionSaving(TNewScreenItem* pCaller, const TString& nameToSave, int memoryCardPort, bool bOverWriteConfirmed, bool autosave);
+	bool PollForMemoryCardStatus(TNewScreenItem* pCaller, int memoryCardPort);
 
 	MemoryUnitState m_memoryUnitState;
 	TString m_nameToSave;
 	TString m_nameToDelete;
 	TString m_nameToLoad;
-	unsigned char unk10[8]; // TTextModified m_modifiedText
+	localization::TTextModified m_modifiedText;
 	int m_memoryCardPort;
 	TArray<TPlayerSessionHeader> m_dSessionHeaders;
 	TArray<Sessions::TMemoryUnit> m_dMemoryUnits;

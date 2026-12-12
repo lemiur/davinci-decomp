@@ -1,4 +1,6 @@
 #include "ShellMemoryPuzzle.h"
+#include "InstanceManager.h"
+#include "IDaVinciGameShell.h"
 
 
 
@@ -13,28 +15,26 @@
 
 
 
+GUI_IMPLEMENT_SCRIPT(IMemoryPuzzleTrigger, IEntity)
+IMemoryPuzzleTrigger::IMemoryPuzzleTrigger() // NONMATCHING: needs out-of-line IEntity constructor in IEntity.h
+	: m_canPuzzleExit(false), m_pObjectToTriggerWhenComplete(0), m_pPuzzleHint(0)
+{
 
+}
 
-// UNWRITTEN: char* IMemoryPuzzleTrigger::GetScriptName() const { }
-// UNWRITTEN: IMemoryPuzzleTrigger::IMemoryPuzzleTrigger()
-// {
-
-
-// }
-
-// UNWRITTEN: unsigned char IMemoryPuzzleTrigger::Init()
-// {
-
-
-
+bool IMemoryPuzzleTrigger::Init()
+{
+	if (IEntity::Init() == false)
+		return false;
 
 
 
+	if (IDaVinciGameShell::GetInstance()->LoadXMLFile("interfc\\front_end\\xml\\pause\\memory_puzzle.xml", true) == false)
+		return false;
 
 
-
-
-// }
+	return true;
+}
 
 // UNWRITTEN: void IMemoryPuzzleTrigger::Trigger()
 // {

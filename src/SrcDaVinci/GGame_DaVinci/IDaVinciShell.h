@@ -109,7 +109,7 @@ public:
 	virtual bool InputAllowed(COMMAND command, INPUT_STREAM inputStream);
 	static IInstance* GetSingleton();
 	IDaVinciShell();
-	unsigned char unk260[8]; // TTextModified m_controllerRemovedText
+	localization::TTextModified m_controllerRemovedText;
 	TVector2 m_oldMousePos;
 };
 

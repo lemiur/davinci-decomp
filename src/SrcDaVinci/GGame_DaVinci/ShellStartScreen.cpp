@@ -310,11 +310,11 @@ TDaVinciRotatingTexture::TDaVinciRotatingTexture(TNewGui* pGui, TNewScreenItem* 
 
 }
 
-// UNWRITTEN: void TDaVinciRotatingTexture::Init()
-// {
-
-
-// }
+void TDaVinciRotatingTexture::Init()
+{
+	TTextureScreenItem::Init();
+	m_pSymbolItem = rtti_cast<TDaVinciFlashingTexture>(FindChild(TIDStringLiteral("ChildSymbol")));
+}
 
 // UNWRITTEN: void TDaVinciRotatingTexture::Tick(float elapsed)
 // {
@@ -371,18 +371,18 @@ void TDaVinciPlanet::Tick(float elapsed)
 
 
 
-TDaVinciPressStartText::TDaVinciPressStartText(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs the original TRGBA component store order in StdColor.h
+TDaVinciPressStartText::TDaVinciPressStartText(TNewGui* pGui, TNewScreenItem* pParent)
 	: TTextScreenItem(pGui, pParent), m_interpolatedColor(1.0f, 1.0f, 1.0f, 1.0f),
 	  m_pulseElapsed(0.0f)
 {
 
 }
 
-// UNWRITTEN: void TDaVinciPressStartText::Init()
-// {
+void TDaVinciPressStartText::Init()
+{
 
-
-// }
+	m_pGlow = rtti_cast<TTextureScreenItem>(GetParentGui()->FindItem(TIDStringLiteral("StartGlow")));
+}
 
 // UNWRITTEN: void TDaVinciPressStartText::OnScreenSetFocus()
 // {

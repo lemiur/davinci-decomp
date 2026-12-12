@@ -71,8 +71,8 @@ public:
 	TAsciiTextScreenItem* m_pNumber;
 	TDaVinciMemoryScreenHeader* m_pHeader;
 	int m_slotIndex;
+	static bool m_sbMemoryCardRemoved;
 };
-
 
 
 

@@ -3,7 +3,7 @@
 
 #include "ShellCommonScreenItems.h"
 
-enum KeyboardMode { };
+enum KeyboardMode { KEYBOARD_CODES };
 
 struct KeyPair
 {
@@ -65,6 +65,17 @@ public:
 	void LoadAlphaNumKeys();
 	void SetSpecialKeys();
 	TKeyboardHUD(TNewGui* gui, TNewScreenItem* parent);
+};
+
+class TKeyboardHUDManager
+{
+public:
+	static bool Initialize();
+	static TKeyboardHUDManager* m_instance;
+	static TKeyboardHUD* GetHUD() { return m_instance->m_hud; }
+
+	TNewGui* m_gui;
+	TKeyboardHUD* m_hud;
 };
 
 #endif // KEYBOARDHUD_H

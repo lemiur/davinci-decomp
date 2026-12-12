@@ -1,13 +1,13 @@
 #include "ShellCommonScreenItems.h"
 
 #include "InstanceManager.h"
+#include "EngineMain.h"
+#include "StdSimple.h"
+#include "StdGlobalIDStringTable.h"
+#include "Main.h"
 
-
-
-
-
-
-
+// Trigger is inlined by OnScreenSetFocus before its definition.
+// flags: -inline deferred,auto,level=8
 
 
 
@@ -352,26 +352,26 @@ void TDPadIcon::SetRunTimeAlpha(float alpha) // NONMATCHING: needs the PS2 float
 	SetChildrenAlpha(alpha);
 }
 
-// UNWRITTEN: void TDPadIcon::SetVisible(bool visible)
-// {
+void TDPadIcon::SetVisible(bool visible)
+{
+	TNewScreenItem::SetVisible(visible);
 
+	if (visible == false)
+		SetChildrenVisible(visible);
+	else
+	{
+		SetChildrenVisible(visible);
+		SetDPadInfo(m_dpadInfo);
+	}
+}
 
+void TDPadIcon::SetHierarchyVisible(bool visible)
+{
+	TNewScreenItem::SetHierarchyVisible(visible);
 
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TDPadIcon::SetHierarchyVisible(bool visible)
-// {
-
-
-
-
-// }
+	if (visible == true)
+		SetDPadInfo(m_dpadInfo);
+}
 
 // UNWRITTEN: void TDPadIcon::XML_Serialize(TXMLPropertyFormatter& f)
 // {
@@ -694,34 +694,34 @@ TButtonPrompt::TButtonPrompt(TNewGui* pGui, TNewScreenItem* pParent)
 
 // }
 
-// UNWRITTEN: void TButtonPrompt::SetTextureIndex(int index)
-// {
+void TButtonPrompt::SetTextureIndex(int index)
+{
+	if (m_buttonItem && m_glowItem)
+	{
+		if (m_buttonItem->m_dTextureList.Length() > 1)
+			m_buttonItem->SetTextureIndex(index);
+		if (m_glowItem->m_dTextureList.Length() > 1)
+			m_glowItem->SetTextureIndex(index);
+	}
+}
 
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TButtonPrompt::SetAlpha(float alpha)
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void TButtonPrompt::SetAlpha(float alpha)
+{
+	if (alpha >= 0.0f)
+		m_manualAlpha = true;
+	else
+	{
+		m_manualAlpha = false;
+		return;
+	}
+	SetRunTimeAlpha(alpha);
+	m_textItem->SetRunTimeAlpha(alpha);
+	if (m_glowItem)
+		m_glowItem->SetRunTimeAlpha(alpha);
+	m_buttonItem->SetRunTimeAlpha(alpha);
+	if (m_textureTextItem)
+		m_textureTextItem->SetRunTimeAlpha(alpha);
+}
 
 // UNWRITTEN: void TButtonPrompt::Tick(float elapsed)
 // {
@@ -738,18 +738,18 @@ TButtonPrompt::TButtonPrompt(TNewGui* pGui, TNewScreenItem* pParent)
 
 // }
 
-// UNWRITTEN: void TButtonPrompt::SetText(TIDString text)
-// {
-//   TText localizedText;
+void TButtonPrompt::SetText(TIDString text)
+{
+	localization::TText localizedText = IStandard->base.pIF->pStringTable->GetLocalText(text, 0);
+	if (m_textItem)
+		m_textItem->SetText(localizedText);
+}
 
-
-// }
-
-// UNWRITTEN: void TButtonPrompt::SetText(localization::TText text)
-// {
-
-
-// }
+void TButtonPrompt::SetText(localization::TText text)
+{
+	if (m_textItem)
+		m_textItem->SetText(text);
+}
 
 
 
@@ -761,17 +761,17 @@ void TButtonPrompt::SetText(const unsigned char* text)
 		m_textItem->SetText(text);
 }
 
-// UNWRITTEN: void TButtonPrompt::SetTextureText(localization::TText text)
-// {
-
-
-
-
-
-
-
-
-// }
+void TButtonPrompt::SetTextureText(localization::TText text)
+{
+	m_textureTextItem = new TTextScreenItem(m_pParentGui, this);
+	m_textureTextItem->SetText(text);
+	m_textureTextItem->m_horizontalOffset = m_textPos.x - 24.0f;
+	m_textureTextItem->m_verticalOffset = m_textPos.y - 5.0f;
+	m_textureTextItem->SetScale(0.75f);
+	m_textureTextItem->SetColorID(0);
+	m_textureTextItem->m_fontID = 5;
+	m_textureTextItem->SetDropShadow(true);
+}
 
 // UNWRITTEN: void TButtonPrompt::Render()
 // {
@@ -1036,7 +1036,7 @@ void TFadingButtonPrompt::UpdateText(TIDString text)
 
 
 
-TDaVinciTitleItem::TDaVinciTitleItem(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TTextModified in StdGlobal headers
+TDaVinciTitleItem::TDaVinciTitleItem(TNewGui* pGui, TNewScreenItem* pParent)
 	: TTextScreenItem(pGui, pParent), m_maxAnimationTime(0.02f), m_currentIndex(0),
 	  m_bTriggerOnScreenFocus(true)
 {
@@ -1055,23 +1055,23 @@ TDaVinciTitleItem::TDaVinciTitleItem(TNewGui* pGui, TNewScreenItem* pParent) // 
 
 // }
 
-// UNWRITTEN: void TDaVinciTitleItem::OnScreenSetFocus()
-// {
+void TDaVinciTitleItem::OnScreenSetFocus()
+{
 
 
+	if (m_bTriggerOnScreenFocus == true)
+		Trigger();
+}
 
+void TDaVinciTitleItem::Trigger()
+{
+	m_currentIndex = 0;
+	m_animationTime = 0.0f;
+	m_totalAnimationTime = 0.0f;
 
-// }
-
-// UNWRITTEN: void TDaVinciTitleItem::Trigger()
-// {
-
-
-
-
-
-
-// }
+	m_modifiedText.Clear();
+	SetText(m_modifiedText.UnicodeString());
+}
 
 // UNWRITTEN: void TDaVinciTitleItem::Tick(float elapsed)
 // {
@@ -1180,25 +1180,25 @@ void TDaVinciMenuItem::OnRemoveFocus()
 
 }
 
-// UNWRITTEN: void TDaVinciMenuItem::OnNavigateDown()
-// {
+void TDaVinciMenuItem::OnNavigateDown()
+{
+	TNewScreenItem::OnNavigateDown();
 
+	if (TManager_DaVinci::m_gameMode == GAME_MODE_GAME)
+		GetManager()->PlaySound(6, false);
+	else
+		GetManager()->PlaySound(0, false);
+}
 
+void TDaVinciMenuItem::OnNavigateUp()
+{
+	TNewScreenItem::OnNavigateUp();
 
-
-
-
-// }
-
-// UNWRITTEN: void TDaVinciMenuItem::OnNavigateUp()
-// {
-
-
-
-
-
-
-// }
+	if (TManager_DaVinci::m_gameMode == GAME_MODE_GAME)
+		GetManager()->PlaySound(6, false);
+	else
+		GetManager()->PlaySound(0, false);
+}
 
 // UNWRITTEN: unsigned char TDaVinciMenuItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
 // {
@@ -1259,18 +1259,18 @@ void TDaVinciMenuHighlight::Init()
 	m_pGlowRight = FindChild(TIDStringLiteral("MenuHighlightGlowRight"));
 }
 
-// UNWRITTEN: void TDaVinciMenuHighlight::OnScreenSetFocus()
-// {
+void TDaVinciMenuHighlight::OnScreenSetFocus()
+{
 
 
+	m_bTriggered = false;
 
-
-
-
-
-
-
-// }
+	if (m_pGlowRight && m_pGlowLeft)
+	{
+		m_pGlowLeft->SetRunTimeAlpha(0.0f);
+		m_pGlowRight->SetRunTimeAlpha(0.0f);
+	}
+}
 
 void TDaVinciMenuHighlight::SetVisible(bool visible)
 {
@@ -1359,13 +1359,13 @@ TDaVinciQuestionMenuItem::TDaVinciQuestionMenuItem(TNewGui* pGui, TNewScreenItem
 
 // }
 
-// UNWRITTEN: void TDaVinciQuestionMenuItem::Trigger(ITeabingCryptexPuzzleTrigger* pPuzzle, localization::TText text, unsigned short answerIndex)
-// {
-
-
-
-
-// }
+void TDaVinciQuestionMenuItem::Trigger(ITeabingCryptexPuzzleTrigger* pPuzzle, localization::TText text, unsigned short answerIndex)
+{
+	m_pPuzzle = pPuzzle;
+	m_inputCountdown = 1.0f;
+	m_answerIndex = answerIndex;
+	SetText(text);
+}
 
 void TDaVinciQuestionMenuItem::OnSetFocus()
 {
@@ -1629,12 +1629,12 @@ TDaVinciResizableBackgroundWindow::TDaVinciResizableBackgroundWindow(TNewGui* pG
 
 
 GUI_IMPLEMENT_SCRIPT(IPuzzleHint, IEntity)
-// UNWRITTEN: IPuzzleHint::IPuzzleHint()
-// {
+IPuzzleHint::IPuzzleHint() // NONMATCHING: needs out-of-line IEntity constructor in IEntity.h
+	: m_currentHintIndex(1), m_maxHints(3), m_playingThread(0)
+{
 
-
-
-// }
+	managerFlags |= 0x408;
+}
 
 bool IPuzzleHint::Init()
 {
@@ -1674,18 +1674,18 @@ bool IPuzzleHint::Init()
 
 // }
 
-// UNWRITTEN: unsigned char IPuzzleHint::IsHintValid()
+// bool IPuzzleHint::IsHintValid() // NONMATCHING: needs TDialogueEngine::IsDialogueLineValid in DialogueEngine.h
 // {
-//   TString typeTag;
-//   TString listenerTag;
-//   TString speakerTag;
-//   TString lineID;
+// 	TString typeTag("HNT");
+// 	TString listenerTag("");
+// 	TString speakerTag("");
+// 	TString lineID("");
 
+// 	lineID.Set("%d", m_currentHintIndex);
+// 	lineID.Append(m_hintIdentifier);
+// 	lineID.Append("1");
 
-
-
-
-
+// 	return TGO::Interface_DialogueEngine()->IsDialogueLineValid(0, typeTag, m_lineTag, listenerTag, speakerTag, lineID);
 // }
 
 // UNWRITTEN: void IPuzzleHint::Trigger()
@@ -1729,11 +1729,11 @@ bool IPuzzleHint::Init()
 
 // }
 
-// UNWRITTEN: void IPuzzleHint::Prop_Serialize()
+// void IPuzzleHint::Prop_Serialize() // NONMATCHING: needs TScriptDef::Prop_AddStr and Prop_AddInt in InstanceManager.h
 // {
+// 	IEntity::Prop_Serialize();
 
-
-
-
-
+// 	__s_IPuzzleHintScriptDef.Prop_AddStr("Hint Identifier", m_hintIdentifier, 0);
+// 	__s_IPuzzleHintScriptDef.Prop_AddStr("Line Tag", m_lineTag, 0);
+// 	__s_IPuzzleHintScriptDef.Prop_AddInt("Max Hints", m_maxHints, 0, 1, 10);
 // }

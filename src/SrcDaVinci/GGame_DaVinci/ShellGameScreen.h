@@ -2,9 +2,9 @@
 #define SHELLGAMESCREEN_H
 
 #include "ShellCommonScreenItems.h"
-
+#include "FontInterface_TGOFont.h"
 class IPickupDaVinci;
-
+#include "StdGlobalCinematicSubtitleInstance.h"
 class TLineWrappedTextButtonIcon
 {
 public:
@@ -20,29 +20,29 @@ public:
 };
 
 
+// These queue elements are recorded only in ShellGameScreen.cpp.
+struct TWaitingTip
+{
+	TIDString m_textTag;
+	float m_timeToDisplay;
+	bool m_bFreezeGameWhileDisplaying;
+	bool m_bYellowVersion;
+	COMMAND m_cancelCommand;
+};
 
+struct TWaitingSubtitle
+{
+	localization::TText m_textTag;
+	localization::TText m_speakerTag;
+	float m_timeToDisplay;
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+struct TWaitingObjective
+{
+	TIDString m_objectiveText;
+	float m_timeToDisplay;
+	bool m_bFreezeGameWhileRendering;
+};
 
 
 
@@ -77,8 +77,8 @@ public:
 	static bool OnCustomGlyph(const unsigned char* pStrText, unsigned short& textIndex, TRGBA& color, const TRectangle&, int& cursorX, int& cursorY, bool bMeasureOnly, void*);
 	static void AppendAppropriateIcon(const char* commandText, int& destNdx, unsigned char* inprogressTextBuf, int textBufLen);
 	static void CacheIcons();
-	unsigned char unk60[68]; // TLineWrappedText m_lineWrapper
-	unsigned char unkA4[4]; // CFontInterface_TGOFont m_TGOFontInterface
+	TLineWrappedText m_lineWrapper;
+	CFontInterface_TGOFont m_TGOFontInterface;
 	TDaVinciResizableWindow* m_pWindowBlue;
 	TDaVinciResizableWindow* m_pBackgroundWindowBlue;
 	TDaVinciResizableWindow* m_pWindowYellow;
@@ -92,7 +92,7 @@ public:
 	int m_textBoxWidth;
 	int m_textBoxTotalLines;
 	unsigned char* m_pText;
-	unsigned char unkD4[12]; // TArray m_dWaitingTips
+	TArray<TWaitingTip> m_dWaitingTips;
 };
 
 
@@ -160,10 +160,10 @@ public:
 	virtual void Tick(float elapsed);
 	TDaVinciSubtitleItem(TNewGui* pGui, TNewScreenItem* pParent);
 	void TriggerSubtitle(localization::TText speaker, localization::TText text, float timeToDisplay);
-	unsigned char unk60[12]; // TArray m_dWaitingSubtitles
-	unsigned char unk6C[180]; // TCinematicSubtitleInstance m_subtitle
-	unsigned char unk120[180]; // TCinematicSubtitleInstance m_dropShadow
-	unsigned char unk1D4[4]; // CFontInterface_TGOFont m_TGOFontInterface
+	TArray<TWaitingSubtitle> m_dWaitingSubtitles;
+	TCinematicSubtitleInstance m_subtitle;
+	TCinematicSubtitleInstance m_dropShadow;
+	CFontInterface_TGOFont m_TGOFontInterface;
 	int m_subtitleFontID;
 	float m_displayCountdown;
 	float m_displayElapsed;
@@ -214,10 +214,10 @@ public:
 	virtual void Tick(float elapsed);
 	TDaVinciObjectiveItem(TNewGui* pGui, TNewScreenItem* pParent);
 	void TriggerObjective(TIDString objectiveText, float timeToDisplay, bool bFreezeGameWhileRendering);
-	unsigned char unk60[12]; // TArray m_dWaitingObjectives
-	unsigned char unk6C[68]; // TLineWrappedText m_lineWrapper
-	unsigned char unkB0[4]; // CFontInterface_TGOFont m_TGOFontInterface
-	unsigned char unkB4[8]; // TTextModified m_modifiedText
+	TArray<TWaitingObjective> m_dWaitingObjectives;
+	TLineWrappedText m_lineWrapper;
+	CFontInterface_TGOFont m_TGOFontInterface;
+	localization::TTextModified m_modifiedText;
 	int m_eAnimationState; // ObjectiveItemAnimation
 	float m_maxFadeTime;
 	float m_maxDisplayTime;

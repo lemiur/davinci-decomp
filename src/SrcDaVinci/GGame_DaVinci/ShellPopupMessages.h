@@ -80,8 +80,8 @@ public:
 
 	virtual void SetYesAsDefault() { m_bSelectedYes = true; UpdateReturnCode(); }
 	virtual void UpdateButtons();
-	unsigned char* m_yesText;
-	unsigned char* m_noText;
+	const unsigned char* m_yesText;
+	const unsigned char* m_noText;
 	bool m_bSelectedYes;
 	void UpdateReturnCode()
 	{

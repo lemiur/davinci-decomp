@@ -2,7 +2,7 @@
 #define SHELLPAUSESCREEN_H
 
 #include "ShellInventoryScreen.h"
-
+#include "FontInterface_TGOFont.h"
 
 
 
@@ -73,10 +73,10 @@ public:
 	TDaVinciPauseObjectivesList(TNewGui* pGui, TNewScreenItem* pParent);
 	void RenderHeading(int yCordinate, bool bCompleted);
 	unsigned char unk60[12]; // TArray m_dObjectives
-	unsigned char unk6C[12]; // TArray m_dLineWrappedObjectives
+	TArray<TLineWrappedText> m_dLineWrappedObjectives;
 	TRGBA m_activeColor;
 	TRGBA m_completeColor;
-	unsigned char unk98[4]; // CFontInterface_TGOFont m_TGOFontInterface
+	CFontInterface_TGOFont m_TGOFontInterface;
 	void* m_shieldOnTexture;
 	void* m_shieldOffTexture;
 	void* m_lineTexture;

@@ -1,9 +1,9 @@
 #include "ShellDatabaseScreen.h"
 
 TIDString TDaVinciDatabaseScreen::m_sAutomaticOpenCategory;
-
-
-
+int TDaVinciDatabaseLineWrappedText::m_imbeddedTextureHeight;
+int TDaVinciDatabaseLineWrappedText::m_imbeddedTextureWidth;
+bool TDaVinciDatabaseScreen::m_sbAutomaticClose;
 
 
 
@@ -181,7 +181,7 @@ void TDaVinciDatabaseScreen::ResetAutomaticOpenCategory()
 
 
 
-TDaVinciDatabaseCell::TDaVinciDatabaseCell(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TTextModified in StdGlobal headers
+TDaVinciDatabaseCell::TDaVinciDatabaseCell(TNewGui* pGui, TNewScreenItem* pParent)
 	: TDaVinciDirectoryCell(pGui, pParent), m_maxTextLength(20.0f)
 {
 
@@ -259,12 +259,12 @@ TDaVinciDatabaseCell::TDaVinciDatabaseCell(TNewGui* pGui, TNewScreenItem* pParen
 
 
 
-// UNWRITTEN: void TDaVinciDatabaseCell::Reset()
-// {
 
-
-
-// }
+void TDaVinciDatabaseCell::Reset()
+{
+	if (m_pTextItem)
+		m_pTextItem->m_text = 0;
+}
 
 // UNWRITTEN: void TDaVinciDatabaseCell::XML_Serialize(TXMLPropertyFormatter& f)
 // {
@@ -444,16 +444,16 @@ int TDaVinciDatabaseMenu::GetListLength() const { return m_dCategories.Length();
 
 // }
 
-// UNWRITTEN: unsigned char TDaVinciDatabaseMenu::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
-// {
+bool TDaVinciDatabaseMenu::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+{
+	if (TDaVinciDatabaseScreen::m_sbAutomaticClose == true)
+		return true;
 
+	if (TDaVinciDirectoryMenu::ProcessInput(command, inputStream) == true)
+		return true;
 
-
-
-
-
-
-// }
+	return false;
+}
 
 
 
@@ -502,11 +502,11 @@ void TDaVinciDatabaseMainMenu::InitInLevel()
 
 // }
 
-// UNWRITTEN: void TDaVinciDatabaseMainMenu::OnScreenSetFocus()
-// {
-
-
-// }
+void TDaVinciDatabaseMainMenu::OnScreenSetFocus()
+{
+	TDaVinciDirectoryMenu::OnScreenSetFocus();
+	GetManager()->PlaySound(2, false);
+}
 
 // UNWRITTEN: void TDaVinciDatabaseMainMenu::ActivateSubMenu()
 // {
@@ -990,13 +990,13 @@ TDaVinciDatabaseLineWrappedText::TDaVinciDatabaseLineWrappedText(TNewGui* pGui, 
 
 
 
-// UNWRITTEN: /* static */ void TDaVinciDatabaseLineWrappedText::OnLineBreak(const unsigned char*, unsigned short&, TRGBA&, const TRectangle&, int& newCursorX, int&, unsigned char nLineHeight, int lineNumber, bool bMeasureOnly, void*)
-// {
-
-
-
-
-// }
+void TDaVinciDatabaseLineWrappedText::OnLineBreak(const unsigned char*, unsigned short&, TRGBA&, const TRectangle&, int& newCursorX, int&, unsigned char nLineHeight, int lineNumber, bool bMeasureOnly, void*)
+{
+	if (bMeasureOnly == true && lineNumber * nLineHeight < m_imbeddedTextureHeight)
+	{
+		newCursorX += m_imbeddedTextureWidth + 13;
+	}
+}
 
 // UNWRITTEN: void TDaVinciDatabaseLineWrappedText::Tick(float elapsed)
 // {
@@ -1064,7 +1064,7 @@ TDaVinciDatabaseLineWrappedText::TDaVinciDatabaseLineWrappedText(TNewGui* pGui, 
 
 
 
-TDaVinciDatabaseTextWindow::TDaVinciDatabaseTextWindow(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TTextModified in StdGlobal headers
+TDaVinciDatabaseTextWindow::TDaVinciDatabaseTextWindow(TNewGui* pGui, TNewScreenItem* pParent)
 	: TNewScreenItem(pGui, pParent), m_pCachedTexture(0), m_bDeactivating(false)
 {
 
@@ -1243,6 +1243,21 @@ void TDaVinciDatabaseTextWindow::OnScreenSetFocus() { SetChildrenVisible(false);
 
 // }
 
+inline void TDaVinciDatabaseTextWindow::SetBarTextureIndex(unsigned short index)
+{
+	if (m_pTopBar)
+		m_pTopBar->SetTextureIndex(index);
+	if (m_pBottomBar)
+		m_pBottomBar->SetTextureIndex(index);
+	if (m_pTopLeftBar)
+		m_pTopLeftBar->SetTextureIndex(index);
+	if (m_pBottomLeftBar)
+		m_pBottomLeftBar->SetTextureIndex(index);
+	if (m_pTopRightBar)
+		m_pTopRightBar->SetTextureIndex(index);
+	if (m_pBottomRightBar)
+		m_pBottomRightBar->SetTextureIndex(index);
+}
 
 
 
@@ -1250,32 +1265,17 @@ void TDaVinciDatabaseTextWindow::OnScreenSetFocus() { SetChildrenVisible(false);
 
 
 
+void TDaVinciDatabaseTextWindow::OnSetFocus()
+{
 
+	SetBarTextureIndex(1);
+}
 
+void TDaVinciDatabaseTextWindow::OnRemoveFocus()
+{
 
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: void TDaVinciDatabaseTextWindow::OnSetFocus()
-// {
-
-
-// }
-
-// UNWRITTEN: void TDaVinciDatabaseTextWindow::OnRemoveFocus()
-// {
-
-
-// }
+	SetBarTextureIndex(0);
+}
 
 // UNWRITTEN: unsigned char TDaVinciDatabaseTextWindow::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
 // {

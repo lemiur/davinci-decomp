@@ -1,7 +1,7 @@
 #include "ShellOptionsMenuScreen.h"
-
+#include "KeyboardHUD.h"
 bool TDaVinciOptionsMenuItem::m_sbSettingsHaveChanged;
-
+#include "TDaVinciLoadSaveInterface.h"
 
 
 
@@ -51,19 +51,19 @@ void TDaVinciOptionsMenuItem::OnFinishedSaving()
 
 void TDaVinciOptionsMenuItem::OnNotContinueWithoutSaving() { }
 
-// UNWRITTEN: void TDaVinciOptionsMenuItem::OnFinishedLoadingPreviews()
-// {
-//   TString sessionName;
+void TDaVinciOptionsMenuItem::OnFinishedLoadingPreviews()
+{
+	TString sessionName;
+	TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession()->m_header.GetSessionName(sessionName);
+	TDaVinciMemoryUnitManager::GetInstance()->StartSessionSaving(this, sessionName, 0, false, false);
+}
 
-
-// }
-
-// UNWRITTEN: void TDaVinciOptionsMenuItem::OnFinishedFormatting()
-// {
-//   TString sessionName;
-
-
-// }
+void TDaVinciOptionsMenuItem::OnFinishedFormatting()
+{
+	TString sessionName;
+	TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession()->m_header.GetSessionName(sessionName);
+	TDaVinciMemoryUnitManager::GetInstance()->StartSessionSaving(this, sessionName, 0, false, false);
+}
 
 
 
@@ -176,25 +176,25 @@ void TDaVinciDifficultyMenuItem::SetColorID(short colorID)
 		m_pDifficultyText->SetColorID(colorID);
 }
 
-// UNWRITTEN: void TDaVinciDifficultyMenuItem::SetRunTimeAlpha(float alpha)
-// {
+void TDaVinciDifficultyMenuItem::SetRunTimeAlpha(float alpha) // NONMATCHING: needs PS2 min.s and max.s clamp in StdMath.h
+{
+	TNewScreenItem::SetRunTimeAlpha(alpha);
+
+	if (m_pDifficultyText)
+		m_pDifficultyText->SetRunTimeAlpha(alpha);
+}
+
+void TDaVinciDifficultyMenuItem::OnScreenSetFocus()
+{
 
 
+	if (m_bPuzzleDifficultyVersion == true)
+		m_eDifficultyLevel = TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession()->m_puzzleDifficultyLevel;
+	else
+		m_eDifficultyLevel = TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession()->m_combatDifficultyLevel;
 
-
-// }
-
-// UNWRITTEN: void TDaVinciDifficultyMenuItem::OnScreenSetFocus()
-// {
-
-
-
-
-
-
-
-
-// }
+	UpdateDifficulty();
+}
 
 
 
@@ -341,13 +341,13 @@ void TDaVinciResolutionMenuItem::SetColorID(short colorID)
 		m_pResolutionText->SetColorID(colorID);
 }
 
-// UNWRITTEN: void TDaVinciResolutionMenuItem::SetRunTimeAlpha(float alpha)
-// {
+void TDaVinciResolutionMenuItem::SetRunTimeAlpha(float alpha) // NONMATCHING: needs PS2 min.s and max.s clamp in StdMath.h
+{
+	TNewScreenItem::SetRunTimeAlpha(alpha);
 
-
-
-
-// }
+	if (m_pResolutionText)
+		m_pResolutionText->SetRunTimeAlpha(alpha);
+}
 
 // UNWRITTEN: void TDaVinciResolutionMenuItem::OnScreenSetFocus()
 // {
@@ -507,13 +507,13 @@ void TDaVinciOptionToggleMenuItem::SetColorID(short colorID)
 		m_pToggleText->SetColorID(colorID);
 }
 
-// UNWRITTEN: void TDaVinciOptionToggleMenuItem::SetRunTimeAlpha(float alpha)
-// {
+void TDaVinciOptionToggleMenuItem::SetRunTimeAlpha(float alpha) // NONMATCHING: needs PS2 min.s and max.s clamp in StdMath.h
+{
+	TNewScreenItem::SetRunTimeAlpha(alpha);
 
-
-
-
-// }
+	if (m_pToggleText)
+		m_pToggleText->SetRunTimeAlpha(alpha);
+}
 
 // UNWRITTEN: void TDaVinciOptionToggleMenuItem::OnScreenSetFocus()
 // {
@@ -765,13 +765,13 @@ void TDaVinciAudioMenuItem::OnRemoveFocus()
 
 
 
-// UNWRITTEN: void TDaVinciAudioMenuItem::SetRunTimeAlpha(float alpha)
-// {
+void TDaVinciAudioMenuItem::SetRunTimeAlpha(float alpha) // NONMATCHING: needs PS2 min.s and max.s clamp in StdMath.h
+{
+	TNewScreenItem::SetRunTimeAlpha(alpha);
 
-
-
-
-// }
+	if (m_pVolumeBar)
+		m_pVolumeBar->SetRunTimeAlpha(alpha);
+}
 
 // UNWRITTEN: unsigned char TDaVinciAudioMenuItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
 // {
@@ -851,8 +851,10 @@ void TDaVinciPlatformSpecificText::Init()
 
 }
 
-// UNWRITTEN: void TDaVinciPlatformSpecificText::SetVisible(bool visible)
-// {
+void TDaVinciPlatformSpecificText::SetVisible(bool visible)
+{
+	if (visible == true)
+	{
 
 
 
@@ -868,17 +870,15 @@ void TDaVinciPlatformSpecificText::Init()
 
 
 
+		if (m_bPCOnly || m_bXBoxOnly)
+
+			return;
+	}
 
 
 
-
-
-
-
-
-
-
-// }
+	TNewScreenItem::SetVisible(visible);
+}
 
 // UNWRITTEN: void TDaVinciPlatformSpecificText::XML_Serialize(TXMLPropertyFormatter& f)
 // {
@@ -907,9 +907,14 @@ void TDaVinciKeyboardConfigList::Init()
 	m_dCommandsList.Add(m_dChildList);
 }
 
-// UNWRITTEN: void TDaVinciKeyboardConfigList::OnScreenSetFocus()
-// {
-//   TNewScreenItem* pDPadIcon;
+void TDaVinciKeyboardConfigList::OnScreenSetFocus()
+{
+
+
+	TNewScreenItem* pDPadIcon = GetParentGui()->FindItem(TIDStringLiteral("DPadIcon"));
+
+	if (pDPadIcon)
+		pDPadIcon->SetVisible(false);
 
 
 
@@ -941,12 +946,7 @@ void TDaVinciKeyboardConfigList::Init()
 
 
 
-
-
-
-
-
-// }
+}
 
 // UNWRITTEN: void TDaVinciKeyboardConfigList::UpdateLists()
 // {
@@ -1005,17 +1005,17 @@ TDaVinciCodesItem::TDaVinciCodesItem(TNewGui* pGui, TNewScreenItem* pParent)
 
 
 
-// UNWRITTEN: void TDaVinciCodesItem::OnScreenSetFocus()
-// {
+void TDaVinciCodesItem::OnScreenSetFocus()
+{
+	TKeyboardHUDManager::GetHUD()->Show(KEYBOARD_CODES);
+}
 
-// }
 
 
-
-// UNWRITTEN: void TDaVinciCodesItem::OnScreenRemoveFocus()
-// {
-
-// }
+void TDaVinciCodesItem::OnScreenRemoveFocus()
+{
+	TKeyboardHUDManager::GetHUD()->Hide();
+}
 
 
 

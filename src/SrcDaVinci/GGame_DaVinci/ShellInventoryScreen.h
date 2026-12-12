@@ -162,7 +162,7 @@ public:
 	TDaVinciInventoryCell* m_pCombineCell;
 	IPickupDaVinci* m_pActiveCombineItem;
 	IPickupDaVinci* m_pResultOfCombine;
-
+	void CloseSubMenu();
 	virtual int GetListLength() const { return m_dInventory.Length(); }
 	virtual void PopulateCells();
 	virtual void StartMovingDownward();
@@ -177,13 +177,11 @@ public:
 	float m_examineZoomLevel;
 	TArray<TTextureScreenItem*> m_examineBorder;
 };
-
-
-
-
-
-
-
+inline void TDaVinciInventoryMenu::CloseSubMenu()
+{
+	SetSubMenuVisible(false);
+	GetParentGui()->SetFocus(this);
+}
 
 
 
@@ -228,6 +226,8 @@ public:
 class TDaVinciInventorySelection : public TTextScreenItem
 {
 public:
+	void TurnOn();
+	void TurnOff();
 	GUI_XML_NAME("InventorySelection")
 	PROPERTY_RTTI(TDaVinciInventorySelection, TTextScreenItem)
 	virtual void Init();
@@ -245,17 +245,17 @@ public:
 	int m_eSelectionType; // SelectionType
 	bool m_bTurnedOn;
 };
+inline void TDaVinciInventorySelection::TurnOn()
+{
+	SetVisible(true);
+	m_bTurnedOn = true;
+	m_turnOnAlpha = 0.25f;
+}
 
-
-
-
-
-
-
-
-
-
-
+inline void TDaVinciInventorySelection::TurnOff()
+{
+	m_bTurnedOn = false;
+}
 
 
 

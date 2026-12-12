@@ -39,8 +39,8 @@ public:
 	float m_rulerTargetOffset;
 	float m_rulerStartOffset;
 	float m_rulerMovementElapsed;
+	static bool m_sbAutomaticClose;
 };
-
 
 
 
@@ -71,7 +71,7 @@ public:
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void Reset();
 	TDaVinciDatabaseCell(TNewGui* pGui, TNewScreenItem* pParent);
-	unsigned char unk8C[8]; // TTextModified m_modifiedText
+	localization::TTextModified m_modifiedText;
 	TTextScreenItem* m_pTextItem;
 	TNewScreenItem* m_pGlowStreak;
 	float m_maxTextLength;
@@ -212,10 +212,9 @@ public:
 	TTextureScreenItem* m_pPageDownArrow;
 	TTextureScreenItem* m_pWindowTexture;
 	float m_pulseElapsed;
+	static int m_imbeddedTextureHeight;
+	static int m_imbeddedTextureWidth;
 };
-
-
-
 
 
 
@@ -230,6 +229,7 @@ public:
 class TDaVinciDatabaseTextWindow : public TNewScreenItem
 {
 public:
+	void SetBarTextureIndex(unsigned short index);
 	GUI_XML_NAME("DatabaseTextWindow")
 	PROPERTY_RTTI(TDaVinciDatabaseTextWindow, TNewScreenItem)
 	virtual void Init();
@@ -257,7 +257,7 @@ public:
 	TTextureScreenItem* m_pWindowTexture;
 	TNewTexture* m_pCachedTexture;
 	TDaVinciDatabaseCategory m_selectedCategory;
-	unsigned char unkB8[8]; // TTextModified m_modifiedText
+	localization::TTextModified m_modifiedText;
 	bool m_bDeactivating;
 };
 

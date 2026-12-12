@@ -2,7 +2,7 @@
 #include "InstanceManager.h"
 
 int g_reqId;
-
+IDaVinciGameShell* IDaVinciGameShell::m_instance;
 #include "DaVinciCommonHUD.h"
 #include "KeyboardHUD.h"
 #include "PuzzleHUD.h"
@@ -28,8 +28,8 @@ template void TXMLPropertyTextStreamReader::XML_ElementList<TCombineItems>(TXMLP
 
 // IsGameHudActive expands IsGameHudTransitioning, defined later in the unit.
 // flags: -inline deferred,auto,level=8
-
-
+#include "GO.h"
+#include "TDaVinciDeviceManager.h"
 
 
 
@@ -186,25 +186,25 @@ const TRGBA& IDaVinciGameShell::GetColor(int index) const
 	return GUI_TEXT_COLORS[index];
 }
 
-// UNWRITTEN: void IDaVinciGameShell::QuitLevel()
-// {
+void IDaVinciGameShell::QuitLevel()
+{
 
 
+	m_mapToLaunch = "m_davinci_shell";
+	m_bLaunchingMap = true;
+	m_bMapWasQuit = true;
+	m_launchMapCountdown = 0.5f;
+}
+
+void IDaVinciGameShell::RestartLevel()
+{
 
 
-
-
-// }
-
-// UNWRITTEN: void IDaVinciGameShell::RestartLevel()
-// {
-
-
-
-
-
-
-// }
+	TGO::Map_QueryName(m_mapToLaunch);
+	m_bLaunchingMap = true;
+	m_bMapWasRestarted = true;
+	m_launchMapCountdown = 0.5f;
+}
 
 // UNWRITTEN: void IDaVinciGameShell::OnPopupMessageTerminated(TGuiPopupMessage* pPopupMessage)
 // {
@@ -370,17 +370,17 @@ const TRGBA& IDaVinciGameShell::GetColor(int index) const
 
 // }
 
-// UNWRITTEN: unsigned char IDaVinciGameShell::InputAllowed(COMMAND, INPUT_STREAM inputStream)
-// {
+bool IDaVinciGameShell::InputAllowed(COMMAND, INPUT_STREAM inputStream) // NONMATCHING: bytes match, primary stream load returns to line 375 at +0x8
+{
+	INPUT_STREAM primaryStream = TDaVinciControllerManager::GetInstance()->GetPrimaryStream();
 
 
 
+	if (primaryStream != INPUT_STREAM_INVALID && inputStream == primaryStream)
+		return true;
 
-
-
-
-
-// }
+	return false;
+}
 
 // UNWRITTEN: void IDaVinciGameShell::ScanInput()
 // {

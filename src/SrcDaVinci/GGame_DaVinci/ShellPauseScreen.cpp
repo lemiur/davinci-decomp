@@ -1,9 +1,9 @@
 #include "ShellPauseScreen.h"
+#include "TDaVinciLoadSaveInterface.h"
+#include "IDaVinciGameShell.h"
+#include "ShellPopupMessages.h"
 
-
-
-
-
+enum { PAUSE_QUIT = 2, PAUSE_RESTART, PAUSE_SAVE };
 
 
 
@@ -80,12 +80,12 @@ TDaVinciLDScreen::TDaVinciLDScreen(TNewGui* pGui, TNewScreenItem* pParent)
 
 
 
-// UNWRITTEN: void TDaVinciLDScreen::OnScreenRemoveFocus()
+// void TDaVinciLDScreen::OnScreenRemoveFocus() // NONMATCHING: needs IObject::GlobalSendTrigger in IObject.h
 // {
 
 
-
-
+// 	if (m_pTriggerWhenFinished)
+// 		IObject::GlobalSendTrigger(m_pTriggerWhenFinished, false, 0, false, 0, false);
 // }
 
 
@@ -113,26 +113,26 @@ TDaVinciPauseMenuItem::TDaVinciPauseMenuItem(TNewGui* pGui, TNewScreenItem* pPar
 
 // }
 
-// UNWRITTEN: void TDaVinciPauseMenuItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage)
-// {
+void TDaVinciPauseMenuItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage)
+{
 
 
+	if (pPopupMessage->m_popupReturnCode == POPUP_YES)
+	{
+		if (m_eMenuType == PAUSE_QUIT)
+		{
+			IDaVinciGameShell::GetInstance()->QuitLevel();
+		}
+		else if (m_eMenuType == PAUSE_RESTART)
+		{
+			TDaVinciLoadSaveInterface::GetInstance()->ClearCheckpoint();
+			IDaVinciGameShell::GetInstance()->RestartLevel();
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (m_eMenuType == PAUSE_SAVE)
+		TDaVinciMemoryUnitManager::GetInstance()->HandlePopupReturnCode(this, pPopupMessage->m_popupReturnCode);
+}
 
 
 
@@ -214,7 +214,7 @@ void TDaVinciPauseMenuItem::OnRemoveFocus()
 
 
 
-TDaVinciPauseObjectivesList::TDaVinciPauseObjectivesList(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TLineWrappedText and CFontInterfaceAbstractor in StdGlobal headers
+TDaVinciPauseObjectivesList::TDaVinciPauseObjectivesList(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TObjective in ITriggerObjective.h
 	: TNewScreenItem(pGui, pParent)
 {
 

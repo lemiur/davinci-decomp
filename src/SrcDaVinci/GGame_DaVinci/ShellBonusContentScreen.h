@@ -44,7 +44,7 @@ public:
 	virtual TScriptDef* GetScriptDef();
 	virtual unsigned int GetScriptSize();
 	virtual const char* GetScriptName() const;
-	virtual ~ISecretRevealer();
+
 	virtual bool Init();
 	ISecretRevealer();
 	int m_eSecretUnlockType; // SecretUnlockTypes
@@ -120,7 +120,7 @@ public:
 	TTextScreenItem* m_pSecretsText;
 	TArray<TTextScreenItem*> m_dUnlockedTextLines;
 	TArray<TTextureScreenItem*> m_dSecretIcons;
-	unsigned char unk7C[8]; // TTextModified m_modifiedSecretsText
+	localization::TTextModified m_modifiedSecretsText;
 	bool m_bLock;
 	static bool m_sbCloseGameHud;
 };
