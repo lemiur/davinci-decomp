@@ -590,8 +590,8 @@ TVector2 Normal(const TVector2& source);
 
 
 
-
-// The debug info records vec (a 128-bit type) and x, y, z, w at the same offsets. Only the layout is declared.
+#pragma cpp_extensions on
+class TVectorP;
 class TVector
 {
 public:
@@ -602,6 +602,21 @@ public:
 	};
 
 
+	TVector() {}
+	TVector(float pX, float pY, float pZ) { Set(pX, pY, pZ); }
+	TVector(const TVector& pSrc) : vec(pSrc.vec) {}
+	TVector(const TVectorP& pSrc);
+
+	float Normalize();
+	void Set(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }
+
+
+
+	TVector operator*(float f) const;
+	TVector operator+(const TVector& v1) const;
+	TVector& operator*=(float f);
+	float LengthSquared() const;
+	TVector operator-(const TVector& v1) const;
 
 
 
@@ -609,6 +624,234 @@ public:
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	void Zero() { x = 0.0f; y = 0.0f; z = 0.0f; }
 };
 
+TVector Normal(const TVector& source);
+float Dot(const TVector& v1, const TVector& v2);
+TVector Cross(const TVector& v1, const TVector& v2);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TVectorP
+{
+public:
+	TVectorP() {}
+	TVectorP(float pX, float pY, float pZ) : x(pX), y(pY), z(pZ) {}
+	TVectorP(const TVectorP& pSrc) : x(pSrc.x), y(pSrc.y), z(pSrc.z) {}
+	TVectorP(const TVector& pSrc) : x(pSrc.x), y(pSrc.y), z(pSrc.z) {}
+
+	float Length() const;
+	float Normalize();
+	TVectorP Normal() const;
+	float LengthSquared() const { return x * x + y * y + z * z; }
+
+
+
+	TVectorP operator*(float pMul) const { return TVectorP(x * pMul, y * pMul, z * pMul); }
+
+
+
+
+
+
+
+	TVectorP operator+(const TVectorP& pSrc) const { return TVectorP(x + pSrc.x, y + pSrc.y, z + pSrc.z); }
+	TVectorP operator-(const TVectorP& pSrc) const { return TVectorP(x - pSrc.x, y - pSrc.y, z - pSrc.z); }
+
+
+
+	TVectorP& operator+=(const TVectorP& pSrc) { x += pSrc.x; y += pSrc.y; z += pSrc.z; return *this; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TVectorP& operator=(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; return *this; }
+
+	float x;
+	float y;
+	float z;
+};
+
+
+
+
+
+
+
+
+
+
+
+inline TVector::TVector(const TVectorP& pSrc) { Set(pSrc.x, pSrc.y, pSrc.z); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TVector4
+{
+public:
+	union
+	{
+		u_long128 vec;
+		struct { float x, y, z, w; };
+	};
+
+	TVector4() {}
+	TVector4 operator-() const;
+
+
+
+
+
+	void Set(float pX, float pY, float pZ, float pW) { x = pX; y = pY; z = pZ; w = pW; }
+};
+#pragma cpp_extensions reset
 #endif

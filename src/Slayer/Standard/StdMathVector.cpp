@@ -179,6 +179,28 @@ float TVector2::Length() const { return MSqrt(x * x + y * y); }
 
 
 
+TVectorP TVectorP::Normal() const // NONMATCHING: forward call to Normalize does not inline
+{
+	TVectorP v(*this);
+	v.Normalize();
+	return v;
+}
+float TVectorP::Normalize()
+{
+	float mag = x * x + y * y + z * z;
+	if (0.0f == mag)
+		return 0.0f;
+	mag = MSqrt(mag);
+	float rcp = 1.0f / mag;
+	x *= rcp;
+	y *= rcp;
+	z *= rcp;
+	return mag;
+}
+float TVectorP::Length() const
+{
+	return MSqrt(x * x + y * y + z * z);
+}
 
 
 
@@ -255,34 +277,12 @@ float TVector2::Length() const { return MSqrt(x * x + y * y); }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TVector Normal(const TVector& source) // NONMATCHING: needs TVector::Normalize in ps2/ps2StdMathVector.h
+{
+	TVector dst(source);
+	dst.Normalize();
+	return dst;
+}
 
 
 

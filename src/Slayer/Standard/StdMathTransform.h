@@ -1,0 +1,156 @@
+#ifndef STDMATHTRANSFORM_H
+#define STDMATHTRANSFORM_H
+
+#include "StdMathHomogeneousMatrix.h"
+
+class TTransform
+{
+public:
+	TTransform(const TMatrix4x4& in);
+	~TTransform();
+	void ApplyRotation(const TVector& vAxis, float fAlpha);
+	TMatrix4x4& GetFullPrim();
+	void GetFullMatrix(TMatrix4x4& out);
+
+private:
+	enum
+	{
+		SCALE = 1,
+		ROTATION = 2,
+		MATRIX_ROTATION = 0x10,
+		MATRIX_COMPONENTS = 0x1c,
+		DIRTY_FULL = 2,
+		DIRTY_FULL_INVERSE = 4
+	};
+
+	TMatrix4x4 m_tm;
+	TMatrix4x4 m_tmInverse;
+	TMatrix4x4 m_tmFull;
+	TMatrix4x4 m_tmFullInverse;
+	TVector m_vRotation;
+	TVector m_vScale;
+	unsigned int m_eAppliedFlags;
+	unsigned int m_eDirtyFlags;
+
+	void ResetMatrix()
+	{
+		m_tm.Identity();
+		m_tmInverse.Identity();
+		m_eAppliedFlags &= ~MATRIX_COMPONENTS;
+		m_eDirtyFlags = DIRTY_FULL | DIRTY_FULL_INVERSE;
+	}
+
+	void ResetRotation()
+	{
+		m_vRotation.Zero();
+		m_eDirtyFlags = DIRTY_FULL | DIRTY_FULL_INVERSE;
+		m_eAppliedFlags &= ~ROTATION;
+	}
+
+	void ResetScale()
+	{
+		m_vScale.Set(1.0f, 1.0f, 1.0f);
+		m_eDirtyFlags = DIRTY_FULL | DIRTY_FULL_INVERSE;
+		m_eAppliedFlags &= ~SCALE;
+	}
+
+	void ApplyMatrix(const TMatrix4x4& in)
+	{
+		m_tm *= in;
+		m_eDirtyFlags = ~0u;
+		m_eAppliedFlags |= MATRIX_COMPONENTS;
+	}
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void ApplyRotationToMatrix(TMatrix4x4& applyTo, const TVector& vAxis, float fAlpha) // NONMATCHING: matrix multiply inlining and rotation evaluation
+{
+	TMatrix4x4 tmRotation;
+	float S, C;
+
+	MSinCos(fAlpha, &S, &C);
+
+	tmRotation.rx.x = C + (1.0f - C) * (vAxis.x * vAxis.x);
+	tmRotation.rx.y = (1.0f - C) * (vAxis.x * vAxis.y) - vAxis.z * S;
+	tmRotation.rx.z = (1.0f - C) * (vAxis.x * vAxis.z) + vAxis.y * S;
+	tmRotation.rx.w = 0.0f;
+
+	tmRotation.ry.x = (1.0f - C) * (vAxis.x * vAxis.y) + vAxis.z * S;
+	tmRotation.ry.y = C + (1.0f - C) * (vAxis.y * vAxis.y);
+	tmRotation.ry.z = (1.0f - C) * (vAxis.y * vAxis.z) - vAxis.x * S;
+	tmRotation.ry.w = 0.0f;
+
+	tmRotation.rz.x = (1.0f - C) * (vAxis.x * vAxis.z) - vAxis.y * S;
+	tmRotation.rz.y = (1.0f - C) * (vAxis.y * vAxis.z) + vAxis.x * S;
+	tmRotation.rz.z = C + (1.0f - C) * (vAxis.z * vAxis.z);
+	tmRotation.rz.w = 0.0f;
+
+	tmRotation.rl.Set(0.0f, 0.0f, 0.0f, 1.0f);
+
+	applyTo *= tmRotation;
+}
+
+#endif

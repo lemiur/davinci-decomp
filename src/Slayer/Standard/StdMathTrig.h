@@ -1,7 +1,7 @@
 #ifndef STDMATHTRIG_H
 #define STDMATHTRIG_H
 
-
+#include "ps2_vu0.h"
 
 
 
@@ -290,6 +290,166 @@ inline float MSqrt(float value)
 	}
 	return retVal;
 
+}
+
+inline float MSin(float radAngle)
+{
+
+
+	return Vu0Sine(radAngle);
+
+
+
+
+
+
+
+}
+
+inline float MCos(float radAngle)
+{
+
+
+	return Vu0Cosine(radAngle);
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+inline void MSinCos(float radAngle, float* s, float* c)
+{
+	Vu0SinCos(radAngle, s, c);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+float MACos(float value);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline float MAbs(float value) { return value < 0.0f ? -value : value; }
+
+inline double MAbs(double value) // NONMATCHING: expanded into BuildInverse
+{
+	if (value < 0.0) value = -value;
+	return value;
 }
 
 #endif
