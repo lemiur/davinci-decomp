@@ -1,0 +1,618 @@
+#ifndef INSTANCEMANAGER_H
+#define INSTANCEMANAGER_H
+
+#include "IInstance.h"
+#include "StdString.h"
+
+class TProperty;
+class IObject;
+class TScriptDef;
+class IInstance;
+
+class TInstanceManager
+{
+public:
+	static TIDString BuildName(const char* pszScript, int nID) { return TIDString(TString("%s_%u", pszScript, nID)); }
+	static TScriptDef* FindScriptDef(const char* pszScript);
+	static IInstance* CreateInstance(TScriptDef* pDef);
+	static IInstance* CreateInstance(const char* pszScript);
+};
+
+class TTimeProfile
+{
+public:
+	float m_microSeconds;
+	float m_spikeTime;
+	int m_spikeID;
+	int m_sortOrder;
+	short m_objectCount;
+	bool m_drawnLastFrame;
+};
+
+class TScriptDef : public TInstanceManager
+{
+public:
+	TScriptDef(const char* pszScript, const char* pszScriptParent, unsigned int nScriptSize);
+	virtual ~TScriptDef();
+	virtual TScriptDef* Find(const char* pszScript);
+	virtual TScriptDef* Find(TTypeInfoPrim nRuntimeID);
+	virtual int NameMatchScore(const char* pszScript);
+	virtual void FindEstimatedScriptDef(const char* pszScript, int* pBestScore, TScriptDef** pBestDef, const TArray<TTypeInfoPrim>& dTypes);
+	virtual TProperty* FindProperty(const char* pszDescription, bool bScanChildren);
+	virtual TProperty* FindProperty(int nOffset, bool bScanChildren);
+	virtual void UpdateProperties(bool dynamicsOnly);
+	virtual void ClearProperties(bool bRecursive);
+	virtual void ClearDefaultInstances(bool forceDelete);
+	virtual IInstance* GetDefaultInstance();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	virtual TIDString BuildDefaultName(int nID) { return BuildName(m_szScript, nID); }
+	virtual IInstance* CreateInstance() = 0;
+	virtual TTypeInfoPrim GetTypeInfo() = 0;
+	virtual void Object_Add(IObject* pObject);
+	virtual void Object_Remove(IObject* pObject);
+	virtual void Object_QueryList(TArray<IObject*>& aObjectList, bool);
+	virtual TArray<TProperty*>& GetPropertyArray();
+	virtual void RemoveNonPersistentData();
+
+
+
+
+	virtual void SetPersistent(bool bPersistent) { m_bIsPersistent = bPersistent; }
+	virtual IInstance* CreateDefaultInstance() = 0;
+
+	TProperty* Prop_AddDrp(const char* pFieldName, unsigned int& field, unsigned short flags, const char* const* pDropList);
+	TProperty* Prop_AddFlt(const char* pFieldName, float& field, unsigned short flags, float min, float max);
+	TProperty* _fl_Prop_AddFlg_Begin(const char* pFieldName, unsigned int& field, unsigned short flags, const char* file, int line);
+	TProperty* Prop_AddFlgBit(const char* pFieldName, unsigned int& field, unsigned short flags, unsigned int bit);
+	void Prop_AddFlg_End();
+
+	char m_szScript[40];
+	char m_szScriptParent[40];
+	unsigned int m_nScriptSize;
+	unsigned int m_spawnCount;
+	IInstance* m_pInstanceDefault;
+	IObject* m_pObjectFirst;
+	IObject* m_pObjectLast;
+	TScriptDef* m_pScriptDefParent;
+	TScriptDef* m_pScriptDefNextSibling;
+	TScriptDef* m_pScriptDefChild;
+	TTimeProfile m_renderProfile;
+	TTimeProfile m_tickProfile;
+	bool m_bMayContainPropertyInstances;
+	bool m_disabledByGameMode;
+	TArray<TProperty*> m_aPropertyArray;
+	TArray<TProperty*> m_aPropertyStack;
+	bool m_bIsPersistent;
+	short m_treeDepth;
+	bool m_ignoreControllerAdds;
+	TProperty* m_controllerQuickProp;
+	int m_controllerQuickIdx;
+	bool m_ignoreFlagAdds;
+	TProperty* m_flagsQuickProp;
+	int m_flagsQuickIdx;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<class T>
+class TScriptDefTemplate : public TScriptDef
+{
+public:
+	TScriptDefTemplate(const char* pszScript, const char* pszScriptParent)
+		: TScriptDef(pszScript, pszScriptParent, sizeof(T)) {}
+
+
+	virtual IInstance* CreateInstance()
+	{
+
+
+
+
+
+
+
+		IInstance* pReturn = CreateDefaultInstance();
+
+		pReturn->OnNew();
+
+		++m_spawnCount;
+
+		return pReturn;
+	}
+
+
+
+	virtual TTypeInfoPrim GetTypeInfo() { return T::GetRTTI(); }
+
+
+
+	virtual IInstance* CreateDefaultInstance()
+	{
+
+
+		IInstance* pReturn = new T;
+
+		pReturn->Prop_ConstructDefaults();
+
+		return pReturn;
+	}
+};
+
+enum { MANAGER_SINGLETON = 0x40000 };
+
+#define IMPLEMENT_SINGLETON(Type, Parent) \
+	TScriptDefTemplate<Type> __s_##Type##ScriptDef(#Type, #Parent); \
+	TScriptDef* Type::GetScriptDef() { return &__s_##Type##ScriptDef; } \
+	unsigned int Type::GetScriptSize() { return sizeof(Type); } \
+	const char* Type::GetScriptName() const { return #Type; } \
+	IInstance* Type::GetSingleton() { \
+		IInstance* pReturn = __s_##Type##ScriptDef.m_pInstanceDefault; \
+		return pReturn && (pReturn->managerFlags & MANAGER_SINGLETON) ? pReturn : 0; \
+	}
+
+#endif
