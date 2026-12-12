@@ -12,43 +12,45 @@ enum INPUT_DEVICE { INPUT_DEVICE_INVALID = -1, INPUT_KEYBOARD, INPUT_MOUSE, INPU
 enum INPUT_OBJECT { INPUT_INVALID = -1, INPUT_BUTTON, INPUT_AXIS, INPUT_POV, INPUT_KEY, INPUT_OBJECT_COUNT };
 enum { MAX_INPUT_FRAMES = 60, INPUT_AXES = 6, INPUT_BUTTONS = 26, JOY_CENTER = 127 };
 
-union TInputData
+struct TInputData
 {
-	struct tagCONTROLLER
+	union
 	{
-		unsigned char m_rJoyLX;
-		unsigned char m_rJoyLY;
-		unsigned char m_rJoyLZ;
-		unsigned char m_rJoyRX;
-		unsigned char m_rJoyRY;
-		unsigned char m_rJoyRZ;
-		unsigned char m_rgrButtons[INPUT_BUTTONS];
-		unsigned char m_rPov[4][4];
+		struct tagCONTROLLER
+		{
+			unsigned char m_rJoyLX;
+			unsigned char m_rJoyLY;
+			unsigned char m_rJoyLZ;
+			unsigned char m_rJoyRX;
+			unsigned char m_rJoyRY;
+			unsigned char m_rJoyRZ;
+			unsigned char m_rgrButtons[INPUT_BUTTONS];
+			unsigned char m_rPov[4][4];
 
-		float GetButton(int i) const { return (1.0f / 255.0f) * m_rgrButtons[i]; }
-	} CONTROLLER;
+			float GetButton(int i) const { return (1.0f / 255.0f) * m_rgrButtons[i]; }
+		} CONTROLLER;
 
-	struct tagMOUSE
-	{
-		int lAxisX;
-		int lAxisY;
-		int lAxisZ;
-		unsigned int ulButtons;
-	} MOUSE;
+		struct tagMOUSE
+		{
+			int lAxisX;
+			int lAxisY;
+			int lAxisZ;
+			unsigned int ulButtons;
+		} MOUSE;
 
-	struct tagQword
-	{
-		u_long128 memInput[2];
-	} RESETMEMORY;
+		struct tagQword
+		{
+			u_long128 memInput[2];
+		} RESETMEMORY;
 
-	struct tagKEYBOARD
-	{
-		unsigned char m_rgcKeys[32];
-	} KEYBOARD;
-
+		struct tagKEYBOARD
+		{
+			unsigned char m_rgcKeys[32];
+		} KEYBOARD;
+	};
 	static unsigned char MapFloat(float value)
 	{
-		static float half = 127.0f;
+		static const float half = JOY_CENTER;
 		return half + value * half;
 	}
 
@@ -96,8 +98,6 @@ public:
 };
 
 class TIF_Input;
-
-
 
 
 
@@ -432,12 +432,12 @@ public:
 
 
 
-	TInputDevice* GetDevice(INPUT_DEVICE device, unsigned char id)
-	{
-		if (device != INPUT_CONTROLLER || id == 0xff || id >= m_rgdlpDevices[device].Length())
-			return 0;
-		return m_rgdlpDevices[device][id];
-	}
+
+
+
+
+
+
 
 
 

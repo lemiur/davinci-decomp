@@ -1,6 +1,6 @@
 // ps2input.cpp -- controller polling, connection changes and vibration
 #include "ps2input.h"
-
+// flags: -sdatathreshold 4
 // libpad entry points
 extern "C"
 {
@@ -256,19 +256,19 @@ void TIF_Input_Implement::HandleDeviceChanges()
 	}
 }
 
-bool TIF_Input_Implement::SetMotorSpeed(INPUT_DEVICE device, unsigned char bDevID, float rMotor1, float rMotor2) // NONMATCHING: actuatorDirect uses GP-relative addressing
+bool TIF_Input_Implement::SetMotorSpeed(INPUT_DEVICE device, unsigned char bDevID, float rMotor1, float rMotor2)
 {
 
 
+	TInputDeviceController* lpController;
 
+	if (device != INPUT_CONTROLLER || bDevID == 0xff ||
+		bDevID >= m_rgdlpDevices[device].Length() ||
+		!(lpController = static_cast<TInputDeviceController*>(m_rgdlpDevices[device][bDevID])))
+	{
 
-	TInputDeviceController* lpController = static_cast<TInputDeviceController*>(GetDevice(device, bDevID));
-
-
-
-
-	if (!lpController) return false;
-
+		return false;
+	}
 
 
 
@@ -487,7 +487,7 @@ bool TInputDeviceController::CanUnblock(TInputData& data)
 
 
 
-bool TInputDeviceController::Poll() // NONMATCHING: MapFloat half uses GP-relative loads and button registers differ
+bool TInputDeviceController::Poll() // NONMATCHING: digital button loop allocates a1 and a2 in reverse
 {
 
 	int paddata;

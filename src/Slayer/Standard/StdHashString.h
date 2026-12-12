@@ -93,49 +93,49 @@ template <class T> inline THashNode<T>* THashAllocator<T>::Free(THashNode<T>* pN
 	--m_nAllocated;
 	return pNext;
 }
-
 template <class T, int N = 37> class THashString
 {
-
 public:
 	int m_iSize;
 private:
 	THashNode<T>* m_rglpNodes[N];
-	bool m_copyStrings;
-	bool m_bDeleteAllocator;
-	bool m_hashPointersOnly;
+	bool m_copyStrings, m_bDeleteAllocator, m_hashPointersOnly;
 	THashAllocator<T>* m_pAllocator;
-
 public:
-
-	THashString(bool copyStrings = true, THashAllocator<T>* pAllocator = 0)
-		: m_iSize(N)
-	{
-
-		m_copyStrings = copyStrings;
-		MemSet(m_rglpNodes, 0, sizeof(m_rglpNodes));
-
-		m_pAllocator = pAllocator;
-		m_bDeleteAllocator = false;
-		m_hashPointersOnly = false;
-	}
-
-
-	virtual ~THashString();
-	unsigned int HashKey(const char* lpszKey) const;
-	bool Compare(const char* val1, const char* val2) const;
-	T Find(const char* lpszKey) const;
-	bool Find(T*& outData, const char* lpszKey) const;
-	void Remove(const char* lpszKey);
-	void Insert(const char* lpszKey, T lpData);
-	void Clear();
-	void ClearAndDelete();
-	void AccumulateNames(TArray<const char*>& names) const;
-	void AccumulateData(TArray<T>& values) const;
+	THashString(bool copyStrings = true, THashAllocator<T>* pAllocator = 0); virtual ~THashString();
+	unsigned int HashKey(const char* key) const; bool Compare(const char* val1, const char* val2) const;
+	T Find(const char* key) const; bool Find(T*& outData, const char* key) const;
+	void Insert(const char* key, T data); void Remove(const char* key); inline void Clear(); void ClearAndDelete();
+	void AccumulateNames(TArray<const char*>& names) const; void AccumulateData(TArray<T>& values) const;
 };
+template <class T, int N> THashString<T, N>::THashString(bool copyStrings, THashAllocator<T>* pAllocator)
+	: m_iSize(N)
+{
+
+	m_copyStrings = copyStrings;
+	MemSet(m_rglpNodes, 0, sizeof(m_rglpNodes));
+
+	m_pAllocator = pAllocator;
+	m_bDeleteAllocator = false;
+	m_hashPointersOnly = false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 template <class T, int N>
-THashString<T, N>::~THashString()
+inline THashString<T, N>::~THashString()
 {
 	Clear();
 
@@ -151,15 +151,15 @@ THashString<T, N>::~THashString()
 
 
 
-// The profiler explicitly instantiates the whole table, but integer IDs have no pointees.
+
+
+
+
+
+
+
+// The profiler instantiates the whole table. Integer IDs have no pointees.
 template <> inline void THashString<int, 101>::ClearAndDelete() { Clear(); }
-
-
-
-
-
-
-
 
 
 
@@ -352,7 +352,7 @@ template <class T, int N> inline void THashString<T, N>::Insert(const char* lpsz
 
 
 
-template <class T, int N> inline void THashString<T, N>::Clear() // NONMATCHING: TString instance inlines into the console destructors
+template <class T, int N> inline void THashString<T, N>::Clear()
 {
 	THashNode<T>* lpNode;
 	THashNode<T>* lpTemp;

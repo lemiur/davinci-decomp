@@ -23,7 +23,7 @@ int L_StringSort(const TString* p1, const TString* p2)
 	return StrICmp(p1->pData, p2->pData);
 }
 
-bool TConsoleCommandHelp::Execute(const TArray<TString>&) // NONMATCHING: dvc rejects reordered @stringBase0
+bool TConsoleCommandHelp::Execute(const TArray<TString>&)
 {
 	g_lpConsole->printf("");
 	g_lpConsole->printf("Available commands:");
@@ -45,7 +45,7 @@ bool TConsoleCommandHelp::Execute(const TArray<TString>&) // NONMATCHING: dvc re
 	return true;
 }
 
-bool TConsoleCommandListVars::Execute(const TArray<TString>&) // NONMATCHING: dvc rejects reordered @stringBase0
+bool TConsoleCommandListVars::Execute(const TArray<TString>&)
 {
 	TArray<TString> varList;
 	g_lpConsole->Variables().GetList(varList);
@@ -67,12 +67,12 @@ bool TConsoleCommandListVars::Execute(const TArray<TString>&) // NONMATCHING: dv
 
 
 
-TConsoleCommandSet::TConsoleCommandSet() // NONMATCHING: dvc rejects reordered @stringBase0
+TConsoleCommandSet::TConsoleCommandSet()
 {
 	m_strUsage.Set("set <variable> <value>");
 }
 
-bool TConsoleCommandSet::Execute(const TArray<TString>& dArgs) // NONMATCHING: dvc rejects reordered @stringBase0
+bool TConsoleCommandSet::Execute(const TArray<TString>& dArgs)
 {
 	if (dArgs.Length() > 1)
 	{
@@ -131,12 +131,12 @@ void TConsoleCommandSet::GetCompletions(char* lpszCmd, TArray<TString>* lpdMatch
 
 }
 
-TConsoleCommandMoveWindow::TConsoleCommandMoveWindow() // NONMATCHING: dvc rejects reordered @stringBase0
+TConsoleCommandMoveWindow::TConsoleCommandMoveWindow()
 {
 	m_strUsage.Set("move_window <window name> <x> <y>");
 }
 
-bool TConsoleCommandMoveWindow::Execute(const TArray<TString>& dArgs) // NONMATCHING: dvc rejects reordered @stringBase0
+bool TConsoleCommandMoveWindow::Execute(const TArray<TString>& dArgs)
 {
 
 
@@ -177,12 +177,12 @@ bool TConsoleCommandMoveWindow::Execute(const TArray<TString>& dArgs) // NONMATC
 	return true;
 }
 
-TConsoleCommandSizeWindow::TConsoleCommandSizeWindow() // NONMATCHING: dvc rejects reordered @stringBase0
+TConsoleCommandSizeWindow::TConsoleCommandSizeWindow()
 {
 	m_strUsage.Set("size_window <window name> <x> <y>");
 }
 
-bool TConsoleCommandSizeWindow::Execute(const TArray<TString>& dArgs) // NONMATCHING: dvc rejects reordered @stringBase0
+bool TConsoleCommandSizeWindow::Execute(const TArray<TString>& dArgs)
 {
 
 
@@ -230,14 +230,14 @@ bool TConsoleCommandSizeWindow::Execute(const TArray<TString>& dArgs) // NONMATC
 	return true;
 }
 
-bool TConsoleCommandSavePrefs::Execute(const TArray<TString>&) // NONMATCHING: dvc rejects reordered @stringBase0
+bool TConsoleCommandSavePrefs::Execute(const TArray<TString>&)
 {
 	g_lpConsole->SavePreferences();
 	g_lpConsole->printf("Preferences saved");
 	return true;
 }
 
-bool TConsoleCommandSaveVars::Execute(const TArray<TString>&) // NONMATCHING: dvc rejects reordered @stringBase0
+bool TConsoleCommandSaveVars::Execute(const TArray<TString>&)
 {
 	g_lpConsole->SaveVariables();
 	g_lpConsole->printf("Variables saved");

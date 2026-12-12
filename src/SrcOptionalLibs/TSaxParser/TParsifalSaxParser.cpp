@@ -3,9 +3,9 @@
 #include "TSaxNode.h"
 #include "StdString.h"
 #include "TXMLAttribute.h"
-
 #include "stdMemory.h"
-
+// Bottom-up inlining keeps SetAllocLength out of Expand for TXMLAttribute.
+// flags: -inline bottomup
 class TCharBuffer
 {
 public:

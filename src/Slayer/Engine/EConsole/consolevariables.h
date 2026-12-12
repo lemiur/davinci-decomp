@@ -182,7 +182,7 @@ class cvcolor : public cvar_type<TColor>
 	}
 public:
 	cvcolor(TColor* link) : cvar_type<TColor>(link) {}
-	virtual void setstring(const TString& strValue) // NONMATCHING: dvc resolves the second comma to the third occurrence
+	virtual void setstring(const TString& strValue)
 	{
 		char pszBuffer[4];
 

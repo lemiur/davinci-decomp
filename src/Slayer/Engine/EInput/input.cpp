@@ -243,7 +243,7 @@ TInputDevice::~TInputDevice()
 
 bool TInputDevice::CanUnblock(TInputData&) { return true; }
 
-void TInputDevice::Update() // NONMATCHING: event assignment emits quadword copies instead of a byte loop
+void TInputDevice::Update()
 {
 
 	int lEvent = 0;
