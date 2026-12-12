@@ -21,13 +21,6 @@ extern "C"
 	void _corec_bss_size();
 	void _cored_segment_end();
 	void _end();
-
-	// libg.a imports used during reinitialization.
-	void* malloc(unsigned int size);
-	void free(void* ptr);
-	char* strncpy(char* dst, const char* src, unsigned int size);
-	void* memset(void* dst, int value, unsigned int size);
-	void* memcpy(void* dst, const void* src, unsigned int size);
 }
 
 struct PerOverlayInfo

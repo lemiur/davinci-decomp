@@ -1,6 +1,6 @@
 #include "StdDynArray.h"
 #include "PS2_SessionStorageImpl.h"
-extern "C" unsigned int memcrc32(const void*, unsigned int);
+#include "crc32.h"
 using namespace Sessions;
 
 enum { BLOCK_SHIFT = 10 };
@@ -34,15 +34,13 @@ inline void TSessionStorageImpl::ClearCardEvents()
 }
 
 
-
-
+#include "StdFilePS2MemCard.h"
 #include "ps2MemoryCardUtil.h"
-
-char* StrStr(const char*, const char*);
+#include "stdMemory.h"
 
 static inline void ReplaceCharacter(char* text, char from, char to)
 {
-	while (*text)
+	while (*text != 0)
 	{
 		if (*text == from)
 			*text = to;
@@ -50,45 +48,50 @@ static inline void ReplaceCharacter(char* text, char from, char to)
 	}
 }
 
+static inline int Find(const char* text, const char* search)
+{
+	const char* found = StrStr(text, search);
+	return found ? found - text : -1;
+}
 
+void TSessionStorageImpl::HandleMemoryDeviceChanges(unsigned int insertions, unsigned int removals, TArray<TMemoryUnit>& memoryUnits)
+{
+	TMemCard* pCard;
+	TPS2MemCard* pPS2Card;
 
+	unsigned int maxCards = m_pManager->GetNumSupportedCards();
+	for (int iPort = 0; iPort < maxCards; ++iPort)
+	{
 
+		pCard = m_pManager->GetCard(iPort);
+		if (!pCard)
+			return;
 
-// void TSessionStorageImpl::HandleMemoryDeviceChanges(unsigned int insertions, unsigned int removals, TArray<TMemoryUnit>& memoryUnits) // NONMATCHING: needs TArrayImpl::Remove, Add in StdDynArray.hpp and TString lifetime in StdString.h
-// {
-// 	TMemCard* pCard;
-// 	TPS2MemCard* pPS2Card;
+		pPS2Card = static_cast<TPS2MemCard*>(pCard);
 
-// 	unsigned int maxCards = m_pManager->GetNumSupportedCards();
-// 	for (int iPort = 0; iPort < maxCards; ++iPort)
-// 	{
+		if (removals & (iPort + 1))
+		{
+			memoryUnits.Remove(iPort);
+		}
+		else if (insertions & (iPort + 1))
+		{
 
-// 		pCard = m_pManager->GetCard(iPort);
-// 		if (!pCard)
-// 			return;
+			TMemoryUnit memoryUnit;
+			memoryUnit.m_port = iPort;
+			memoryUnit.m_slot = 0;
 
-// 		pPS2Card = static_cast<TPS2MemCard*>(pCard);
+			if (System_UpdateMemoryUnit(memoryUnit))
+			{
+				memoryUnits.Add(memoryUnit);
+			}
 
-// 		if (removals & (iPort + 1))
-// 		{
-// 			memoryUnits.Remove(iPort);
-// 		}
-// 		else if (insertions & (iPort + 1))
-// 		{
+			pPS2Card->m_bValid = true;
+		}
+	}
+}
 
-// 			TMemoryUnit memoryUnit;
-// 			memoryUnit.m_port = iPort;
-// 			memoryUnit.m_slot = 0;
 
-// 			if (System_UpdateMemoryUnit(memoryUnit))
-// 			{
-// 				memoryUnits.Add(memoryUnit);
-// 			}
 
-// 			pPS2Card->m_bValid = true;
-// 		}
-// 	}
-// }
 
 
 
@@ -141,28 +144,25 @@ static inline void ReplaceCharacter(char* text, char from, char to)
 
 
 
+bool TSessionStorageImpl::System_InitializeMemoryUnits(TArray<TMemoryUnit>& memoryUnits)
+{
+	TMemoryUnit memUnit;
 
-
-
-// bool TSessionStorageImpl::System_InitializeMemoryUnits(TArray<TMemoryUnit>& memoryUnits) // NONMATCHING: needs Clear and Add in StdDynArray.hpp and TString lifetime in StdString.h
-// {
-// 	TMemoryUnit memUnit;
-
-// 	memoryUnits.Clear();
-
-
-// 	for (unsigned char i = 0; i < m_pManager->GetNumSupportedCards(); ++i)
-// 	{
-// 		memUnit.m_port = i;
-// 		memUnit.m_slot = 0;
-// 		if (System_UpdateMemoryUnit(memUnit))
-// 		{
-// 			memoryUnits.Add(memUnit);
-// 		}
-// 	}
-
-// 	return true;
-// }
+	memoryUnits.Clear();
+
+	memUnit.m_slot = 0;
+	for (unsigned char i = 0; i < m_pManager->GetNumSupportedCards(); ++i)
+	{
+		memUnit.m_port = i;
+
+		if (System_UpdateMemoryUnit(memUnit))
+		{
+			memoryUnits.Add(memUnit);
+		}
+	}
+
+	return true;
+}
 
 bool TSessionStorageImpl::System_UpdateMemoryUnits(TArray<TMemoryUnit>& memoryUnits)
 {
@@ -229,63 +229,63 @@ bool TSessionStorageImpl::System_UpdateMemoryUnits(TArray<TMemoryUnit>& memoryUn
 	return false;
 }
 
-// bool TSessionStorageImpl::System_UpdateMemoryUnit(TMemoryUnit& memoryUnit) // NONMATCHING: needs TString::Set in StdString.h
-// {
-// 	TMemCard* pCard = m_pManager->GetCard(memoryUnit.m_port);
+bool TSessionStorageImpl::System_UpdateMemoryUnit(TMemoryUnit& memoryUnit)
+{
+	TMemCard* pCard = m_pManager->GetCard(memoryUnit.m_port);
 
-// 	if (!pCard || !pCard->GetValid())
-// 	{
-// 		memoryUnit.m_personalizedName.Set("Removed");
-// 		memoryUnit.m_status = REMOVED;
-// 		memoryUnit.m_availableBlocks = 0;
-// 		memoryUnit.m_totalBlocks = 0;
-// 		return false;
-// 	}
+	if (!pCard || !pCard->GetValid())
+	{
+		memoryUnit.m_personalizedName.Set("Removed");
+		memoryUnit.m_status = REMOVED;
+		memoryUnit.m_availableBlocks = 0;
+		memoryUnit.m_totalBlocks = 0;
+		return false;
+	}
 
-// 	TPS2MemCard* pPS2Card = static_cast<TPS2MemCard*>(pCard);
-
-
-// 	memoryUnit.m_drive = 'F' + 2 * memoryUnit.m_port;
+	TPS2MemCard* pPS2Card = static_cast<TPS2MemCard*>(pCard);
 
 
+	memoryUnit.m_drive = 'F' + 2 * memoryUnit.m_port;
 
-// 	if (!pPS2Card->m_bFormatted)
-// 	{
-// 		memoryUnit.m_personalizedName.Set("Unformatted");
-// 		memoryUnit.m_status = UNFORMATTED;
-// 		memoryUnit.m_availableBlocks = 0;
-// 		memoryUnit.m_totalBlocks = 0;
-// 		memoryUnit.m_id = pCard->GetCardId();
-// 	}
-// 	else if (!pPS2Card->m_FreeBlocks)
-// 	{
-// 		memoryUnit.m_personalizedName.Set("Full");
-// 		memoryUnit.m_status = FULL;
-// 		memoryUnit.m_availableBlocks = 0;
-// 		memoryUnit.m_totalBlocks = 0;
-// 		memoryUnit.m_id = pCard->GetCardId();
-// 	}
-// 	else if (!pCard->GetValid())
-// 	{
-// 		memoryUnit.m_personalizedName.Set("Unusable");
-// 		memoryUnit.m_status = UNUSABLE;
-// 		memoryUnit.m_availableBlocks = 0;
-// 		memoryUnit.m_totalBlocks = 0;
-// 		memoryUnit.m_id = pCard->GetCardId();
-// 	}
-// 	else
-// 	{
 
-// 		memoryUnit.m_personalizedName.Set("MU%d", memoryUnit.m_port + 1);
-// 		memoryUnit.m_status = READY;
-// 		memoryUnit.m_availableBlocks = pPS2Card->m_FreeBlocks;
-// 		memoryUnit.m_totalBlocks = 8000;
-// 		memoryUnit.m_id = pCard->GetCardId();
-// 	}
 
-// 	return true;
-// }
+	if (!pPS2Card->m_bFormatted)
+	{
+		memoryUnit.m_personalizedName.Set("Unformatted");
+		memoryUnit.m_status = UNFORMATTED;
+		memoryUnit.m_availableBlocks = 0;
+		memoryUnit.m_totalBlocks = 0;
+		memoryUnit.m_id = pCard->GetCardId();
+	}
+	else if (!pPS2Card->m_FreeBlocks)
+	{
+		memoryUnit.m_personalizedName.Set("Full");
+		memoryUnit.m_status = FULL;
+		memoryUnit.m_availableBlocks = 0;
+		memoryUnit.m_totalBlocks = 0;
+		memoryUnit.m_id = pCard->GetCardId();
+	}
+	else if (!pCard->GetValid())
+	{
+		memoryUnit.m_personalizedName.Set("Unusable");
+		memoryUnit.m_status = UNUSABLE;
+		memoryUnit.m_availableBlocks = 0;
+		memoryUnit.m_totalBlocks = 0;
+		memoryUnit.m_id = pCard->GetCardId();
+	}
+	else
+	{
 
+
+		memoryUnit.m_personalizedName.Set("MU%d", memoryUnit.m_port + 1);
+		memoryUnit.m_status = READY;
+		memoryUnit.m_availableBlocks = pPS2Card->m_FreeBlocks;
+		memoryUnit.m_totalBlocks = 8000;
+		memoryUnit.m_id = pCard->GetCardId();
+	}
+
+	return true;
+}
 
 bool TSessionStorageImpl::System_SyncWaitUpdateMemoryUnit(TMemoryUnit& memoryUnit)
 {
@@ -305,7 +305,7 @@ bool TSessionStorageImpl::System_FormatMemoryUnit(TMemoryUnit& memoryUnit)
 	if (!pCard)
 		return false;
 
-	if (pCard->Format().m_StatusCode != MemCard::SUCCESS)
+	if (pCard->Format() != MemCardStatus::SUCCESS)
 		return false;
 
 
@@ -315,180 +315,180 @@ bool TSessionStorageImpl::System_FormatMemoryUnit(TMemoryUnit& memoryUnit)
 	return true;
 }
 
-// bool TSessionStorageImpl::Session_UpdateFileDateTime(const char* sessionName, const TMemoryUnit& memoryUnit) // NONMATCHING: needs TString formatting constructor and destructor in StdString.h
-// {
+bool TSessionStorageImpl::Session_UpdateFileDateTime(const char* sessionName, const TMemoryUnit& memoryUnit)
+{
 
-// 	if (!m_pManager->IsOccupied(memoryUnit.m_port))
-// 		return false;
+	if (!m_pManager->IsOccupied(memoryUnit.m_port))
+		return false;
 
 
-// 	char formattedName[32];
-// 	StrCpy(formattedName, sessionName);
-// 	ReplaceCharacter(formattedName, ' ', '_');
+	char formattedName[32];
+	StrCpy(formattedName, sessionName);
+	ReplaceCharacter(formattedName, ' ', '_');
 
-// 	TMemCard* pCard = m_pManager->GetCard(memoryUnit.m_port);
-// 	if (!pCard)
-// 		return false;
+	TMemCard* pCard = m_pManager->GetCard(memoryUnit.m_port);
+	if (!pCard)
+		return false;
 
-// 	TString fullFilePath("/%s%s/%s.%s", m_sceName, formattedName, formattedName, "bin");
+	TString fullFilePath("/%s%s/%s.%s", m_sceName, formattedName, formattedName, "bin");
 
-// 	if (!pCard->SetFileDateTime(fullFilePath.pData, true))
-// 	{
-// 		return false;
-// 	}
+	if (!pCard->SetFileDateTime(fullFilePath.pData, true))
+	{
+		return false;
+	}
 
-// 	return true;
-// }
+	return true;
+}
 
-// TSessionFile TSessionStorageImpl::Session_Open(const char* sessionName, TFileMode fileMode, const TMemoryUnit& memoryUnit) // NONMATCHING: needs TString formatting and lifetime in StdString.h and TFileName string constructor in StdFileName.h
-// {
+TSessionFile TSessionStorageImpl::Session_Open(const char* sessionName, TFileMode fileMode, const TMemoryUnit& memoryUnit)
+{
 
-// 	unsigned int sessionNameLength = StrLen(sessionName);
-// 	if (sessionNameLength > 8)
-// 	{
-// 		return TSessionFile(0);
-// 	}
+	unsigned int sessionNameLength = StrLen(sessionName);
+	if (sessionNameLength > 8)
+	{
+		return TSessionFile(0);
+	}
 
-// 	char formattedName[32];
-// 	StrCpy(formattedName, sessionName);
-// 	ReplaceCharacter(formattedName, ' ', '_');
+	char formattedName[32];
+	StrCpy(formattedName, sessionName);
+	ReplaceCharacter(formattedName, ' ', '_');
 
 
-// 	if (!m_pManager->IsOccupied(memoryUnit.m_port))
-// 		return TSessionFile(0);
+	if (!m_pManager->IsOccupied(memoryUnit.m_port))
+		return TSessionFile(0);
 
-// 	TMemCard* pCard = m_pManager->GetCard(memoryUnit.m_port);
-// 	if (!pCard)
-// 		return TSessionFile(0);
+	TMemCard* pCard = m_pManager->GetCard(memoryUnit.m_port);
+	if (!pCard)
+		return TSessionFile(0);
 
-// 	TString fullGameDirectory("/%s%s", m_sceName, formattedName);
+	TString fullGameDirectory("/%s%s", m_sceName, formattedName);
 
-// 	switch (fileMode)
-// 	{
-// 	case WRITE_FILE:
-// 	case READ_FILE:
-// 	{
+	switch (fileMode)
+	{
+	case READ_FILE:
+	case WRITE_FILE:
+	{
 
-// 		MemCardStatus status = pCard->ChangeDirectory(fullGameDirectory.pData);
-// 		if (!status.m_bStatus)
-// 			return TSessionFile(0);
+		MemCardStatus status = pCard->ChangeDirectory(fullGameDirectory.pData);
+		if (!status)
 
-// 		status = pCard->IsValidDirectory(fullGameDirectory.pData);
 
-// 		if (!status.m_bStatus)
-// 			return TSessionFile(0);
+			return TSessionFile(0);
 
-// 		break;
-// 	}
-// 	case CREATE_FILE:
-// 	{
+		status = pCard->IsValidDirectory(fullGameDirectory.pData);
+		if (!status)
 
 
+			return TSessionFile(0);
+		break;
+	}
+	case CREATE_FILE:
+	{
 
 
-// 		if (pCard->ChangeDirectory(fullGameDirectory.pData).m_StatusCode != MemCard::SUCCESS)
-// 		{
+		if (pCard->ChangeDirectory(fullGameDirectory.pData) != MemCardStatus::SUCCESS)
+		{
 
-// 			if (pCard->CreateDirectory(fullGameDirectory.pData, 0).m_StatusCode != MemCard::SUCCESS)
-// 				return TSessionFile(0);
-// 		}
+			if (pCard->CreateDirectory(fullGameDirectory.pData, 0) != MemCardStatus::SUCCESS)
 
 
-// 		TString fullSaveGameName("%s/%s.%s", fullGameDirectory.pData, formattedName, "bin");
 
 
+				return TSessionFile(0);
+		}
 
-// 		if (!pCard->CreateFile(fullSaveGameName.pData, 6).m_bStatus)
-// 		{
 
-// 			return TSessionFile(0);
-// 		}
+		TString fullSaveGameName("%s/%s.%s", fullGameDirectory.pData, formattedName, "bin");
 
 
+		if (!pCard->CreateFile(fullSaveGameName.pData, 6))
+		{
 
-// 		TString iconTitle("%s%s", m_iconName, formattedName);
 
 
+			return TSessionFile(0);
+		}
 
 
-// 		if (!SetupPS2Dir(m_pManager, memoryUnit.m_port, fullGameDirectory, iconTitle, m_iconBreak))
-// 			return TSessionFile(0);
 
+		TString iconTitle("%s%s", m_iconName, formattedName);
+		if (!SetupPS2Dir(m_pManager, memoryUnit.m_port, fullGameDirectory, iconTitle, m_iconBreak))
 
 
 
-// 		MemCardStatus status = pCard->ChangeDirectory(fullGameDirectory.pData);
-// 		if (!status.m_bStatus)
-// 		{
-// 			return TSessionFile(0);
-// 		}
-// 		break;
-// 	}
-// 	}
 
-// 	TFileName filename(TString("%s.%s", formattedName, "bin"));
-// 	TFilePS2MemCard* file = new TFilePS2MemCard(true, filename);
+			return TSessionFile(0);
 
 
-// 	file->m_pMemCard = pCard;
-// 	unsigned int openMode = 2;
-// 	if (fileMode == READ_FILE)
-// 		openMode = 1;
+		MemCardStatus status = pCard->ChangeDirectory(fullGameDirectory.pData);
+		if (!status)
+		{
 
 
-// 	if (!file->Open(openMode))
-// 	{
 
+			return TSessionFile(0);
+		}
+		break;
+	}
+	}
 
+	TFileName filename(TString("%s.%s", formattedName, "bin"), CASE_KEEP);
+	TFilePS2MemCard* file = new TFilePS2MemCard(true, filename);
 
-// 		return TSessionFile(0);
-// 	}
+	file->m_pMemCard = pCard;
+	unsigned int openMode = 2;
+	if (fileMode == READ_FILE)
 
-// 	return TSessionFile(file);
-// }
+		openMode = 1;
 
 
+	if (!file->Open(openMode))
+	{
 
 
 
+		return TSessionFile(0);
+	}
 
+	return TSessionFile(file);
+}
 
-// bool TSessionStorageImpl::Session_PostCreate(const char* sessionName, const TMemoryUnit& memoryUnit) // NONMATCHING: needs TString constructors and destructor in StdString.h
-// {
-// 	if (StrLen(sessionName) > 8)
-// 	{
-// 		return false;
-// 	}
+bool TSessionStorageImpl::Session_PostCreate(const char* sessionName, const TMemoryUnit& memoryUnit)
+{
+	if (StrLen(sessionName) > 8)
+	{
+		return false;
+	}
 
-// 	if (!m_pManager->IsOccupied(memoryUnit.m_port))
-// 		return false;
+	if (!m_pManager->IsOccupied(memoryUnit.m_port))
+		return false;
 
-// 	TMemCard* pCard = m_pManager->GetCard(memoryUnit.m_port);
+	TMemCard* pCard = m_pManager->GetCard(memoryUnit.m_port);
 
-// 	if (!pCard)
-// 		return false;
+	if (!pCard)
+		return false;
 
-// 	char formattedName[32];
-// 	StrCpy(formattedName, sessionName);
-// 	ReplaceCharacter(formattedName, ' ', '_');
+	char formattedName[32];
+	StrCpy(formattedName, sessionName);
+	ReplaceCharacter(formattedName, ' ', '_');
 
-// 	TString fullGameDirectory("/%s%s", m_sceName, formattedName);
-// 	TString iconTitle("%s%s", m_iconName, formattedName);
+	TString fullGameDirectory("/%s%s", m_sceName, formattedName);
+	TString iconTitle("%s%s", m_iconName, formattedName);
 
-// 	if (!PostSetupPS2Dir(m_pManager, memoryUnit.m_port, fullGameDirectory, iconTitle, m_iconBreak))
-// 	{
-// 		return false;
-// 	}
+	if (!PostSetupPS2Dir(m_pManager, memoryUnit.m_port, fullGameDirectory, iconTitle, m_iconBreak))
+	{
+		return false;
+	}
 
-// 	pCard = m_pManager->GetCard(memoryUnit.m_port);
+	pCard = m_pManager->GetCard(memoryUnit.m_port);
 
-// 	if (!pCard)
-// 		return false;
+	if (!pCard)
+		return false;
 
-// 	return true;
-// }
+	return true;
+}
 
-bool TSessionStorageImpl::GetAllGameDirectories(TArray<TString>& directoryList, const TMemoryUnit& memoryUnit) // NONMATCHING: needs TString destruction in StdString.h for the foundEntries cleanup
+bool TSessionStorageImpl::GetAllGameDirectories(TArray<TString>& directoryList, const TMemoryUnit& memoryUnit)
 {
 	MemCardStatus status;
 
@@ -529,122 +529,122 @@ bool TSessionStorageImpl::GetAllGameDirectories(TArray<TString>& directoryList, 
 	return true;
 }
 
-// bool TSessionStorageImpl::Session_Erase(const char* sessionName, TMemoryUnit& memoryUnit) // NONMATCHING: needs TString constructors and destructor in StdString.h
-// {
-// 	MemCardStatus status;
+bool TSessionStorageImpl::Session_Erase(const char* sessionName, TMemoryUnit& memoryUnit)
+{
+	MemCardStatus status;
 
 
-// 	if ((memoryUnit.m_drive - 'F') & 1)
-// 		return false;
+	if ((memoryUnit.m_drive - 'F') & 1)
 
 
-// 	int port = (memoryUnit.m_drive - 'F') >> 1;
+		return false;
+
+	int port = (memoryUnit.m_drive - 'F') >> 1;
 
 
-// 	if (!m_pManager->IsOccupied(port))
-// 		return false;
+	if (!m_pManager->IsOccupied(port))
+		return false;
 
-// 	TMemCard* pCard = m_pManager->GetCard(port);
+	TMemCard* pCard = m_pManager->GetCard(port);
 
-// 	TString fullSessionName("%s.%s", sessionName, "bin");
+	TString fullSessionName("%s.%s", sessionName, "bin");
 
-// 	bool bFoundAndDeleted = false;
+	bool bFoundAndDeleted = false;
 
-// 	TArray<TString> directoryList;
-// 	if (GetAllGameDirectories(directoryList, memoryUnit))
-// 	{
-// 		for (int i = 0; i < directoryList.Length(); ++i)
-// 		{
-// 			TMemCard::DirEntryItem sessionEntry;
-// 			TString saveSessionPath("/%s/*.%s", directoryList[i].pData, "bin");
-// 			// QUIRK: the original passes a capacity of 18 for one entry.
-// 			if (!pCard->GetFileList(saveSessionPath.pData, &sessionEntry, 18, &status))
-// 				continue;
-
-
-// 			if (!StrCmp(sessionEntry.Name, fullSessionName.pData))
-// 			{
-
-// 				TString iconName("/%s/icon.ico", directoryList[i].pData);
-// 				TString iconSysName("/%s/icon.sys", directoryList[i].pData);
-
-// 				status = pCard->DeleteFile(iconName.pData);
-// 				if (status.m_StatusCode == MemCard::ERROR || status.m_StatusCode == MemCard::IO_ERROR)
-// 					return false;
-
-// 				status = pCard->DeleteFile(iconSysName.pData);
-// 				if (status.m_StatusCode == MemCard::ERROR || status.m_StatusCode == MemCard::IO_ERROR)
-// 					return false;
-
-// 				status = pCard->DeleteDirectory(directoryList[i].pData);
-// 				if (status.m_StatusCode == MemCard::ERROR || status.m_StatusCode == MemCard::IO_ERROR)
-// 					return false;
-
-// 				bFoundAndDeleted = true;
-// 				break;
-// 			}
-// 		}
-// 	}
-
-// 	if (!bFoundAndDeleted)
-// 		return false;
+	TArray<TString> directoryList;
+	if (GetAllGameDirectories(directoryList, memoryUnit))
+	{
+		for (int i = 0; i < directoryList.Length(); ++i)
+		{
+			TMemCard::DirEntryItem sessionEntry;
+			TString saveSessionPath("/%s/*.%s", directoryList[i].pData, "bin");
+			// QUIRK: the original passes a capacity of 18 for one entry.
+			if (!pCard->GetFileList(saveSessionPath.pData, &sessionEntry, 18, &status))
+				continue;
 
 
-// 	m_pManager->GetMemoryCardInfo(memoryUnit.m_port);
-// 	System_UpdateMemoryUnit(memoryUnit);
+			if (!StrCmp(sessionEntry.Name, fullSessionName.pData))
+			{
 
-// 	return true;
-// }
+				TString iconName("/%s/icon.ico", directoryList[i].pData);
+				TString iconSysName("/%s/icon.sys", directoryList[i].pData);
 
+				status = pCard->DeleteFile(iconName.pData);
+				if (status == MemCardStatus::ERROR || status == MemCardStatus::IO_ERROR)
+					return false;
 
-// bool TSessionStorageImpl::Session_LastModified(TDateTime& output, const char* sessionName, const TMemoryUnit& memoryUnit) const // NONMATCHING: needs TString formatting, Path_StripExt, Find and destruction in StdString.h
-// {
-// 	MemCardStatus status;
+				status = pCard->DeleteFile(iconSysName.pData);
+				if (status == MemCardStatus::ERROR || status == MemCardStatus::IO_ERROR)
+					return false;
 
+				status = pCard->DeleteDirectory(directoryList[i].pData);
+				if (status == MemCardStatus::ERROR || status == MemCardStatus::IO_ERROR)
+					return false;
 
-// 	if (!m_pManager->IsOccupied(memoryUnit.m_port))
-// 		return false;
+				bFoundAndDeleted = true;
+				break;
+			}
+		}
+	}
 
-// 	TMemCard* pCard = m_pManager->GetCard(memoryUnit.m_port);
-
-
-// 	TArray<TString> directoryList;
-// 	unsigned int numDirOnCard = pCard->GetDirectoryList(directoryList, &status);
-// 	if (!numDirOnCard)
-// 	{
-// 		return false;
-// 	}
-
-// 	char formattedName[32];
-// 	StrCpy(formattedName, sessionName);
-// 	ReplaceCharacter(formattedName, ' ', '_');
+	if (bFoundAndDeleted == false)
+		return false;
 
 
-// 	TString searchString("%s%s", m_sceName, formattedName);
-// 	searchString.Path_StripExt();
-// 	for (int i = 0; i < numDirOnCard; ++i)
-// 	{
-// 		if (directoryList[i].Find(searchString.pData) != -1)
-// 		{
+	m_pManager->GetMemoryCardInfo(memoryUnit.m_port);
+	System_UpdateMemoryUnit(memoryUnit);
 
-// 			TMemCard::DirEntryItem sessionEntry;
-// 			TString saveSessionPath("/%s/*.%s", directoryList[i].pData, "bin");
-// 			// QUIRK: one entry with a maximum count of 18.
-// 			if (!pCard->GetFileList(saveSessionPath.pData, &sessionEntry, 18, &status))
-// 				return false;
+	return true;
+}
 
-// 			output.m_year = sessionEntry.Modify.Year;
-// 			output.m_month = sessionEntry.Modify.Month;
-// 			output.m_day = sessionEntry.Modify.Day;
-// 			output.m_hour = sessionEntry.Modify.Hour;
-// 			output.m_minute = sessionEntry.Modify.Minute;
-// 			output.m_second = sessionEntry.Modify.Second;
-// 			return true;
-// 		}
-// 	}
+bool TSessionStorageImpl::Session_LastModified(TDateTime& output, const char* sessionName, const TMemoryUnit& memoryUnit) const
+{
+	MemCardStatus status;
 
-// 	return false;
-// }
+
+	if (!m_pManager->IsOccupied(memoryUnit.m_port))
+		return false;
+
+	TMemCard* pCard = m_pManager->GetCard(memoryUnit.m_port);
+
+
+	TArray<TString> directoryList;
+	unsigned int numDirOnCard = pCard->GetDirectoryList(directoryList, &status);
+	if (!numDirOnCard)
+	{
+		return false;
+	}
+
+	char formattedName[32];
+	StrCpy(formattedName, sessionName);
+	ReplaceCharacter(formattedName, ' ', '_');
+
+
+	TString searchString("%s%s", m_sceName, formattedName);
+	searchString.Path_StripExt();
+	for (int i = 0; i < numDirOnCard; ++i)
+	{
+		if (Find(directoryList[i].pData, searchString.pData) != -1)
+		{
+
+			TMemCard::DirEntryItem sessionEntry;
+			TString saveSessionPath("/%s/*.%s", directoryList[i].pData, "bin");
+			// QUIRK: one entry with a maximum count of 18.
+			if (!pCard->GetFileList(saveSessionPath.pData, &sessionEntry, 18, &status))
+				return false;
+
+			output.m_year = sessionEntry.Modify.Year;
+			output.m_month = sessionEntry.Modify.Month;
+			output.m_day = sessionEntry.Modify.Day;
+			output.m_hour = sessionEntry.Modify.Hour;
+			output.m_minute = sessionEntry.Modify.Minute;
+			output.m_second = sessionEntry.Modify.Second;
+			return true;
+		}
+	}
+
+	return false;
+}
 
 
 TSessionFile TSessionStorageImpl::Persistent_Open(TFileMode)
@@ -676,38 +676,38 @@ bool TSessionStorageImpl::Persistent_Close(const TSessionFile& file, unsigned in
 	return true;
 }
 
-// bool TSessionStorageImpl::Query_SessionPreviews(TArray<TSessionPreview>& output, const TMemoryUnit& memoryUnit) // NONMATCHING: needs TString constructors and destructor in StdString.h and Add in StdDynArray.hpp
-// {
-// 	MemCardStatus status;
+bool TSessionStorageImpl::Query_SessionPreviews(TArray<TSessionPreview>& output, const TMemoryUnit& memoryUnit)
+{
+	MemCardStatus status;
 
 
-// 	if (!m_pManager->IsOccupied(memoryUnit.m_port))
-// 		return false;
+	if (!m_pManager->IsOccupied(memoryUnit.m_port))
+		return false;
 
-// 	TMemCard* pCard = m_pManager->GetCard(memoryUnit.m_port);
+	TMemCard* pCard = m_pManager->GetCard(memoryUnit.m_port);
 
-// 	TArray<TString> directoryList;
-// 	if (GetAllGameDirectories(directoryList, memoryUnit))
-// 	{
-// 		for (int i = 0; i < directoryList.Length(); ++i)
-// 		{
+	TArray<TString> directoryList;
+	if (GetAllGameDirectories(directoryList, memoryUnit))
+	{
+		for (int i = 0; i < directoryList.Length(); ++i)
+		{
 
-// 			TString saveSessionPath("/%s/*.%s", directoryList[i].pData, "bin");
-// 			TMemCard::DirEntryItem sessionEntry;
-// 			if (!pCard->GetFileList(saveSessionPath.pData, &sessionEntry, 18, &status)) // QUIRK: one entry for 18 results.
-// 				continue;
+			TString saveSessionPath("/%s/*.%s", directoryList[i].pData, "bin");
+			TMemCard::DirEntryItem sessionEntry;
+			if (!pCard->GetFileList(saveSessionPath.pData, &sessionEntry, 18, &status)) // QUIRK: one entry for 18 results.
+				continue;
 
 
-// 			char formattedName[32];
-// 			StrCpy(formattedName, sessionEntry.Name);
-// 			ReplaceCharacter(formattedName, '_', ' ');
+			char formattedName[32];
+			StrCpy(formattedName, sessionEntry.Name);
+			ReplaceCharacter(formattedName, '_', ' ');
 
-// 			output.Add(TSessionPreview(TString(formattedName)));
-// 		}
-// 	}
+			output.Add(TSessionPreview(TString(static_cast<const char*>(formattedName))));
+		}
+	}
 
-// 	return true;
-// }
+	return true;
+}
 
 bool Sessions::TSessionStorageImpl::CalculateSignature(unsigned char* pSignature, const unsigned char& pData, unsigned int dataSize) const
 {
@@ -746,16 +746,16 @@ int TSessionStorageImpl::Query_ConvertToBlocks(int bytes) { return bytes >> BLOC
 
 
 
-bool TPS2SessionHelperImpl::IsCurrentAsyncDone() // NONMATCHING: needs MemCardStatus copy and assignment in StdFilePS2MemCard.h
+bool TPS2SessionHelperImpl::IsCurrentAsyncDone()
 {
-	if (m_sessionIF->m_pManager->GetAsyncStatus().m_StatusCode == MemCard::COMPLETE)
+	if (m_sessionIF->m_pManager->GetAsyncStatus() == MemCardStatus::COMPLETE)
 	{
 		MemCardStatus retVal = m_sessionIF->m_pManager->GetAsyncReturnStatus();
 
-		if (retVal.m_StatusCode == MemCard::SUCCESS)
-			return true;
+		if (retVal != MemCardStatus::SUCCESS)
+			return false;
+		return true;
 	}
-
 	return false;
 
 

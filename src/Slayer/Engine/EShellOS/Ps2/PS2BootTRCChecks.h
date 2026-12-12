@@ -2,8 +2,7 @@
 #define PS2BOOTTRCCHECKS_H
 
 #include "ps2MemoryCard.h"
-
-void MemCpy(void* pDst, const void* pSrc, unsigned int size);
+#include "stdMemory.h"
 
 class TDefaultMultiLine
 {

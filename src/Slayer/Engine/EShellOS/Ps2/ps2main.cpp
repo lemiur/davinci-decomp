@@ -22,7 +22,10 @@ unsigned int PS2BOOTPARAMS::iopSessionBufSize = 50 * 1024;
 #include <libscf.h>
 #include <sifrpc.h>
 #include <rad_iop.h>
-
+#include "stdheap.h"
+#include "StdFile.h"
+#include "StdSimple.h"
+#include <string.h>
 void* g_pPS2VarsBuffer;
 bool g_NewSoundSystemEnabled;
 char PS2BOOTPARAMS::productID[13];
@@ -63,10 +66,10 @@ static inline void InitHeaps()
 	largestPtrTop = reinterpret_cast<void*>(0x01fec000);
 	if (largePtrEnd < largestPtrTop)
 		largestPtrTop = largePtrEnd;
-	// Needs THeap::Init in ps2StdFile.h.
-	// g_Heap.Init((unsigned int)largestPtr, (unsigned int)largestPtrTop, 32768, 0);
-	// unsigned int reserveBase = ((unsigned int)largestPtrTop & ~15U) + 16;
-	// g_ReserveHeap.Init(reserveBase, (unsigned int)largePtrEnd, 0, 0);
+
+	g_Heap.Init((unsigned int)largestPtr, (unsigned int)largestPtrTop, 32768, 0);
+	unsigned int reserveBase = ((unsigned int)largestPtrTop & ~15U) + 16;
+	g_ReserveHeap.Init(reserveBase, (unsigned int)largePtrEnd, 0, 0);
 	g_staticSystemMemoryUsage = reinterpret_cast<unsigned int>(largestPtr);
 }
 
@@ -142,6 +145,8 @@ static inline void AddLanguageParameters(char* langName)
 // }
 
 
+void ShellLog(const char*);
+void ShellWarning(TWarningCategory, const char*);
 
 
 
@@ -493,12 +498,7 @@ static inline void AddLanguageParameters(char* langName)
 
 
 
-
-
-
-
-
-int main(int argc, char** argv) // NONMATCHING: needs THeap::Init, TFileReadStream, StdAssert, EGInterface, input and ps2_sprmanager.h
+int main(int argc, char** argv) // NONMATCHING: needs StdAssert.h, EGInterface.h, input.h and ps2_sprmanager.h
 {
 
 	Reinit::ZeroMainApplicationData(argc, argv);
@@ -746,7 +746,7 @@ int main(int argc, char** argv) // NONMATCHING: needs THeap::Init, TFileReadStre
 
 	if (!InitPersistentBuffers())
 	{
-		IStandard->base.pAbort("Unable to initialize persistent IOP buffer");
+		IStandard->base.pAbort(*TString(static_cast<const char*>("Unable to initialize persistent IOP buffer")));
 	}
 
 	bool bExit = false;
@@ -783,13 +783,13 @@ int main(int argc, char** argv) // NONMATCHING: needs THeap::Init, TFileReadStre
 
 		if (!InitMultiStream())
 		{
-			IStandard->base.pAbort("Unable to initialize MultiStream IOP system");
+			IStandard->base.pAbort(*TString(static_cast<const char*>("Unable to initialize MultiStream IOP system")));
 		}
 
 
 		if (StdFileIO::Init(0) != StdFileIO::SUCCESS)
 		{
-			IStandard->base.pAbort("Couldn't start async file I/O services");
+			IStandard->base.pAbort(*TString(static_cast<const char*>("Couldn't start async file I/O services")));
 		}
 
 
@@ -797,7 +797,7 @@ int main(int argc, char** argv) // NONMATCHING: needs THeap::Init, TFileReadStre
 
 
 
-		// TFileReadStream::SetMultiStreamFileIOSystem(false);
+		TFileReadStream::SetMultiStreamFileIOSystem(false);
 
 
 
@@ -837,7 +837,7 @@ int main(int argc, char** argv) // NONMATCHING: needs THeap::Init, TFileReadStre
 
 
 
-		// TFileReadStream::SetMultiStreamFileIOSystem(true);
+		TFileReadStream::SetMultiStreamFileIOSystem(true);
 
 
 		bool run = true;
@@ -989,7 +989,7 @@ int main(int argc, char** argv) // NONMATCHING: needs THeap::Init, TFileReadStre
 }
 
 
-void ShellSetLaunchParameterList(const TString& params) // NONMATCHING: needs TEInterface crash context in EGInterface.h and TIF_BaseGlobal::pIF in StdFileName.h
+void ShellSetLaunchParameterList(const TString& params) // NONMATCHING: needs the TEInterface crash context methods in EGInterface.h
 {
 	s_parameterList.Set(params);
 }
@@ -1083,7 +1083,7 @@ void* ShellGetInstanceHandle()
 	return 0;
 }
 
-// void ShellLog(const char*) // NONMATCHING: needs TIF_BaseGlobal::pIF and TEInterface::pStaticParams
+// void ShellLog(const char*) // NONMATCHING: needs TEInterface::pStaticParams in EGInterface.h
 // {
 
 // 	if (IStandard->base.pIF && IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->noLog)
@@ -1097,7 +1097,7 @@ void* ShellGetInstanceHandle()
 
 
 
-// void ShellWarning(TWarningCategory category, const char* lpszBuf) // NONMATCHING: needs TIF_BaseGlobal::pIF, warning category names and TString formatting
+// void ShellWarning(TWarningCategory category, const char* lpszBuf) // NONMATCHING: needs TEInterface::pStaticParams in EGInterface.h and WARNING_CATEGORY_NAMES in StdAssert.h
 // {
 // 	if (!IStandard->base.pIF || !IStandard->base.pIF->pStaticParams || !IStandard->base.pIF->pStaticParams->noLog)
 // 	{
@@ -1117,7 +1117,7 @@ void* ShellGetInstanceHandle()
 
 
 
-bool ShellAbort(const char* lpszBuf) // NONMATCHING: needs TCommandManager::GetStreamDeviceInfo and TIF_Input::SetMotorSpeed
+bool ShellAbort(const char* lpszBuf) // NONMATCHING: needs TCommandManager::GetStreamDeviceInfo and TIF_Input::SetMotorSpeed in input.h
 {
 	IStandard->base.m_pMemoryPool = 0;
 
@@ -1201,22 +1201,22 @@ char* ShellGetAttractModeMoviePath()
 
 
 
-// void Debug_InitBase(bool) // NONMATCHING: needs TIF_BaseGlobal constructor, pLog and pWarning in StdFileName.h
-// {
-// 	TIF_BaseGlobal bg;
+void Debug_InitBase(bool) // NONMATCHING: needs the inline TIF_BaseGlobal constructor in StdSimple.h
+{
+	TIF_BaseGlobal bg;
 
 
-// 	bg.pLog = ShellLog;
-// 	bg.pWarning = ShellWarning;
-// 	bg.pAbort = ShellAbort;
-
-
-
+	bg.pLog = ShellLog;
+	bg.pWarning = ShellWarning;
+	bg.pAbort = ShellAbort;
 
 
 
 
 
-// 	StdInterfaceAssign(bg);
-// 	StdInterfaceLock(true);
-// }
+
+
+
+	StdInterfaceAssign(bg);
+	StdInterfaceLock(true);
+}

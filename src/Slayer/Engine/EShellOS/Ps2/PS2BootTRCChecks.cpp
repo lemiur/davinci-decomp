@@ -142,7 +142,7 @@ void TDefaultMultiLine::Set(const unsigned char* pData, int textLength, float ma
 
 
 
-// TPS2BootTRCCheck::TPS2BootTRCCheck(unsigned char numCardsToCheck, const char* directoryRoot, bool haveAutosave) // NONMATCHING: needs TString, TTextReader, texture and resource interfaces in StdString.h and EGInterface.h
+// TPS2BootTRCCheck::TPS2BootTRCCheck(unsigned char numCardsToCheck, const char* directoryRoot, bool haveAutosave) // NONMATCHING: needs TEInterface language, texture, renderer and resource members in EGInterface.h
 // 	: m_numCardsToCheck(numCardsToCheck)
 // {
 // 	char textureFilename[128];

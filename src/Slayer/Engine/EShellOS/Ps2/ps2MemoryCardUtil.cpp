@@ -1,7 +1,7 @@
 // Browser icon metadata and title character conversion.
 #include "ps2MemoryCardUtil.h"
 #include <string.h>
-#include "ps2reinit.h"
+
 
 class PS2IconSys
 {
@@ -13,10 +13,19 @@ public:
 	char m_szListIcon[64];
 	char m_szTitle[32];
 	sceMcIconSys m_IconSysStruct;
-
+	PS2IconSys()
+	{
+		memset(&m_IconSysStruct, 0, sizeof(m_IconSysStruct));
+	}
 	static unsigned short AsciiToSJIS(unsigned char ascii_code);
 	void SetTitleString(TString title);
 	bool Write(TMemCardFile* pFile);
+	void SetAmbient(float r, float g, float b)
+	{
+		m_IconSysStruct.Ambient[0] = r;
+		m_IconSysStruct.Ambient[1] = g;
+		m_IconSysStruct.Ambient[2] = b;
+	}
 };
 
 
@@ -33,12 +42,13 @@ inline bool PS2IconSys::Write(TMemCardFile* pFile)
 	m_IconSysStruct.Reserv2 = 0;
 
 	unsigned short title[33];
-	int length = strlen(m_szTitle);
 	int i;
+	int length = strlen(m_szTitle);
+	const char* text = m_szTitle;
 	for (i = 0; i < length; ++i)
 	{
-		unsigned short code = AsciiToSJIS(m_szTitle[i]);
-		title[i] = (code << 8) | (code >> 8);
+		unsigned short code = AsciiToSJIS(text[i]);
+		title[i] = ((code >> 8) & 0xff) | ((code & 0xff) << 8);
 	}
 	title[i] = 0;
 	memcpy(m_IconSysStruct.TitleName, title, sizeof(title));
@@ -109,217 +119,215 @@ inline bool PS2IconSys::Write(TMemCardFile* pFile)
 
 
 
+bool SetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString directoryName, TString, int)
+{
+	if (!pManager->IsOccupied(port))
+		return false;
 
+	TMemCard* pCard = pManager->GetCard(port);
+	if (!pCard)
+		return false;
 
+	MemCardStatus status = pCard->ChangeDirectory(directoryName.pData);
+	if (status != MemCardStatus::SUCCESS)
+		return false;
 
 
+	TString dataFileName(directoryName);
+	if (dataFileName.pData[0] == '/')
+	{
 
+		dataFileName.Remove(0, 1);
+	}
 
+	status = pCard->CreateFile(dataFileName.pData, 6);
+	if (status != MemCardStatus::SUCCESS)
+		return false;
 
+	return true;
+}
 
+bool PostSetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString directoryName, TString iconTitle, int iconTitleBreak)
+{
+	if (!pManager->IsOccupied(port))
+		return false;
 
+	TMemCard* pCard = pManager->GetCard(port);
+	if (!pCard)
+		return false;
 
-// bool SetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString directoryName, TString, int) // NONMATCHING: needs TString copy, Remove and destruction in StdString.h
-// {
-// 	if (!pManager->IsOccupied(port))
-// 		return false;
+	MemCardStatus status = pCard->ChangeDirectory(directoryName.pData);
+	if (status != MemCardStatus::SUCCESS)
+		return false;
 
-// 	TMemCard* pCard = pManager->GetCard(port);
-// 	if (!pCard)
-// 		return false;
 
-// 	MemCardStatus status = pCard->ChangeDirectory(directoryName.pData);
-// 	if (status.m_StatusCode != MemCard::SUCCESS)
-// 		return false;
+	TString dataFileName(directoryName);
+	if (dataFileName.pData[0] == '/')
+	{
 
+		dataFileName.Remove(0, 1);
+	}
 
-// 	TString dataFileName(directoryName);
-// 	if (dataFileName.pData[0] == '/')
-// 	{
 
-// 		dataFileName.Remove(0, 1);
-// 	}
 
 
-// 	status = pCard->CreateFile(dataFileName.pData, 6);
-// 	if (status.m_StatusCode != MemCard::SUCCESS)
-// 		return false;
 
-// 	return true;
-// }
-// bool PostSetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString directoryName, TString iconTitle, int iconTitleBreak) // NONMATCHING: needs TString constructors, Remove and destruction in StdString.h
-// {
-// 	if (!pManager->IsOccupied(port))
-// 		return false;
+	int filesize = Icon_end - Icon_start;
+	unsigned char* start = Icon_start;
 
-// 	TMemCard* pCard = pManager->GetCard(port);
-// 	if (!pCard)
-// 		return false;
+	status = pCard->CreateFile("icon.ico", 6);
+	if (status != MemCardStatus::SUCCESS)
+		return false;
 
-// 	MemCardStatus status = pCard->ChangeDirectory(directoryName.pData);
-// 	if (status.m_StatusCode != MemCard::SUCCESS)
-// 		return false;
+	TMemCardFile* pIconFile = pCard->OpenFile("icon.ico");
+	if (!pIconFile)
+		return false;
 
+	int numWritten = pIconFile->Write(start, filesize, 0);
+	if (numWritten != filesize)
+	{
+		pIconFile->Close();
+		return false;
+	}
+	pIconFile->Close();
 
-// 	TString dataFileName(directoryName);
-// 	if (dataFileName.pData[0] == '/')
-// 	{
 
-// 		dataFileName.Remove(0, 1);
-// 	}
+	PS2IconSys IconSys;
 
 
 
+	IconSys.m_IconSysStruct.TransRate = 100;
 
 
-// 	int filesize = Icon_end - Icon_start;
-// 	unsigned char* start = Icon_start;
+	IconSys.SetTitleString(*iconTitle);
 
-// 	status = pCard->CreateFile("icon.ico", 6);
-// 	if (status.m_StatusCode != MemCard::SUCCESS)
-// 		return false;
 
-// 	TMemCardFile* pIconFile = pCard->OpenFile("icon.ico");
-// 	if (!pIconFile)
-// 		return false;
+	IconSys.m_IconSysStruct.OffsLF = 2 * iconTitleBreak;
 
-// 	int numWritten = pIconFile->Write(start, filesize, 0);
-// 	if (numWritten != filesize)
-// 	{
-// 		pIconFile->Close();
-// 		return false;
-// 	}
-// 	pIconFile->Close();
 
+	strncpy(IconSys.m_szListIcon, "icon.ico", 64);
 
-// 	PS2IconSys IconSys;
-// 	memset(&IconSys.m_IconSysStruct, 0, sizeof(sceMcIconSys));
-// 	IconSys.m_IconSysStruct.TransRate = 100;
 
-// 	IconSys.SetTitleString(iconTitle.pData);
+	strncpy(IconSys.m_szCopyIcon, "icon.ico", 64);
 
 
-// 	IconSys.m_IconSysStruct.OffsLF = 2 * iconTitleBreak;
+	strncpy(IconSys.m_szDeleteIcon, "icon.ico", 64);
 
 
-// 	strncpy(IconSys.m_szListIcon, "icon.ico", 64);
 
 
-// 	strncpy(IconSys.m_szCopyIcon, "icon.ico", 64);
+	{
+		int iv[4][4];
+		iv[0][0] = 255;
+		iv[0][1] = 0;
+		iv[0][2] = 0;
+		iv[0][3] = 0;
 
 
-// 	strncpy(IconSys.m_szDeleteIcon, "icon.ico", 64);
+		iv[1][0] = 0;
+		iv[1][1] = 255;
+		iv[1][2] = 0;
+		iv[1][3] = 0;
 
 
+		iv[2][0] = 0;
+		iv[2][1] = 0;
+		iv[2][2] = 255;
+		iv[2][3] = 0;
 
 
+		iv[3][0] = 255;
+		iv[3][1] = 255;
+		iv[3][2] = 255;
+		iv[3][3] = 0;
 
+		memcpy(IconSys.m_IconSysStruct.BgColor, iv, sizeof(iv));
+	}
 
 
-// 	{
-// 		int iv[4][4];
-// 		iv[0][0] = 255;
-// 		iv[0][1] = 0;
-// 		iv[0][2] = 0;
-// 		iv[0][3] = 0;
 
 
-// 		iv[1][0] = 0;
-// 		iv[1][1] = 255;
-// 		iv[1][2] = 0;
-// 		iv[1][3] = 0;
+	{
+		float fv[3][4];
+		fv[0][0] = 0.7f;
+		fv[0][1] = 0.7f;
+		fv[0][2] = 1.0f;
+		fv[0][3] = 0.0f;
 
 
-// 		iv[2][0] = 0;
-// 		iv[2][1] = 0;
-// 		iv[2][2] = 255;
-// 		iv[2][3] = 0;
+		fv[1][0] = 0.2f;
+		fv[1][1] = 0.1f;
+		fv[1][2] = 0.1f;
+		fv[1][3] = 0.0f;
 
 
-// 		iv[3][0] = 255;
-// 		iv[3][1] = 255;
-// 		iv[3][2] = 255;
-// 		iv[3][3] = 0;
+		fv[2][0] = 0.1f;
+		fv[2][1] = 0.1f;
+		fv[2][2] = 0.1f;
+		fv[2][3] = 0.0f;
 
-// 		memcpy(IconSys.m_IconSysStruct.BgColor, iv, sizeof(iv));
-// 	}
+		memcpy(IconSys.m_IconSysStruct.LightColor, fv, sizeof(fv));
+	}
 
 
 
+	{
+		float fv[3][4];
+		fv[0][0] = 1.0f;
+		fv[0][1] = 0.3f;
+		fv[0][2] = -1.0f;
+		fv[0][3] = 1.0f;
 
-// 	{
-// 		float fv[3][4];
-// 		fv[0][0] = 0.7f;
-// 		fv[0][1] = 0.7f;
-// 		fv[0][2] = 1.0f;
-// 		fv[0][3] = 0.0f;
+		fv[1][0] = -0.7f;
+		fv[1][1] = 0.2f;
+		fv[1][2] = 0.8f;
+		fv[1][3] = 1.0f;
 
+		fv[2][0] = 0.3f;
+		fv[2][1] = -0.2f;
+		fv[2][2] = 1.0f;
+		fv[2][3] = 1.0f;
 
-// 		fv[1][0] = 0.2f;
-// 		fv[1][1] = 0.1f;
-// 		fv[1][2] = 0.1f;
-// 		fv[1][3] = 0.0f;
+		memcpy(IconSys.m_IconSysStruct.LightDir, fv, sizeof(fv));
+	}
 
 
-// 		fv[2][0] = 0.1f;
-// 		fv[2][1] = 0.1f;
-// 		fv[2][2] = 0.1f;
-// 		fv[2][3] = 0.0f;
 
-// 		memcpy(IconSys.m_IconSysStruct.LightColor, fv, sizeof(fv));
-// 	}
 
 
 
-// 	{
-// 		float fv[3][4];
-// 		fv[0][0] = 1.0f;
-// 		fv[0][1] = 0.3f;
-// 		fv[0][2] = -1.0f;
-// 		fv[0][3] = 1.0f;
 
 
-// 		fv[1][0] = -0.7f;
-// 		fv[1][1] = 0.2f;
-// 		fv[1][2] = 0.8f;
-// 		fv[1][3] = 1.0f;
+	IconSys.SetAmbient(1.0f, 1.0f, 1.0f);
 
 
-// 		fv[2][0] = 0.3f;
-// 		fv[2][1] = -0.2f;
-// 		fv[2][2] = 1.0f;
-// 		memcpy(IconSys.m_IconSysStruct.LightDir, fv, sizeof(fv));
-// 	}
 
+	status = pCard->CreateFile("icon.sys", 6);
+	if (status != MemCardStatus::SUCCESS)
+		return false;
 
+	TMemCardFile* pFile = pCard->OpenFile("icon.sys");
+	if (!pFile)
+		return false;
 
+	if (!IconSys.Write(pFile))
+	{
+		pFile->Close();
+		return false;
+	}
 
+	pFile->Close();
 
+	return true;
+}
 
 
 
-// 	IconSys.m_IconSysStruct.Ambient[0] = 1.0f;
-// 	IconSys.m_IconSysStruct.Ambient[1] = 1.0f;
-// 	IconSys.m_IconSysStruct.Ambient[2] = 1.0f;
 
-// 	status = pCard->CreateFile("icon.sys", 6);
-// 	if (status.m_StatusCode != MemCard::SUCCESS)
-// 		return false;
 
-// 	TMemCardFile* pFile = pCard->OpenFile("icon.sys");
-// 	if (!pFile)
-// 		return false;
 
-// 	if (!IconSys.Write(pFile))
-// 	{
-// 		pFile->Close();
-// 		return false;
-// 	}
 
-// 	pFile->Close();
 
-// 	return true;
-// }
 
 
 
@@ -380,15 +388,7 @@ inline bool PS2IconSys::Write(TMemCardFile* pFile)
 
 
 
-
-
-
-
-
-
-
-
-void PS2IconSys::SetTitleString(TString title) // NONMATCHING: needs nontrivial TString copy and destruction in StdString.h
+void PS2IconSys::SetTitleString(TString title)
 {
 	strncpy(m_szTitle, title.pData, sizeof(m_szTitle));
 }

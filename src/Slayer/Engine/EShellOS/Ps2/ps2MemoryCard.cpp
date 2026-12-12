@@ -2,16 +2,16 @@
 #include "ps2MemoryCard.h"
 #include <sifdev.h>
 #include <stdio.h>
+#include "StdDynArray.h"
 
-using namespace MemCard;
 
 enum { BLOCK_SIZE = 1024, ATTR_WRITE = 0x02, ATTR_READ = 0x04 };
 
-char* StrStr(const char*, const char*);
+#include "stdMemory.h"
 #include <libcdvd.h>
 #include <libscf.h>
-void MemSet(void*, int, unsigned int);
-extern "C" int printf(const char*, ...);
+
+
 
 static inline int FromBCD(unsigned char value)
 {
@@ -64,7 +64,7 @@ TPS2MemCard::~TPS2MemCard()
 int TPS2MemCard::GetBlockSize(MemCardStatus* pStatus)
 {
 	if (pStatus)
-		SetStatus(*pStatus, SUCCESS);
+		pStatus->Set(MemCardStatus::SUCCESS);
 
 	return BLOCK_SIZE;
 }
@@ -74,17 +74,17 @@ int TPS2MemCard::GetBlockSize(MemCardStatus* pStatus)
 
 
 
-MemCardStatus TPS2MemCard::Format() // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCard::Format()
 {
 	int r1 = sceMcFormat(m_Port, m_Slot);
 
 	if (r1 < 0)
-		return Status(ERROR);
+		return MemCardStatus::ERROR;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
 
-	if (s.m_bStatus)
+	if (s)
 		m_bFormatted = true;
 
 	return s;
@@ -98,7 +98,7 @@ MemCardStatus TPS2MemCard::Format() // NONMATCHING: needs MemCardStatus construc
 bool TPS2MemCard::FormatAsync()
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus().m_StatusCode == BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
 		return false;
 
 
@@ -118,17 +118,17 @@ bool TPS2MemCard::FormatAsync()
 
 
 
-MemCardStatus TPS2MemCard::Unformat() // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCard::Unformat()
 {
 	int r1 = sceMcUnformat(m_Port, m_Slot);
 
 	if (r1 < 0)
-		return Status(ERROR);
+		return MemCardStatus::ERROR;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
 
-	if (s.m_bStatus)
+	if (s)
 		m_bFormatted = false;
 
 	return s;
@@ -142,7 +142,7 @@ MemCardStatus TPS2MemCard::Unformat() // NONMATCHING: needs MemCardStatus constr
 bool TPS2MemCard::UnformatAsync()
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus().m_StatusCode == BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
 		return false;
 
 	int r1 = sceMcUnformat(m_Port, m_Slot);
@@ -194,43 +194,43 @@ void TPS2MemCard::SetCardId(int id) { m_uniqueCardId = id; }
 
 
 
-// int TPS2MemCard::GetDirectoryList(TArray<TString>& entries, MemCardStatus* pStatus) // NONMATCHING: needs TString construction and destruction in StdString.h and TArrayImpl::Add in StdDynArray.hpp
-// {
-// 	int r2, NumEntries;
-// 	if (pStatus)
-// 		SetStatus(*pStatus, ERROR);
+int TPS2MemCard::GetDirectoryList(TArray<TString>& entries, MemCardStatus* pStatus)
+{
+	int r2, NumEntries;
+	if (pStatus)
+		pStatus->Set(MemCardStatus::ERROR);
 
-// 	sceMcTblGetDir* foundDirectories = new sceMcTblGetDir[200];
-// 	int r1 = sceMcGetDir(m_Port, m_Slot, "/*", 0, 200, foundDirectories);
+	sceMcTblGetDir* foundDirectories = new sceMcTblGetDir[200];
+	int r1 = sceMcGetDir(m_Port, m_Slot, "/*", 0, 200, foundDirectories);
 
-// 	if (r1 < 0)
-// 		return 0; // QUIRK: failures leave the directory buffer allocated.
-
-
+	if (r1 < 0)
+		return 0; // QUIRK: failures leave the directory buffer allocated.
 
 
 
-// 	_SyncWait(r2, NumEntries, true);
 
-// 	if (r2 != 1)
-// 		return 0;
 
-// 	if (NumEntries < 0)
-// 		return 0;
+	_SyncWait(r2, NumEntries, true);
 
-// 	for (int i = 0; i < NumEntries; ++i)
-// 	{
+	if (r2 != 1)
+		return 0;
 
-// 		entries.Add(TString(foundDirectories[i].EntryName));
-// 	}
+	if (NumEntries < 0)
+		return 0;
 
-// 	delete foundDirectories; // QUIRK: __dl follows __nwa.
+	for (int i = 0; i < NumEntries; ++i)
+	{
 
-// 	if (pStatus)
-// 		SetStatus(*pStatus, SUCCESS);
+		entries.Add(TString(static_cast<const char*>(foundDirectories[i].EntryName)));
+	}
 
-// 	return NumEntries;
-// }
+	delete foundDirectories; // QUIRK: __dl follows __nwa.
+
+	if (pStatus)
+		pStatus->Set(MemCardStatus::SUCCESS);
+
+	return NumEntries;
+}
 
 
 
@@ -244,7 +244,7 @@ int TPS2MemCard::GetFileList(const char* Name, DirEntryItem* entries, unsigned i
 
 
 	if (pStatus)
-		SetStatus(*pStatus, ERROR);
+		pStatus->Set(MemCardStatus::ERROR);
 
 	if (MaxEntries > 18)
 	{
@@ -301,7 +301,7 @@ int TPS2MemCard::GetFileList(const char* Name, DirEntryItem* entries, unsigned i
 	}
 
 	if (pStatus)
-		SetStatus(*pStatus, SUCCESS);
+		pStatus->Set(MemCardStatus::SUCCESS);
 
 	return NumEntries;
 }
@@ -315,7 +315,7 @@ bool TPS2MemCard::GetFileListAsync(const char* Name, TMemCard::DirEntryItem* Ent
 {
 
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus().m_StatusCode == BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
 		return false;
 
 
@@ -332,7 +332,7 @@ bool TPS2MemCard::GetFileListAsync(const char* Name, TMemCard::DirEntryItem* Ent
 
 
 
-bool TPS2MemCard::SetFileDateTime(const char* filename, bool setModified) // NONMATCHING: needs MemCardStatus copy and assignment in StdFilePS2MemCard.h
+bool TPS2MemCard::SetFileDateTime(const char* filename, bool setModified)
 {
 	sceCdCLOCK LocalTime;
 	sceCdReadClock(&LocalTime);
@@ -368,11 +368,11 @@ bool TPS2MemCard::SetFileDateTime(const char* filename, bool setModified) // NON
 
 
 	MemCardStatus status = _SyncWait(r1, r2, true);
-	if (status.m_StatusCode != SUCCESS)
+	if (status != MemCardStatus::SUCCESS)
+
 		return false;
+
 	return true;
-
-
 
 }
 
@@ -381,20 +381,20 @@ bool TPS2MemCard::SetFileDateTime(const char* filename, bool setModified) // NON
 
 
 
-MemCardStatus TPS2MemCard::CreateFile(const char* FileName, unsigned int Attr) // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCard::CreateFile(const char* FileName, unsigned int Attr)
 {
-	if (!_CreateFile(FileName, Attr).m_bStatus)
-		return Status(ERROR);
+	if (!_CreateFile(FileName, Attr))
+		return MemCardStatus::ERROR;
 
 	int r2, r3;
 	int rr1, rr2;
 	MemCardStatus s = _SyncWait(r2, r3, true);
 
-	if (s.m_bStatus)
+	if (s)
 	{
 
 		if (r3 < 0)
-			return Status(ERROR);
+			return MemCardStatus::ERROR;
 
 
 		sceMcClose(r3);
@@ -413,10 +413,10 @@ MemCardStatus TPS2MemCard::CreateFile(const char* FileName, unsigned int Attr) /
 bool TPS2MemCard::CreateFileAsync(const char* FileName, unsigned int Attr)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus().m_StatusCode == BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
 		return false;
 
-	if (!_CreateFile(FileName, Attr).m_bStatus)
+	if (!_CreateFile(FileName, Attr))
 		return true; // QUIRK: a failed open returns true, registration returns false.
 
 
@@ -452,7 +452,7 @@ bool TPS2MemCard::CreateFileAsyncCompletionFunc(int rval)
 
 
 
-MemCardStatus TPS2MemCard::_CreateFile(const char* FileName, unsigned int Attr) // NONMATCHING: needs MemCardStatus copy and assignment in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCard::_CreateFile(const char* FileName, unsigned int Attr)
 {
 
 	int SonyAttr = SCE_CREAT;
@@ -472,9 +472,9 @@ MemCardStatus TPS2MemCard::_CreateFile(const char* FileName, unsigned int Attr) 
 	int r1 = sceMcOpen(m_Port, m_Slot, FileName, SonyAttr);
 
 	if (r1 < 0)
-		return Status(ERROR);
+		return MemCardStatus::ERROR;
 
-	return Status(SUCCESS);
+	return MemCardStatus::SUCCESS;
 }
 
 
@@ -482,14 +482,14 @@ MemCardStatus TPS2MemCard::_CreateFile(const char* FileName, unsigned int Attr) 
 
 
 
-MemCardStatus TPS2MemCard::DeleteFile(const char* FileName) // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCard::DeleteFile(const char* FileName)
 {
 
 
 	int r1 = sceMcDelete(m_Port, m_Slot, FileName);
 
 	if (r1 < 0)
-		return Status(ERROR);
+		return MemCardStatus::ERROR;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -505,7 +505,7 @@ MemCardStatus TPS2MemCard::DeleteFile(const char* FileName) // NONMATCHING: need
 bool TPS2MemCard::DeleteFileAsync(const char* FileName)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus().m_StatusCode == BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
 		return false;
 
 
@@ -525,9 +525,9 @@ bool TPS2MemCard::DeleteFileAsync(const char* FileName)
 
 
 
-TMemCardFile* TPS2MemCard::OpenFile(const char* FileName) // NONMATCHING: needs MemCardStatus copy and assignment in StdFilePS2MemCard.h
+TMemCardFile* TPS2MemCard::OpenFile(const char* FileName)
 {
-	TPS2MemCardFile* pFile; // QUIRK: the scan leaves the last busy file selected, or no value if m_MaxFiles is zero.
+	TPS2MemCardFile* pFile; // QUIRK: the scan leaves the last MemCardStatus::BUSY file selected, or no value if m_MaxFiles is zero.
 
 
 	for (int i = 0; i < m_MaxFiles; i++)
@@ -555,7 +555,7 @@ TMemCardFile* TPS2MemCard::OpenFile(const char* FileName) // NONMATCHING: needs 
 
 	MemCardStatus s = _SyncWait(r2, fd, true);
 
-	if (!s.m_bStatus)
+	if (!s)
 		return 0;
 
 
@@ -573,7 +573,7 @@ TMemCardFile* TPS2MemCard::OpenFile(const char* FileName) // NONMATCHING: needs 
 bool TPS2MemCard::OpenFileAsync(const char* FileName, TMemCardFile** ppFile)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus().m_StatusCode == BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
 		return false;
 
 
@@ -590,7 +590,7 @@ bool TPS2MemCard::OpenFileAsync(const char* FileName, TMemCardFile** ppFile)
 
 
 
-MemCardStatus TPS2MemCard::CopyFile(const char* SourceName, const char* DestName) // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCard::CopyFile(const char* SourceName, const char* DestName)
 {
 
 
@@ -600,19 +600,19 @@ MemCardStatus TPS2MemCard::CopyFile(const char* SourceName, const char* DestName
 	TMemCardFile* Source = OpenFile(SourceName);
 
 	// QUIRK: The seek status byte supplies the count, and the file remains at the end.
-	int FileByteSize = Source->Seek(0, FROM_END, 0).m_bStatus;
+	int FileByteSize = Source->Seek(0, TMemCardFile::FROM_END, 0);
 
 
 
 	if (static_cast<int>(m_FreeBlocks) < (FileByteSize + BLOCK_SIZE - 1) / BLOCK_SIZE)
 	{
 		Source->Close();
-		return Status(NO_SPACE);
+		return MemCardStatus::NO_SPACE;
 	}
 
 
 	MemCardStatus s = CreateFile(DestName, ATTR_READ | ATTR_WRITE);
-	if (!s.m_bStatus)
+	if (!s)
 		return s;
 
 	TMemCardFile* Dest = OpenFile(DestName);
@@ -632,7 +632,7 @@ MemCardStatus TPS2MemCard::CopyFile(const char* SourceName, const char* DestName
 	Source->Close();
 	Dest->Close();
 
-	return Status(SUCCESS);
+	return MemCardStatus::SUCCESS;
 }
 
 
@@ -643,7 +643,7 @@ MemCardStatus TPS2MemCard::CopyFile(const char* SourceName, const char* DestName
 bool TPS2MemCard::CopyFileAsync(const char* SourceName, const char* DestName)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus().m_StatusCode == BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
 		return false;
 
 
@@ -660,12 +660,12 @@ bool TPS2MemCard::CopyFileAsync(const char* SourceName, const char* DestName)
 
 
 
-MemCardStatus TPS2MemCard::RenameFile(const char* OldName, const char* NewName) // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCard::RenameFile(const char* OldName, const char* NewName)
 {
 	int r1 = sceMcRename(m_Port, m_Slot, OldName, NewName);
 
 	if (r1 < 0)
-		return Status(ERROR);
+		return MemCardStatus::ERROR;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -681,7 +681,7 @@ MemCardStatus TPS2MemCard::RenameFile(const char* OldName, const char* NewName) 
 bool TPS2MemCard::RenameFileAsync(const char* OldName, const char* NewName)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus().m_StatusCode == BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
 		return false;
 
 
@@ -698,7 +698,7 @@ bool TPS2MemCard::RenameFileAsync(const char* OldName, const char* NewName)
 
 
 
-MemCardStatus TPS2MemCard::GetCurrentDirectory(char* CurrentDirectory, int) // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCard::GetCurrentDirectory(char* CurrentDirectory, int)
 {
 
 
@@ -706,7 +706,7 @@ MemCardStatus TPS2MemCard::GetCurrentDirectory(char* CurrentDirectory, int) // N
 	int r1 = sceMcChdir(m_Port, m_Slot, ".", CurrentDirectory);
 
 	if (r1 < 0)
-		return Status(ERROR);
+		return MemCardStatus::ERROR;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -719,14 +719,14 @@ MemCardStatus TPS2MemCard::GetCurrentDirectory(char* CurrentDirectory, int) // N
 
 
 
-MemCardStatus TPS2MemCard::CreateDirectory(const char* DirName, int) // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCard::CreateDirectory(const char* DirName, int)
 {
 
 
 	int r1 = sceMcMkdir(m_Port, m_Slot, DirName);
 
 	if (r1 < 0)
-		return Status(ERROR);
+		return MemCardStatus::ERROR;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -744,7 +744,7 @@ bool TPS2MemCard::CreateDirectoryAsync(const char* DirName, int)
 
 
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus().m_StatusCode == BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
 		return false;
 
 	int r1 = sceMcMkdir(m_Port, m_Slot, DirName);
@@ -763,69 +763,69 @@ bool TPS2MemCard::CreateDirectoryAsync(const char* DirName, int)
 
 
 
-// MemCardStatus TPS2MemCard::DeleteDirectory(const char* DirName) // NONMATCHING: needs TString constructors, destructor and Set in StdString.h
-// {
-// 	MemCardStatus status;
-// 	DirEntryItem entries[18];
+MemCardStatus TPS2MemCard::DeleteDirectory(const char* DirName)
+{
+	MemCardStatus status;
+	DirEntryItem entries[18];
 
-// 	TString workingDirectory;
-// 	if (DirName[0] != '/')
-// 	{
-// 		workingDirectory.Set("/%s", DirName);
-// 	}
-// 	else
-// 	{
-// 		workingDirectory.Set("%s", DirName);
-// 	}
-
-
-// 	status = ChangeDirectory(workingDirectory.pData);
-// 	if (status.m_StatusCode == ERROR)
-// 		return status;
-
-// 	TString searchString("%s/*", workingDirectory.pData);
-// 	unsigned int numFiles = GetFileList(searchString.pData, entries, 18, 0);
-
-// 	if (!numFiles)
-// 	{
-
-// 		return DeleteFile(workingDirectory.pData);
-// 	}
+	TString workingDirectory;
+	if (DirName[0] != '/')
+	{
+		workingDirectory.Set("/%s", DirName);
+	}
+	else
+	{
+		workingDirectory.Set("%s", DirName);
+	}
 
 
-// 	TString fullFilename;
-// 	for (int i = 0; i < numFiles; ++i)
-// 	{
+	status = ChangeDirectory(workingDirectory.pData);
+	if (status == MemCardStatus::ERROR)
+		return status;
 
-// 		fullFilename.Set("%s/%s", workingDirectory.pData, entries[i].Name);
+	TString searchString("%s/*", workingDirectory.pData);
+	unsigned int numFiles = GetFileList(searchString.pData, entries, 18, 0);
 
-// 		status = DeleteFile(fullFilename.pData);
-// 		if (status.m_StatusCode == ERROR)
-// 			return status;
-// 	}
+	if (!numFiles)
+	{
 
-
-// 	return DeleteFile(workingDirectory.pData);
-// }
+		return DeleteFile(workingDirectory.pData);
+	}
 
 
+	TString fullFilename;
+	for (int i = 0; i < numFiles; ++i)
+	{
+
+		fullFilename.Set("%s/%s", workingDirectory.pData, entries[i].Name);
+
+		status = DeleteFile(fullFilename.pData);
+		if (status == MemCardStatus::ERROR)
+			return status;
+	}
+
+
+	return DeleteFile(workingDirectory.pData);
+}
 
 
 
 
-bool TPS2MemCard::DeleteDirectoryAsync(const char* DirName) // NONMATCHING: needs MemCardStatus copy and assignment in StdFilePS2MemCard.h
+
+
+bool TPS2MemCard::DeleteDirectoryAsync(const char* DirName)
 {
 
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus().m_StatusCode == BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
 		return false;
 
 
 
+	MemCardStatus status;
+	status = DeleteDirectory(DirName);
 
-	MemCardStatus status = DeleteDirectory(DirName);
-
-	if (status.m_StatusCode == ERROR)
+	if (status == MemCardStatus::ERROR)
 		return false;
 
 	pManager->RegisterAsyncFunction(0, 0, 0);
@@ -838,11 +838,11 @@ bool TPS2MemCard::DeleteDirectoryAsync(const char* DirName) // NONMATCHING: need
 
 
 
-MemCardStatus TPS2MemCard::ChangeDirectory(const char* DirName) // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCard::ChangeDirectory(const char* DirName)
 {
 	int r1 = sceMcChdir(m_Port, m_Slot, DirName, 0);
 	if (r1 < 0)
-		return Status(ERROR);
+		return MemCardStatus::ERROR;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -855,11 +855,11 @@ MemCardStatus TPS2MemCard::ChangeDirectory(const char* DirName) // NONMATCHING: 
 
 
 
-MemCardStatus TPS2MemCard::IsValidDirectory(const char* DirName) // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCard::IsValidDirectory(const char* DirName)
 {
 	int r1 = sceMcChdir(m_Port, m_Slot, DirName, 0);
 	if (r1 < 0)
-		return Status(ERROR);
+		return MemCardStatus::ERROR;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -872,7 +872,7 @@ MemCardStatus TPS2MemCard::IsValidDirectory(const char* DirName) // NONMATCHING:
 
 	if (!pFile)
 	{
-		return Status(ERROR);
+		return MemCardStatus::ERROR;
 	}
 
 
@@ -880,7 +880,7 @@ MemCardStatus TPS2MemCard::IsValidDirectory(const char* DirName) // NONMATCHING:
 	pFile->Close();
 	if (!len)
 	{
-		return Status(ERROR);
+		return MemCardStatus::ERROR;
 	}
 
 
@@ -895,7 +895,7 @@ MemCardStatus TPS2MemCard::IsValidDirectory(const char* DirName) // NONMATCHING:
 bool TPS2MemCard::ChangeDirectoryAsync(const char* DirName)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus().m_StatusCode == BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
 		return false;
 
 

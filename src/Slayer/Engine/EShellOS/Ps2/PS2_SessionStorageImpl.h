@@ -29,7 +29,7 @@ public:
 
 
 
-	virtual void Shell_Reboot(char, unsigned int) {} // NONMATCHING: vtable needs System_InitializeMemoryUnits and TArrayImpl::Clear in StdDynArray.hpp
+	virtual void Shell_Reboot(char, unsigned int) {}
 	virtual bool Query_SessionPreviews(TArray<TSessionPreview>& output, const TMemoryUnit& memoryUnit);
 	virtual int Query_NumPorts() const;
 	virtual int Query_NumSlots() const;
@@ -61,7 +61,7 @@ public:
 
 
 
-	virtual unsigned int Query_PersistentSaveSize() const { return PS2BOOTPARAMS::iopSessionBufSize; } // NONMATCHING: vtable needs System_InitializeMemoryUnits and TArrayImpl::Clear in StdDynArray.hpp
+	virtual unsigned int Query_PersistentSaveSize() const { return PS2BOOTPARAMS::iopSessionBufSize; }
 };
 
 class TPS2SessionHelperImpl : public TPS2SessionHelperInterface

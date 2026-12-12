@@ -1,40 +1,49 @@
 #ifndef MEMORYCARD_H
 #define MEMORYCARD_H
 
-#include "StdFilePS2MemCard.h"
+template <class T> class TArray;
+class TString;
+class TMemCard;
 
-// StatusCode and SeekMode are declared without enumerators in StdFilePS2MemCard.h.
-namespace MemCard
+struct MemCardStatus
 {
-	const MemCardStatus::StatusCode SUCCESS = static_cast<MemCardStatus::StatusCode>(0);
-	const MemCardStatus::StatusCode ERROR = static_cast<MemCardStatus::StatusCode>(1);
-	const MemCardStatus::StatusCode INVALID_ARGUMENT = static_cast<MemCardStatus::StatusCode>(2);
-	const MemCardStatus::StatusCode DENIED = static_cast<MemCardStatus::StatusCode>(3);
-	const MemCardStatus::StatusCode IO_ERROR = static_cast<MemCardStatus::StatusCode>(4);
-	const MemCardStatus::StatusCode NO_SPACE = static_cast<MemCardStatus::StatusCode>(7);
-	const MemCardStatus::StatusCode UNFORMATTED = static_cast<MemCardStatus::StatusCode>(8);
-	const MemCardStatus::StatusCode NOT_EMPTY = static_cast<MemCardStatus::StatusCode>(9);
-	const MemCardStatus::StatusCode NOT_FOUND = static_cast<MemCardStatus::StatusCode>(10);
-	const MemCardStatus::StatusCode COMPLETE = static_cast<MemCardStatus::StatusCode>(11);
-	const MemCardStatus::StatusCode BUSY = static_cast<MemCardStatus::StatusCode>(12);
-
-	const TMemCardFile::SeekMode FROM_START = static_cast<TMemCardFile::SeekMode>(0);
-	const TMemCardFile::SeekMode FROM_END = static_cast<TMemCardFile::SeekMode>(1);
-	const TMemCardFile::SeekMode FROM_CURRENT = static_cast<TMemCardFile::SeekMode>(2);
-
-	inline void SetStatus(MemCardStatus& status, MemCardStatus::StatusCode code)
+	enum StatusCode
 	{
-		status.m_StatusCode = code;
-		status.m_bStatus = code == SUCCESS || code == COMPLETE;
+		SUCCESS, ERROR, INVALID_ARGUMENT, DENIED, IO_ERROR,
+		NO_SPACE = 7, UNFORMATTED, NOT_EMPTY, NOT_FOUND, COMPLETE, BUSY
+	};
+
+	bool m_bStatus;
+	StatusCode m_StatusCode;
+
+	MemCardStatus() {}
+	~MemCardStatus() {}
+	MemCardStatus(StatusCode code) { Set(code); }
+	void Set(StatusCode code)
+	{
+		m_StatusCode = code;
+		m_bStatus = code == SUCCESS || code == COMPLETE;
 	}
 
-	inline MemCardStatus Status(MemCardStatus::StatusCode code)
+	MemCardStatus(const MemCardStatus& status)
+		: m_bStatus(status.m_bStatus), m_StatusCode(status.m_StatusCode) {}
+
+	MemCardStatus& operator=(const MemCardStatus& status)
 	{
-		MemCardStatus status;
-		SetStatus(status, code);
-		return status;
+		Set(status.m_bStatus, status.m_StatusCode);
+		return *this;
 	}
-}
+
+	void Set(bool success, StatusCode code)
+	{
+		m_bStatus = success;
+		m_StatusCode = code;
+	}
+	bool operator==(StatusCode code) const { return m_StatusCode == code; }
+	bool operator!=(StatusCode code) const { return m_StatusCode != code; }
+	operator bool() const { return m_bStatus; }
+	bool operator!() const { return m_bStatus == false; }
+};
 
 class TMemCardEventHandler
 {
@@ -49,17 +58,19 @@ struct TMemCardStatusChangeEvent
 	int m_CardNum;
 	TMemCardEventHandler::EventType m_EventType;
 
-	void Set(int port, int result)
+	TMemCardStatusChangeEvent() {}
+	TMemCardStatusChangeEvent(int port, TMemCardEventHandler::EventType type = TMemCardEventHandler::NO_EVENT)
+		: m_CardNum(port), m_EventType(type) {}
+	void Set(int port, TMemCardEventHandler::EventType type = TMemCardEventHandler::NO_EVENT)
 	{
 		m_CardNum = port;
-		switch (result)
-		{
-		case 0: m_EventType = TMemCardEventHandler::NO_EVENT; break;
-		case -1: m_EventType = TMemCardEventHandler::INSERTED; break;
-		case -2: m_EventType = TMemCardEventHandler::UNFORMATTED_CARD; break;
-		case -5: m_EventType = TMemCardEventHandler::DENIED_ACCESS; break;
-		default: m_EventType = TMemCardEventHandler::REMOVED; break;
-		}
+		m_EventType = type;
+	}
+	TMemCardStatusChangeEvent& operator=(const TMemCardStatusChangeEvent& event)
+	{
+		m_CardNum = event.m_CardNum;
+		m_EventType = event.m_EventType;
+		return *this;
 	}
 };
 
@@ -104,18 +115,63 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
 	virtual ~TMemCardManager() {}
+};
+
+class TMemCardFile
+{
+public:
+	enum SeekMode { FROM_START, FROM_END, FROM_CURRENT };
+	virtual int Read(const unsigned char* Buf, unsigned int NumBytes, MemCardStatus* pStatus) = 0;
+	virtual bool ReadAsync(const unsigned char* Buf, unsigned int NumBytes, unsigned int* pNumRead) = 0;
+	virtual int Write(const unsigned char* Buf, unsigned int NumBytes, MemCardStatus* pStatus) = 0;
+	virtual bool WriteAsync(const unsigned char* Buf, unsigned int NumBytes, unsigned int* pNumWritten) = 0;
+	virtual MemCardStatus Seek(int Offset, TMemCardFile::SeekMode Mode, int* pos) = 0;
+	virtual bool SeekAsync(int Offset, TMemCardFile::SeekMode Mode) = 0;
+	virtual MemCardStatus Flush() = 0;
+	virtual bool FlushAsync() = 0;
+	virtual MemCardStatus Close() = 0;
+	virtual bool IsInitialized() = 0;
+	virtual int GetPosition() = 0;
+	virtual int Length() = 0;
+};
+
+class TMemCard
+{
+public:
+	struct DirEntryItem;
+	virtual int GetBlockSize(MemCardStatus* pStatus) = 0;
+	virtual MemCardStatus Format() = 0;
+	virtual bool FormatAsync() = 0;
+	virtual MemCardStatus Unformat() = 0;
+	virtual bool UnformatAsync() = 0;
+	virtual unsigned int GetCardId() = 0;
+	virtual void SetCardId(int id) = 0;
+	virtual int GetDirectoryList(TArray<TString>& entries, MemCardStatus* pStatus) = 0;
+	virtual int GetFileList(const char* Name, TMemCard::DirEntryItem* entries, unsigned int MaxEntries, MemCardStatus* pStatus) = 0;
+	virtual bool GetFileListAsync(const char* Name, TMemCard::DirEntryItem* Entries, unsigned int MaxEntries, unsigned int* pNumFound) = 0;
+	virtual bool SetFileDateTime(const char* filename, bool setModified) = 0;
+	virtual MemCardStatus CreateFile(const char* FileName, unsigned int Attr) = 0;
+	virtual bool CreateFileAsync(const char* FileName, unsigned int Attr) = 0;
+	virtual MemCardStatus DeleteFile(const char* FileName) = 0;
+	virtual bool DeleteFileAsync(const char* FileName) = 0;
+	virtual TMemCardFile* OpenFile(const char* FileName) = 0;
+	virtual bool OpenFileAsync(const char* FileName, TMemCardFile** ppFile) = 0;
+	virtual MemCardStatus CopyFile(const char* SourceName, const char* DestName) = 0;
+	virtual bool CopyFileAsync(const char* SourceName, const char* DestName) = 0;
+	virtual MemCardStatus RenameFile(const char* OldName, const char* NewName) = 0;
+	virtual bool RenameFileAsync(const char* OldName, const char* NewName) = 0;
+	virtual MemCardStatus GetCurrentDirectory(char* CurrentDirectory, int) = 0;
+	virtual MemCardStatus CreateDirectory(const char* DirName, int) = 0;
+	virtual bool CreateDirectoryAsync(const char* DirName, int) = 0;
+	virtual MemCardStatus DeleteDirectory(const char* DirName) = 0;
+	virtual bool DeleteDirectoryAsync(const char* DirName) = 0;
+	virtual MemCardStatus IsValidDirectory(const char* DirName) = 0;
+	virtual MemCardStatus ChangeDirectory(const char* DirName) = 0;
+	virtual bool ChangeDirectoryAsync(const char* DirName) = 0;
+	virtual MemCardStatus RenameDirectory(const char* OldName, const char* NewName) = 0;
+	virtual bool RenameDirectoryAsync(const char* OldName, const char* NewName) = 0;
+	virtual bool GetValid() = 0;
 };
 
 struct TMemCard::DirEntryItem

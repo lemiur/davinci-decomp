@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <libgraph.h>
 
-using namespace MemCard;
+
 
 const unsigned int MAX_CARDS = 2;
 MemCardStatus _ConvertStatus(int r);
@@ -38,20 +38,20 @@ TMemCardEventHandler::TMemCardEventHandler()
 		m_EventRecord[i] = NO_EVENT;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static inline TMemCardStatusChangeEvent GetCardEvent(int port, int result)
+{
+	TMemCardStatusChangeEvent event;
+	event.m_CardNum = port;
+	switch (result)
+	{
+	case 0: event.m_EventType = TMemCardEventHandler::NO_EVENT; break;
+	case -1: event.m_EventType = TMemCardEventHandler::INSERTED; break;
+	case -2: event.m_EventType = TMemCardEventHandler::UNFORMATTED_CARD; break;
+	case -5: event.m_EventType = TMemCardEventHandler::DENIED_ACCESS; break;
+	default: event.m_EventType = TMemCardEventHandler::REMOVED; break;
+	}
+	return event;
+}
 
 
 
@@ -72,7 +72,7 @@ inline bool TPS2MemCardManager::HandleCardEvent(TPS2MemCard* pCard, TMemCardStat
 			pCard->m_bValid = false;
 			return true;
 		}
-		break;
+		return false;
 	}
 	return false;
 }
@@ -140,10 +140,10 @@ inline bool TPS2MemCardManager::HandleCardEvent(TPS2MemCard* pCard, TMemCardStat
 
 
 
-MemCardStatus _SyncWait(int& r1, int& r2, bool convertStatus) // NONMATCHING: needs gI sound and input interfaces in EGInterface.h
+MemCardStatus _SyncWait(int& r1, int& r2, bool convertStatus) // NONMATCHING: needs sound and input updates in EGInterface.h
 {
 
-	MemCardStatus s = Status(ERROR);
+	MemCardStatus s = MemCardStatus::ERROR;
 
 
 	bool done = false;
@@ -175,7 +175,7 @@ MemCardStatus _SyncWait(int& r1, int& r2, bool convertStatus) // NONMATCHING: ne
 	if (convertStatus)
 		return _ConvertStatus(r2);
 
-	return Status(SUCCESS);
+	return MemCardStatus::SUCCESS;
 
 
 }
@@ -185,19 +185,19 @@ MemCardStatus _SyncWait(int& r1, int& r2, bool convertStatus) // NONMATCHING: ne
 
 
 
-MemCardStatus _AsyncWait(int& r1, int& r2, bool convertStatus) // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+MemCardStatus _AsyncWait(int& r1, int& r2, bool convertStatus)
 {
 
 	r1 = sceMcSync(1, 0, &r2);
 
 	if (r1 == 0)
-		return Status(BUSY);
+		return MemCardStatus::BUSY;
 
 
 	if (convertStatus)
 		return _ConvertStatus(r2);
 
-	return Status(SUCCESS);
+	return MemCardStatus::SUCCESS;
 }
 
 
@@ -206,30 +206,30 @@ MemCardStatus _AsyncWait(int& r1, int& r2, bool convertStatus) // NONMATCHING: n
 
 
 
-MemCardStatus _ConvertStatus(int r) // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+MemCardStatus _ConvertStatus(int r)
 {
 	if (r >= 0)
-		return Status(SUCCESS);
+		return MemCardStatus::SUCCESS;
 
 	if (r == -2)
-		return Status(UNFORMATTED);
+		return MemCardStatus::UNFORMATTED;
 
 	if (r == -3)
-		return Status(NO_SPACE);
+		return MemCardStatus::NO_SPACE;
 
 	if (r == -4)
-		return Status(NOT_FOUND);
+		return MemCardStatus::NOT_FOUND;
 
 	if (r == -5)
-		return Status(DENIED);
+		return MemCardStatus::DENIED;
 
 	if (r == -7)
-		return Status(NOT_EMPTY);
+		return MemCardStatus::NOT_EMPTY;
 
 	if (r < -9)
-		return Status(IO_ERROR);
+		return MemCardStatus::IO_ERROR;
 
-	return Status(ERROR);
+	return MemCardStatus::ERROR;
 }
 
 
@@ -288,7 +288,7 @@ TPS2MemCardManager::~TPS2MemCardManager()
 
 
 
-bool TPS2MemCardManager::GetMemoryCardInfo(int port) // NONMATCHING: _SyncWait inlines without the sound and input calls from EGInterface.h
+bool TPS2MemCardManager::GetMemoryCardInfo(int port)
 {
 	if (port >= m_NumCards)
 		return false;
@@ -303,9 +303,9 @@ bool TPS2MemCardManager::GetMemoryCardInfo(int port) // NONMATCHING: _SyncWait i
 
 
 	TPS2MemCard* pCard = &m_pCards[port];
-	TMemCardStatusChangeEvent event = {port, TMemCardEventHandler::NO_EVENT};
+	TMemCardStatusChangeEvent event(port);
 
-	event.Set(port, r2);
+	event = GetCardEvent(port, r2);
 	HandleCardEvent(pCard, event);
 
 
@@ -375,11 +375,11 @@ unsigned int TPS2MemCardManager::GetNumSupportedCards() { return m_NumCards; }
 
 
 
-bool TPS2MemCardManager::WaitForAllPendingAsync() // NONMATCHING: needs gI sound and input interfaces in EGInterface.h
+bool TPS2MemCardManager::WaitForAllPendingAsync() // NONMATCHING: needs sound and input updates in EGInterface.h
 {
 	int r1, r2;
 
-	while (m_bAsyncRunning || _AsyncWait(r1, r2, false).m_StatusCode == BUSY)
+	while (m_bAsyncRunning || _AsyncWait(r1, r2, false) == MemCardStatus::BUSY)
 	{
 
 
@@ -398,7 +398,7 @@ bool TPS2MemCardManager::WaitForAllPendingAsync() // NONMATCHING: needs gI sound
 
 
 
-bool TPS2MemCardManager::IsOccupied(unsigned int portNumber) // NONMATCHING: _SyncWait inlines without the sound and input calls from EGInterface.h
+bool TPS2MemCardManager::IsOccupied(unsigned int portNumber) // NONMATCHING: the compiler folds the formatted test because both paths return true
 {
 	int type = 0;
 	int free = 0;
@@ -421,7 +421,7 @@ bool TPS2MemCardManager::IsOccupied(unsigned int portNumber) // NONMATCHING: _Sy
 		return false;
 
 
-	if (r2 == -2 && !formatted) // QUIRK: the unformatted case and the fallthrough both return true.
+	if (r2 == -2 && formatted == 0) // QUIRK: the unformatted card case and the fallthrough both return true.
 		return true;
 
 
@@ -462,7 +462,7 @@ bool TPS2MemCardManager::SetEventHandler(TMemCardEventHandler* pHandler)
 
 
 
-MemCardStatus TPS2MemCardManager::GetAsyncStatus() // NONMATCHING: needs MemCardStatus copy and assignment in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCardManager::GetAsyncStatus()
 {
 	_UpdateAsync();
 
@@ -474,7 +474,7 @@ MemCardStatus TPS2MemCardManager::GetAsyncStatus() // NONMATCHING: needs MemCard
 
 
 
-MemCardStatus TPS2MemCardManager::GetAsyncReturnStatus() // NONMATCHING: needs MemCardStatus copy and assignment in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCardManager::GetAsyncReturnStatus()
 {
 	return m_AsyncReturnStatus;
 }
@@ -484,14 +484,14 @@ MemCardStatus TPS2MemCardManager::GetAsyncReturnStatus() // NONMATCHING: needs M
 
 
 
-bool TPS2MemCardManager::RegisterAsyncFunction(unsigned int* pReturn, bool (TPS2MemCard::*func)(int), void* ObjPtr) // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+bool TPS2MemCardManager::RegisterAsyncFunction(unsigned int* pReturn, bool (TPS2MemCard::*func)(int), void* ObjPtr)
 {
 
 	if (m_bAsyncRunning)
 	{
 		return false;
 	}
-	m_AsyncStatus = Status(BUSY);
+	m_AsyncStatus = MemCardStatus::BUSY;
 
 
 	m_bAsyncRunning = true;
@@ -561,7 +561,7 @@ bool TPS2MemCardManager::Update(bool waitForResult)
 
 
 
-void TPS2MemCardManager::_UpdateEventsAsync() // NONMATCHING: wait and conversion inlining differs, needs MemCardStatus assignment in StdFilePS2MemCard.h
+void TPS2MemCardManager::_UpdateEventsAsync()
 {
 
 	if (m_bAsyncRunning)
@@ -576,7 +576,7 @@ void TPS2MemCardManager::_UpdateEventsAsync() // NONMATCHING: wait and conversio
 		syncStatus = _AsyncWait(r1, r2, true);
 
 
-		if (syncStatus.m_StatusCode == BUSY)
+		if (syncStatus == MemCardStatus::BUSY)
 			return;
 
 
@@ -586,7 +586,7 @@ void TPS2MemCardManager::_UpdateEventsAsync() // NONMATCHING: wait and conversio
 		TPS2MemCard* pCard = &m_pCards[m_lastPortUpdated];
 
 		TMemCardStatusChangeEvent event;
-		event.Set(m_lastPortUpdated, r2);
+		event = GetCardEvent(m_lastPortUpdated, r2);
 		if (HandleCardEvent(pCard, event))
 		{
 
@@ -595,9 +595,9 @@ void TPS2MemCardManager::_UpdateEventsAsync() // NONMATCHING: wait and conversio
 		}
 
 
-
 		m_eventUpdatePending = false;
 	}
+
 	else
 	{
 		m_lastPortUpdated++;
@@ -614,7 +614,7 @@ void TPS2MemCardManager::_UpdateEventsAsync() // NONMATCHING: wait and conversio
 
 
 
-void TPS2MemCardManager::_UpdateEventsSync() // NONMATCHING: wait and conversion inlining differs, needs MemCardStatus assignment in StdFilePS2MemCard.h
+void TPS2MemCardManager::_UpdateEventsSync()
 {
 
 	if (m_bAsyncRunning)
@@ -632,8 +632,8 @@ void TPS2MemCardManager::_UpdateEventsSync() // NONMATCHING: wait and conversion
 		int r1, r2;
 		_SyncWait(r1, r2, true);
 
-		event.m_CardNum = i;
-		event.Set(i, r2);
+		event.Set(i);
+		event = GetCardEvent(i, r2);
 		if (HandleCardEvent(pCard, event))
 		{
 
@@ -648,7 +648,7 @@ void TPS2MemCardManager::_UpdateEventsSync() // NONMATCHING: wait and conversion
 
 
 
-void TPS2MemCardManager::_UpdateAsync() // NONMATCHING: wait and conversion inlining differs, needs MemCardStatus assignment in StdFilePS2MemCard.h
+void TPS2MemCardManager::_UpdateAsync() // NONMATCHING: the compiler fills the sync branch delay slot and reuses the callback address
 {
 
 	if (!m_bAsyncRunning)
@@ -675,18 +675,18 @@ void TPS2MemCardManager::_UpdateAsync() // NONMATCHING: wait and conversion inli
 		m_bAsyncRunning = false;
 		m_pReturnPtr = 0;
 		m_pAsyncCompletionFunction = 0;
-		m_AsyncStatus = Status(COMPLETE);
+		m_AsyncStatus = MemCardStatus::COMPLETE;
 
 		return;
 	}
 
 
 	m_bAsyncRunning = false;
-	m_AsyncStatus = Status(COMPLETE);
+	m_AsyncStatus = MemCardStatus::COMPLETE;
 
 	m_AsyncReturnStatus = _ConvertStatus(r2);
 
-	if (m_AsyncReturnStatus.m_StatusCode == SUCCESS)
+	if (m_AsyncReturnStatus == MemCardStatus::SUCCESS)
 	{
 		if (m_pReturnPtr)
 		{

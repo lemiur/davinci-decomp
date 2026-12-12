@@ -3,6 +3,7 @@
 
 #include "ps2MemoryCard.h"
 #include "StdString.h"
+#include "StdFile.h"
 
 namespace Sessions
 {

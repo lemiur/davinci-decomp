@@ -1,4 +1,4 @@
-#pragma defer_codegen on // Reverse emission puts the overlay loader first in the resident string pool.
+// flags: -inline deferred
 // Save the resident arguments and restore the overlay data between runs.
 #include "ps2reinit.h"
 #include "ps2TTY_Text.h"

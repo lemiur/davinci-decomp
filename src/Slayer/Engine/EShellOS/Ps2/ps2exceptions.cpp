@@ -1,10 +1,10 @@
-#pragma defer_codegen on
+// flags: -inline deferred
 #include <kernel.h>
 #include <libcdvd.h>
 #include <libdev.h>
 #include "TModulatorTable.h"
 
-int StrNCmp(const char*, const char*, unsigned int);
+#include "stdMemory.h"
 bool PS2Read(int, void*, int, int&, sceCdRMode*);
 
 extern "C"
@@ -14,7 +14,7 @@ extern "C"
 	void _corec_text_start();
 	void _corec_text_end();
 }
-
+bool XMapOpen();
 static int _consID;
 static unsigned int stackTop;
 static unsigned short nCandidate;
@@ -31,7 +31,7 @@ static unsigned int xMap_virtualFilePointer;
 static char xMap_dBuff[2048];
 
 void DebugExceptionHandler(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, u_long128*);
-bool XMapOpen();
+
 void BuildingDebugReportNotice();
 #include <libdma.h>
 #include <libgraph.h>
@@ -39,7 +39,7 @@ void BuildingDebugReportNotice();
 #include <stdio.h>
 #include <string.h>
 
-extern "C" char* strcat(char*, const char*);
+#include "StdString.h"
 static int currentY;
 static int gReportHashMarks = 1;
 static int gReportTicks;
@@ -549,43 +549,36 @@ void XMapReadLine(char* dLineBuff, unsigned int maxChars)
 
 
 
-// bool XMapOpen() // NONMATCHING: needs TString construction, Remove and destruction in StdString.h
-// {
-// 	sceCdlFILE cdFileInfo;
+bool XMapOpen()
+{
+	sceCdlFILE cdFileInfo;
 
 
 
 
 
 
-// 	TString filename("cdrom0:\\XMAP.TXT;1");
-// 	char* pos = StrChr(filename.pData, ':');
-// 	if (!pos)
-// 		return false;
-// 	filename.Remove(0, pos - filename.pData + 1);
+	TString filename("cdrom0:\\XMAP.TXT;1");
+	char* pos = StrChr(filename.pData, ':');
+	if (!pos)
+		return false;
+	filename.Remove(0, pos - filename.pData + 1);
 
-// 	if (!sceCdSearchFile(&cdFileInfo, filename.pData))
-// 	{
-
-
-
-
-
-// 		return false;
-// 	}
-
-// 	xMap_file = cdFileInfo.lsn;
-// 	xMap_size = cdFileInfo.size;
-
-// 	xMap_virtualFilePointer = 0;
-// 	ReadBuffer();
+	if (!sceCdSearchFile(&cdFileInfo, filename.pData))
+	{
 
 
 
 
 
+		return false;
+	}
 
+	xMap_file = cdFileInfo.lsn;
+	xMap_size = cdFileInfo.size;
 
+	xMap_virtualFilePointer = 0;
+	ReadBuffer();
 
 
 
@@ -609,8 +602,15 @@ void XMapReadLine(char* dLineBuff, unsigned int maxChars)
 
 
 
-// 	return true;
-// }
+
+
+
+
+
+
+
+	return true;
+}
 
 
 

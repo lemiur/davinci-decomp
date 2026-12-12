@@ -1,7 +1,7 @@
 #include "StdFilePS2MemCard.h"
 
-void MemCpy(void*, const void*, unsigned int);
-unsigned int StrLen(const char*);
+#include "stdMemory.h"
+
 
 static const unsigned int BLOCK_SIZE = 30 * 1024;
 
@@ -105,14 +105,14 @@ bool TFilePS2MemCard::Open(unsigned int nMode) { return Open(name, nMode); }
 
 
 
-bool TFilePS2MemCard::Open(const TFileName& tfnFileName, unsigned int nMode) // NONMATCHING: root length comparison uses a different condition register
+bool TFilePS2MemCard::Open(const TFileName& tfnFileName, unsigned int nMode)
 {
 	const char* pszFileName = tfnFileName.GetFullFilePath();
 	const char* pszRootName = TFileName::GetRoot();
 
 
 	int len = StrLen(pszRootName);
-	if (StrLen(pszFileName) >= len)
+	if (len <= StrLen(pszFileName))
 		pszFileName += len;
 
 	m_pFile = m_pMemCard->OpenFile(pszFileName);
@@ -391,7 +391,7 @@ bool TFilePS2MemCard::Read(void* pDst, unsigned int pLen)
 
 
 
-bool TFilePS2MemCard::Write(const void* pData, unsigned int pLen) // NONMATCHING: write loop entry and block flush scheduling differ
+bool TFilePS2MemCard::Write(const void* pData, unsigned int pLen) // NONMATCHING: the loop entry branch is optimized away and the return moves out of its delay slot
 {
 
 
@@ -415,7 +415,7 @@ bool TFilePS2MemCard::Write(const void* pData, unsigned int pLen) // NONMATCHING
 
 
 	unsigned int bytes = pLen;
-	while (bytes > 0)
+	while (bytes)
 	{
 		unsigned int writeBytes = bytes;
 		if (m_blockOffset + writeBytes > BLOCK_SIZE)
@@ -439,17 +439,16 @@ bool TFilePS2MemCard::Write(const void* pData, unsigned int pLen) // NONMATCHING
 
 
 
-bool TFilePS2MemCard::WriteAsync(const void* pData, unsigned int pLen) // NONMATCHING: virtual WriteAsync result has an extra byte mask
+bool TFilePS2MemCard::WriteAsync(const void* pData, unsigned int pLen) // NONMATCHING: bytes exact, the compiler merges the null check and return rows
 {
 
 
-	if (!pData)
+	if (pData == 0)
 		return false;
 
 
 	unsigned int bytesWritten;
-	bool result = m_pFile->WriteAsync(static_cast<const unsigned char*>(pData), pLen, &bytesWritten);
+	return m_pFile->WriteAsync(static_cast<const unsigned char*>(pData), pLen, &bytesWritten);
 
-	return result;
+
 }
-

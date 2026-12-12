@@ -1,9 +1,7 @@
 // PS2 memory card file operations.
 #include "ps2MemoryCard.h"
 #include <sifdev.h>
-
-using namespace MemCard;
-extern "C" int printf(const char*, ...);
+#include <stdio.h>
 
 
 
@@ -24,10 +22,12 @@ extern "C" int printf(const char*, ...);
 
 
 
-TPS2MemCardFile::TPS2MemCardFile() // NONMATCHING: bytes exact, needs MemCardStatus default initialization in StdFilePS2MemCard.h for line 28
-	: m_bInitialized(false)
+
+
+TPS2MemCardFile::TPS2MemCardFile()
+	: m_bInitialized(false), m_LastAsyncReturnStatus(MemCardStatus::SUCCESS)
 {
-	SetStatus(m_LastAsyncReturnStatus, SUCCESS);
+
 
 }
 
@@ -45,17 +45,17 @@ TPS2MemCardFile::~TPS2MemCardFile()
 
 
 
-int TPS2MemCardFile::Read(const unsigned char* Buf, unsigned int NumBytes, MemCardStatus* pStatus) // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+int TPS2MemCardFile::Read(const unsigned char* Buf, unsigned int NumBytes, MemCardStatus* pStatus)
 {
 	if (pStatus)
-		SetStatus(*pStatus, ERROR);
+		*pStatus = MemCardStatus::ERROR;
 
 
 
 	if (!Buf)
 	{
 		if (pStatus)
-			SetStatus(*pStatus, INVALID_ARGUMENT);
+			*pStatus = MemCardStatus::INVALID_ARGUMENT;
 
 		return -1;
 	}
@@ -95,7 +95,7 @@ bool TPS2MemCardFile::ReadAsync(const unsigned char* Buf, unsigned int NumBytes,
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
 
 
-	if (pManager->GetAsyncStatus().m_StatusCode == BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
 		return false;
 
 	int r = sceMcRead(m_FileDescriptor, const_cast<unsigned char*>(Buf), NumBytes);
@@ -114,16 +114,16 @@ bool TPS2MemCardFile::ReadAsync(const unsigned char* Buf, unsigned int NumBytes,
 
 
 
-int TPS2MemCardFile::Write(const unsigned char* Buf, unsigned int NumBytes, MemCardStatus* pStatus) // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+int TPS2MemCardFile::Write(const unsigned char* Buf, unsigned int NumBytes, MemCardStatus* pStatus)
 {
 	if (pStatus)
-		SetStatus(*pStatus, ERROR);
+		*pStatus = MemCardStatus::ERROR;
 
 
 	if (!Buf)
 	{
 		if (pStatus)
-			SetStatus(*pStatus, INVALID_ARGUMENT);
+			*pStatus = MemCardStatus::INVALID_ARGUMENT;
 
 		return -1;
 	}
@@ -163,7 +163,7 @@ bool TPS2MemCardFile::WriteAsync(const unsigned char* Buf, unsigned int NumBytes
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
 
 
-	if (pManager->GetAsyncStatus().m_StatusCode == BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
 		return false;
 
 	int r = sceMcWrite(m_FileDescriptor, Buf, NumBytes);
@@ -182,13 +182,13 @@ bool TPS2MemCardFile::WriteAsync(const unsigned char* Buf, unsigned int NumBytes
 
 
 
-MemCardStatus TPS2MemCardFile::Seek(int Offset, SeekMode Mode, int* pos) // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCardFile::Seek(int Offset, SeekMode Mode, int* pos)
 {
 	int ps2mode;
 
-	if (Mode == FROM_START)
+	if (Mode == TMemCardFile::FROM_START)
 		ps2mode = SCE_SEEK_SET;
-	else if (Mode == FROM_CURRENT)
+	else if (Mode == TMemCardFile::FROM_CURRENT)
 		ps2mode = SCE_SEEK_CUR;
 	else
 		ps2mode = SCE_SEEK_END;
@@ -196,7 +196,7 @@ MemCardStatus TPS2MemCardFile::Seek(int Offset, SeekMode Mode, int* pos) // NONM
 	int r1 = sceMcSeek(m_FileDescriptor, Offset, ps2mode);
 
 	if (r1 < 0)
-		return Status(ERROR);
+		return MemCardStatus::ERROR;
 
 
 	MemCardStatus s = _SyncWait(r2, r3);
@@ -220,14 +220,14 @@ bool TPS2MemCardFile::SeekAsync(int Offset, SeekMode Mode)
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
 
 
-	if (pManager->GetAsyncStatus().m_StatusCode == BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
 		return false;
 
 	int ps2mode;
 
-	if (Mode == FROM_START)
+	if (Mode == TMemCardFile::FROM_START)
 		ps2mode = SCE_SEEK_SET;
-	else if (Mode == FROM_CURRENT)
+	else if (Mode == TMemCardFile::FROM_CURRENT)
 		ps2mode = SCE_SEEK_CUR;
 	else
 		ps2mode = SCE_SEEK_END;
@@ -248,12 +248,12 @@ bool TPS2MemCardFile::SeekAsync(int Offset, SeekMode Mode)
 
 
 
-MemCardStatus TPS2MemCardFile::Flush() // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCardFile::Flush()
 {
 	int r1 = sceMcFlush(m_FileDescriptor);
 
 	if (r1 < 0)
-		return Status(ERROR);
+		return MemCardStatus::ERROR;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -272,7 +272,7 @@ bool TPS2MemCardFile::FlushAsync()
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
 
 
-	if (pManager->GetAsyncStatus().m_StatusCode == BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
 		return false;
 
 	int r1 = sceMcFlush(m_FileDescriptor);
@@ -291,17 +291,17 @@ bool TPS2MemCardFile::FlushAsync()
 
 
 
-MemCardStatus TPS2MemCardFile::Close() // NONMATCHING: needs MemCardStatus construction and copy in StdFilePS2MemCard.h
+MemCardStatus TPS2MemCardFile::Close()
 {
 	int r1 = sceMcClose(m_FileDescriptor);
 
 	if (r1 < 0)
-		return Status(ERROR);
+		return MemCardStatus::ERROR;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
 
-	if (s.m_bStatus)
+	if (s)
 		m_bInitialized = false;
 
 	return s;
@@ -325,15 +325,15 @@ bool TPS2MemCardFile::_Initialize(int FileDescriptor)
 
 
 
-int TPS2MemCardFile::Length() // NONMATCHING: bytes exact, the second seek result is tested one instruction late in the line table
+int TPS2MemCardFile::Length()
 {
 	int position;
 
-	if (!Seek(0, FROM_END, &position).m_bStatus)
+	if (!Seek(0, TMemCardFile::FROM_END, &position))
 		return -1;
 
 
-	bool success = Seek(0, FROM_START, 0).m_bStatus;
+	bool success = Seek(0, TMemCardFile::FROM_START, 0);
 	return success ? position : -1;
 
 
@@ -348,8 +348,8 @@ int TPS2MemCardFile::GetPosition()
 {
 	int position;
 
-	const MemCardStatus& status = Seek(0, FROM_CURRENT, &position);
-	return status.m_bStatus ? position : -1;
+	const MemCardStatus& status = Seek(0, TMemCardFile::FROM_CURRENT, &position);
+	return status ? position : -1;
 
 
 }

@@ -9,8 +9,6 @@ extern "C"
 {
 	void mwInit();
 	void mwExit();
-	int strcasecmp(const char*, const char*);
-	char* strcat(char*, const char*);
 	int scePrintf(const char*, ...);
 }
 
