@@ -1,6 +1,7 @@
 #ifndef STDHASHSTRING_H
 #define STDHASHSTRING_H
 #include "stdMemory.h"
+#include "StdDynArray.h"
 template <class T> class THashNode
 {
 public:
@@ -10,14 +11,12 @@ public:
 	THashNode* m_lpPrev;
 	THashNode();
 };
-template <class T>
-THashNode<T>::THashNode()
+template <class T> THashNode<T>::THashNode()
 	: m_lpszKey(0), m_lpNext(0), m_lpPrev(0)
 {
 
 
 }
-
 template <class T> class THashAllocator
 {
 	THashNode<T>* m_dNodeAlloc;
@@ -27,42 +26,43 @@ template <class T> class THashAllocator
 public:
 	~THashAllocator();
 	THashNode<T>* Allocate();
-	void Free(THashNode<T>* node);
+	THashNode<T>* Free(THashNode<T>* pNode);
+	THashAllocator(int count)
+	{
+
+		m_preallocCount = count > 0 ? count : 1;
+		m_nAllocated = 0;
+
+		m_dNodeAlloc = new THashNode<T>[m_preallocCount];
+		m_pFreeList = m_dNodeAlloc;
+
+
+
+
+
+
+
+
+
+		int listEnd = m_preallocCount - 1;
+
+
+		m_pFreeList[0].m_lpPrev = 0;
+		m_pFreeList[0].m_lpNext = &m_pFreeList[1];
+
+
+		for (int i = 1; i < listEnd; ++i)
+		{
+			m_pFreeList[i].m_lpPrev = &m_pFreeList[i - 1];
+			m_pFreeList[i].m_lpNext = &m_pFreeList[i + 1];
+		}
+
+
+		m_pFreeList[listEnd].m_lpPrev = &m_pFreeList[listEnd - 1]; // QUIRK: a one-node list links back to the slot before the allocation.
+		m_pFreeList[listEnd].m_lpNext = 0;
+	}
 };
-
-
-
-template <class T, int N> class THashString
-{
-	typedef THashNode<T> TNode;
-	int m_iSize;
-	TNode* m_rglpNodes[N];
-	bool m_copyStrings;
-	bool m_bDeleteAllocator;
-	bool m_hashPointersOnly;
-	THashAllocator<T>* m_pAllocator;
-public:
-	THashString(bool copyStrings, THashAllocator<T>* pAllocator);
-	virtual ~THashString();
-	void Clear();
-	unsigned int HashKey(const char* lpszKey) const;
-};
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-template <class T>
-THashAllocator<T>::~THashAllocator()
+template <class T> THashAllocator<T>::~THashAllocator()
 {
 	delete[] m_dNodeAlloc;
 }
@@ -82,57 +82,57 @@ THashNode<T>* THashAllocator<T>::Allocate()
 
 	return pRet;
 }
-template <class T>
-inline void THashAllocator<T>::Free(THashNode<T>* node)
-{
-	node->m_lpPrev = 0;
-	node->m_lpNext = m_pFreeList;
-	if (m_pFreeList)
-		m_pFreeList->m_lpPrev = node;
-	m_pFreeList = node;
 
+template <class T> inline THashNode<T>* THashAllocator<T>::Free(THashNode<T>* pNode)
+{
+	THashNode<T>* pNext = pNode->m_lpNext;
+	pNode->m_lpPrev = 0;
+	pNode->m_lpNext = m_pFreeList;
+	if (m_pFreeList) m_pFreeList->m_lpPrev = pNode;
+	m_pFreeList = pNode;
 	--m_nAllocated;
+	return pNext;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-template <class T, int N>
-THashString<T, N>::THashString(bool copyStrings, THashAllocator<T>* pAllocator)
-	: m_iSize(N)
+template <class T, int N = 37> class THashString
 {
 
-	m_copyStrings = copyStrings;
-	MemSet(m_rglpNodes, 0, sizeof(m_rglpNodes));
+public:
+	int m_iSize;
+private:
+	THashNode<T>* m_rglpNodes[N];
+	bool m_copyStrings;
+	bool m_bDeleteAllocator;
+	bool m_hashPointersOnly;
+	THashAllocator<T>* m_pAllocator;
 
-	m_pAllocator = pAllocator;
-	m_bDeleteAllocator = false;
-	m_hashPointersOnly = false;
-}
+public:
+
+	THashString(bool copyStrings = true, THashAllocator<T>* pAllocator = 0)
+		: m_iSize(N)
+	{
+
+		m_copyStrings = copyStrings;
+		MemSet(m_rglpNodes, 0, sizeof(m_rglpNodes));
+
+		m_pAllocator = pAllocator;
+		m_bDeleteAllocator = false;
+		m_hashPointersOnly = false;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+	virtual ~THashString();
+	unsigned int HashKey(const char* lpszKey) const;
+	bool Compare(const char* val1, const char* val2) const;
+	T Find(const char* lpszKey) const;
+	bool Find(T*& outData, const char* lpszKey) const;
+	void Remove(const char* lpszKey);
+	void Insert(const char* lpszKey, T lpData);
+	void Clear();
+	void ClearAndDelete();
+	void AccumulateNames(TArray<const char*>& names) const;
+	void AccumulateData(TArray<T>& values) const;
+};
 
 template <class T, int N>
 THashString<T, N>::~THashString()
@@ -151,8 +151,8 @@ THashString<T, N>::~THashString()
 
 
 
-
-
+// The profiler explicitly instantiates the whole table, but integer IDs have no pointees.
+template <> inline void THashString<int, 101>::ClearAndDelete() { Clear(); }
 
 
 
@@ -200,183 +200,226 @@ unsigned int THashString<T, N>::HashKey(const char* lpszKey) const
 	return iHash;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-template <class T, int N>
-inline void THashString<T, N>::Clear()
+template <class T, int N> bool THashString<T, N>::Compare(const char* val1, const char* val2) const
 {
-	TNode* node;
-	TNode* next;
+	if (m_hashPointersOnly) return val1 == val2;
+
+	return StrICmp(val1, val2) == 0;
+}
+
+
+template <class T, int N> inline T THashString<T, N>::Find(const char* lpszKey) const
+{
+	THashNode<T>* lpNode = m_rglpNodes[HashKey(lpszKey)];
+	while (lpNode)
+	{
+		if (Compare(lpNode->m_lpszKey, lpszKey))
+			return lpNode->m_lpData;
+		lpNode = lpNode->m_lpNext;
+	}
+	return T();
+}
+
+
+
+
+
+
+
+
+
+template <class T, int N> inline bool THashString<T, N>::Find(T*& outData, const char* lpszKey) const
+{
+
+
+
+	THashNode<T>* lpNode = m_rglpNodes[HashKey(lpszKey)];
+	while (lpNode)
+	{
+
+		if (Compare(lpNode->m_lpszKey, lpszKey))
+		{
+			outData = &lpNode->m_lpData;
+			return true;
+		}
+
+		lpNode = lpNode->m_lpNext;
+	}
+	return false;
+
+
+}
+template <class T, int N> inline void THashString<T, N>::Remove(const char* lpszKey)
+{
+	int iHash = HashKey(lpszKey);
+	THashNode<T>* lpNode = m_rglpNodes[iHash];
+	while (lpNode)
+	{
+		if (Compare(lpNode->m_lpszKey, lpszKey))
+		{
+			if (lpNode->m_lpPrev)
+				lpNode->m_lpPrev->m_lpNext = lpNode->m_lpNext;
+			if (lpNode->m_lpNext)
+				lpNode->m_lpNext->m_lpPrev = lpNode->m_lpPrev;
+			if (m_rglpNodes[iHash] == lpNode)
+				m_rglpNodes[iHash] = lpNode->m_lpNext;
+			if (m_copyStrings)
+				delete[] lpNode->m_lpszKey;
+			delete lpNode;
+			return;
+		}
+		lpNode = lpNode->m_lpNext;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T, int N> inline void THashString<T, N>::Insert(const char* lpszKey, T lpData)
+{
+	THashNode<T>* lpNode;
+
+
+
+	int iHash = HashKey(lpszKey);
+	THashNode<T>* pNewNode;
+
+	if (m_pAllocator)
+		pNewNode = m_pAllocator->Allocate();
+	else
+		pNewNode = new THashNode<T>;
+
+	if (!m_rglpNodes[iHash])
+	{
+
+		m_rglpNodes[iHash] = pNewNode;
+		lpNode = m_rglpNodes[iHash];
+	}
+	else
+	{
+
+
+		lpNode = m_rglpNodes[iHash];
+		while (lpNode->m_lpNext)
+		{
+			lpNode = lpNode->m_lpNext;
+		}
+
+
+		lpNode->m_lpNext = pNewNode;
+		lpNode->m_lpNext->m_lpPrev = lpNode;
+		lpNode = lpNode->m_lpNext;
+	}
+
+	lpNode->m_lpData = lpData;
+	if (m_copyStrings)
+	{
+		lpNode->m_lpszKey = new char[StrLen(lpszKey) + 1];
+		StrCpy(const_cast<char*>(lpNode->m_lpszKey), lpszKey);
+	}
+	else
+		lpNode->m_lpszKey = lpszKey;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T, int N> inline void THashString<T, N>::Clear() // NONMATCHING: TString instance inlines into the console destructors
+{
+	THashNode<T>* lpNode;
+	THashNode<T>* lpTemp;
 	for (int i = 0; i < m_iSize; ++i)
 	{
-		node = m_rglpNodes[i];
-		while (node)
+		lpNode = m_rglpNodes[i];
+
+		while (lpNode)
 		{
-			next = node->m_lpNext;
+			lpTemp = lpNode->m_lpNext;
+
 			if (m_copyStrings)
-				delete[] node->m_lpszKey;
+				delete[] lpNode->m_lpszKey;
 
 			if (m_pAllocator)
-				m_pAllocator->Free(node);
+				m_pAllocator->Free(lpNode);
 			else
-				delete node;
+				delete lpNode;
 
-			node = next;
+			lpNode = lpTemp;
 		}
 
 		m_rglpNodes[i] = 0;
 	}
-
-
 }
+
+template <class T, int N> inline void THashString<T, N>::ClearAndDelete()
+{
+	THashNode<T>* lpNode;
+	THashNode<T>* lpTemp;
+	for (int i = 0; i < m_iSize; ++i)
+	{
+		lpNode = m_rglpNodes[i];
+
+		while (lpNode)
+		{
+			lpTemp = lpNode->m_lpNext;
+
+			delete lpNode->m_lpData;
+
+			if (m_copyStrings)
+				delete[] lpNode->m_lpszKey;
+
+			if (m_pAllocator)
+				m_pAllocator->Free(lpNode);
+			else
+				delete lpNode;
+
+			lpNode = lpTemp;
+		}
+
+		m_rglpNodes[i] = 0;
+	}
+}
+template <class T, int N> inline void THashString<T, N>::AccumulateNames(TArray<const char*>& names) const
+{
+	for (int i = 0; i < N; ++i)
+		for (THashNode<T>* lpNode = m_rglpNodes[i]; lpNode; lpNode = lpNode->m_lpNext)
+			names.Add(lpNode->m_lpszKey);
+}
+
+template <class T, int N> inline void THashString<T, N>::AccumulateData(TArray<T>& values) const
+{
+	for (int i = 0; i < N; ++i)
+		for (THashNode<T>* lpNode = m_rglpNodes[i]; lpNode; lpNode = lpNode->m_lpNext)
+			values.Add(lpNode->m_lpData);
+}
+
 
 #endif

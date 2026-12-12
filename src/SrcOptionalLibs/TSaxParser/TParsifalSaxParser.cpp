@@ -2,7 +2,7 @@
 #include "TParsifalSaxParser.h"
 #include "TSaxNode.h"
 #include "StdString.h"
-
+#include "TXMLAttribute.h"
 
 #include "stdMemory.h"
 
@@ -156,7 +156,7 @@ int TParsifalSaxParser::Parsifal_EndDocument(void* pUserData)
 
 
 
-int TParsifalSaxParser::Parsifal_StartElementHandler(void* pUserData, const char* pUri, const char* pLocalName, const char* pQName, tagXMLVECTOR* atts)
+int TParsifalSaxParser::Parsifal_StartElementHandler(void* pUserData, const char* pUri, const char* pLocalName, const char* pQName, tagXMLVECTOR* atts) // NONMATCHING: namespace test row starts at +0x134 instead of +0x130
 {
 	TParsifalSaxParser* pParser = static_cast<TParsifalSaxParser*>(pUserData);
 

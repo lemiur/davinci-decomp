@@ -15,6 +15,7 @@ public:
 class TSaxNameAttribMap
 {
 public:
+	TSaxNameAttribMap() : m_dataMap(0) {}
 	TArray<TXMLAttribute>* m_dataMap;
 
 	int Length() const { return m_dataMap ? m_dataMap->Length() : 0; }

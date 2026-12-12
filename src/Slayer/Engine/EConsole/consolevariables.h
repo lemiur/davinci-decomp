@@ -1,8 +1,8 @@
 #ifndef CONSOLEVARIABLES_H
 #define CONSOLEVARIABLES_H
-
 #include "EGlobalConsoleInterface.h"
 #include "StdMathTrig.h"
+
 class cvar
 {
 public:
@@ -29,6 +29,9 @@ public:
 
 	virtual const char* GetType() const { return "unknown"; }
 };
+#pragma cpp_extensions on
+#include "StdColor.h"
+#pragma cpp_extensions reset
 
 template<class T> class cvar_type : public cvar
 {
@@ -37,9 +40,6 @@ protected:
 
 public:
 	cvar_type(T* link) : m_lpLink(link) {}
-
-
-
 
 
 
@@ -66,7 +66,7 @@ public:
 
 
 
-	virtual void setstring(const TString& strValue)
+	virtual void setstring(const TString& strValue) // NONMATCHING: needs the abs.s float helper in StdMathTrig.h
 	{
 
 		*m_lpLink = AToF(strValue.pData);
@@ -173,87 +173,87 @@ public:
 	}
 	virtual const char* GetType() const { return "string"; }
 };
-
 class cvcolor : public cvar_type<TColor>
 {
+	static int Find(const char* text, const char* token)
+	{
+		const char* match = StrStr(text, token);
+		return match ? match - text : -1;
+	}
 public:
 	cvcolor(TColor* link) : cvar_type<TColor>(link) {}
-	virtual void setstring(const TString&);
-	virtual void getstring(TString*) const;
-
-
-	/* virtual void setstring(const TString& strValue) // NONMATCHING: needs TString slicing and TColor accessors in Standard
+	virtual void setstring(const TString& strValue) // NONMATCHING: dvc resolves the second comma to the third occurrence
 	{
 		char pszBuffer[4];
 
 
 
 		int nCurrentPos = 0;
-		while (strValue[nCurrentPos] == ' ')
+
+
+		while (*(*strValue + nCurrentPos) == ' ')
 			++nCurrentPos;
 
 		if (nCurrentPos < strValue.Length())
 		{
 			TString strSub = strValue.Mid(nCurrentPos, strValue.Length() - nCurrentPos);
 
-			int pos = strSub.Find(",");
+			int pos = Find(*strSub, ",");
 			if (pos > 0)
 			{
 				MemSet(pszBuffer, 0, sizeof(pszBuffer));
+				MemCpy(pszBuffer, *strSub, pos);
 
-				MemCpy(pszBuffer, strSub.pData, pos);
-				m_lpLink->SetR(AToI(pszBuffer));
+				m_lpLink->r = ColorChannel((unsigned char)AToI(pszBuffer));
 
 				nCurrentPos += pos + 1;
 
+
 				strSub = strValue.Right(strValue.Length() - nCurrentPos);
 
-				pos = strSub.Find(",");
+				pos = Find(*strSub, ",");
 				if (pos > 0)
 				{
 					MemSet(pszBuffer, 0, sizeof(pszBuffer));
+					MemCpy(pszBuffer, *strSub, pos);
+					m_lpLink->g = ColorChannel((unsigned char)AToI(pszBuffer));
 
-					MemCpy(pszBuffer, strSub.pData, pos);
-					m_lpLink->SetG(AToI(pszBuffer));
 					nCurrentPos += pos + 1;
+
 
 					strSub = strValue.Right(strValue.Length() - nCurrentPos);
 
-					pos = strSub.Find(",");
+					pos = Find(*strSub, ",");
 					if (pos > 0)
 					{
 						MemSet(pszBuffer, 0, sizeof(pszBuffer));
+						MemCpy(pszBuffer, *strSub, pos);
+						m_lpLink->b = ColorChannel((unsigned char)AToI(*strSub)); // QUIRK: blue uses the uncut substring despite the copy.
 
-						MemCpy(pszBuffer, strSub.pData, pos);
-						m_lpLink->SetB(AToI(pszBuffer));
 						nCurrentPos += pos + 1;
 
 						strSub = strValue.Right(strValue.Length() - nCurrentPos);
-
-						m_lpLink->SetA(AToI(strSub.pData));
+						m_lpLink->a = ColorChannel((unsigned char)AToI(*strSub));
 					}
 					else
-						m_lpLink->SetB(AToI(strSub.pData));
+
+						m_lpLink->b = ColorChannel((unsigned char)AToI(*strSub));
 				}
+
 			}
 		}
 
-
-
-
-
-
 		cvar_type<TColor>::setstring(strValue);
 	}
-
-	virtual void getstring(TString* lpstrValue) const // NONMATCHING: needs Set in StdString.h and TColor
+	static int ColorChannel(int value) { return value > 255 ? 255 : value; }
+	virtual void getstring(TString* lpstrValue) const
 	{
 
 		if (lpstrValue)
 
 			lpstrValue->Set("%d,%d,%d", m_lpLink->r, m_lpLink->g, m_lpLink->b);
 
-	} */
+	}
 	virtual const char* GetType() const { return "color"; }
 };
 

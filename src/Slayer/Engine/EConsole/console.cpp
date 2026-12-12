@@ -7,15 +7,15 @@ TConsoleInterface* g_lpConsole = 0;
 #include "StdTextReader.h"
 #include "StdFileName.h"
 #include "stdMemory.h"
-
-
-
-
-
-
-
-
-
+// The console owns these template instances. The value table owns strings directly.
+template <> inline void THashString<TString, 37>::ClearAndDelete() { Clear(); }
+template class THashAllocator<cvar*>;
+template class THashAllocator<TConsoleCommand*>;
+template class THashNode<TString>;
+template class THashAllocator<TString>;
+template class THashString<cvar*, 37>;
+template class THashString<TConsoleCommand*, 37>;
+template class THashString<TString, 37>;
 
 
 
@@ -62,7 +62,7 @@ void TConsoleBase::Init()
 
 
 
-TConsoleInterface* CreateConsole()
+TConsoleInterface* CreateConsole() // NONMATCHING: dvc rejects reordered @stringBase0
 {
 
 
@@ -105,7 +105,7 @@ TConsoleBase::CommandFinalImpl::~CommandFinalImpl()
 	m_Commands.ClearAndDelete();
 }
 
-void TConsoleBase::CommandFinalImpl::AddCommand(const char* lpszName, TConsoleCommand* lpCommand)
+void TConsoleBase::CommandFinalImpl::AddCommand(const char* lpszName, TConsoleCommand* lpCommand) // NONMATCHING: Insert expands HashKey instead of calling it
 {
 
 	if (!m_Commands.Find(lpszName))
@@ -115,7 +115,7 @@ void TConsoleBase::CommandFinalImpl::AddCommand(const char* lpszName, TConsoleCo
 }
 
 
-void TConsoleBase::CommandFinalImpl::AddCommand(const char* lpszName, TConsoleCommand* lpCommand, bool Overwrite, bool DeleteOld)
+void TConsoleBase::CommandFinalImpl::AddCommand(const char* lpszName, TConsoleCommand* lpCommand, bool Overwrite, bool DeleteOld) // NONMATCHING: Insert expands HashKey instead of calling it
 {
 	if (Overwrite)
 	{
@@ -176,7 +176,7 @@ unsigned int TConsoleBase::CommandFinalImpl::Count() const { return m_Commands.m
 
 
 
-TConsoleBase::VariableFinalImpl::~VariableFinalImpl()
+TConsoleBase::VariableFinalImpl::~VariableFinalImpl() // NONMATCHING: unprocessed table expands Clear and allocator destruction
 {
 	m_Variables.ClearAndDelete();
 }
@@ -213,7 +213,7 @@ void TConsoleBase::VariableFinalImpl::SetDelayed(const char* name, const char* v
 		m_Unprocessed.Insert(name, TString(value));
 }
 
-void TConsoleBase::VariableFinalImpl::Insert(const char* name, cvar* value)
+void TConsoleBase::VariableFinalImpl::Insert(const char* name, cvar* value) // NONMATCHING: Insert expands HashKey instead of calling it
 {
 	m_Variables.Insert(name, value);
 }
@@ -223,7 +223,7 @@ void TConsoleBase::VariableFinalImpl::Insert(const char* name, cvar* value)
 
 
 
-void TConsoleBase::VariableFinalImpl::LateUpdate(const char* name, cvar* variable)
+void TConsoleBase::VariableFinalImpl::LateUpdate(const char* name, cvar* variable) // NONMATCHING: Remove expands HashKey, Compare and node destruction
 {
 	TString* initializer;
 	if (m_Unprocessed.Find(initializer, name))
@@ -292,7 +292,7 @@ bool TConsoleBase::VariableFinalImpl::AddVariable(const char* name, TColor* varR
 	return true;
 }
 
-void TConsoleBase::VariableFinalImpl::InitCvar(cvar* variable, const char* name, const char*, void (*onchange)(void*), bool pack)
+void TConsoleBase::VariableFinalImpl::InitCvar(cvar* variable, const char* name, const char*, void (*onchange)(void*), bool pack) // NONMATCHING: LateUpdate and Insert inline here
 {
 
 	variable->m_fPack = pack;
@@ -315,7 +315,7 @@ void TConsoleBase::VariableFinalImpl::InitCvar(cvar* variable, const char* name,
 
 
 
-TConsoleBase::ConstantFinalImpl::~ConstantFinalImpl()
+TConsoleBase::ConstantFinalImpl::~ConstantFinalImpl() // NONMATCHING: unprocessed table expands Clear and allocator destruction
 {
 	m_Constants.ClearAndDelete();
 }
@@ -330,7 +330,7 @@ void TConsoleBase::ConstantFinalImpl::Add(const char* name, const char* value)
 		m_Unprocessed.Insert(name, TString(value));
 }
 
-bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, bool* varRef)
+bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, bool* varRef) // NONMATCHING: Insert expands HashKey instead of calling it
 {
 
 
@@ -345,7 +345,7 @@ bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, bool* varRef
 	return true;
 }
 
-bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, TString* varRef)
+bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, TString* varRef) // NONMATCHING: Insert expands HashKey instead of calling it
 {
 
 
@@ -360,7 +360,7 @@ bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, TString* var
 	return true;
 }
 
-bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, float* varRef, float low, float high)
+bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, float* varRef, float low, float high) // NONMATCHING: Insert expands HashKey instead of calling it
 {
 
 
@@ -378,7 +378,7 @@ bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, float* varRe
 	return true;
 }
 
-bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, int* varRef, int low, int high)
+bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, int* varRef, int low, int high) // NONMATCHING: Insert expands HashKey instead of calling it
 {
 
 
@@ -397,7 +397,7 @@ bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, int* varRef,
 }
 
 
-void TConsoleBase::ConstantFinalImpl::SetDelayed(const char* name, cvar* constant)
+void TConsoleBase::ConstantFinalImpl::SetDelayed(const char* name, cvar* constant) // NONMATCHING: Remove expands HashKey, Compare and node destruction
 {
 	TString* initializer;
 	if (m_Unprocessed.Find(initializer, name))
@@ -453,7 +453,7 @@ TConsoleBase::TConsoleBase()
 
 }
 
-TConsoleBase::~TConsoleBase()
+TConsoleBase::~TConsoleBase() // NONMATCHING: container destructors inline here
 {
 }
 
@@ -468,7 +468,7 @@ TConsoleBase::~TConsoleBase()
 
 void TConsoleBase::Shutdown() {  }
 
-void TConsoleBase::ExecLine(const char* lpszLine, bool fEcho)
+void TConsoleBase::ExecLine(const char* lpszLine, bool fEcho) // NONMATCHING: dvc rejects reordered @stringBase0
 {
 	TString strCmd;
 	TArray<TString> dArgs;
@@ -520,7 +520,7 @@ void TConsoleBase::ExecLine(const char* lpszLine, bool fEcho)
 	lpCommand->Execute(dArgs);
 }
 
-bool TConsoleBase::ExecFile(const char* lpszFile, bool)
+bool TConsoleBase::ExecFile(const char* lpszFile, bool) // NONMATCHING: dvc rejects reordered @stringBase0
 {
 	TString file("%s.cfg", lpszFile);
 
@@ -566,7 +566,7 @@ void TConsoleBase::ScriptShutdown()
 	SaveVariables();
 }
 
-void TConsoleBase::ReportUnprocessed()
+void TConsoleBase::ReportUnprocessed() // NONMATCHING: both container reports inline here
 {
 
 
@@ -774,7 +774,7 @@ void TConsoleBase::OnVariableChange(cvar* lpcv)
 	}
 }
 
-void TConsoleBase::LoadVariables()
+void TConsoleBase::LoadVariables() // NONMATCHING: missing file cleanup row at +0x1f4 and reordered @stringBase0
 {
 	TTextReaderParams params(" :=", "", " \t", "#");
 	params.bReturnSeparators = false;
@@ -836,14 +836,14 @@ void TConsoleBase::LoadVariables()
 		return;
 
 
-	int len = g_PS2VarsBufferSize;
-	if (!len)
+	int len;
+	if (!g_PS2VarsBufferSize)
 	{
 		TFileReadStream file(fileName, -1);
 		if (!file.Open())
-
+		{
 			return;
-
+		}
 
 
 		len = file.Length();
@@ -858,8 +858,8 @@ void TConsoleBase::LoadVariables()
 		file.Read(pRaw, len);
 		file.Close();
 	}
-
-
+	else
+		len = g_PS2VarsBufferSize;
 
 
 
@@ -885,7 +885,7 @@ void TConsoleBase::LoadVariables()
 	}
 }
 
-void TConsoleBase::ReloadVariables()
+void TConsoleBase::ReloadVariables() // NONMATCHING: dvc rejects reordered @stringBase0
 {
 
 
@@ -926,7 +926,7 @@ void TConsoleBase::ReloadVariables()
 
 }
 
-void TConsoleBase::ParseParams(const TArray<TString>& dArg)
+void TConsoleBase::ParseParams(const TArray<TString>& dArg) // NONMATCHING: ConstantFinalImpl::Add inlines and delimiter comparison differs
 {
 	char c;
 	char* lpc;
@@ -970,7 +970,7 @@ void TConsoleBase::ParseParams(const TArray<TString>& dArg)
 	}
 }
 
-void TConsoleBase::LoadConstants(const char* lpszFile)
+void TConsoleBase::LoadConstants(const char* lpszFile) // NONMATCHING: ConstantFinalImpl::Add inlines and open failure cleanup row differs
 {
 	char* pBuffer;
 	unsigned int bytes;
