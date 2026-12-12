@@ -5,13 +5,13 @@
 #include "StdStringManage.h"
 #include "StdDynArray.h"
 #include <stdio.h>
-
+// flags: -inline deferred
 static char vsBuffer[4096];
 const int TEMP_LENGTH = 256;
 #include <string.h>
 #include "StdArchive.h"
 #include "StdFileName.h"
-
+// GetBetterHash() expands the static overload defined below it.
 
 
 
@@ -748,7 +748,7 @@ void TString::GetMultiDelimited(TArray<TString>& dList, int nDelimiters, char* d
 
 
 
-void TString::ReplaceCharacter(char from, char to) // NONMATCHING: bytes exact, Contains row starts four bytes early
+void TString::ReplaceCharacter(char from, char to) // NONMATCHING: Contains begins one instruction early
 {
 	if (!Contains(from))
 		return;
@@ -834,7 +834,7 @@ void TString::ReplaceSingleCharacter(int idx, char newChar)
 
 
 
-unsigned int TString::GetBetterHash() const { return GetBetterHash(pData); } // NONMATCHING: forward call to static overload was not inlined
+unsigned int TString::GetBetterHash() const { return GetBetterHash(pData); }
 
 
 unsigned int TString::GetBetterHash(const char* str) {

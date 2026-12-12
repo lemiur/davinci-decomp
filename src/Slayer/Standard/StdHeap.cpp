@@ -1,10 +1,10 @@
 #include "stdheap.h"
 #include "StdSimple.h"
 #include "StdTrivialMemoryPool.h"
-
+// flags: -inline deferred,auto,level=8,bottomup
 extern "C" int scePrintf(const char*, ...);
 extern void DebugLogWindows(const char*, unsigned int);
-
+// RoundSize and GetNext have standalone copies.
 THeap g_Heap;
 THeap g_ReserveHeap;
 unsigned int THeap::s_peakAllocation;
@@ -257,28 +257,28 @@ void* _memAlignAlloc(unsigned int size, unsigned int alignments)
 
 
 
-void* operator new(unsigned int size) // NONMATCHING: Heap_Alloc inlined instead of called
+void* operator new(unsigned int size)
 {
 	return IStandard->base.m_pMemoryPool ? IStandard->base.m_pMemoryPool->Allocate(size, 16) : Heap_Alloc(size);
 }
 
 
 
-void* operator new[](unsigned int size) // NONMATCHING: Heap_Alloc inlined instead of called
+void* operator new[](unsigned int size)
 {
 	return IStandard->base.m_pMemoryPool ? IStandard->base.m_pMemoryPool->Allocate(size, 16) : Heap_Alloc(size);
 }
 
 
 
-void operator delete(void* ptr) // NONMATCHING: IsAllocationManaged and Heap_Free inlined
+void operator delete(void* ptr) // NONMATCHING: IsAllocationManaged inlines into the delete operator
 {
 	if (!TTrivialMemoryPool::IsAllocationManaged((unsigned int)ptr) && ptr) Heap_Free(ptr);
 }
 
 
 
-void operator delete[](void* ptr) // NONMATCHING: IsAllocationManaged and Heap_Free inlined
+void operator delete[](void* ptr) // NONMATCHING: IsAllocationManaged inlines into the delete operator
 {
 	if (!TTrivialMemoryPool::IsAllocationManaged((unsigned int)ptr) && ptr) Heap_Free(ptr);
 }
@@ -428,7 +428,7 @@ void* THeap::Alloc(unsigned int size) // NONMATCHING: large block allocator inli
 
 
 
-void THeap::Free(void* p) // NONMATCHING: GetPointer inlined into large block free
+void THeap::Free(void* p) // NONMATCHING: GetPool stays out of line on the small block path
 {
 	if ((unsigned int)p < (unsigned int)m_large.m_list)
 		m_pool.Free(p);

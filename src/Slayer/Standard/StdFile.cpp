@@ -1,9 +1,9 @@
 #include "StdFile.h"
 #include <sifdev.h>
 #include "StdString.h"
-
+// flags: -inline deferred
 #include "stdMemory.h"
-
+// Open expands the memory overload defined later in this file.
 
 static const unsigned int INITIAL_FILE_SIZE = 1024;
 
@@ -352,10 +352,10 @@ TFileText& TFileText::operator<<(const char* pData)
 	return *this;
 }
 
-TFileText& TFileText::operator<<(const TString& data) // NONMATCHING: buffer load precedes Length call
+TFileText& TFileText::operator<<(const TString& data)
 {
 
-	sceWrite(fp.handle, data.GetBufPtr(), data.Length());
+	int len = data.Length(); sceWrite(fp.handle, *data, len);
 	return *this;
 }
 
@@ -387,7 +387,7 @@ TFileName TFileMemory::GetFullFileName()
 	return m_name;
 }
 
-bool TFileMemory::Open(const TFileName&, unsigned int nMode) // NONMATCHING: Open(nMode) remains out of line
+bool TFileMemory::Open(const TFileName&, unsigned int nMode)
 {
 
 	return Open(nMode);
@@ -1580,7 +1580,7 @@ void TArchiveWriteFile::MarkPushLocation()
 	m_markStack.Add(currentFilePos);
 }
 
-void TArchiveWriteFile::MarkPopLocation() // NONMATCHING: Pop stays out of line, inlining it changes Remove(int)
+void TArchiveWriteFile::MarkPopLocation()
 {
 
 	int nPos = m_markStack.Pop();

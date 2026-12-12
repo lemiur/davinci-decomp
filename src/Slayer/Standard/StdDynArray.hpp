@@ -611,7 +611,7 @@ namespace detail
 
 
 
-	template <class T> void TArrayImpl<T>::Expand(int newCount) // NONMATCHING: SetAllocLength inlines for TPS2PakFileEntryInfo, TBumpSphere and TPropertyInstanceInfo
+	template <class T> void TArrayImpl<T>::Expand(int newCount) // NONMATCHING: SetAllocLength inlines for TBumpSphere
 	{
 		if (newCount == -1)
 			maxItem = int(maxItem ? 1.0f + 1.5f * maxItem : 4.0f);

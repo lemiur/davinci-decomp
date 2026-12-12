@@ -3,8 +3,8 @@
 #include "stdMemory.h"
 #include "StdMathTrig.h"
 
-// The archive operator is supplied by the matrix header in the original build.
-TArchive& operator<<(TArchive& archive, TMatrix4& matrix);
+
+
 // flags: -inline auto,level=8,bottomup
 // Controller array growth calls SetAllocLength, and the ID range loop calls Add.
 
@@ -1491,7 +1491,7 @@ TString TProperty_Float::GetConstraintsString() const
 	return strReturn;
 }
 
-TString TProperty_Float::GetValueString(float fValue) const // NONMATCHING: needs inline abs.s in MAbs(float) in StdMathTrig.h
+TString TProperty_Float::GetValueString(float fValue) const
 {
 	TString strReturn;
 
@@ -3620,7 +3620,7 @@ TProperty* TProperty_Transform::NewProperty() const
 TMatrix4 TProperty_Transform::GetDefaultValue(void* aPropertyDataPtrDefault) const { return GetValue(aPropertyDataPtrDefault, 0); }
 
 
-TMatrix4 TProperty_Transform::GetValue(void* aPropertyDataPtr, short nArrayIndex) const // NONMATCHING: needs inline TMatrix4::Identity in StdMathMatrix.h
+TMatrix4 TProperty_Transform::GetValue(void* aPropertyDataPtr, short nArrayIndex) const
 {
 	TMatrix4 aReturn(!aPropertyDataPtr);
 
@@ -3664,7 +3664,7 @@ void TProperty_Transform::SetValue(void* aPropertyDataPtr, TMatrix4& newValue, s
 TString TProperty_Transform::GetString(void*, short) const { return TString("{ Many numbers! }"); }
 
 
-void TProperty_Transform::Serialize(TArchive& aArchive, void* aPropertyDataPtr, void*, short nIndex) // NONMATCHING: needs inline matrix archive operator in StdMathMatrix.h
+void TProperty_Transform::Serialize(TArchive& aArchive, void* aPropertyDataPtr, void*, short nIndex)
 {
 	if (maxItem)
 	{

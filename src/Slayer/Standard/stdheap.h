@@ -162,7 +162,7 @@ public:
 	}
 
 
-	bool IsFree() { return m_prevFree != 0; } // NONMATCHING: inlined in coalescing, no standalone copy
+	bool IsFree() { return m_prevFree != 0; }
 
 	void AddToFreeList(TLargeAlloc* head)
 	{
@@ -181,7 +181,7 @@ public:
 		}
 		alloc->Insert(head);
 	}
-	TLargeAlloc* GetNext() { return (TLargeAlloc*)((unsigned int)GetStart() + m_size); } // NONMATCHING: inlined in coalescing, no standalone copy
+	TLargeAlloc* GetNext() { return (TLargeAlloc*)((unsigned int)GetStart() + m_size); }
 
 
 
@@ -228,7 +228,7 @@ public:
 		AddToFreeList(alloc);
 	}
 
-	void* GetPointer(void* p) // NONMATCHING: inlined in Free, no standalone copy
+	void* GetPointer(void* p)
 	{
 		return ((TLargeAlloc*)p - 1)->GetStart();
 
@@ -241,7 +241,7 @@ public:
 
 
 
-	unsigned int RoundSize(unsigned int size, unsigned int alignments) { return (size + (alignments - 1)) & ~(alignments - 1); } // NONMATCHING: inlined into allocation, no standalone copy
+	unsigned int RoundSize(unsigned int size, unsigned int alignments) { return (size + (alignments - 1)) & ~(alignments - 1); }
 
 	void Init(unsigned int top)
 	{
@@ -284,7 +284,7 @@ public:
 
 
 
-	~THeap() {} // NONMATCHING: operator delete inlined into destructor
+	~THeap() {}
 
 	unsigned int GetAllocated()
 	{

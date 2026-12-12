@@ -2,7 +2,7 @@
 #include "StdTrivialMemoryPool.h"
 #include "StdSimple.h"
 #include "StdString.h"
-
+// flags: -inline deferred
 TTrivialMemoryPool* TTrivialMemoryPool::s_dInstances[16];
 unsigned int TTrivialMemoryPool::s_dBoundedMemory[16][2];
 unsigned int TTrivialMemoryPool::s_nBoundedMemory;
@@ -11,7 +11,7 @@ bool TTrivialMemoryPool::s_forceDelete;
 bool TTrivialMemoryPool::s_dMeasureIsDouble[32];
 unsigned int TTrivialMemoryPool::s_dMeasureBytes[32];
 int TTrivialMemoryPool::s_iMaxMeasureSegment = -1;
-
+// Both Init and UnInit expand the later Reset definition.
 inline void TTrivialMemoryPool::ValidateNode(TAllocationNode* node)
 {
 	if (m_pStartTrailingBuffer && reinterpret_cast<unsigned char*>(node + 1) > m_pStartTrailingBuffer)
@@ -192,7 +192,7 @@ TTrivialMemoryPool::~TTrivialMemoryPool()
 }
 
 
-void TTrivialMemoryPool::Init() // NONMATCHING: Reset called instead of expanded
+void TTrivialMemoryPool::Init()
 {
 	if (m_initialized) return;
 
@@ -215,7 +215,7 @@ void TTrivialMemoryPool::Init() // NONMATCHING: Reset called instead of expanded
 }
 
 
-void TTrivialMemoryPool::UnInit() // NONMATCHING: Reset called instead of expanded
+void TTrivialMemoryPool::UnInit()
 {
 	if (!m_initialized)
 		return;
@@ -477,7 +477,7 @@ void* TTrivialMemoryPool::AssignMarkedTrailingBufferForSerialize(int bytes)
 
 
 
-inline void TTrivialMemoryPool::Reset()
+void TTrivialMemoryPool::Reset()
 {
 	m_overview.Reset();
 

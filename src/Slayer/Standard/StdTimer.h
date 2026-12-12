@@ -82,13 +82,14 @@ public:
 	TTimer* FindTimer(const char* pName);
 	void SetClockRate(int rate)
 	{
-		cpuClocksPerSecond = rate;
 		cpuClocksPerMillisecond = rate / 1000;
+		cpuClocksPerSecond = rate;
 		cpuClocksPerMillisecondRcp = 1.0f / cpuClocksPerMillisecond;
 	}
 
 	void ActivateTimer(TTimer* pTimer, bool incCounter);
 	static unsigned long GetClocks();
+	void StopProfiling() { if (isProfiling) isProfiling = false; }
 	float ConvertDeltaClocksToSec(unsigned int endTime, unsigned int startTime);
 	float ConvertClocksToSec(unsigned int clocks);
 	float GetClocksDeltaAndConvertMs(unsigned int clocksStart);

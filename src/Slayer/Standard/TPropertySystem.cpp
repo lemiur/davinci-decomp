@@ -5,7 +5,7 @@ inline bool operator==(const TPropertyInstanceInfo& a, const TPropertyInstanceIn
 	return a.pParent == b.pParent && a.aPropertyDataPtr == b.aPropertyDataPtr;
 }
 // Stand in for missing stack callers. Add calls Expand out of line.
-// flags: -inline auto,level=8,bottomup
+// flags: -inline deferred,auto,level=6,bottomup
 
 
 template class detail::TArrayImpl<TPropertyInstanceInfo>;

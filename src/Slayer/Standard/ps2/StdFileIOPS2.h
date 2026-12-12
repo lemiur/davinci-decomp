@@ -20,17 +20,7 @@ namespace StdFileIO
 	bool IsBusy(void* fileHandle);
 }
 
-namespace SASS
-{
-	extern int MSSema;
-	int Init(void*&, bool);
-	int Terminate(void*&);
-	int Update(void*, float);
-	int GetDataStreamCount();
-	unsigned int GetFirstDataStream();
-	unsigned int GetLastDataStream();
-	int GetFirstDataFile();
-}
+#include "sass.h"
 
 extern bool g_NewSoundSystemEnabled;
 

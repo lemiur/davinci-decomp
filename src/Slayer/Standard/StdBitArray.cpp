@@ -89,7 +89,7 @@ unsigned int GetBits(const unsigned char* pBits, int bitOffs, int bitLength)
 
 
 
-void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int value) // NONMATCHING: first partial byte AND operands reversed at +0x64
+void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int value)
 {
 	value <<= 32 - bitLength;
 
@@ -116,9 +116,9 @@ void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int valu
 			setMask <<= 8 - bitLength - bitOffs;
 
 
+			unsigned char set = value >> (32 - bitLength - (8 - bitLength - bitOffs));
 
-			// Align the high bits of value with the field in this byte.
-			*pBits = (*pBits & (unsigned char)(setMask ^ 0xff)) | ((unsigned char)(value >> (32 - bitLength - (8 - bitLength - bitOffs))) & setMask);
+			*pBits = (*pBits & (unsigned char)(setMask ^ 0xff)) | (set & setMask);
 			++pBits;
 			bitLength = 0;
 		}

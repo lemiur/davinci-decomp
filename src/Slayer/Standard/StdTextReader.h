@@ -52,7 +52,7 @@ public:
 
 
 
-	TTextReaderParams(const char* pszSeparators, const char* pszDelimiters, const char* pszWhitespace, const char* pszCommentors) // NONMATCHING: inlined into the directory reader, standalone copy missing
+	TTextReaderParams(const char* pszSeparators, const char* pszDelimiters, const char* pszWhitespace, const char* pszCommentors)
 	{
 		bReturnSeparators = true;
 		bReturnDelimiters = true;

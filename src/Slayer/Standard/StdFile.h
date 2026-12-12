@@ -526,10 +526,10 @@ public:
 
 
 
-
-
-
-
+	void WriteShort(unsigned short value)
+	{
+		Write(&value, sizeof(value));
+	}
 
 
 	void WriteByte(unsigned char value)
@@ -647,7 +647,7 @@ public:
 	unsigned int m_nEnd;
 	unsigned int m_nSize;
 	TFileName m_name;
-	inline bool Open(unsigned int nMode);
+	bool Open(unsigned int nMode);
 	TFileMemory();
 };
 
@@ -830,15 +830,15 @@ public:
 
 
 
+class TFileWrite : public TFile
+{
+public:
+	TFileWrite(const TFileName& fileName) : TFile(fileName) { read = false; }
 
 
-
-
-
-
-
-
-
+	virtual bool Open() { return TFile::Open(FILE_WRITE); }
+	virtual bool Create() { return TFile::Open(FILE_CREATE); }
+};
 
 
 

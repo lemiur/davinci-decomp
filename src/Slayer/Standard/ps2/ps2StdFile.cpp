@@ -7,9 +7,9 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-
+// flags: -inline auto,level=8,bottomup
 #include "stdMemory.h"
-
+// AddDirectory and the text reader constructor both survive out of line.
 
 
 
@@ -407,7 +407,7 @@ DirSystem::DirSystem() : maxDirsAvail(MAX_DIRECTORIES)
 
 
 
-inline void DirSystem::AddDirectory(int index, int numSubDir, int numFile, const char* dirName) // NONMATCHING: inlined into LoadDirectory, standalone copy missing
+inline void DirSystem::AddDirectory(int index, int numSubDir, int numFile, const char* dirName)
 {
 	if (index > maxDirsAvail)
 	{
@@ -1013,11 +1013,11 @@ bool File_Exists(const TFileName& filename)
 
 
 
-namespace std
-{
-	template<class Iterator> void sort(Iterator first, Iterator last);
-	template<class Iterator, class T> Iterator lower_bound(Iterator first, Iterator last, const T& value);
-}
+#include <algorithm>
+
+
+
+
 
 
 

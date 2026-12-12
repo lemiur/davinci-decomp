@@ -1,9 +1,9 @@
 #include "StdTimer.h"
 #include "StdFile.h"
 #include "stdMemory.h"
-
+// flags: -inline deferred,auto,level=8,bottomup
 #include "StdString.h"
-
+// Update and Clear call the recursive timer traversals out of line.
 
 static TTimerManager* s_pManager;
 static const int EE_CLOCK_RATE = 294912000;
@@ -141,7 +141,7 @@ TTimer::~TTimer()
 {
 }
 
-void TTimer::Update() // NONMATCHING: recursive timer traversal inlines extra levels
+void TTimer::Update()
 {
 	results.Reset();
 
@@ -163,7 +163,7 @@ void TTimer::Update() // NONMATCHING: recursive timer traversal inlines extra le
 	results.aveTime = 0.95f * results.aveTime + 0.05f * results.time;
 }
 
-void TTimer::Clear() // NONMATCHING: recursive clear inlines extra levels
+void TTimer::Clear()
 {
 	ownedInfo.Reset();
 
@@ -216,11 +216,11 @@ void TTimer::Clear() // NONMATCHING: recursive clear inlines extra levels
 
 
 
-TTimerManager::TTimerManager() // NONMATCHING: timer group initialization and literal references differ
+TTimerManager::TTimerManager()
 {
 	trackLoadStats = true;
 	currentGroup = TIMER_UNCAT;
-	pCurrent = &dDefaultChild[currentGroup];
+	pCurrent = &dDefaultChild[TIMER_UNCAT];
 	timerMark = 0;
 	suspend = 0;
 	groupLocked = false;
@@ -483,22 +483,22 @@ void TTimerManager::DisableGroup(ETimerGroup group)
 
 
 
-
-
-
-
+static inline int TimerLower(int c)
+{
+	if (c < 'A' || c > 'Z') return c;
+	return c + ('a' - 'A');
+}
 static unsigned int TimerHash(const char* text)
 {
 	unsigned int hash = 0;
-	while (*text)
+	for (int c; (c = *text) != 0; ++text)
 	{
-		char c = *text++;
-		if (c >= 'A' && c <= 'Z')
-			c += 'a' - 'A';
-		hash = ((hash << 5) + c) % 101;
+		hash = ((hash << 5) + (unsigned char)c) % 101;
+		hash = ((hash << 5) + (unsigned char)c) % 101;
 	}
 	return hash;
 }
+
 
 inline TTimer* TTimerManager::FindTimer(const char* pName)
 {
@@ -570,18 +570,18 @@ inline TTimer* TTimerManager::FindTimer(const char* pName)
 
 
 
-void TTimerManager::Update() // NONMATCHING: ActivateTimer and recursive Update inline too deeply
+void TTimerManager::Update()
 {
 	ActivateTimer(pCurrent, true);
 	root.Update();
 }
 
-void TTimerManager::Clear() // NONMATCHING: root.Clear inlines instead of a tail call
+void TTimerManager::Clear()
 {
 	root.Clear();
 }
 
-bool TTimerManager::SetProfileTimerName(const char* pName) // NONMATCHING: timer lookup and profiling branch differ
+bool TTimerManager::SetProfileTimerName(const char* pName) // NONMATCHING: hash loop allocates the folded character separately from its input
 {
 	TTimer* pTimer = FindTimer(pName);
 	if (pProfileTimer == pTimer)
@@ -589,7 +589,7 @@ bool TTimerManager::SetProfileTimerName(const char* pName) // NONMATCHING: timer
 
 	pProfileTimer = pTimer;
 	if (isProfiling)
-		isProfiling = false;
+		StopProfiling();
 
 	return pProfileTimer != 0;
 }
@@ -613,7 +613,7 @@ static inline unsigned int ReadCount()
 
 float TTimerManager::GetClocksDeltaAndConvertMs(unsigned int clocksStart) // NONMATCHING: Count subtraction and conversion scheduling differ
 {
-	unsigned long clocksDelta = (unsigned long)ReadCount() - clocksStart;
+	unsigned long clocksDelta = GetClocks() - clocksStart;
 
 	return ConvertClocksToMs(clocksDelta);
 }

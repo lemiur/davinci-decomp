@@ -3,8 +3,8 @@
 #include "StdArchive.h"
 #include "stdMemory.h"
 #include "StdCrcPathList.h"
-
-
+// flags: -inline deferred,auto,level=8,bottomup
+// Set(TString) delegates to Set(const char*) without expanding the path split.
 
 
 
@@ -22,27 +22,27 @@ static inline void LowerCase(char* text, CaseType useCase)
 		++text;
 	}
 }
+static inline void CorrectSeparators(char* path)
+{
+	char c;
+	while ((c = *path) != 0)
+	{
+		if (c == '/')
+			*path = '\\';
+		++path;
+	}
+}
 static inline void CorrectPath(char* path, CaseType useCase)
 {
 	char c;
-	if (useCase == CASE_KEEP)
-	{
-		while ((c = *path) != 0)
-		{
-			if (c == '/')
-				*path = '\\';
-			++path;
-		}
-	}
+	if (useCase == CASE_KEEP) CorrectSeparators(path);
 	else
 	{
-		while ((c = *path) != 0)
+		for (char* scan = path; (c = *scan) != 0; ++scan)
 		{
-			if (c == '/')
-				*path = '\\';
-			if (*path >= 'A' && *path <= 'Z')
-				*path += 'a' - 'A';
-			++path;
+			if (c == '/') *scan = '\\';
+			char letter = *scan;
+			if (letter >= 'A' && letter <= 'Z') *scan = letter + ('a' - 'A');
 		}
 	}
 }
@@ -251,7 +251,7 @@ const char* TFileName::GetRoot() { return IStandard->base.GetRoot(); }
 
 
 
-void TFileName::Set(const char* path) // NONMATCHING: SetPath inlining and separator conversion differ
+void TFileName::Set(const char* path)
 {
 	char workpath[288];
 	StrCpy(workpath, path);
@@ -281,7 +281,7 @@ void TFileName::Set(const char* path) // NONMATCHING: SetPath inlining and separ
 	}
 }
 
-void TFileName::SetPath(const char* path) // NONMATCHING: path normalization loop and AddString call differ
+void TFileName::SetPath(const char* path)
 {
 
 	char pathComponent[160];
@@ -291,12 +291,12 @@ void TFileName::SetPath(const char* path) // NONMATCHING: path normalization loo
 	CorrectPath(pathComponent, useCase);
 
 
-	AppendSeparator(pathComponent);
-
-
-
-
-
+	int len = StrLen(pathComponent);
+	if (len && pathComponent[len - 1] != '\\')
+	{
+		pathComponent[len] = '\\';
+		pathComponent[len + 1] = 0;
+	}
 
 
 	char* drvTmp = StrChr(path, ':');
@@ -308,7 +308,7 @@ void TFileName::SetPath(const char* path) // NONMATCHING: path normalization loo
 }
 
 
-void TFileName::SetFile(const char* file) // NONMATCHING: ChildPath is not inlined into the path split
+void TFileName::SetFile(const char* file)
 {
 
 
@@ -394,17 +394,17 @@ void TFileName::SetExt(const char* ext)
 
 
 
-void TFileName::Set(const TString& path) // NONMATCHING: Set and path helpers inline differently
+void TFileName::Set(const TString& path)
 {
 	Set(*path);
 }
 
-void TFileName::SetPath(const TString& path) // NONMATCHING: inlined SetPath normalization differs
+void TFileName::SetPath(const TString& path)
 {
 	SetPath(*path);
 }
 
-void TFileName::SetFile(const TString& file) // NONMATCHING: SetFile and ChildPath inline differently
+void TFileName::SetFile(const TString& file)
 {
 	SetFile(*file);
 }
@@ -421,7 +421,7 @@ void TFileName::SetExt(const TString& ext)
 
 
 
-void TFileName::Set(const TFileName& filename) // NONMATCHING: extension copy sequence differs
+void TFileName::Set(const TFileName& filename)
 {
 	SetPath(filename);
 	SetFileOnly(filename);
@@ -800,7 +800,7 @@ bool TFileName::ComparePath(const TFileName& test) const
 	return pathIndex == test.pathIndex;
 }
 
-bool TFileName::ComparePathFile(const TFileName& test) const // NONMATCHING: Compare remains out of line
+bool TFileName::ComparePathFile(const TFileName& test) const
 {
 	return Compare(test, COMPARE_PATH | COMPARE_FILE | COMPARE_EXT);
 }
@@ -897,18 +897,18 @@ bool TFileName::Compare(const TFileName& test, int with) const
 
 
 
+static inline char* GetArchiveFilePath(const TFileName& fileName)
+{
+	StrCpy(fullPathName, fileName.GetPath());
+	StrCat(fullPathName, fileName.fileComponent);
+	StrCat(fullPathName, fileName.extComponent);
+	return fullPathName;
+}
 
 
 
 
-
-
-
-
-
-
-
-TArchive& operator<<(TArchive& archive, TFileName& fileName) // NONMATCHING: archive path serialization and inlined setters differ
+TArchive& operator<<(TArchive& archive, TFileName& fileName)
 {
 	archive.LabelBegin("TFileName");
 
@@ -935,7 +935,7 @@ TArchive& operator<<(TArchive& archive, TFileName& fileName) // NONMATCHING: arc
 	else
 	{
 
-		char* tmp = fileName.GetFilePath();
+		char* tmp = GetArchiveFilePath(fileName);
 		int len = StrLen(tmp);
 
 		archive << len;
