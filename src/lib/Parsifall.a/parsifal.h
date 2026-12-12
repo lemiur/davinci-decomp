@@ -1,17 +1,19 @@
+// Parsifal by Toni Uusitalo, public domain. Reconstructed from the PS2 binary.
+// The public header, shared by the library's C units and the C++ TSaxParser binding.
 #ifndef PARSIFAL_H
 #define PARSIFAL_H
 
-struct tagXMLVECTOR
+typedef struct tagXMLVECTOR
 {
 	int length;
 	int capacity;
 	int capacityIncrement;
 	int itemSize;
 	unsigned char* array;
-};
+} XMLVECTOR;
 
 // Runtime attributes own two expandable strings with inline storage.
-struct tagXMLSTRINGBUF
+typedef struct tagXMLSTRINGBUF
 {
 	int capacity;
 	int blocksize;
@@ -19,25 +21,26 @@ struct tagXMLSTRINGBUF
 	int useStatic;
 	char* str;
 	char storage[128];
-};
+} XMLSTRINGBUF;
 
-struct tagXMLRUNTIMEATT
+typedef struct tagXMLRUNTIMEATT
 {
 	char* qname;
 	char* value;
 	char* uri;
 	char* localName;
 	char* prefix;
-	tagXMLSTRINGBUF nameBuf;
-	tagXMLSTRINGBUF valBuf;
-};
+	XMLSTRINGBUF nameBuf;
+	XMLSTRINGBUF valBuf;
+} XMLRUNTIMEATT;
 
+typedef struct tagXMLPARSER XMLPARSER;
 struct tagBUFFEREDISTREAM;
 struct tagXMLPARSERRUNTIME;
 struct tagXMLPARSER
 {
-	tagBUFFEREDISTREAM* reader;
-	tagXMLPARSERRUNTIME* prt;
+	struct tagBUFFEREDISTREAM* reader;
+	struct tagXMLPARSERRUNTIME* prt;
 	char* DocumentElement;
 	char ErrorString[128];
 	int ErrorCode;
@@ -54,7 +57,7 @@ struct tagXMLPARSER
 	int (*ignorableWhitespaceHandler)(void*, const char*, int);
 	int (*commentHandler)(void*, const char*, int);
 	int (*defaultHandler)(void*, const char*, int);
-	int (*startElementHandler)(void*, const char*, const char*, const char*, tagXMLVECTOR*);
+	int (*startElementHandler)(void*, const char*, const char*, const char*, XMLVECTOR*);
 	int (*endElementHandler)(void*, const char*, const char*, const char*);
 	// Unused callback slots. Their argument lists are absent from the debug types.
 	int (*processingInstructionHandler)(...);
@@ -65,15 +68,21 @@ struct tagXMLPARSER
 	int (*endEntityHandler)(...);
 	int (*resolveEntityHandler)(...);
 	int (*externalEntityParsedHandler)(...);
-	void (*errorHandler)(tagXMLPARSER*);
+	void (*errorHandler)(XMLPARSER*);
 };
 
+typedef int (*XMLINPUTSRC)(unsigned char*, int, int*, void*);
+
+#ifdef __cplusplus
 extern "C"
 {
-	tagXMLPARSER* XMLParser_Create(tagXMLPARSER**);
-	void XMLParser_Free(tagXMLPARSER*);
-	int XMLParser_Parse(tagXMLPARSER*, int (*)(unsigned char*, int, int*, void*), void*, const char*);
-	void* XMLVector_Get(tagXMLVECTOR*, int);
+#endif
+	XMLPARSER* XMLParser_Create(XMLPARSER** parser);
+	void XMLParser_Free(XMLPARSER* parser);
+	int XMLParser_Parse(XMLPARSER* parser, XMLINPUTSRC input, void* data, const char* encoding);
+	void* XMLVector_Get(XMLVECTOR* vector, int index);
+#ifdef __cplusplus
 }
+#endif
 
 #endif

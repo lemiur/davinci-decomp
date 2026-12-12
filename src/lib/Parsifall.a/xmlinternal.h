@@ -1,5 +1,5 @@
 // Parsifal by Toni Uusitalo, public domain. Reconstructed from the PS2 binary.
-// The read-only TSaxParser binding is C++ only. The C layouts follow its DWARF types.
+// Parsifal's internal declarations. parsifal.h holds the public types the TSaxParser binding shares.
 #ifndef XMLINTERNAL_H
 #define XMLINTERNAL_H
 
@@ -7,31 +7,13 @@ void* StdMalloc(unsigned int size);
 void* StdRealloc(void* ptr, unsigned int size);
 void StdFree(void* ptr);
 
-typedef struct tagXMLVECTOR
-{
-	int length;
-	int capacity;
-	int capacityIncrement;
-	int itemSize;
-	unsigned char* array;
-} XMLVECTOR;
-
-typedef struct tagXMLSTRINGBUF
-{
-	int capacity;
-	int blocksize;
-	int len;
-	int useStatic;
-	char* str;
-	char storage[128];
-} XMLSTRINGBUF;
+#include "parsifal.h"
 
 #define ROUND_CAPACITY(n, block) (!(n) ? (block) : ((n) % (block) ? (block) * ((n) / (block) + 1) : (n)))
 
 XMLVECTOR* XMLVector_Create(XMLVECTOR** vector, int capacity, int itemSize);
 void XMLVector_Free(XMLVECTOR* vector);
 int XMLVector_Resize(XMLVECTOR* vector, int length);
-void* XMLVector_Get(XMLVECTOR* vector, int index);
 void* XMLVector_Append(XMLVECTOR* vector, const void* item);
 int XMLVector_Remove(XMLVECTOR* vector, int index);
 
@@ -67,7 +49,6 @@ int XMLStringbuf_SetLength(XMLSTRINGBUF* buf, int len);
 char* XMLStringbuf_ToString(XMLSTRINGBUF* buf);
 
 typedef struct tagBUFFEREDISTREAM BUFFEREDISTREAM;
-typedef int (*XMLINPUTSRC)(unsigned char*, int, int*, void*);
 typedef int (*XMLENCODER)(BUFFEREDISTREAM*, unsigned char*, int*);
 
 struct tagBUFFEREDISTREAM
@@ -129,18 +110,6 @@ int BufferedIStream_ResetBuf(BUFFEREDISTREAM* r, int count);
 BUFFEREDISTREAM* BufferedIStream_Init(BUFFEREDISTREAM* r, int blocksize);
 void BufferedIStream_Free(BUFFEREDISTREAM* r);
 
-typedef struct tagXMLSTRINGBUF tagXMLSTRINGBUF;
-typedef struct tagXMLRUNTIMEATT
-{
-	char* qname;
-	char* value;
-	char* uri;
-	char* localName;
-	char* prefix;
-	tagXMLSTRINGBUF nameBuf;
-	tagXMLSTRINGBUF valBuf;
-} XMLRUNTIMEATT;
-
 typedef struct tagXMLPARSERRUNTIME
 {
 	XMLHTABLE* nsScope;
@@ -153,45 +122,6 @@ typedef struct tagXMLPARSERRUNTIME
 	char* doctypeName;
 	XMLSTRINGBUF charsBuf;
 } XMLPARSERRUNTIME;
-
-typedef struct tagXMLPARSER XMLPARSER;
-typedef struct tagBUFFEREDISTREAM tagBUFFEREDISTREAM;
-typedef struct tagXMLPARSERRUNTIME tagXMLPARSERRUNTIME;
-typedef struct tagXMLVECTOR tagXMLVECTOR;
-typedef struct tagXMLPARSER tagXMLPARSER;
-struct tagXMLPARSER
-{
-	tagBUFFEREDISTREAM* reader;
-	tagXMLPARSERRUNTIME* prt;
-	char* DocumentElement;
-	char ErrorString[128];
-	int ErrorCode;
-	int ErrorLine;
-	int ErrorColumn;
-	void* UserData;
-	unsigned long XMLFlags;
-	int (*startDocumentHandler)(void*);
-	int (*endDocumentHandler)(void*);
-	int (*startCDATAHandler)(void*);
-	int (*endCDATAHandler)(void*);
-	int (*endDTDHandler)(void*);
-	int (*charactersHandler)(void*, const char*, int);
-	int (*ignorableWhitespaceHandler)(void*, const char*, int);
-	int (*commentHandler)(void*, const char*, int);
-	int (*defaultHandler)(void*, const char*, int);
-	int (*startElementHandler)(void*, const char*, const char*, const char*, tagXMLVECTOR*);
-	int (*endElementHandler)(void*, const char*, const char*, const char*);
-	// The debug types omit these callback signatures. Keep the TSaxParser declarations.
-	int (*processingInstructionHandler)(...);
-	int (*startDTDHandler)(...);
-	int (*xmlDeclHandler)(...);
-	int (*skippedEntityHandler)(...);
-	int (*startEntityHandler)(...);
-	int (*endEntityHandler)(...);
-	int (*resolveEntityHandler)(...);
-	int (*externalEntityParsedHandler)(...);
-	void (*errorHandler)(tagXMLPARSER*);
-};
 
 // Internal names inferred from the reader callbacks.
 typedef struct
@@ -212,8 +142,5 @@ extern const signed char illByte[32];
 
 int Latin1ToUtf8(BUFFEREDISTREAM* r, unsigned char* src, int* count);
 int Utf8Validator(BUFFEREDISTREAM* r, unsigned char* src, int* count);
-XMLPARSER* XMLParser_Create(XMLPARSER** parser);
-void XMLParser_Free(XMLPARSER* parser);
-int XMLParser_Parse(XMLPARSER* parser, XMLINPUTSRC input, void* data, const char* encoding);
 
 #endif

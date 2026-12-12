@@ -233,4 +233,18 @@ inline void Vu0Scale4(void* row, float scale)
 	}
 }
 
+// The DMA command and VU0 input share these views of a single quadword.
+class qwd128
+{
+public:
+	union
+	{
+		u_long128 ul128;
+		unsigned long ul64[2];
+		unsigned int ui32[4];
+		float fl32[4];
+		unsigned short ui16[8];
+	};
+};
+
 #endif

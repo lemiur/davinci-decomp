@@ -96,19 +96,19 @@ public:
 
 
 
-// The DMA command and VU0 input share these views of a single quadword.
-class qwd128
-{
-public:
-	union
-	{
-		u_long128 ul128;
-		unsigned long ul64[2];
-		unsigned int ui32[4];
-		float fl32[4];
-		unsigned short ui16[8];
-	};
-};
+#include "ps2_vu0.h"
+
+
+
+
+
+
+
+
+
+
+
+
 // Vu0DecodeRot is a descriptive name. No symbol names the inline sequence.
 // VU0 expands the three quantized components and reconstructs positive w.
 inline void Vu0DecodeRot(TQuat* output, const TQuatRange* range, qwd128* pInput)

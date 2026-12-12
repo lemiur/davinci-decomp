@@ -1,6 +1,6 @@
 struct Conflicting { int count; }; // expect: R1
 class Inconsistent; // expect: R1
-struct Same { int n; };
+struct Same { int n; }; // expect: R1
 namespace A { struct Separate { int x; }; }
 extern int gCount; // expect: R2
 extern int gValid;

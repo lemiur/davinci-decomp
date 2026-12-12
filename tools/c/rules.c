@@ -230,8 +230,12 @@ static void declare(Check *c, File *f, Token *name, char *key, const char *kind,
 			if (!p->mismatch) finding(c, p->file, p->name->line, 1, 0, "inconsistent type keyword");
 			if (!d->mismatch) HIT(name, 1, "inconsistent type keyword");
 			p->mismatch = d->mismatch = 1;
-		} else if (body && p->body && strcmp(p->body, body) && (global || f != p->file)) {
-			const char *msg = global ? "conflicting global types" : "different definitions of the same type";
+		} else if (body && p->body && (global || f != p->file) && (!global || strcmp(p->body, body))) {
+			/* A type defined in two files is a copy (R1) even when the copies agree; a global's extern and its
+			 * definition agree by design. */
+			const char *msg = global              ? "conflicting global types" :
+			                  strcmp(p->body, body) ? "different definitions of the same type" :
+			                                          "the same type defined in two files";
 			if (!p->conflict) finding(c, p->file, p->name->line, global ? 2 : 1, 0, msg);
 			if (!d->conflict) HIT(name, global ? 2 : 1, msg);
 			p->conflict = d->conflict = 1;

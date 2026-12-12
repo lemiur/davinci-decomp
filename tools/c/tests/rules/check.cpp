@@ -1,6 +1,6 @@
 struct Conflicting { float count; }; // expect: R1
 struct Inconsistent {}; // expect: R1
-struct Same { int /* retained */ n; };
+struct Same { int /* retained */ n; }; // expect: R1
 namespace B { struct Separate { float y; }; }
 long gCount; // expect: R2
 int gValid;

@@ -35,34 +35,13 @@ namespace StdMoviePlayer
 }
 #include <sifdev.h>
 #include <eetypes.h>
+#include <kernel.h>
+#include "ps2_vu0.h"
 
-class qwd128
-{
-public:
-	union
-	{
-		u_long128 ul128;
-		unsigned long ul64[2];
-		unsigned int ui32[4];
-		float fl32[4];
-		unsigned short ui16[8];
-	};
-};
 struct BINK
 {
 	unsigned int Width, Height, Frames, FrameNum;
 	// Later members are not declared yet.
-};
-struct ThreadParam
-{
-	int status;
-	void (*entry)(void*);
-	void* stack;
-	int stackSize;
-	void* gpReg;
-	int initPriority, currentPriority;
-	unsigned int attr, option;
-	int waitType, waitId, wakeupCount;
 };
 extern "C"
 {
@@ -84,12 +63,6 @@ extern "C"
 	void BinkOpenRAD_IOP();
 	void BinkSetSoundSystem(void (*)(), unsigned int);
 	int sceGsSyncPath(int, int);
-	int CreateThread(ThreadParam*);
-	int StartThread(int, void*);
-	int iReferThreadStatus(int, ThreadParam*);
-	int iWakeupThread(int);
-	void ExitDeleteThread();
-	extern char _gp;
 }
 
 class TIF_Render_Implement
