@@ -37,6 +37,10 @@ void Check(int x, void *p)
 {
 	extern int gLocal; // expect: R2
 	volatile int carrier = x; // expect: R17
+	volatile int* counter = (int*)p; // volatile: the IOP writes this counter
+	volatile int* unexplained = (int*)p; // expect: R17
+	int* volatile pinned = (int*)p; // volatile: a pointer object the compiler must reload // expect: R17
+	x = *counter + *unexplained + *pinned;
 	x = carrier;
 	int unused; // expect: R17
 	int ignored; // QUIRK: original declares this for debug

@@ -467,6 +467,21 @@ static int aggregate_body(Token *open)
 	return 0;
 }
 
+/* Whether a 'volatile' qualifies what a pointer points at ("volatile int* p": memory another processor writes), not
+ * the declared object itself ("volatile int x", "int* volatile p": a carrier the compiler must keep). */
+static int pointee_volatile(Token *t)
+{
+	int k;
+	for (k = 1; k < 12; k++) {
+		Token *q = t + k;
+		if (IS(q, "*"))
+			return 1;
+		if (IS(q, ";") || IS(q, "=") || IS(q, ",") || IS(q, ")") || IS(q, "(") || IS(q, "[") || IS(q, "{"))
+			return 0;
+	}
+	return 0;
+}
+
 static int statement_start(Token *p)
 {
 	if (IS(p - 1, ")") && p[-1].pair)
@@ -535,7 +550,7 @@ static void statements(Check *c, File *f)
 		if (offset_cast(t)) HIT(t, 4, "fixed byte offset cast");
 		if (IS(t, "volatile") && !IS(prev, ")") && (!IS(prev, "(") || control(t - 2)) &&
 		    !IS(prev, "asm") && !IS(prev, "__asm__") &&
-		    (local || !evidence(l->note, "volatile:")))
+		    ((local && !pointee_volatile(t)) || !evidence(l->note, "volatile:")))
 			HIT(t, 17, local ? "volatile local" : "volatile without evidence");
 		if (!local) continue;
 		if (IS(t, "extern")) {
