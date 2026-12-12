@@ -34,10 +34,19 @@ class TSurfaceManager;
 class ILevelProperties;
 
 class ISectorInfo;
+class IObject;
+class TLoadTimer
+{
+public:
+	IObject* pObject;
+	float elapsed;
+};
 class TGameMapManager
 {
 public:
 	bool Queue_MapChange(const TString& name, bool, bool, const TString& message, bool ignoreSequencer);
+	TGameMapManager();
+	~TGameMapManager();
 	bool Queue_MainMenu();
 	bool QueryName(TString& dst) const
 	{
@@ -66,7 +75,7 @@ public:
 	TString m_queueMapChangeName;
 	TString m_loadMessage;
 	bool m_debugNextmap;
-	unsigned char unk488[12]; // m_dLoadTimeMesh
+	TArray<TLoadTimer> m_dLoadTimeMesh;
 };
 
 #endif

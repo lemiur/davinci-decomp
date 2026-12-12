@@ -1,13 +1,13 @@
 #include "CommandManager.h"
 #include "bindstrings.h"
 #include "InstanceManager.h"
-
-
-
-
-
-
-
+#include "ICharacter.h"
+#include "IRumbleRecorder.h"
+#include "GO.h"
+#include "Standard.h"
+#include "StdMathTrig.h"
+// flags: -inline auto,deferred,level=8,bottomup
+// BindToStream calls the command state container constructor out of line.
 
 
 
@@ -94,7 +94,7 @@ void TCommandManager::Tick()
 }
 
 
-// void TCommandManager::Update() // NONMATCHING: needs TEInterface::pInput in EEngine.h
+// void TCommandManager::Update() // NONMATCHING: needs TEInterface::pInput in EGInterface.h
 // {
 
 
@@ -592,39 +592,69 @@ void TCommandManager::Tick()
 // }
 
 
-// UNWRITTEN: void TCommandManager::UpdateStickAngle(TInputStream* pStream)
-// {
-//   TCommandStateContainer& CommandMapUp;
-//   TCommandState& CommandUp;
-//   TCommandStateContainer& CommandMapDown;
-//   TCommandState& CommandDown;
-//   TCommandStateContainer& CommandMapRight;
-//   TCommandState& CommandRight;
-//   TCommandStateContainer& CommandMapLeft;
-//   TCommandState& CommandLeft;
-//   float CtrlX;
-//   float CtrlZ;
-//   float CtrlAngle;
-//   float CtrlSpeed;
-//   TVector InputVector;
-//   TVector Facing;
+void TCommandManager::UpdateStickAngle(TInputStream* pStream) // NONMATCHING: frame indexing combines the four command base addresses
+{
+	if (!pStream->m_pConsumer)
+		return;
 
+	TCommandStateContainer& CommandMapUp = pStream->m_CommandBindsIndex[COMMAND_FORWARD];
+	TCommandState& CommandUp = CommandMapUp.m_CommandFrame[m_ulFrame].m_CommandState;
 
+	TCommandStateContainer& CommandMapDown = pStream->m_CommandBindsIndex[COMMAND_BACKWARD];
+	TCommandState& CommandDown = CommandMapDown.m_CommandFrame[m_ulFrame].m_CommandState;
 
+	TCommandStateContainer& CommandMapRight = pStream->m_CommandBindsIndex[COMMAND_RIGHT];
+	TCommandState& CommandRight = CommandMapRight.m_CommandFrame[m_ulFrame].m_CommandState;
 
+	TCommandStateContainer& CommandMapLeft = pStream->m_CommandBindsIndex[COMMAND_LEFT];
+	TCommandState& CommandLeft = CommandMapLeft.m_CommandFrame[m_ulFrame].m_CommandState;
 
+	float CtrlX = 0.0f;
+	float CtrlZ = 0.0f;
 
+	if (CommandUp.m_Info.m_on)
+	{
 
+		CtrlZ = CommandUp.m_Info.m_value;
+	}
+	else if (CommandDown.m_Info.m_on)
+	{
+		if (CommandLeft.m_Info.m_value > 0.0f) // QUIRK: Down uses the left command's sign.
+			CtrlZ = -CommandDown.m_Info.m_value;
+		else
+			CtrlZ = CommandDown.m_Info.m_value;
+	}
 
+	if (CommandRight.m_Info.m_on)
+	{
 
+		CtrlX = CommandRight.m_Info.m_value;
+	}
+	else if (CommandLeft.m_Info.m_on)
+	{
+		if (CommandLeft.m_Info.m_value > 0.0f)
+			CtrlX = -CommandLeft.m_Info.m_value;
+		else
+			CtrlX = CommandLeft.m_Info.m_value;
+	}
 
+	float CtrlAngle = 0.0f;
+	float CtrlSpeed = 0.0f;
 
+	if (MAbs(CtrlX) > 0.0f || MAbs(CtrlZ) > 0.0f)
+	{
 
 
 
+		CtrlSpeed = MSqrt(CtrlX * CtrlX + CtrlZ * CtrlZ);
 
+		TVector InputVector(CtrlX, 0.0f, CtrlZ);
+		TVector Facing;
 
+		Matrix3Transform(&Facing, TGO::GetCamera()->Mtx_GetWorld().Get_Matrix3(), &InputVector);
 
+		CtrlAngle = MATan(Facing.x, Facing.z) * 57.29578f;
+	}
 
 
 
@@ -648,42 +678,12 @@ void TCommandManager::Tick()
 
 
 
+	pStream->m_StickSpeed[m_ulFrame] = CtrlSpeed;
+	pStream->m_StickAngle[m_ulFrame] = CtrlAngle;
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-// void TCommandManager::LockInputStream(INPUT_STREAM stream, bool lock, bool blockUntilRelease, const char*) // NONMATCHING: needs TEInterface::pInput in EEngine.h and TCharScriptData::lCommandLockCount in ICharacter.h
+// void TCommandManager::LockInputStream(INPUT_STREAM stream, bool lock, bool blockUntilRelease, const char*) // NONMATCHING: needs TEInterface::pInput in EGInterface.h
 // {
 // 	if (stream < 0 || stream >= INPUT_STREAM_COUNT || !m_InputStream[stream] || !m_InputStream[stream]->m_pConsumer)
 // 		return;
@@ -713,7 +713,7 @@ void TCommandManager::Tick()
 // }
 
 
-// bool TCommandManager::GetActive(INPUT_STREAM stream) // NONMATCHING: needs TEInterface::pInput in EEngine.h and TIF_Input::GetDevice in input.h
+// bool TCommandManager::GetActive(INPUT_STREAM stream) // NONMATCHING: needs TEInterface::pInput in EGInterface.h
 // {
 // 	if (stream == INPUT_STREAM_INVALID || !m_InputStream[stream] ||
 // 		m_InputStream[stream]->m_device == INPUT_DEVICE_INVALID ||
@@ -727,7 +727,7 @@ void TCommandManager::Tick()
 // }
 
 
-void TCommandManager::SetBinding(INPUT_STREAM stream, COMMAND command, INPUT_DEVICE device, unsigned char bDevID, INPUT_OBJECT object, unsigned char bBinding, float rMinRange, float rMaxRange, float rScaler, bool) // NONMATCHING: binding construction and array insertion produce a larger frame
+void TCommandManager::SetBinding(INPUT_STREAM stream, COMMAND command, INPUT_DEVICE device, unsigned char bDevID, INPUT_OBJECT object, unsigned char bBinding, float rMinRange, float rMaxRange, float rScaler, bool) // NONMATCHING: binding search holds its result in a2 instead of a1 and the loop emits an extra closing row
 {
 
 
@@ -763,23 +763,23 @@ void TCommandManager::SetBinding(INPUT_STREAM stream, COMMAND command, INPUT_DEV
 	CommandBind.m_MaxRange = rMaxRange;
 	CommandBind.m_Scaler = rScaler;
 
-	int index = pStream->AddBinding(CommandBind);
+	int CommandBindIndex = pStream->AddBinding(CommandBind);
 
 
 	TCommandStateContainer& CommandMap = pStream->m_CommandBindsIndex[command];
 
 
-	for (int i = 0; i < TCommandStateContainer::MAX_BINDINGS; ++i)
+	int i = 0;
+	while (i < TCommandStateContainer::MAX_BINDINGS)
 	{
 		if (CommandMap.m_CommandStateIndex[i] == 0xff)
 		{
-			CommandMap.m_CommandStateIndex[i] = index;
-			break;
+			CommandMap.m_CommandStateIndex[i] = CommandBindIndex;
+
+			return;
 		}
+		++i;
 	}
-
-
-
 
 
 
@@ -1217,10 +1217,8 @@ void TCommandManager::IgnoreCommandUntilRelease(INPUT_STREAM stream, COMMAND com
 	pInputStream->m_buttonIgnore[command] = ignore;
 }
 
-// UNWRITTEN: unsigned char TCommandManager::PlayRumble(INPUT_STREAM stream, TRumble* pRumble)
+// bool TCommandManager::PlayRumble(INPUT_STREAM stream, TRumble* pRumble) // NONMATCHING: needs TEInterface::pDynamicParams in EGInterface.h for rumble and rumbleScale
 // {
-//   INPUT_DEVICE device;
-//   unsigned char bDevID;
 
 
 
@@ -1236,21 +1234,23 @@ void TCommandManager::IgnoreCommandUntilRelease(INPUT_STREAM stream, COMMAND com
 
 
 
+// 	if (!IStandard->base.pIF->pDynamicParams->rumble || IStandard->base.pIF->pDynamicParams->rumbleScale == 0.0f ||
+// 		stream < 0 || stream > INPUT_STREAM_COUNT) // QUIRK: the upper bound admits stream 4.
+// 	{
+// 		return false;
+// 	}
+
+// 	INPUT_DEVICE device = m_InputStream[stream]->m_device;
+// 	unsigned char bDevID = m_InputStream[stream]->m_bDevID;
+
+// 	pRumble->m_stream = stream;
+// 	pRumble->m_device = device;
+// 	pRumble->m_bDevID = bDevID;
+// 	pRumble->Init();
+// 	m_dEffects.Add(pRumble);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+// 	return true;
 // }
 
 bool TCommandManager::StopRumble(INPUT_STREAM, const char* pName)
@@ -1269,7 +1269,7 @@ bool TCommandManager::StopRumble(INPUT_STREAM, const char* pName)
 	return true;
 }
 
-// void TCommandManager::StopAllRumble() // NONMATCHING: needs TEInterface::pInput in EEngine.h
+// void TCommandManager::StopAllRumble() // NONMATCHING: needs TEInterface::pInput in EGInterface.h
 // {
 // 	ClearAndDelete(m_dEffects);
 // 	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
@@ -1281,7 +1281,7 @@ bool TCommandManager::StopRumble(INPUT_STREAM, const char* pName)
 // 	}
 // }
 
-// void TCommandManager::UpdateCommandState(TCommandState* pCommandState, bool fOn, unsigned int ClockStamp) // NONMATCHING: needs TEInterface::pTimer in EEngine.h
+// void TCommandManager::UpdateCommandState(TCommandState* pCommandState, bool fOn, unsigned int ClockStamp) // NONMATCHING: needs TEInterface::pTimer in EGInterface.h
 // {
 // 	if (fOn)
 // 	{
@@ -1320,18 +1320,39 @@ bool TCommandManager::StopRumble(INPUT_STREAM, const char* pName)
 // }
 
 
-// UNWRITTEN: void TCommandManager::BindToStream(ICharacter* pPlayer, INPUT_STREAM stream)
-// {
-//   int i;
+void TCommandManager::BindToStream(ICharacter* pPlayer, INPUT_STREAM stream)
+{
+	if (stream == INPUT_STREAM_INVALID)
+	{
 
+		if (pPlayer->inputId != INPUT_STREAM_INVALID && m_InputStream[pPlayer->inputId])
+			m_InputStream[pPlayer->inputId]->m_pConsumer = 0;
+		pPlayer->inputId = INPUT_STREAM_INVALID;
+		return;
+	}
 
 
 
+	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+	{
+		if (m_InputStream[i] && m_InputStream[i]->m_pConsumer == pPlayer)
+		{
+			m_InputStream[i]->m_pConsumer = 0;
+			break;
+		}
+	}
 
 
+	if (!m_InputStream[stream])
+	{
+		m_InputStream[stream] = new TInputStream;
+	}
 
 
 
+	m_InputStream[stream]->m_pConsumer = pPlayer;
+	pPlayer->inputId = stream;
+}
 
 
 
@@ -1352,7 +1373,6 @@ bool TCommandManager::StopRumble(INPUT_STREAM, const char* pName)
 
 
 
-// }
 
 
 
@@ -1373,27 +1393,7 @@ bool TCommandManager::StopRumble(INPUT_STREAM, const char* pName)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// void TCommandManager::FlushStream(INPUT_STREAM stream, bool fBlock) // NONMATCHING: needs TEInterface::pInput in EEngine.h
+// void TCommandManager::FlushStream(INPUT_STREAM stream, bool fBlock) // NONMATCHING: needs TEInterface::pInput in EGInterface.h
 // {
 // 	if (stream < 0 || stream >= INPUT_STREAM_COUNT)
 // 		return;
@@ -3169,7 +3169,7 @@ bool TCommandManager::StringToBindTarget(unsigned char* pbBind, INPUT_OBJECT* pO
 
 
 
-// void TRumble::Init() // NONMATCHING: needs TEInterface::pInput and pDynamicParams in EEngine.h
+// void TRumble::Init() // NONMATCHING: needs TEInterface::pInput and pDynamicParams in EGInterface.h
 // {
 // 	m_rMag = m_rMagnitude;
 // 	m_rForce = m_rMagnitude;
@@ -3212,7 +3212,7 @@ void TRumble::ApplyEnvelope()
 
 }
 
-// void TRumble::Play() // NONMATCHING: needs TEInterface::pInput in EEngine.h
+// void TRumble::Play() // NONMATCHING: needs TEInterface::pInput in EGInterface.h
 // {
 
 
@@ -3290,202 +3290,202 @@ void TRumbleRecorded::ComputeForce() { }
 
 
 
-// void TRumbleRecorded::Play() { g_pGInterface->pInput->SetMotorSpeed(m_device, m_bDevID, m_readLeft, m_readRight); } // NONMATCHING: needs TEInterface::pInput in EEngine.h
+// void TRumbleRecorded::Play() { g_pGInterface->pInput->SetMotorSpeed(m_device, m_bDevID, m_readLeft, m_readRight); } // NONMATCHING: needs TEInterface::pInput in EGInterface.h
 
 
 
 
 
-// UNWRITTEN: unsigned char TRumbleRecorded::Tick()
+bool TRumbleRecorded::Tick() // NONMATCHING: fade calculations reuse elapsed time across comparisons
+{
+	m_timeElapsed += TTickTime::m_tickTime;
+	bool bReturn = static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->Read(m_index, m_timeElapsed, m_timeToPlay, m_readLeft, m_readRight);
+
+	float percent = 1.0f;
+
+	if (m_timeElapsed < m_fadeUpTime)
+		percent = m_timeElapsed / m_fadeUpTime;
+
+	if (m_timeElapsed > m_timeToPlay - m_fadeDownTime)
+		percent = 1.0f - (m_timeToPlay - m_timeElapsed) / m_fadeDownTime;
+
+	percent = MClamp(percent, 0.0f, 1.0f);
+
+	if (m_rumbleSource && m_range > 0.0f)
+	{
+		IObject* pRumbleSource = TGO::GetObject(m_rumbleSource);
+		if (pRumbleSource && TGO::GetPlayer())
+		{
+
+			float playerRange = (TGO::GetPlayer()->Mtx_GetPosition() - pRumbleSource->Mtx_GetPosition()).Length();
+			if (playerRange > m_range)
+				percent = 0.0f;
+			else if (playerRange > 0.5f * m_range)
+			{
+				float r = m_range - 0.5f * m_range;
+				float d = playerRange - 0.5f * m_range;
+				float factor = d / r;
+				percent *= 1.0f - factor;
+			}
+
+
+
+		}
+		else
+		{
+			m_rumbleSource = 0;
+		}
+	}
+
+	m_readLeft *= percent;
+	m_readRight *= percent;
+
+	m_rForce = MMax(m_readLeft, m_readRight);
+
+	return bReturn;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// inline void TCommandManager::SetDeadZone(float DeadZone) // NONMATCHING: needs TEInterface::pInput in EGInterface.h
 // {
-//   unsigned char bReturn;
-//   float percent;
-//   IObject* pRumbleSource;
-//   float playerRange;
-//   float r;
-//   float d;
-//   float factor;
+// 	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+// 	{
+// 		TInputStream* stream = m_InputStream[i];
+// 		if (stream && stream->m_device != INPUT_DEVICE_INVALID && stream->m_bDevID != INVALID_DEVICE_ID)
+// 			if (TInputDevice* device = g_pGInterface->pInput->GetDevice(stream->m_device, stream->m_bDevID))
+// 				device->SetDeadZone(DeadZone);
+// 	}
+// }
 
+// inline void TCommandManager::SetSaturationZone(float SaturationZone) // NONMATCHING: needs TEInterface::pInput in EGInterface.h
+// {
+// 	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+// 	{
+// 		TInputStream* stream = m_InputStream[i];
+// 		if (stream && stream->m_device != INPUT_DEVICE_INVALID && stream->m_bDevID != INVALID_DEVICE_ID)
+// 			if (TInputDevice* device = g_pGInterface->pInput->GetDevice(stream->m_device, stream->m_bDevID))
+// 				device->SetSaturationZone(SaturationZone);
+// 	}
+// }
 
+// void TCommandManager::SetSaturationZone(void* pFloat) // NONMATCHING: needs TEInterface::pInput in EGInterface.h
 
+// {
+// 	if (!pFloat)
+// 		return;
+// 	float SaturationZone = *static_cast<float*>(pFloat);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// 	static_cast<TCommandManager*>(GetSingleton())->SetSaturationZone(SaturationZone);
 // }
 
 
+// void TCommandManager::SetDeadZone(void* pFloat) // NONMATCHING: needs TEInterface::pInput in EGInterface.h
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: /* static */ void TCommandManager::SetSaturationZone(void* pFloat)
 // {
-//   float SaturationZone;
+// 	if (!pFloat)
+// 		return;
+// 	float DeadZone = *static_cast<float*>(pFloat);
 
-
-
-
-
-// }
-
-
-// UNWRITTEN: /* static */ void TCommandManager::SetDeadZone(void* pFloat)
-// {
-//   float DeadZone;
-
-
-
-
-
+// 	static_cast<TCommandManager*>(GetSingleton())->SetDeadZone(DeadZone);
 // }

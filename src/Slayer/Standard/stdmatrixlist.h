@@ -3,7 +3,7 @@
 
 #include "StdMathMatrix.h"
 
-template <class T> class TParticlePool;
+#include "StdList.h"
 
 class TMatrix4List
 {
@@ -13,6 +13,7 @@ public:
 	public:
 		TMatrix4 m_tmMatrix;
 		int m_nNextIndex;
+		void SetNextIndex(int index) { m_nNextIndex = index; }
 	};
 
 	static TMatrix4Data* s_pFixedMatrix4Pool;
@@ -20,6 +21,26 @@ public:
 	static int s_nPeakUsed;
 	static TParticlePool<TMatrix4Data> s_FixedMatrix4PoolMgr;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	static TParticlePool<TMatrix4Data>* GetPoolPointerMgr() { return &s_FixedMatrix4PoolMgr; }
 	// The instance layout is not reconstructed yet.
 };
 

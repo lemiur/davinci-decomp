@@ -2,7 +2,7 @@
 #define STDMATHBOUND_H
 
 #include "StdMathVector.h"
-
+#include "StdMathTrig.h"
 #include "StdMathPlane.h"
 
 
@@ -189,21 +189,21 @@ public:
 	}
 
 	void Reset();
+	void AddPoint(const TVector& point);
 	TVectorP m_vMin;
 	TVectorP m_vMax;
 };
 
 
-
-
-
-
-
-
-
-
-
-
+inline void TBoundBox::AddPoint(const TVector& point)
+{
+	m_vMin.x = MMin(m_vMin.x, point.x);
+	m_vMin.y = MMin(m_vMin.y, point.y);
+	m_vMin.z = MMin(m_vMin.z, point.z);
+	m_vMax.x = MMax(m_vMax.x, point.x);
+	m_vMax.y = MMax(m_vMax.y, point.y);
+	m_vMax.z = MMax(m_vMax.z, point.z);
+}
 
 
 

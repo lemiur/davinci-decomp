@@ -8,7 +8,21 @@ class TMemoryCategory;
 class TString;
 enum EPhysicalMemoryType { PHYSICAL_MEMORY_DEFAULT };
 enum TMemoryGroup { MEMORY_GROUP_DEFAULT, MEMORY_GROUP_HIDDEN = 6 };
-enum TWarningCategory { WARNING_DEFAULT };
+enum TWarningCategory
+{
+	WARNING_Animation,
+	WARNING_Audio,
+	WARNING_Cinematics,
+	WARNING_CharacterArt,
+	WARNING_Design,
+	WARNING_EnvironmentalArt,
+	WARNING_FXArt,
+	WARNING_Scripting,
+	WARNING_LevelDesign,
+	WARNING_MiscArt,
+	WARNING_Programming,
+	WARNING_Count,
+};
 enum TErrorToUser { ERROR_TO_USER_DEFAULT };
 
 class TIF_BaseGlobal
@@ -103,6 +117,13 @@ public:
 
 extern TIF_Standard InstStandard;
 extern TIF_Standard* IStandard;
+
+// This build strips warnings before the message expression is evaluated.
+#ifdef _DEBUG
+#define Warning(category, message) IStandard->base.pWarning(category, *(message))
+#else
+#define Warning(category, message)
+#endif
 
 void StdInterfaceReset();
 void StdInterfaceAssign(const TIF_BaseGlobal& source);

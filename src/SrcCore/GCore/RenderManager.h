@@ -18,6 +18,8 @@ class TRenderManager
 public:
 	static TRenderManager* Get() { return s_pInstance; }
 	void SetShadow(TShadowInfo* pShadow, TRenderGameData* pData);
+	void AddObject(IObject* pObject);
+	void RemoveObject(IObject* pObject);
 	void ObjectDirtyState(IObject* pObject);
 
 	int GetFrameNumber() const { return m_frameNumber; }

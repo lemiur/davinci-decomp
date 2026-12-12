@@ -98,6 +98,10 @@ namespace ChunkSystem
 
 
 class IObject;
+class TEventParams_GainParent { public: IObject* m_pObject; };
+class TEventParams_LoseParent { public: IObject* m_pObject; };
+class TEventParams_GainChild { public: IObject* m_pObject; };
+class TEventParams_LoseChild { public: IObject* m_pObject; };
 
 class TDListFields
 {
@@ -110,15 +114,11 @@ public:
 };
 
 
-
-
-
-
-
-
-
-
-
+class TBindSectorChild
+{
+public:
+	TArray<IObject*> dChild;
+};
 
 
 
@@ -190,7 +190,7 @@ public:
 
 
 
-	bool Disabled() const { return m_disabled; }
+	unsigned char Disabled() const { return m_disabled; }
 	bool Ghosted() const { return m_ghosted; }
 
 	TMatrix4 m_matrix;
@@ -213,7 +213,7 @@ public:
 	IObject* m_pTriggerWhenDead;
 	IEnabler* m_pEnabler;
 	IRenderDisabler* m_renderDisabler;
-	char* m_pClassSpawnedBy;
+	const char* m_pClassSpawnedBy;
 	IObject* m_pPassthroughTrigger;
 	IObject* m_pPreviousTrigger;
 	TRenderGameData* m_pRenderData;
@@ -275,7 +275,7 @@ public:
 	unsigned int managerFlags_Registered;
 	CINESTATE m_nCineState;
 	bool m_registeredWithObjectManager;
-	bool m_disabled;
+	unsigned char m_disabled;
 	bool m_ghosted;
 	bool m_fPlayingCinematic;
 	bool m_waitingForDeletion;
@@ -284,9 +284,9 @@ public:
 	bool m_autoCheckpointSave;
 
 	static void Object_QueryList(TArray<IObject*>& aObjectList, TScriptDef* pDef, bool includeChildren);
-
-
-
+	void SetWaitingForDeletion();
+	void SetDisabled(unsigned char state);
+	void UpdateObjectLinks();
 
 
 

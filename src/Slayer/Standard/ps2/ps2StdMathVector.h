@@ -146,18 +146,18 @@ inline TVector TVector::operator*(float f) const // ORIGINAL-ASM
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+inline TVector TVector::operator-() const // ORIGINAL-ASM
+{
+	u_long128 v;
+	asm
+	{
+		.set noreorder
+		lqc2 vf4, 0(this)
+		vsub.xyz vf4, vf0, vf4
+		qmfc2 v, vf4
+	}
+	return v;
+}
 
 
 
@@ -577,23 +577,23 @@ inline float TVector::Normalize() // ORIGINAL-ASM
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline TVector TVector::Normal() const // ORIGINAL-ASM
+{
+	u_long128 v;
+	asm
+	{
+		.set noreorder
+		lqc2 vf4, 0(this)
+		vmul.xyzw vf5, vf4, vf4
+		vaddy.x vf5, vf5, vf5y
+		vaddz.x vf5, vf5, vf5z
+		vrsqrt Q, vf0w, vf5x
+		vwaitq
+		vmulq.xyzw vf4, vf4, Q
+		qmfc2 v, vf4
+	}
+	return v;
+}
 
 
 

@@ -4,8 +4,8 @@
 #include "IObject.h"
 #include "input.h"
 #include "stdMemory.h"
-enum INPUT_STREAM { INPUT_STREAM_INVALID = -1, INPUT_STREAM_COUNT = 4 };
-enum COMMAND { COMMAND_INVALID = -1, COMMAND_COUNT = 70 };
+enum INPUT_STREAM { INPUT_STREAM_INVALID = -1, INPUT_STREAM_0, INPUT_STREAM_1, INPUT_STREAM_2, INPUT_STREAM_3, INPUT_STREAM_COUNT };
+enum COMMAND { COMMAND_INVALID = -1, COMMAND_FORWARD, COMMAND_BACKWARD, COMMAND_LEFT, COMMAND_RIGHT, COMMAND_COUNT = 70 };
 
 #include "eetypes.h"
 
@@ -503,7 +503,7 @@ public:
 		TCommandStateContainer& CommandMap = m_InputStream[stream]->m_CommandBindsIndex[command];
 		return fBuffered ? CommandMap.m_CommandFrame[GetFrameIndex(-(int)ulBackTicks)].m_CommandState : CommandMap.m_CommandState;
 	}
-
+	void BindToStream(ICharacter* pPlayer, INPUT_STREAM stream);
 	bool GetCommandState(INPUT_STREAM stream, TCommandState** ppcs, COMMAND command, bool fBuffered, unsigned int ulBackTicks);
 	unsigned int CommandOn(INPUT_STREAM stream, COMMAND command, bool fBuffered, unsigned int ulBackTicks);
 	float CommandAmount(INPUT_STREAM stream, COMMAND command, bool fBuffered, unsigned int ulBackTicks);
@@ -518,8 +518,15 @@ public:
 	virtual const char* GetScriptName() const;
 	static IInstance* GetSingleton();
 	void Tick();
+	bool PlayRumble(INPUT_STREAM stream, TRumble* pRumble);
+	bool GetActive(INPUT_STREAM stream);
+	static void SetDeadZone(void* pFloat);
+	static void SetSaturationZone(void* pFloat);
+	void SetDeadZone(float DeadZone);
+	void SetSaturationZone(float SaturationZone);
 	void TickRumble();
 	void UpdateBufferedCommands();
+	void UpdateStickAngle(TInputStream* pStream);
 	bool StringToInputDevice(INPUT_DEVICE* pid, const char* pszBuf);
 	bool StringToCommand(COMMAND* pcmd, const char* pszBuf);
 	bool StringToBindTarget(unsigned char* pbBind, INPUT_OBJECT* pObject, INPUT_DEVICE device, const char* pszBuf);

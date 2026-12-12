@@ -71,6 +71,35 @@ public:
 	IStreamSegment* m_pSegment;
 	bool m_EnableBloom;
 	unsigned char unk235[0x1b]; // m_bloomProps
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	virtual void Event_ObjectEntered(IObject*, const ISectorInfo*);
+	virtual void Event_ObjectExited(IObject*, const ISectorInfo*) { }
 };
 
 #endif

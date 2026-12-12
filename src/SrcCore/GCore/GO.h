@@ -15,7 +15,10 @@ class TEventParams_HearNoise;
 class ISectorInfo;
 class IMasterCamera;
 class TDialogueEngine;
+class TGO_Editor;
 class TRotation;
+class TScrSequence;
+class TCollisionResponseParams;
 #include "StdString.h"
 #include "StdHash.h"
 #include "StdHashString.h"
@@ -23,7 +26,41 @@ class TLightDescriptor;
 class TDynLightParams;
 class TTriggerInfo;
 class THudDrawTextParams;
-class TEventParams_Bump;
+class IObject;
+class TWorldParams
+{
+public:
+	bool m_isWall;
+	bool m_isGround;
+	bool m_contactPointValid;
+	TVector m_contactPoint;
+	unsigned short m_surfaceFlags;
+	unsigned char m_pad[3]; // DWARF: m_pad at +0x22, upper bound 2
+	TTextureProperties* m_pTextureProperties;
+	int m_nAttachedObject;
+	IObject* m_dAttachedObject[6];
+};
+
+class TEventParams_Bump
+{
+public:
+	bool m_myTick;
+	float m_time;
+	float m_dynamicsTime;
+	TVector m_normal;
+	TVector m_movement;
+	TVector m_incomingVelocity;
+	TMatrix4 m_targetMatrix;
+	IObject* m_pTouched;
+	TMatrix4 m_matrixAtCollisionTime;
+	int m_handle;
+	int m_subIndex;
+	int m_otherHandle;
+	int m_otherSubIndex;
+	bool m_hitWorld;
+	TWorldParams m_world;
+	unsigned int m_eOtherClass;
+};
 class TEventParams_PhysicsPush
 {
 public:
@@ -79,6 +116,7 @@ class TSurfaceManager;
 class IObject;
 class ICharacter;
 class TVector;
+class TCollision;
 class TCollisionParams;
 class TCapsulesTrivialBoundData;
 
@@ -93,6 +131,9 @@ public:
 		int m_fontId;
 		TGUIFont* m_pData;
 	};
+	static void Init();
+	static int m_AutoRegisterFontNum;
+	static void* sm_cachedFont;
 	static THash<TFontRecord*>* sm_pFontIDMap;
 	static THashString<TFontRecord*, 101>* sm_pFontFileMap;
 	static THashString<TFontRecord*, 101>* sm_pFontNameMap;
@@ -100,6 +141,7 @@ public:
 	static int GetFontIDFromFileName(const char* filename);
 	static bool IsFontAvailableFromFileName(const char* filename);
 	static void* GetFontHandle(int id);
+	static void* GetFontHandle(const char* name);
 	static TFontRecord* GetRecord(int key);
 };
 
@@ -123,6 +165,7 @@ class TGOLight
 public:
 	static THash<TLightDescriptor*>* hLight;
 	static unsigned int handleCounter;
+	static void Init();
 	static void Term();
 	static void SceneShutdown();
 	static void Light_GatherInRange(TArray<unsigned int>& dDst, unsigned int mask, const TVector& center, float radius, bool objectIsStatic, bool moveableLightsOnly, bool excludeDynamic);
@@ -143,6 +186,7 @@ public:
 	static bool IsGameFrozen();
 	static int Lookup_SectorToSegment(int iSector);
 	static bool Map_Set(const TParamsMapSet& params);
+	static bool TestCollision_ObjectInSolid(IObject* pObject, unsigned int type, TVector* pAdjustment);
 	static bool TestCollision_PointInSolid(const TVector& location, float radius, bool testAgainstLocalBSPs, unsigned int typeOverride);
 	static ISectorInfo* TestCollision_GetSectorInfoOfSector(int idxSector);
 	static void NoiseListenerAdd(int SeveritySensitivity, const TVector* pPosition, IObject* pListener, void* pUserData, void (*pCallback)(TNoiseListener*, const TEventParams_HearNoise*));
@@ -152,7 +196,15 @@ public:
 	static TDialogueEngine* Interface_DialogueEngine();
 	static TArray<unsigned int> s_dLightChanged;
 	static void SceneShutdown();
+	static void Init();
+	static void Term();
 	static int s_nRunningDirectorCount;
+	static int s_userCineIsRunningLock;
+	static bool s_bPlayerOnly;
+	static TGO_Editor* s_pEditor;
+	static bool s_loadContainsWaterSectors;
+	static bool s_loadContainsWaterUnknown;
+	static float s_soundVolumeCache;
 	static void SetPortalBlockState(IObject* pObject, int portalId, bool isBlocked);
 	static TTextureProperties* Collision_GetSurfaceFlags(int id, TSurfaceMini* pOutput);
 	static bool PlayerDeathReload(const char* message);
@@ -166,6 +218,10 @@ public:
 	static float RandPlusMinus(float baseline, float percent);
 	static TVector2 RandNormal2();
 	static TVector RandNormal();
+	static TScrSequence* EnvironmentalAttack(IObject* pTarget, IObject* attacker, const char* attackName, const TVector& attackPoint, int damageType, float damageOverride, bool haltTargetVelocity);
+	static void Collision_CalculateResponse(const TCollisionResponseParams& aParams, TVector& vVelocityResult, TRotation& rotResult);
+	static TVector L_ReboundVelocity(const TVector& velocity, const TVector& normal);
+	static TVector InterpolateNormal(const TVector& normal1, const TVector& normal2, float t);
 	static TVector2 RandInUnitCircle();
 	static TVector RandInUnitSphere();
 	static bool MovePush(IObject* pObject, const TVector& delta, float borrowTime, const TEventParams_Bump* pAssociatedBump);
@@ -184,6 +240,7 @@ public:
 	static TVector Collision_GetCenter(IObject* pObject, int handle);
 	static TSurfaceManager* GetSurfaceManager();
 	static void List_GetAllObjects(TArray<IObject*>& dOutput);
+	static void List_GetTypeNames(TArray<TString>& dName, TTypeInfoPrim runTimeId, bool includeSlayerOnlyInstances);
 	static void UpdateTouchList(IObject* pObject);
 	static unsigned int AddNewTriggerEvent(const TTriggerInfo&);
 	static void RecomputeSceneAmbient();
@@ -209,6 +266,9 @@ public:
 	static TVector GetEyeLocation(IObject* pObject);
 	static TVector GetChestLocation(IObject* pObject);
 	static TVector GetCenter(IObject* pObject);
+	static bool TestCollision_BlockedMovement(TEventParams_Bump* dst, IObject* pObject, const TVector& delta, const TMatrix4* pModifyStartingPosition, const bool& bOverideTestAgainstToSolidObject);
+	static bool TestCollision_NearGround(TEventParams_Bump* dst, IObject* pObject, float distance, const TMatrix4* pModifyStartingPosition);
+	static bool GetWorldBoundBox(TBoundBox& aWorldBound);
 	static void GetBoundBox(IObject* pObject, TBoundBox& box);
 	static bool Object_Damage(IObject* pObject, const TGDamage& damage);
 	static bool Object_Destroy(IObject* pObject, IObject* pKilledBy, const TGDamage& damage, bool forceDeath = false);
@@ -220,6 +280,8 @@ public:
 	static void ResetCamera(TVector* dir, bool bSnap, bool bFacePlayer, float resetRate);
 	static bool CameraFrozen();
 	static bool SetRelativeObjectTickOrder(IObject* pTickFirst, IObject* pTickAfter);
+	static bool TestCollision_LineTrace(TCollision& coll, const TVector& p1, const TVector& p2, float radius, unsigned int physicsClass, IObject** pHitObject, TSurfaceMini* pOutput, TArray<IObject*>* pdpIgnore, int* pSubHandleIndex, bool bAutomaticallyCollideWithScene);
+	static bool TestCollision_LongLineTrace(TCollision& coll, const TVector& p1, const TVector& p2, float radius, unsigned int physicsClass, IObject** pHitObject, TSurfaceMini* pOutput, TArray<IObject*>* pdpIgnore, int* pSubHandleIndex, bool bAutomaticallyCollideWithScene, int numSegs);
 	static bool Hier_SetParent(IObject* pParent, IObject* pChild);
 	static void Hier_FreeChildren(IObject* pObject);
 	static void ScaleSoundVolume(float scale);

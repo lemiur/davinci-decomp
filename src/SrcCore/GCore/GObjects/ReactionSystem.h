@@ -2,6 +2,7 @@
 #define REACTIONSYSTEM_H
 
 #include "StdIDString.h"
+#include "StdDynArray.h"
 #include "StdMathVector.h"
 
 class TGenericTable;
@@ -63,11 +64,88 @@ public:
 	TGenericTable* skipAttacker_table;
 };
 
-class TReactionTable
+class IObject;
+class ICharacter;
+class TRegisterCapsule;
+class TScrSequence;
+class TAttackInfo;
+class TReaction;
+class TGReactionConditionChecker;
+class TTableLockInfo;
+class TReactionGenericTable;
+template <int N> class TBitField;
+
+class TAttackCollisionBoneData
 {
 public:
+	TAttackCollisionBoneData() { m_pAttackerCapsule = m_pDefenderCapsule = 0; }
+	void Clear() { m_pAttackerCapsule = 0; m_pDefenderCapsule = 0; }
+	TRegisterCapsule* m_pAttackerCapsule;
+	TRegisterCapsule* m_pDefenderCapsule;
+};
+
+class TAttackCollision
+{
+public:
+	TAttackCollision()
+	{
+		m_pSpecialReactionTable = 0;
+		m_attackPowerLevel = 0;
+		m_attackRankFlags = 0;
+		m_pAttackerCharacter = 0;
+		m_pAttacker = 0;
+		m_pUseCommonReactionTable = 0;
+		m_pUseGrappleTable = 0;
+		m_pDefender = 0;
+		m_pUseReactionTable = 0;
+		m_pAttackSequence = 0;
+		m_damageOverride = 0;
+		m_haltTargetVelocity = true;
+	}
+
+	IObject* m_pAttacker;
+	ICharacter* m_pAttackerCharacter;
+	ICharacter* m_pDefender;
+	TArray<TString> m_dReactionEntryNames;
+	TString m_forceReactionName;
+	TScrSequence* m_pAttackSequence;
+	TReactionGenericTable* m_pSpecialReactionTable;
+	TString m_attackerLabel;
+	TReactionGenericTable* m_pUseReactionTable;
+	TReactionGenericTable* m_pUseCommonReactionTable;
+	TReactionGenericTable* m_pUseGrappleTable;
+	TVector m_attackerWorldPoint;
+	TVector m_attackerWorldVelocity;
+	TAttackCollisionBoneData m_boneData;
+	int m_attackPowerLevel;
+	int m_attackRankFlags;
+	unsigned int m_damageType;
+	float m_damageOverride;
+	bool m_haltTargetVelocity;
+};
+
+class TGenericTable
+{
+public:
+	TTableLockInfo* pLockInfo;
+};
+
+class TReactionGenericTable : public TGenericTable
+{
+public:
+	virtual bool Detect(const TAttackCollision& attackData, TReaction& dst, unsigned int& testHitLocation,
+		const TBitField<64>& testCategory, TArray<TString>& dAttackerClass, TArray<TString>& dDefenderClass,
+		const TAttackInfo* attackInfo, const TGReactionConditionChecker& aCondChecker) const = 0;
+};
+
+class TReactionTable : public TReactionGenericTable
+{
+public:
+	virtual bool Detect(const TAttackCollision& attackData, TReaction& dst, unsigned int& testHitLocation,
+		const TBitField<64>& testCategory, TArray<TString>& dAttackerClass, TArray<TString>& dDefenderClass,
+		const TAttackInfo* attackInfo, const TGReactionConditionChecker& aCondChecker) const;
 	static void Term();
-	// Instance members not yet reconstructed.
+	// Instance members from m_TableDataSize onward are not yet reconstructed.
 };
 
 #endif

@@ -10,24 +10,24 @@
 class IObject;
 class TPRep;
 class TPBoundInterface;
-
+class TPCollision;
 class TPPhysicsInterface : public TRTTI
 {
+public:
+	class TPStatus;
+	virtual int GetID();
+	virtual bool Phys_Init();
+	virtual bool Phys_Term();
+	virtual const char* GetClass();
+	virtual TPRep* Phys_Setup(float time, TPPhysicsInterface*);
+	virtual unsigned int Phys_Response(const TPStatus&, const TVector&, TPBoundInterface*, const TPCollision*);
+	virtual bool Phys_CanCollideWith(TPPhysicsInterface*);
+	virtual bool Phys_CanOverlapWith(TPPhysicsInterface*);
+	virtual void Phys_UpdateCapsuleLocals();
 };
 
 class TPCollisionSystem;
 class TCapsulesTrivialBoundData;
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -54,6 +54,9 @@ public:
 		void Enable(bool status, TIC_Physics* pOwner);
 	};
 	TIC_Physics(IObject* pObject, unsigned int mode, TPCollisionSystem* pSystem);
+	void CallPostPhysics(TArray<IObject*>& dSurfaceContacted);
+	void ApplyContactSurfaces(TArray<IObject*>& dSurfaceContacted);
+	void SetMatrix(const TMatrix4& matrix);
 	bool AllowNonverticalRotation();
 	void SystemEnable(TPCollisionSystem* pSystem);
 	void EnableAll(bool status);
@@ -67,6 +70,12 @@ public:
 	bool Enabled(int handle) const { return m_dItem[handle].m_enabled; }
 	int Count() const { return m_dItem.Length(); }
 	void ReviseTouchList();
+	virtual TPRep* Phys_Setup(float time, TPPhysicsInterface*);
+	virtual unsigned int Phys_Response(const TPStatus& status, const TVector& delta, TPBoundInterface* pBound, const TPCollision* pCollision);
+	virtual bool Phys_CanCollideWith(TPPhysicsInterface* pOther);
+	virtual bool Phys_CanOverlapWith(TPPhysicsInterface* pOther);
+	virtual void Phys_UpdateCapsuleLocals();
+	virtual ~TIC_Physics();
 
 
 
@@ -102,13 +111,7 @@ public:
 
 
 
-
-
-
-
-
-
-
+	virtual const char* GetClass();
 
 
 	bool m_ignoreDynamics;

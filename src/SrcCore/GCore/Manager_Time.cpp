@@ -71,7 +71,7 @@ TManager_Time::~TManager_Time()
 
 
 
-// float TManager_Time::QueryModifyTimescale() // NONMATCHING: needs TEInterface::pDynamicParams in EEngine.h
+// float TManager_Time::QueryModifyTimescale() // NONMATCHING: needs TEInterface::pDynamicParams in EGInterface.h
 // {
 // 	float timeScale = TGame::QueryTimeScale();
 
@@ -357,7 +357,7 @@ void TManager_Time::Frame_Tick(float elapsed)
 
 }
 
-// void TManager_Time::Frame_PostRender() // NONMATCHING: needs TEInterface::pTimer and pEngine in EEngine.h
+// void TManager_Time::Frame_PostRender() // NONMATCHING: needs TEInterface::pTimer and pEngine in EGInterface.h
 // {
 // 	if (m_stopwatchRunning || m_stopwatchLast != 0.0f)
 // 	{

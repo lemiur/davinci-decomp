@@ -4,7 +4,7 @@
 #include "StdHash.h"
 #include "Manager_Base.h"
 #include "GOTypes.h"
-
+#include "StdFileName.h"
 #include "CommandManager.h"
 class TTextureProperties;
 class TSurfaceMini;
@@ -40,7 +40,7 @@ public:
 	TGDamage damage;
 };
 
-class TDebugRender;
+#include "StdTimer.h"
 class TFileInterface;
 
 class TSleepInfoPerSector
@@ -65,21 +65,18 @@ public:
 	TObjectLinkedList asleep;
 };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+class TDebugRender
+{
+public:
+	TDebugRender(const TString& name);
+	bool valid;
+	TDebugRender* pNext;
+	TString name;
+	TFileName fullPath;
+	int width, height;
+	float worldWidth, worldHeight, worldRadius;
+	void* handle;
+};
 
 
 template <class T>
@@ -90,8 +87,11 @@ public:
 	int nStatic;
 	T_TriSortList();
 	~T_TriSortList();
+	bool Contains(T* pObject) const;
+	void RemoveItem(T* pObject);
+	void Add(T* pObject);
 };
-template <class T> T_TriSortList<T>::T_TriSortList() : nStatic(0) { }
+template <class T> inline T_TriSortList<T>::T_TriSortList() : nStatic(0) { }
 template <class T> T_TriSortList<T>::~T_TriSortList() { }
 class TManager_Object : public TManager_Base
 {
@@ -113,8 +113,11 @@ public:
 	void Sleep_SectorWake(TSectorList& list);
 	void LogMemory();
 	bool Delete(IObject* pObject);
+	bool FinalizeDelete(IObject* pObject);
 	void QueueAddObject(IObject* pObject);
 	int AllocSingularId() { return m_nextSingularId++; }
+	bool Add_Owned(IObject* pMe, IObject* pOwner);
+	bool Add_Dynamic(IObject* pObject, bool deleteOnFail, bool allowInitInLevel);
 	bool Add_Persistent(IObject* pObject, bool deleteOnFail);
 	bool Add_Static(IObject* pObject);
 	TArray<IObject*>& QueryGroup(unsigned int managerFlag);
@@ -125,11 +128,19 @@ public:
 	void RenderEntities();
 	IObject* ObjectById(int id);
 	bool IsObjectPersistent(IObject* pObject);
+	void QueryAllLights(TArray<class TLightDescriptor*>& dOutput);
+	void ProcessObjectTimers(float elapsed);
+	void Physics_GlobalEnable(bool valid, TPCollisionSystem* pSystem);
 	void Physics_InitObject(IObject* pObject);
+	void Physics_TermObject(IObject* pObject);
+	void Physics_EnableObjects(bool enable, TPCollisionSystem* pSystem);
+	void FixupInstancePointers();
+	void UpdateTickOrder();
 	bool SetTickOrder(IObject* pFirst, IObject* pSecond);
 
 	static TCallbackTimer* CreateObjectTimer(IObject* pObject, int handle, int milisecondDelay, bool continuallyRepeat);
 	static void CreateDeathTimer(IObject* pObject, int milisecondDelay, const TGDamage& damage);
+	void Surface_SetManager(TSurfaceManager* pSurfaceManager);
 	TSurfaceManager* GetSurfaceManager() const { return m_pSurfaceManager; }
 	const TArray<IObject*>& GetAllObjects() const { return dObject.dObject; }
 
@@ -154,20 +165,25 @@ private:
 	TSleepInfoPerSector* m_dSleepInfoPerSector;
 	float m_timeSinceLastRender;
 	int m_nSector;
-	unsigned char unk28C[12]; // m_pSectorChildLink
+	THash<IObject*> m_pSectorChildLink;
 	TObjectLinkedList m_pListPrioritized_Tick[6];
 	TObjectLinkedList m_pListPrioritized_FixedTick[6];
 	TSectorList* m_pListBySector;
 	TArray<IObject*>* m_dObjectRenderBoundToSectorSecondary;
-	unsigned char unk330[12]; // m_dTempLight
+	TArray<unsigned int> m_dTempLight;
 	TArray<IObject*> m_dInitStack;
 	friend class TGO;
 	THash<IObject*> hashedInstances;
 	TArray<IObject*> dUncheckedInstanceLinks;
 	TArray<IObject*> m_dAddable;
-	// m_dDeletable, m_dDeletablePtr,
-	// m_dDirtySector, m_dManagerFlagUpdateObject, m_dLaterTick, m_dFunctionTemp
-	unsigned char unk36C[0x3b4 - 0x36c];
+
+
+	TArray<IObject*> m_dDeletable;
+	TArray<IObject*> m_dDeletablePtr;
+	TArray<IObject*> m_dDirtySector;
+	TArray<IObject*> m_dManagerFlagUpdateObject;
+	TArray<IObject*> m_dLaterTick;
+	TArray<IObject*> m_dFunctionTemp;
 	TCallbackTimer* m_pAllCallbackTimer;
 
 	struct TObjectInitting
@@ -186,11 +202,12 @@ private:
 	TDebugRender* m_pDefaultDebugRender;
 	bool m_validPhysics;
 	TSurfaceManager* m_pSurfaceManager;
-	// m_pSurfaceManagerControllerLookup
-	unsigned char unk3E8[12];
+
+	TArray<TTextureProperties*> m_pSurfaceManagerControllerLookup;
 	TArray<IObject*> m_dAddingObject;
 	TFileInterface* m_pCheckpoint;
-	unsigned char unk404[0x46c - 0x404]; // m_cachedTimer, m_cachedTimerGroup
+	TTimer* m_cachedTimer[13];
+	ETimerGroup m_cachedTimerGroup[13];
 	TArray<TTickOrderSwap> m_orderSwaps;
 	int m_tickCur;
 	int m_renderFrame;

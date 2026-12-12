@@ -1,14 +1,14 @@
 #ifndef STDMATHMATRIX_H
 #define STDMATHMATRIX_H
-
+class TMatrix4;
 #include "StdMathVector.h"
 class TPlane;
 class TMatrix3;
-class TMatrix4;
+extern TMatrix4 m4Identity;
 void Matrix3Mul(TMatrix3* pDst, const TMatrix3* pM1, const TMatrix3* pM2);
 void Matrix4Mul(TMatrix4* pDst, const TMatrix4* pM1, const TMatrix4* pM2);
 void Matrix4Transform(TVector* pDst, const TMatrix4* pM1, const TVector* pVector);
-
+void Matrix3Transform(TVector* pDst, const TMatrix3* pM1, const TVector* pVector);
 class TMatrix3
 {
 public:
@@ -25,7 +25,13 @@ public:
 		Matrix3Mul(&result, this, &other);
 		return result;
 	}
-
+	TVector operator*(const TVector& p) const;
+	TMatrix3& operator*=(const TMatrix3& other)
+	{
+		TMatrix3 copy(*this);
+		Matrix3Mul(this, &copy, &other);
+		return *this;
+	}
 	void Identity();
 };
 inline void TMatrix3::Identity() // ORIGINAL-ASM
@@ -50,18 +56,12 @@ inline void TMatrix3::Identity() // ORIGINAL-ASM
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+inline TVector TMatrix3::operator*(const TVector& p) const
+{
+	TVector result;
+	Matrix3Transform(&result, this, &p);
+	return result;
+}
 
 
 
@@ -127,7 +127,7 @@ public:
 
 
 
-void Matrix3Transform(TVector* pDst, const TMatrix3* pM1, const TVector* pVector);
+
 bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t);
 bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t);
 

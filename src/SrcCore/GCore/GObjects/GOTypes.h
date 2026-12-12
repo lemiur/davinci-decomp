@@ -579,6 +579,21 @@ public:
 	TMatrix3 ToMatrix() const;
 };
 
+class TCollisionResponseParams
+{
+public:
+	TVector vNormal;
+	TVector vVelocity;
+	TRotation rotAngularVelocity;
+	float fElasticity;
+	float fFrictionStopEffect;
+	float fRandomness;
+	TVector vCollisionPoint;
+	TVector vCenterOfMass;
+	float fMaxSpeed;
+	float fMaxAngleDegrees;
+};
+
 class TRotator
 {
 public:
@@ -597,21 +612,6 @@ inline void TRotation::Set(const TMatrix3& matrix)
 	axis.Set(aa.x, aa.y, aa.z);
 	angle = 57.29578f * aa.w;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

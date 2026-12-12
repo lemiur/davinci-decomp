@@ -104,7 +104,7 @@ public:
 		{
 			unsigned int m_fClass;
 			unsigned int m_fTestAgainst;
-		};
+		} flags;
 		unsigned long m_classTestIDs;
 	};
 	TIDString m_boundId;

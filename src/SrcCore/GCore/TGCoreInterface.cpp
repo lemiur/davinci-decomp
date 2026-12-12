@@ -30,9 +30,9 @@ TGCoreInterface* TGCoreInterface::sm_pGCoreInterface;
 #include "Follow.h"
 #include "RunAway.h"
 #include "InstanceManager.h"
-// flags: -inline noauto
-// The type-info array assignment calls its range and allocation helpers out of line.
-
+// flags: -inline noauto,deferred,bottomup
+// Controller destructors stay out of the registration calls, as do the type-info array allocation helpers.
+#include "MeshProperties.h"
 
 
 
@@ -54,18 +54,18 @@ void TGCoreInterface::Init()
 	ICameraControlManager::SetCameraControlManager(GetGCoreInterface()->CreateCameraManager());
 }
 
-// UNWRITTEN: void TGCoreInterface::InitPropertyFiles()
+// void TGCoreInterface::InitPropertyFiles() // NONMATCHING: needs TEInterface::pRes in EGInterface.h
 // {
 
 
+// 	m_meshPropertyReader = new TMeshPropertyReader;
+// 	m_weaponPropertyReader = new TWeaponPropertyReader;
 
-
-
-
-
+// 	m_meshPropertyReader->Init(IStandard->base.pIF->pRes);
+// 	m_weaponPropertyReader->Init(IStandard->base.pIF->pRes);
 // }
 
-// void TGCoreInterface::DeInitPropertyFiles() // NONMATCHING: needs TEInterface::pRes in EEngine.h
+// void TGCoreInterface::DeInitPropertyFiles() // NONMATCHING: needs TEInterface::pRes in EGInterface.h
 // {
 // 	if (m_meshPropertyReader)
 // 	{
@@ -134,7 +134,7 @@ void TGCoreInterface::ScriptAllocatorDeinit(TIF_Standard* pStandard)
 
 
 
-// void TGCoreInterface::DisplayDialogText(int, localization::TText, localization::TText, IObject*, float, const char*) { } // NONMATCHING: needs localization::TText in engine localization header
+// void TGCoreInterface::DisplayDialogText(int, localization::TText, localization::TText, IObject*, float, const char*) { } // NONMATCHING: needs localization::TText in StdGlobalLocalizedText.hpp
 
 
 
@@ -243,7 +243,7 @@ const char* TGCoreInterface::ConvertRankToString(int rank)
 
 void TGCoreInterface::UncacheCharacters() { bCachedCharacters = false; }
 
-// bool TGCoreInterface::SetSequencerMap(const char* pMap, int spawnIndex) // NONMATCHING: needs TEInterface::pMapSequencer in EEngine.h
+// bool TGCoreInterface::SetSequencerMap(const char* pMap, int spawnIndex) // NONMATCHING: needs TEInterface::pMapSequencer in EGInterface.h
 // {
 // 	return g_pGInterface->pMapSequencer->SetCurrentMap(pMap, spawnIndex);
 // }
@@ -427,7 +427,7 @@ int TGCoreInterface::GetNumberOfAIControllers() { return 16; }
 		pNewController->m_type = trait; \
 		return pNewController; }
 
-void TGCoreInterface::Prop_SerializeAIControllers(TScriptDef* pScriptDef) // NONMATCHING: nested controller destructors inline into property registration
+void TGCoreInterface::Prop_SerializeAIControllers(TScriptDef* pScriptDef) // NONMATCHING: bytes match but no line table emitted for the controller property macros
 {
 	pScriptDef->Prop_Controller_AddNull("None");
 	pScriptDef->_fl_Prop_Controller_Add("Pursue", TAIPursueControllerInfo(), "TGCoreInterface.cpp", __LINE__);
@@ -455,7 +455,7 @@ void TGCoreInterface::Prop_SerializeAIControllers(TScriptDef* pScriptDef) // NON
 
 
 
-TAIController* TGCoreInterface::CreateAIController(unsigned int nTrait, TAI* pAI, TAIBaseControllerInfo* pInfo) // NONMATCHING: default controller info cleanup inlines base destruction
+TAIController* TGCoreInterface::CreateAIController(unsigned int nTrait, TAI* pAI, TAIBaseControllerInfo* pInfo)
 {
 	switch (nTrait) {
 	CREATE_AI_CONTROLLER(AI_CONTROLLER_PURSUE, TAIPursue, "Pursue")
@@ -499,7 +499,7 @@ TAIController* TGCoreInterface::CreateAIController(unsigned int nTrait, TAI* pAI
 
 
 
-void TGCoreInterface::CopyAIControllerTrait(unsigned int nTrait, TAIBaseControllerInfo* pSrc, TAIControllerInfo* pDst) // NONMATCHING: base and controller interface assignments are inlined
+void TGCoreInterface::CopyAIControllerTrait(unsigned int nTrait, TAIBaseControllerInfo* pSrc, TAIControllerInfo* pDst) // NONMATCHING: bytes match with an extra switch row at line 508
 {
 
 
@@ -588,7 +588,7 @@ TAI* TGCoreInterface::CreateAI(ICharacter* pChar)
 
 
 
-// int TGCoreInterface::GetAIDifficulty() // NONMATCHING: needs TEInterface::pDynamicParams in EEngine.h
+// int TGCoreInterface::GetAIDifficulty() // NONMATCHING: needs TEInterface::pDynamicParams in EGInterface.h
 // {
 // 	return IStandard->base.pIF->pDynamicParams->aiDifficultyLevel;
 // }

@@ -49,7 +49,7 @@
 
 
 
-// bool TConsoleCommandSetBind::Execute(const TArray<TString>& dArgs) // NONMATCHING: needs TEInterface::lpConsole and pInput in EEngine.h
+// bool TConsoleCommandSetBind::Execute(const TArray<TString>& dArgs) // NONMATCHING: needs TEInterface::lpConsole and pInput in EGInterface.h
 // {
 // 	INPUT_STREAM is;
 // 	INPUT_DEVICE id;
@@ -139,7 +139,7 @@
 // 	return true;
 // }
 
-// bool TConsoleCommandAddBind::Execute(const TArray<TString>& dArgs) // NONMATCHING: needs TEInterface::lpConsole and pInput in EEngine.h
+// bool TConsoleCommandAddBind::Execute(const TArray<TString>& dArgs) // NONMATCHING: needs TEInterface::lpConsole and pInput in EGInterface.h
 // {
 // 	INPUT_STREAM is;
 // 	INPUT_DEVICE id;
@@ -230,7 +230,7 @@
 // }
 
 
-// bool TConsoleCommandSetConfig::Execute(const TArray<TString>& dArgs) // NONMATCHING: needs TEInterface::lpConsole in EEngine.h
+// bool TConsoleCommandSetConfig::Execute(const TArray<TString>& dArgs) // NONMATCHING: needs TEInterface::lpConsole in EGInterface.h
 // {
 // 	if (dArgs.Length() < 5)
 // 		return false;
@@ -286,7 +286,7 @@
 // 	return true;
 // }
 
-// bool TConsoleCommandQuit::Execute(const TArray<TString>&) // NONMATCHING: needs TEInterface::pEngine in EEngine.h
+// bool TConsoleCommandQuit::Execute(const TArray<TString>&) // NONMATCHING: needs TEInterface::pEngine in EGInterface.h
 // {
 // 	g_pGInterface->pEngine->Sys_Quit();
 // 	return true;

@@ -378,6 +378,12 @@ public:
 	virtual float GetDefaultWorldHeight();
 	virtual float GetDefaultWorldRadius();
 	virtual bool Set_Mesh(int index);
+	virtual ICharacter* GetEnemy(bool bIncludeSearchEnemy);
+	virtual bool IsMoving(bool ignoreParent);
+	virtual void Teleport(const TMatrix4& matrix, bool affectRotation, bool affectCamera, bool bClearSequence, bool removeController, bool);
+	virtual int GetAlertLevel() const;
+	virtual void SetAlertLevel(int);
+	virtual bool Reaction_Call(const TEventParams_Bump* params, class TAttackCollision& data, class TScrSequence** ppSequence);
 	// m_TextureIndexStart, m_TextureIndexStart_Head, m_TextureIndexTrigger, m_pTextureSuffixOverride
 	// m_noLagDelta, m_animationTranslationLastApplied, m_renderOffsetPosition, m_renderOffsetAnim
 	// m_wallOffsetPosition, m_renderOffsetIntendedPosition, m_scriptOffsetPosition, m_animOffsetPosition
@@ -413,8 +419,16 @@ public:
 	// m_lastReaction, m_lastReactionPowerLevel, m_timeStandingStillWithEnemy, m_bCinematicDeath
 	// m_bCinematicApplySpeedScale, m_bInvincible, m_deathCountdown, m_delayDestroy, m_percentDestroyWipe
 	// m_ticksSinceInit, m_lastAppliedMomentum, m_onSceneGeometryLastFrame, m_pLocalBrushStandingOn
-	// m_localBrushStandingOnIndex, m_floorNormal, m_lastGroundContactPoint, m_floorSurfaceFlags
-	// m_DistanceToGround, m_sameSlopedContactPointCount, m_pPointSpawnPlayer, m_minTween
+	// m_localBrushStandingOnIndex
+	unsigned char unk4C5[0x560 - 0x4c5];
+	TMatrix4 m_unconvertedMomentumAttackerMatrix;
+	unsigned char unk5A0[0x610 - 0x5a0];
+	TVector m_floorNormal;
+	TVector m_lastGroundContactPoint;
+	unsigned short m_floorSurfaceFlags;
+	float m_DistanceToGround;
+	int m_sameSlopedContactPointCount;
+	unsigned char unk63C[0xa50 - 0x63c]; // m_pPointSpawnPlayer, m_minTween and fields below
 	// m_applyAutoMinTween, m_peekingTargets, m_bLoadedDefaultInventory, m_desttorsoIKPosition
 	// m_lastTorsoIKPosition, m_bTorsoIK, m_bTurnIK, m_bFloating, m_dynamicHeightData, m_dItems
 	// m_alwaysOnGroundHack, m_saveHoming, m_antiHoming, m_bWallAnimationsRotated, m_wallDistance
@@ -445,7 +459,7 @@ public:
 	// m_pCharLighting, m_timeSinceLastUpdate, m_lod, m_notifiedKillerOfDeath, m_lightProfile
 	// m_dFadeSequence, m_bScriptTicked, m_timeSinceScriptTicked, m_pInventory, m_nTeleportBehavior
 	// m_dTeleportTarget, m_nLastTeleportIx, m_pTriggerSequence
-	unsigned char unk4C5[0xa50 - 0x4c5];
+
 	TAI* ai;
 	// Later members and virtual overrides not yet reconstructed.
 };

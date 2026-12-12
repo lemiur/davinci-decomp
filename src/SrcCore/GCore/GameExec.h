@@ -37,6 +37,7 @@ public:
 class TGame
 {
 public:
+	static float GetGravity();
 	static void TimeScaleChange(void*);
 	static void LightChange(void*);
 	static void OnChangeInputStream(void* lpvData);

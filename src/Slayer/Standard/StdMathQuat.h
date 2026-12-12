@@ -5,14 +5,14 @@
 #include "StdArchive.h"
 class TAxisAngle : public TVector4 // The fourth component holds the angle.
 {
+public:
+	TAxisAngle() {}
+	TAxisAngle(const TVector& axis, float angle) { w = angle; x = axis.x; y = axis.y; z = axis.z; }
 };
 // The first three components form the vector part and w is the scalar part.
 class TQuat : public TVector4
 {
 public:
-
-
-
 
 
 

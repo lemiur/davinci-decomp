@@ -1,6 +1,7 @@
 #ifndef STDHASH_H
 #define STDHASH_H
 #include "StdDynArray.h"
+#include "stdMemory.h"
 template <class T> class THash
 {
 	struct THashNode
@@ -13,14 +14,12 @@ public:
 	THashNode** ppNode;
 	unsigned int divisor;
 	int nCount;
-
 	class iterator
 	{
 	public:
 		THash* pHash;
 		THashNode* pNode;
 		int nIndex;
-
 		iterator() : pHash(0), pNode(0), nIndex(-1) {}
 		iterator(THash* hash) : pHash(hash), pNode(0), nIndex(-1) { if (pHash) ++*this; }
 		iterator(THash* hash, THashNode* node, int index);
@@ -30,6 +29,7 @@ public:
 		bool operator==(iterator i) const;
 		bool operator!=(iterator i) const;
 	};
+	THash(); explicit THash(unsigned int size) : ppNode(0), divisor(0), nCount(0) { SetDivisor(size); }
 	~THash();
 	iterator FindItem(unsigned int key);
 	void Insert(unsigned int key, T object);
@@ -37,7 +37,7 @@ public:
 	T Find(unsigned int key);
 	bool Contains(unsigned int key) { return FindItem(key) != end(); }
 	void Remove(unsigned int key);
-	void Clear();
+	void Clear(); void SetDivisor(unsigned int size);
 	void AccumulateData(TArray<T>& data) const;
 };
 template <class T> inline THash<T>::iterator::iterator(THash* hash, THashNode* node, int index) : pHash(hash), pNode(node), nIndex(index) {}
@@ -111,20 +111,20 @@ template <class T> inline void THash<T>::AccumulateData(TArray<T>& data) const
 }
 
 
+template <class T> inline THash<T>::THash()
+{
+	divisor = 0;
+	nCount = 0;
+	ppNode = 0;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T> inline void THash<T>::SetDivisor(unsigned int size)
+{
+	divisor = size;
+	ppNode = new THashNode*[divisor];
+	MemSet(ppNode, 0, divisor * sizeof(THashNode*));
+	nCount = 0;
+}
 
 template <class T> inline THash<T>::~THash()
 {

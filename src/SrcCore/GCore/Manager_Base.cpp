@@ -97,7 +97,7 @@ void TStandardPersistent::AddAndInit()
 		pCharacter->m_bIsPlayer = true;
 	}
 }
-// void TStandardPersistent::FinishLoad() // NONMATCHING: needs TEInterface::pDynamicParams in EEngine.h
+// void TStandardPersistent::FinishLoad() // NONMATCHING: needs TEInterface::pDynamicParams in EGInterface.h
 // {
 // 	gGame->BindPlayerToInputStream(IStandard->base.pIF->pDynamicParams->inputstream);
 // }
@@ -106,7 +106,7 @@ void TStandardPersistent::AddAndInit()
 
 
 
-// TManager_Base::TManager_Base(TGameStatus* pStatus) // NONMATCHING: needs TEInterface::pSaxParser in EEngine.h
+// TManager_Base::TManager_Base(TGameStatus* pStatus) // NONMATCHING: needs TEInterface::pSaxParser in EGInterface.h
 // {
 // 	m_pGameStatus = pStatus;
 
@@ -116,7 +116,7 @@ void TStandardPersistent::AddAndInit()
 // 	g_pGInterface->pSaxParser = TSaxParser::CreateParser(SAX_PARSIFAL);
 
 // }
-// TManager_Base::~TManager_Base() // NONMATCHING: needs TEInterface::pSaxParser in EEngine.h
+// TManager_Base::~TManager_Base() // NONMATCHING: needs TEInterface::pSaxParser in EGInterface.h
 // {
 // 	TSaxParser::DestroyParser(g_pGInterface->pSaxParser);
 // 	g_pGInterface->pSaxParser = 0;

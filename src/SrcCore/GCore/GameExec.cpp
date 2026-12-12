@@ -333,12 +333,10 @@ bool L_GamepadDebugMode() { return false; }
 
 
 // }
-// UNWRITTEN: void ResourceFree_MeshProperties<TMeshAttachmentInfo>(void* data)
-// {
-
-// }
-
-
+template <class T> void ResourceFree_MeshProperties(void* data) // NONMATCHING: needs TMeshAttachmentInfo, TMeshBoundInfo and TMeshCapsuleInfo in StdGlobalMeshProperties.h for instantiation
+{
+	delete static_cast<T*>(data);
+}
 
 
 
@@ -368,7 +366,9 @@ bool L_GamepadDebugMode() { return false; }
 
 
 
-// float TGame::QueryTimeScale() // NONMATCHING: needs TEInterface::pDynamicParams in EEngine.h
+
+
+// float TGame::QueryTimeScale() // NONMATCHING: needs TEInterface::pDynamicParams in EGInterface.h
 // {
 // 	return gGame->m_eGameState == TGAMESTATE_INVENTORY ? 0.0f : IStandard->base.pIF->pDynamicParams->timeScale;
 
@@ -2906,25 +2906,25 @@ void TGame::UniversalInput() { }
 
 
 // }
-// UNWRITTEN: /* static */ unsigned int TGame::GetRenderFlags()
+// unsigned int TGame::GetRenderFlags() // NONMATCHING: needs TEInterface::pDynamicParams in EGInterface.h and TConRenderOptions
 // {
-//   unsigned int flags;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// 	const TDynamicParams* params = IStandard->base.pIF->pDynamicParams;
+// 	const TConRenderOptions& options = params->conRenderOptions;
+// 	unsigned int flags = options.wire;
+// 	if (params->flagDebug) flags |= 0x200;
+// 	if (options.portals) flags |= 0x2000;
+// 	if (options.collision == 1) flags |= 0x1000;
+// 	if (!options.brushes) flags |= 0x800000;
+// 	if (!options.lightmaps) flags |= 0x2;
+// 	if (!options.textures) flags |= 0x20;
+// 	if (!options.fog) flags |= 0x4000;
+// 	if (options.onlyfirstlayer) flags |= 0x40;
+// 	if (options.clipall) flags |= 0x10000;
+// 	if (params->drawDebug.drawBoneData) flags |= 0x40000000;
+// 	if (params->drawDismemberment) flags |= 0x10000000;
+// 	if (params->drawShadowMesh) flags |= 0x20000000;
+// 	if (params->drawNormals) flags |= 0x80000000;
+// 	return flags;
 // }
 
 // UNWRITTEN: void TGame::Render(bool drawGame, bool bufferSwap, float elapsed)
@@ -3693,7 +3693,7 @@ ICharacter* TGame::GetSecondaryCharacter() // NONMATCHING: extra register saves 
 
 
 
-// float TGame::GetGravity() // NONMATCHING: needs TEInterface::pDynamicParams in EEngine.h
+// float TGame::GetGravity() // NONMATCHING: needs TEInterface::pDynamicParams in EGInterface.h
 // {
 // 	if (IStandard->base.pIF->pDynamicParams->gravity)
 // 	{
@@ -3995,7 +3995,7 @@ void TGame::OnChangeTargetInputStream(void* lpvData)
 
 
 
-// void TGame::InterceptWarning(TWarningCategory category, const char* pDesc) // NONMATCHING: needs TEInterface::pEngine in EEngine.h
+// void TGame::InterceptWarning(TWarningCategory category, const char* pDesc) // NONMATCHING: needs TEInterface::pEngine in EGInterface.h
 // {
 // 	if (!gGame || g_pGInterface->pEngine->SysInfo_IsWindowMode())
 // 		EngineWarning(category, pDesc);

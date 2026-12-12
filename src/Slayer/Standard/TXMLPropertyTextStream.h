@@ -17,6 +17,8 @@ public:
 class TXMLPropertyTextStreamReader : public TXMLPropertyTextStream
 {
 public:
+	bool XML_Attr(const char* attrName, TString& data);
+	bool XML_Attr(const char* attrName, float& data);
 	template <class T> void XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max);
 };
 

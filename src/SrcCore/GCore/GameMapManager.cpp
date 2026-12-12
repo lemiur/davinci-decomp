@@ -344,7 +344,7 @@
 
 
 
-// void TPerformanceTracker::Frame(float elapsed) // NONMATCHING: needs TEInterface::pTimer in EEngine.h
+// void TPerformanceTracker::Frame(float elapsed) // NONMATCHING: needs TEInterface::pTimer in EGInterface.h
 // {
 // 	if (!enabled)
 // 		return;
@@ -462,24 +462,24 @@
 
 
 
-// UNWRITTEN: TGameMapManager::TGameMapManager()
+// TGameMapManager::TGameMapManager() // NONMATCHING: needs TEInterface::pStaticParams in EGInterface.h and TStaticParams::logFramerate for TPerformanceTracker
+// 	: m_fJustLoadedMap(false)
 // {
+// 	m_isValid = false;
 
+// 	m_pLevelProperties = 0;
 
+// 	m_queueMapChange = false;
+// 	m_queueMainMenu = false;
 
+// 	m_debugNextmap = false;
 
-
-
-
-
-
-
-
-
+// 	m_outroPlayed = false;
+// 	m_sameMap = false;
 // }
-// UNWRITTEN: TGameMapManager::~TGameMapManager()
-// {
-// }
+TGameMapManager::~TGameMapManager()
+{
+}
 
 // UNWRITTEN: void TGameMapManager::ManageMap_SetInstances(TArray<IInstance*> dInstance, TPathSystem* pPathSystem, const TFileName& mapName)
 // {
@@ -776,35 +776,35 @@
 
 
 // }
-// UNWRITTEN: void TGameMapManager::ManageMap_Free(TPCollisionSystem* pCollisionSystem)
+// void TGameMapManager::ManageMap_Free(TPCollisionSystem* pCollisionSystem) // NONMATCHING: needs TEInterface::pEngine in EGInterface.h and TIF_EngineAPI::Scene_End
 // {
+// 	if (!m_isValid)
+// 		return;
+
+// 	IStandard->base.pIF->pEngine->Scene_End();
 
 
 
 
 
+// 	gGame->m_pManagerObject->Physics_GlobalEnable(false, pCollisionSystem);
+
+
+// 	pCollisionSystem->ClearWorld();
 
 
 
+// 	ILevelProperties::s_globalInstance = 0;
+// 	IPickup::UncachePickups();
+// 	TGCoreInterface::GetGCoreInterface()->UncacheCharacters();
 
+// 	m_isValid = true; // QUIRK: freeing the map writes true back to the validity flag.
+// 	m_name = "";
 
+// 	gGame->m_pManagerObject->Surface_SetManager(0);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// 	delete m_pLevelProperties;
+// 	m_pLevelProperties = 0;
 // }
 // UNWRITTEN: unsigned char TGameMapManager::Queue_MapChange(const TString& _name, bool, bool, const TString& message, bool ignoreSequencer)
 // {
@@ -855,7 +855,7 @@
 
 
 // }
-// bool TGameMapManager::Queue_MainMenu() // NONMATCHING: needs TEInterface::pStaticParams in EEngine.h
+// bool TGameMapManager::Queue_MainMenu() // NONMATCHING: needs TEInterface::pStaticParams in EGInterface.h
 // {
 // 	m_queueMainMenu = true;
 // 	IStandard->base.pIF->pStaticParams->spawnIndex = -1;

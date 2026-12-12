@@ -359,8 +359,8 @@ public:
 	virtual bool CanUnblock(TInputData&);
 
 
-
-
+	void SetDeadZone(float value) { m_fDeadZone = value; }
+	void SetSaturationZone(float value) { m_fSaturationZone = value; }
 
 
 
@@ -420,14 +420,14 @@ public:
 	virtual void ClearControllers();
 
 
-
-
-
-
-
-
-
-
+	TInputDevice* GetDevice(INPUT_DEVICE device, unsigned char bDevID)
+	{
+		if (device <= INPUT_DEVICE_INVALID || device >= INPUT_DEVICE_COUNT)
+			return 0;
+		if (bDevID >= (unsigned int)m_rgdlpDevices[device].Length())
+			return 0;
+		return m_rgdlpDevices[device][bDevID];
+	}
 
 
 

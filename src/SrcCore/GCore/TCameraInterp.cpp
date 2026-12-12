@@ -12,7 +12,7 @@ const char* g_pInterpModes[] =
 };
 // Both PFFR methods call their PFF base, and GetMat calls Get out of line.
 static const float PI = 3.14159265f;
-
+#include "TXMLPropertyFormatter.h"
 
 
 
@@ -83,27 +83,27 @@ void TInterpTime::Prop_Serialize(TScriptDef* pScriptDef)
 
 
 
-// UNWRITTEN: void TInterpTime::XML_Serialize(TXMLPropertyFormatter& formatter)
-// {
-//   TString InterpTypeString;
-//   int i;
-//   TString InterpTypeString;
+void TInterpTime::XML_Serialize(TXMLPropertyFormatter& formatter) // NONMATCHING: XML_Attr<float> inlines, retail calls it at line 105
+{
+	if (formatter.XML_IsReading())
+	{
+		TString InterpTypeString;
+		formatter.XML_Attr("InterpolationMode", InterpTypeString);
 
+		for (int i = 0; g_pInterpModes[i]; i++)
+		{
+			if (StrICmp(*InterpTypeString, g_pInterpModes[i]) == 0)
+				m_type = (TINTERPTYPE)i;
+		}
+	}
+	else
+	{
+		TString InterpTypeString(g_pInterpModes[m_type]);
+		formatter.XML_Attr("InterpolationMode", InterpTypeString);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	formatter.XML_Attr("InterpolationDuration", m_duration);
+}
 
 
 

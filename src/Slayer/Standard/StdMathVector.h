@@ -557,24 +557,24 @@ TVector2 Normal(const TVector2& source);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// The PS2 build also rejects patterns whose high 15 magnitude bits are all set.
+inline bool MIsValid(float value)
+{
+	union { float f; unsigned int bits; } number;
+	number.f = value;
+	if ((number.bits & 0x7fff0000) == 0x7fff0000)
+		return false;
+	switch (number.bits)
+	{
+	case 0xffc00000:
+	case 0x7fc00000:
+	case 0x7f800000:
+	case 0xff800000:
+		return false;
+	default:
+		return true;
+	}
+}
 
 
 
@@ -610,7 +610,7 @@ public:
 	float Normalize();
 	void Set(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }
 	float Length() const;
-
+	TVector Normal() const;
 
 	TVector operator*(float f) const;
 	TVector operator+(const TVector& v1) const;
@@ -620,9 +620,9 @@ public:
 	TVector& operator+=(const TVector& v1);
 	TVector& operator-=(const TVector& v1);
 
-
-
-
+	bool IsZero() const { return 0.0f == x && 0.0f == y && 0.0f == z; }
+	bool IsValid() const { return MIsValid(x) && MIsValid(y) && MIsValid(z); }
+	TVector operator-() const;
 
 
 
@@ -659,11 +659,11 @@ float Dot(const TVector& v1, const TVector& v2);
 TVector Cross(const TVector& v1, const TVector& v2);
 
 #include "ps2StdMathVector.h"
-
-
-
-
-
+inline TVector Project(const TVector& v, const TVector& direction)
+{
+	TVector axis = direction.Normal();
+	return axis * Dot(v, axis);
+}
 
 
 
