@@ -3,7 +3,7 @@
 // Pause spills both arguments to the stack and ProcessRemoteInput retains an empty stack frame.
 #include "EngineMain.h"
 #include "GameAPIScene.h"
-#include "EGlobalSound.h"
+#include "ps2Sound.h"
 #include "StdGlobalSubtitleRenderer.h"
 
 unsigned int g_ulKey;
@@ -708,12 +708,12 @@ bool TGameManagerImplementation::PlayMovieSubtitlesCallback(int frame)
 // }
 
 
-void L_ClearScreen() // NONMATCHING: needs TColor constructor and copy semantics in StdColor.h
+void L_ClearScreen() // NONMATCHING: the compiler folds the first loop test at 004c5814
 {
 
 	for (unsigned int i = 0; i < 2; ++i)
 	{
-		gI->pRender->Buffer_Clear(true, true, TColor(), false);
+		gI->pRender->Buffer_Clear(true, true, TColor(255, 0, 0, 0), false);
 		gI->pRender->Buffer_FrameBegin(true);
 		gI->pRender->Buffer_FrameEnd(0, true);
 		gI->pRender->Buffer_Swap();

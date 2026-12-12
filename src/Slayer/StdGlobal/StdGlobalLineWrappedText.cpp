@@ -357,21 +357,21 @@ int TLineWrappedText::GetLineWidth(int lineNum) const
 	return totalLineWidth;
 }
 
-void TLineWrappedText::RenderLine(int lineNum, int leftMargin, int topMargin, int& cursorX, int& cursorY, TRGBA& color) // NONMATCHING: needs TColor channel storage in StdColor.h
+void TLineWrappedText::RenderLine(int lineNum, int leftMargin, int topMargin, int& cursorX, int& cursorY, TRGBA& color) // NONMATCHING: chunk iteration register allocation and line break layout differ
 {
-	TRectangle dummyTextRect = { leftMargin, topMargin, m_Width, 1000 };
+	TRectangle dummyTextRect(leftMargin, topMargin, m_Width, 1000);
 
-	TChunkSpecifier* iter;
-	for (iter = m_Chunks.Begin(); iter != m_Chunks.End(); ++iter)
+	TChunkSpecifier* iter = m_Chunks.Begin();
+	for (; iter != m_Chunks.End(); ++iter)
 	{
 		if (iter->m_line == lineNum)
 			break;
+
 	}
-
 	if (iter == m_Chunks.End())
+	{
 		return;
-
-
+	}
 
 
 

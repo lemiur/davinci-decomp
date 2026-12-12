@@ -25,8 +25,8 @@ public:
 	float GetVolume(unsigned int mask);
 };
 #include "StdMathMatrix.h"
-#include "SoundTypes.h"
-
+#include "GenSound.h"
+#include "StdDynArray.h"
 class TSoundManager : public TSoundInterface
 {
 public:

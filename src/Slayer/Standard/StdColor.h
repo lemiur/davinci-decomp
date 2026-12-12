@@ -130,8 +130,8 @@ public:
 	TRGB(const TRGBA& source);
 	TRGB(float _r, float _g, float _b) : r(_r), g(_g), b(_b) {}
 	bool operator==(const TRGB& other) const { return r == other.r && g == other.g && b == other.b; }
+	void Set(float red, float green, float blue) { r = red; g = green; b = blue; }
 };
-
 
 
 
@@ -239,6 +239,16 @@ public:
 
 	TRGBA() {}
 	TRGBA(const TColor& color) { Set(color); }
+
+
+
+
+
+
+	TRGBA(const TRGBA& src) : a(src.a), r(src.r), g(src.g), b(src.b) {}
+	TRGBA(float pA, float pR, float pG, float pB) { Set(pA, pR, pG, pB); }
+	void Set(float alpha, float red, float green, float blue) { r = red; g = green; b = blue; a = alpha; }
+
 	void Set(const TColor& color)
 	{
 		a = (1.0f / 255.0f) * color.a;
@@ -246,58 +256,48 @@ public:
 		g = (1.0f / 255.0f) * color.g;
 		b = (1.0f / 255.0f) * color.b;
 	}
-	TRGBA(float pA, float pR, float pG, float pB) : a(pA), r(pR), g(pG), b(pB) {}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TRGBA operator+(const TRGBA& rgbColor) const { return TRGBA(a + rgbColor.a, r + rgbColor.r, g + rgbColor.g, b + rgbColor.b); }
+
+
+
+
+
+
+	TRGBA operator*(float fMul) const { return TRGBA(a * fMul, r * fMul, g * fMul, b * fMul); }
 };
 
+inline TArchive& operator<<(TArchive& archive, TRGBA& rgba) { archive.LabelBegin("TRGBA"); archive << rgba.a << rgba.r << rgba.g << rgba.b; archive.LabelEnd(); return archive; }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "IsPOD.h"
+namespace opt
+{
+	// Filter arrays relocate with MemCpy and Clear skips element destruction.
+	template <> struct IsPOD<TRGBA> { static const bool value = true; };
+}
 
 
 

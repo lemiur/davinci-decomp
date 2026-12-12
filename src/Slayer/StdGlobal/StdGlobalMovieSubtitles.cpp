@@ -3,7 +3,7 @@
 
 
 
-bool TMovieSubtitleManager::Query(const char* pMovieName, TArray<TMovieSubtitleManager::TLineEntry>& dEntry) // NONMATCHING: needs the bool Find(T&, const char*) overload and inline HashKey and Compare in StdHashString.h
+bool TMovieSubtitleManager::Query(const char* pMovieName, TArray<TMovieSubtitleManager::TLineEntry>& dEntry) // NONMATCHING: needs bool Find(T&, const char*) in StdHashString.h for a stored pointer
 {
 	TMovieData* pDst = m_hMovie.Find(pMovieName);
 	if (!pDst)

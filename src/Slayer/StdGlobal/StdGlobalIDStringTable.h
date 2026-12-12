@@ -17,11 +17,4 @@ public:
 	static void Init();
 };
 
-// Declarations until the shared algorithm header is available.
-namespace std
-{
-	template<class Iterator> void sort(Iterator first, Iterator last);
-	template<class Iterator, class T> Iterator lower_bound(Iterator first, Iterator last, const T& value);
-}
-
 #endif

@@ -7,7 +7,7 @@
 #include "StdTrivialMesh.h"
 void RenderFlags_Set(unsigned int flags);
 void RenderFlags_Restore(unsigned int flags);
-
+#include "ESMModelStaticInst.h"
 
 
 
@@ -297,22 +297,22 @@ bool TMeshModelImplementation::HasAlphaDescriptors()
 {
 	return GetInstance()->pTemplate->m_basis.m_hasAlphaDescriptors;
 }
-
-bool TMeshModelImplementation::QueryMatrix(TMatrix4& output, unsigned int whichMatrix) // NONMATCHING: needs inline VU0 Identity in StdMathMatrix.h
+bool TMeshModelImplementation::QueryMatrix(TMatrix4& output, unsigned int whichMatrix)
 {
 	TMeshModelInstance* pModelInstance = GetInstance();
-
-
-	if (whichMatrix == 0)
+	switch (whichMatrix)
 	{
+
+	case 0:
 		if (pModelInstance->pTemplate->m_basis.m_modelTransformIsIdentity)
 			output.Identity();
 		else
 			output = *pModelInstance->pTemplate->m_basis.m_pModelTransform;
 		return true;
-	}
 
-	return false;
+	default:
+		return false;
+	}
 }
 bool TMeshModelImplementation::GetRandomEmission(signed char mesh, bool weightByArea, TVector& vWorldSpacePosition, TVector& vWorldSpaceNormal)
 {
@@ -903,15 +903,15 @@ bool TMeshModelImplementation::GetEmitterMesh(signed char& meshOut)
 	return true;
 }
 
-bool TMeshModelImplementation::GetMesh(const TIDString& name, signed char& meshOut) // NONMATCHING: extra line row for ID comparison, needs inline TIDString equality
+bool TMeshModelImplementation::GetMesh(const TIDString& name, signed char& meshOut)
 {
 	TMeshModelInstance* pModelInstance = GetInstance();
 
 	int n = pModelInstance->QueryNumberOfMeshTemplate();
 	for (int i = 0; i < n; ++i)
 	{
-		const TIDString meshName = pModelInstance->pTemplate->m_basis.Mesh_Name(i);
-		if (meshName.m_CRC == name.m_CRC) {
+		if (pModelInstance->pTemplate->m_basis.Mesh_Name(i) == name)
+		{
 			meshOut = i;
 			return true;
 		}
@@ -951,7 +951,7 @@ TRLight* TMeshModelImplementation::QueryRenderLighting(int& nLight, TRGBA& ambie
 	return pModelInstance->m_dLights;
 }
 
-bool TMeshModelImplementation::LightMesh_ApplyFixedDirectionLight(const TVector& direction, const TRGB&) // NONMATCHING: needs VU0 normalization and light color arithmetic
+bool TMeshModelImplementation::LightMesh_ApplyFixedDirectionLight(const TVector& direction, const TRGB&) // NONMATCHING: normalization and light color evaluation use a smaller stack frame
 {
 	TMeshModelFullInstance* pModelInstance = rtti_cast<TMeshModelFullInstance>(GetInstance());
 	if (!pModelInstance || !pModelInstance->m_nLights)
@@ -983,7 +983,7 @@ bool TMeshModelImplementation::StreamLoaded()
 	return GetInstance()->pTemplate->Loaded();
 }
 
-bool TMeshModelImplementation::Render(signed char mesh, const TRGBA& ambient, unsigned int flags, TColor* _overWriteColor) // NONMATCHING: needs PS2 packed color conversion and light setters
+bool TMeshModelImplementation::Render(signed char mesh, const TRGBA& ambient, unsigned int flags, TColor* _overWriteColor) // NONMATCHING: light setters and packed color conversion differ
 {
 	TIF_EngineAPI_Implement* pIF = static_cast<TIF_EngineAPI_Implement*>(gI->pEngine);
 	TMeshModelFullInstance* pModelInstance = static_cast<TMeshModelFullInstance*>(GetInstance());
@@ -1114,7 +1114,7 @@ bool TMeshModelImplementation::Bone_SetScaleFactor(float scaleFactor)
 float TMeshModelImplementation::Bone_GetScaleFactor() { return GetInstance()->GetScaleFactor(); }
 
 
-bool TMeshModelImplementation::BoneAnim_SetBoneRotation(const TIDString& boneName, TCBoneRotType rotType, const TMatrix4& rotTM, float tweenVal) // NONMATCHING: template bone lookup has an extra source row
+bool TMeshModelImplementation::BoneAnim_SetBoneRotation(const TIDString& boneName, TCBoneRotType rotType, const TMatrix4& rotTM, float tweenVal) // NONMATCHING: the name comparison row begins at the template pointer load instead of the name load
 {
 
 	TMeshAnimModelInstance* pMeshInstance = static_cast<TMeshAnimModelInstance*>(GetInstance());
@@ -1123,10 +1123,10 @@ bool TMeshModelImplementation::BoneAnim_SetBoneRotation(const TIDString& boneNam
 
 	for (int i = 0; i < pMeshInstance->nBones; ++i)
 	{
-		TCBone* pBone = pMeshInstance->bones[i].pTemplateBone;
-		if (pBone->pNodeName.m_CRC == boneName.m_CRC)
+
+		if (pMeshInstance->bones[i].GetName() == boneName)
 		{
-			return BoneAnim_SetBoneRotation(pBone->id, rotType, rotTM, tweenVal);
+			return BoneAnim_SetBoneRotation(pMeshInstance->bones[i].GetID(), rotType, rotTM, tweenVal);
 		}
 	}
 
@@ -1154,17 +1154,17 @@ bool TMeshModelImplementation::BoneAnim_SetBoneRotation(short boneIndex, TCBoneR
 	return true;
 }
 
-bool TMeshModelImplementation::BoneAnim_GetBoneRotation(const TIDString& strBone, TMatrix4* lpmRot, TCBoneRotType* lpeRotType) // NONMATCHING: template bone lookup has an extra source row
+bool TMeshModelImplementation::BoneAnim_GetBoneRotation(const TIDString& strBone, TMatrix4* lpmRot, TCBoneRotType* lpeRotType) // NONMATCHING: the name comparison row begins at the template pointer load instead of the name load
 {
 
 
 	TMeshAnimModelInstance* lpMeshInst = static_cast<TMeshAnimModelInstance*>(GetInstance());
 	for (int i = 0; i < lpMeshInst->nBones; ++i)
 	{
-		TCBone* pBone = lpMeshInst->bones[i].pTemplateBone;
-		if (pBone->pNodeName.m_CRC == strBone.m_CRC)
+
+		if (lpMeshInst->bones[i].GetName() == strBone)
 		{
-			return BoneAnim_GetBoneRotation(pBone->id, lpmRot, lpeRotType);
+			return BoneAnim_GetBoneRotation(lpMeshInst->bones[i].GetID(), lpmRot, lpeRotType);
 		}
 	}
 

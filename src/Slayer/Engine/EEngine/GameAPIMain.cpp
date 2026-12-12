@@ -6,6 +6,8 @@
 #include "GameAPIScene.h"
 #include "StdFile.h"
 #include "stdMemory.h"
+#include "StdMoviePS2.h"
+#include "TXMLPropertyArchiveHandler.h"
 
 
 
@@ -35,143 +37,141 @@
 
 
 
+TIF_EngineAPI_Implement::TIF_EngineAPI_Implement()
+{
+	pSceneWorld = 0;
 
 
-// TIF_EngineAPI_Implement::TIF_EngineAPI_Implement() : pSceneWorld(0) // NONMATCHING: needs TXMLPropertyArchiveHandler.h, particle implementation and platform descriptor declarations
-// {
-// 	blockBufferSwap = false;
 
 
+	blockBufferSwap = false;
 
+	m_pTimerList = 0;
 
-// 	m_pTimerList = 0;
+	gI->pTexture = new TTextureImplementation;
 
 
+	TFileName texPropFilename;
+	texPropFilename.SetPath("GameInfo");
+	texPropFilename.SetFile("scene.tpr");
 
-// 	gI->pTexture = new TTextureImplementation;
 
 
-// 	TFileName texPropFilename;
-// 	texPropFilename.SetPath("GameInfo");
-// 	texPropFilename.SetFile("scene.tpr");
 
 
 
+	gI->pParticleSynth = new TParticleSynthSlayerInterface;
 
 
 
-// 	gI->pParticleSynth = new TParticleSynthSlayerInterface;
+	gI->pXMLPropertySystem = new TXMLPropertyArchiveHandler;
 
+	validRenderState = false;
 
+	cacheFlags = 0;
 
-// 	gI->pXMLPropertySystem = new TXMLPropertyArchiveHandler;
+	swapTimer = 0;
 
-// 	validRenderState = false;
+	cameraMatrix.forward.Identity();
+	cameraMatrix.inverse.Identity();
 
-// 	cacheFlags = 0;
+	contextViewInfo.fov = 1.57079637f;
+	contextViewInfo.gamma = 1.0f;
+	Context_ViewParams(contextViewInfo);
 
-// 	swapTimer = 0;
+	screenCaptureIndex = -1;
 
-// 	cameraMatrix.forward.Identity();
-// 	cameraMatrix.inverse.Identity();
+	IStandard->base.pIF->saveContext.m_crashArea = TCrashArea(0);
+	IStandard->base.pIF->saveContext.m_crashId = 0;
+	IStandard->base.pIF->saveContext.m_pCrashData = 0;
 
-// 	contextViewInfo.fov = 1.57079637f;
-// 	contextViewInfo.gamma = 1.0f;
-// 	Context_ViewParams(contextViewInfo);
+	gI->pRes->SetSceneLoadCallback(ReadScriptArchiveInfo);
 
-// 	screenCaptureIndex = -1;
+	g_dbgDesc_maxCount = 52;
+	g_dbgDesc_minCount = 0;
 
-// 	IStandard->base.pIF->saveContext.m_crashArea = TCrashArea(0);
-// 	IStandard->base.pIF->saveContext.m_crashId = 0;
-// 	IStandard->base.pIF->saveContext.m_pCrashData = 0;
+	for (int i = 0; i < 26; ++i)
+	{
+		{
 
-// 	gI->pRes->SetSceneLoadCallback(ReadScriptArchiveInfo);
+			TMaterialDescriptor& desc = m_materialDescriptor[i];
 
-// 	g_dbgDesc_minCount = 0;
-// 	g_dbgDesc_maxCount = 52;
+			TPlatformRenderData::GenerateDescriptor(desc, EMaterialType(i));
+			m_materialHandle[i] = IStandard->base.pIF->pRender->InitializeDescriptor(desc);
+			IStandard->base.pIF->pRender->ValidateDescriptor(static_cast<TMaterialDescriptor*>(m_materialHandle[i]), true);
+		}
 
-// 	for (int i = 0; i < 26; ++i)
-// 	{
-// 		{
+		{
+			TMaterialDescriptor& desc = m_materialDescriptorBlendable[i];
 
-// 			TMaterialDescriptor& desc = m_materialDescriptor[i];
 
-// 			TPlatformRenderData::GenerateDescriptor(desc, EMaterialType(i));
-// 			m_materialHandle[i] = IStandard->base.pIF->pRender->InitializeDescriptor(desc);
-// 			IStandard->base.pIF->pRender->ValidateDescriptor(static_cast<TMaterialDescriptor*>(m_materialHandle[i]), true);
-// 		}
 
-// 		{
-// 			TMaterialDescriptor& desc = m_materialDescriptorBlendable[i];
+			TPlatformRenderData::GenerateDescriptor(desc, EMaterialType(i + 26));
 
 
 
-// 			TPlatformRenderData::GenerateDescriptor(desc, EMaterialType(i + 26));
 
+			desc.m_dPass[0].m_flags |= 0x10;
+			m_materialHandleBlendable[i] = IStandard->base.pIF->pRender->InitializeDescriptor(desc);
+			IStandard->base.pIF->pRender->ValidateDescriptor(static_cast<TMaterialDescriptor*>(m_materialHandleBlendable[i]), true);
+		}
+	}
 
 
+	for (int i = 0; i < 26; ++i)
+	{
+		switch (i)
+		{
 
-// 			desc.m_dPass[0].m_flags |= 0x10;
-// 			m_materialHandleBlendable[i] = IStandard->base.pIF->pRender->InitializeDescriptor(desc);
-// 			IStandard->base.pIF->pRender->ValidateDescriptor(static_cast<TMaterialDescriptor*>(m_materialHandleBlendable[i]), true);
-// 		}
-// 	}
+		case 0:
+		case 4:
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+		case 9:
+		case 10:
+		case 13:
+		case 23:
+			m_materialHandleZClear[i] = m_materialHandle[23];
+			break;
 
+		case 1:
+		case 2:
+		case 11:
+		case 14:
+		case 15:
+		case 16:
+		case 17:
+		case 21:
+		case 22:
+		case 24:
+			m_materialHandleZClear[i] = m_materialHandle[24];
+			break;
 
-// 	for (int i = 0; i < 26; ++i)
-// 	{
-// 		switch (i)
-// 		{
 
-// 		case 0:
-// 		case 4:
-// 		case 5:
-// 		case 6:
-// 		case 7:
-// 		case 8:
-// 		case 9:
-// 		case 10:
-// 		case 13:
-// 		case 23:
-// 			m_materialHandleZClear[i] = m_materialHandle[23];
-// 			break;
+		case 3:
+		case 12:
+			m_materialHandleZClear[i] = m_materialHandle[25];
+			break;
 
-// 		case 1:
-// 		case 2:
-// 		case 11:
-// 		case 14:
-// 		case 15:
-// 		case 16:
-// 		case 17:
-// 		case 21:
-// 		case 22:
-// 		case 24:
-// 			m_materialHandleZClear[i] = m_materialHandle[24];
-// 			break;
 
 
-// 		case 3:
-// 		case 12:
-// 			m_materialHandleZClear[i] = m_materialHandle[25];
-// 			break;
+		}
+	}
 
+	g_dbgDesc_maxCount = 53;
+	g_dbgDesc_minCount = -1;
 
+	m_pCachedCollision = 0;
 
-// 		}
-// 	}
+	m_pMovieFrameBuffer = 0;
 
-// 	g_dbgDesc_maxCount = 53;
-// 	g_dbgDesc_minCount = -1;
 
-// 	m_pCachedCollision = 0;
 
-// 	m_pMovieFrameBuffer = 0;
 
-
-
-
-// }
-TIF_EngineAPI_Implement::~TIF_EngineAPI_Implement() // NONMATCHING: extra element destruction loops for the filter and clipping arrays
+}
+TIF_EngineAPI_Implement::~TIF_EngineAPI_Implement() // NONMATCHING: the plane and filter array destructors each lack a base destructor null check
 {
 	if (m_dTGACaptureName.Length())
 	{
@@ -528,7 +528,7 @@ void TIF_EngineAPI_Implement::InternalTick(float elapsed, bool)
 
 bool TIF_EngineAPI_Implement::Sys_PlayMovie(const TFileName& movieFile, bool, bool, TMovieCallbacks* pCallback)
 {
-	TMovieCallbacks bodgeCallbacks;
+	TMovieCallbacks bodgeCallbacks; bodgeCallbacks.Clear();
 
 	if (!pCallback)
 	{
@@ -538,14 +538,14 @@ bool TIF_EngineAPI_Implement::Sys_PlayMovie(const TFileName& movieFile, bool, bo
 
 		TGameManagerImplementation::PlayMovieCallbackInit();
 
-		bodgeCallbacks.m_pSubtitles = TGameManagerImplementation::PlayMovieSubtitlesCallback;
+		bodgeCallbacks.m_pSubtitles = reinterpret_cast<bool (*)(unsigned int)>(TGameManagerImplementation::PlayMovieSubtitlesCallback);
 		bodgeCallbacks.m_pMusic = 0;
 		bodgeCallbacks.m_pInput = TGameManagerImplementation::PlayMovieCallback;
 
 		pCallback = &bodgeCallbacks;
 	}
 	else if (!pCallback->m_pSubtitles)
-		pCallback->m_pSubtitles = TGameManagerImplementation::PlayMovieSubtitlesCallback;
+		pCallback->m_pSubtitles = reinterpret_cast<bool (*)(unsigned int)>(TGameManagerImplementation::PlayMovieSubtitlesCallback);
 
 
 

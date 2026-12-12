@@ -1,8 +1,8 @@
 #ifndef EGLOBALSOUND_H
 #define EGLOBALSOUND_H
-
-extern char* g_pPS2ReverbPresets[];
-
+#include "StdMathVector.h"
+#include "StdDynArray.h"
+#include "StdString.h"
 class TAudioReverbParams
 {
 public:
@@ -12,8 +12,8 @@ public:
 	float m_feedback;
 
 	char* GetReverbName();
+	TAudioReverbParams() : m_type(0), m_volume(0.1f), m_delay(0.1f), m_feedback(0.1f) {}
 };
-
 class TPhonemeWord
 {
 public:
@@ -48,337 +48,337 @@ public:
 	unsigned short GetWordCount() { return *static_cast<unsigned short*>(GetDataStart()); }
 };
 
-template<class T> class TArray;
+
 namespace localization { class TText; }
 class TVector;
-class TDebugSoundInfo;
+
 class TCollisionInterface;
 class TMatrix4;
-class TSoundParams;
+
 class TFileName;
-class TWaveInfo;
+
+
+
+
+
+
+class TDebugSoundInfo
+{
+public:
+	TString info;
+	unsigned char alpha;
+};
+
+class TWaveInfo
+{
+public:
+	float m_duration;
+	bool m_bStreaming;
+	unsigned int m_memorySize;
+	unsigned int m_numChannels;
+	unsigned int m_sampleRate;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TSoundSourceI3D
+{
+public:
+	float Direct;
+	float DirectHF;
+	float Room;
+	float RoomHF;
+	float RoomRolloffFactor;
+	float OcclusionHF;
+	float OcclusionLFRatio;
+	float ObstructionHF;
+	float ObstructionLFRatio;
+	TSoundSourceI3D()
+	{
+		Direct = 100.0f;
+		DirectHF = 100.0f;
+		Room = 96.0f;
+		RoomHF = 100.0f;
+		RoomRolloffFactor = 0.2f;
+		ObstructionHF = 0.0f;
+		ObstructionLFRatio = 0.15f;
+		OcclusionHF = 0.0f;
+		OcclusionLFRatio = 0.15f;
+	}
+
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class TSoundParams
+{
+public:
+	bool useDefault;
+	float eventSoundRadius;
+	bool pause;
+	float pan;
+	int loopCount;
+	float volume;
+	float pitch;
+	float range;
+	float minRange;
+	float obstructionRange;
+	TVector position;
+	TVector positionOffset;
+	int objectID;
+	int sectorBinded;
+	int offsetMS;
+	bool is2D;
+	float fadeInDuration;
+	float fadeOutDuration;
+	bool disableDrop;
+	float bNoDuplicateLimit;
+	TSoundSourceI3D I3DSource;
+	TSoundParams();
+};
+
+
+
+
+
+
+// inline TSoundParams::TSoundParams() // NONMATCHING: inlining the default constructor loses the call at 004e738c in TSoundManager::Play
+// {
+// 	useDefault = true;
+// 	eventSoundRadius = 0.0f;
+// 	pause = false;
+// 	pan = 0.0f;
+// 	loopCount = 1;
+// 	volume = 100.0f;
+// 	pitch = 1.0f;
+
+// 	range = 0.0f;
+// 	minRange = 0.0f;
+// 	obstructionRange = 0.0f;
+
+// 	position.Set(0.0f, 0.0f, 0.0f);
+// 	objectID = 0;
+
+// 	sectorBinded = -1;
+// 	offsetMS = 0;
+
+// 	fadeInDuration = 0.0f;
+// 	fadeOutDuration = 0.0f;
+
+// 	is2D = true;
+
+// 	disableDrop = false;
+
+// 	bNoDuplicateLimit = 0.0f;
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 class TSoundInterface
 {
 public:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 	virtual ~TSoundInterface() {}
@@ -465,122 +465,6 @@ public:
 	virtual bool FreezeAll(bool bEnable, bool bFreezeMusic) = 0;
 	virtual bool GetWaveInfo(unsigned int waveId, TWaveInfo& info) = 0;
 	virtual void SetMovieMode(bool) = 0;
-};
-
-class TString;
-class CSoundBuffer;
-
-class TSoundManager : public TSoundInterface
-{
-public:
-	virtual ~TSoundManager();
-	virtual void QuickShutdown();
-	virtual void SetPositionUpdateRoutine(bool (*cbfn)(int, TVector&, TVector&));
-	virtual void QuerySystemMemory_Sound(int& bytes, int& count);
-	virtual void QuerySystemMemory_Music(int& bytes);
-	virtual void Debug_QueryActiveSounds(TArray<TDebugSoundInfo>& dList);
-	virtual void SetCollisionTree(TCollisionInterface* pData);
-	virtual bool UpdateStatus(const TMatrix4* pCamera, float elapsed);
-	virtual int DataStreamOpen(const char*, unsigned int, void*, unsigned int, unsigned int);
-	virtual void DataStreamClose(int);
-	virtual void DataStreamRequestBlock(int);
-	virtual int DataStreamGetCurrentBlock();
-	virtual int Play(void* sample, const TSoundParams& params, unsigned int slot);
-	virtual bool Stop(int handle, float fFadeOutTime);
-	virtual void PlayPrepared(void* buffer, const TSoundParams& params);
-	virtual void StopPrepared(void* buffer);
-	virtual void FreePrepared(void* buffer);
-	virtual bool SetVolume(int sample, float volume);
-	virtual bool SetPitch(int sample, float pitch);
-	virtual bool GetVolume(int sample, float& volume);
-	virtual bool GetPitch(int sample, float& pitch);
-	virtual void Set3DPosition(int sample, TVector& v);
-	virtual bool SamplePause(int sample, bool On);
-	virtual bool IsSamplePause(int sample);
-	virtual bool IsSoundPlaying(int handle);
-	virtual bool IsSoundPending(int handle);
-	virtual bool IsSoundEnabled();
-	virtual bool IsSoundBlockingFileIO();
-	virtual float GetSoundTotalLength(int sample);
-	virtual float GetSampleTotalLength(void* sample);
-	virtual float GetSoundPosition(int sample);
-	virtual void SetMasterVolume(float volume);
-	virtual void Pause(bool On);
-	virtual bool IsPause();
-	virtual void StopAll();
-	virtual void StopAllSfx();
-	virtual void KillAll();
-	virtual void* CreateTTS(localization::TText);
-	virtual void* CookSample(void*, unsigned int, const TFileName&, int, const char*);
-	virtual void* CookRawSample(void*, void*, unsigned int);
-	virtual void* PrepareSample(void*, unsigned int, const TSoundParams&, unsigned int, void*);
-	virtual bool FreeSample(void*, bool);
-	virtual void SetMusicVolume(float m_fVolume);
-	virtual void SetSFXVolume(float m_fVolume);
-	virtual void SetVoiceVolume(float m_fVolume);
-	virtual void SetDucking(unsigned int mask, float volume, float duration);
-	virtual float GetMusicVolume();
-	virtual float GetSFXVolume();
-	virtual float GetVoiceVolume();
-	virtual void* GetSoundCallBack();
-	virtual bool GetLockStatus();
-	virtual bool LockSounds(bool bLock);
-	virtual void SetReverb(TAudioReverbParams&);
-	virtual void SetHeadphones(bool);
-	virtual void SetCompensation(bool bEnable);
-	virtual bool FreezeSound(int handle, bool bEnable);
-	virtual bool FreezeAll(bool bEnable, bool bFreezeMusic);
-	virtual bool GetWaveInfo(unsigned int waveId, TWaveInfo& info);
-	virtual void SetMovieMode(bool);
-	virtual bool Init();
-	virtual bool Shutdown();
-	virtual bool DeleteSample(void* handle);
-	virtual CSoundBuffer* CreateSoundBuffer(void* sample, const TSoundParams& params, unsigned int) = 0;
-	virtual int Start(void* sample, const TSoundParams& params, unsigned int slot);
-	virtual bool Kill(int handle, char*, int);
-	virtual void SubmitPrepared();
-	virtual void MakeEmtpySlot(unsigned int slot);
-	virtual bool CleanUpSample(void* sample, const TSoundParams& params, unsigned int slot);
-
-private:
-	unsigned char unk4[0x5c]; // g_dSoundBuffers, m_updateCount, m_throttle, g_dSamples, g_iMaxSoundBuffers, g_bLock, g_bSoundOn, g_displayedSlotWarning, g_bInitialized, g_pMainWindow, g_pListener, g_bUpdate, g_currentReverbParams, dLooping
-};
-
-class TPS2SoundManager : public TSoundManager
-{
-public:
-	TPS2SoundManager(const TString& soundFXDirectory, bool systemEnabled, const TString* pSoundDevice, int numChannels, void* pWindow);
-	virtual ~TPS2SoundManager();
-	virtual bool UpdateStatus(const TMatrix4* pCamera, float elapsed);
-	virtual int DataStreamOpen(const char*, unsigned int, void*, unsigned int, unsigned int);
-	virtual void DataStreamClose(int);
-	virtual void DataStreamRequestBlock(int);
-	virtual int DataStreamGetCurrentBlock();
-	virtual bool IsSoundBlockingFileIO();
-	virtual void KillAll();
-	virtual void* CookSample(void*, unsigned int, const TFileName&, int, const char*);
-	virtual void SetReverb(TAudioReverbParams&);
-	virtual void SetMovieMode(bool);
-	virtual bool Init();
-	virtual bool Shutdown();
-	virtual CSoundBuffer* CreateSoundBuffer(void* sample, const TSoundParams& params, unsigned int);
-	virtual void SubmitPrepared();
-	virtual void ServeStreams(float);
-
-private:
-	unsigned int m_FXID;
-	unsigned int m_FXIDOverflow;
-	unsigned int m_FileID;
-	unsigned int m_FileIDOverflow;
-	unsigned int m_SPUBaseAddress;
-	unsigned int m_SPUBaseAddressOverflow;
-	unsigned int m_streamAddress;
-	unsigned int m_dataBlockSize;
-	unsigned int m_numBlocksToLoadEachRead;
-	int m_streamBlockLoadRequested;
-	int m_streamBlockLoaded;
-	bool m_bStreamStarted;
-	bool m_bMovieMode;
 };
 
 #endif

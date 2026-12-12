@@ -142,49 +142,49 @@ namespace TPlatformRenderData
 	void* BindMeshLight(int id, const TMMesh* pMesh, int index, TColor& ambient);
 	void RenderCachedScreenDistortionMeshes();
 	void RenderCachedHeatHazeMeshes();
+	void GenerateDescriptor(TMaterialDescriptor& desc, EMaterialType type);
 }
-
 #include "EGlobalTextureProperties.h"
 
-class TRGBA
-{
-public:
-	float a;
-	float r;
-	float g;
-	float b;
+extern int g_dbgDesc_minCount;
+extern int g_dbgDesc_maxCount;
 
-	TRGBA() {}
-	TRGBA(float alpha, float red, float green, float blue) { r = red; g = green; b = blue; a = alpha; }
-	TRGBA(const TRGBA& src) : a(src.a), r(src.r), g(src.g), b(src.b) {}
-	explicit TRGBA(const TColor& color)
-	{
-		a = (color.data >> 24) / 255.0f;
-		r = ((color.data >> 16) & 255) / 255.0f;
-		g = ((color.data >> 8) & 255) / 255.0f;
-		b = (color.data & 255) / 255.0f;
-	}
-	void Set(float alpha, float red, float green, float blue)
-	{
-		a = alpha;
-		r = red;
-		g = green;
-		b = blue;
-	}
 
-	static unsigned char Channel(float value)
-	{
-		unsigned int channel = 255.0f * value;
-		return channel > 255 ? 255 : channel;
-	}
 
-	operator TColor() const
-	{
-		TColor color;
-		color.data = (Channel(a) << 24) | (Channel(r) << 16) | (Channel(g) << 8) | Channel(b);
-		return color;
-	}
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 inline void TRLight::SetColor(const TRGBA& value)
 {
@@ -228,23 +228,23 @@ namespace PS2AttrCacheSystemAPI
 }
 
 class TArchive;
-class TImage
-{
-public:
-	static TImage* LoadTImageFromArchive(TArchive&);
-	static TImage* LoadTImageFromFile(const TFileName&);
-	unsigned int m_imageType;
-	unsigned int m_width;
-	unsigned int m_height;
-	unsigned int m_createdWidth;
-	unsigned int m_createdHeight;
-	unsigned int m_cropWidth;
-	unsigned int m_numPalettes;
-	unsigned int m_numFrames;
-	unsigned int m_numMipLevels;
-	unsigned int m_surfaceType;
-	// Remaining image metadata and storage not yet reconstructed.
-};
+#include "StdSTImage.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 class TETexture
 {

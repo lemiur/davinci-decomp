@@ -183,7 +183,7 @@ public:
 
 
 
-
+	TIF_Render_Ext* GetRenderExt() const { return pRenderExt; }
 
 
 

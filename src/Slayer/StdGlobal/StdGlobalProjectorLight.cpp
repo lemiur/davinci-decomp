@@ -1,11 +1,11 @@
 #include "stdGlobalProjectorLight.h"
 #include "GameAPIScene.h"
 
-static float ProjectorTangent(float angle)
+inline float Vu0Tangent(float angle)
 {
-	float sine, cosine;
-	Vu0SinCos(angle, &sine, &cosine);
-	return sine / cosine;
+	static float r[4] __attribute__((aligned(16)));
+	Vu0CalSinCos(r, angle);
+	return r[0] / r[1];
 }
 
 static void SetClipPlane(TPlane& plane, const TVectorP& normal, float distance)
@@ -52,7 +52,7 @@ static void SetClipPlane(TPlane& plane, const TVector& a, const TVector& b, cons
 
 
 
-void TProjectorLight::UpdateProjector(const TMatrix4& cameraMatrix) // NONMATCHING: needs Vu0Tangent and inline VU0 vector subtraction and LengthSquared
+void TProjectorLight::UpdateProjector(const TMatrix4& cameraMatrix)
 {
 	if (m_dirtyFlags & 2)
 	{
@@ -76,7 +76,7 @@ void TProjectorLight::UpdateProjector(const TMatrix4& cameraMatrix) // NONMATCHI
 			break;
 
 		case Perspective:
-			xScale = ProjectorTangent(width);
+			xScale = Vu0Tangent(width);
 
 
 			m_localProjMatrix.rz = TVector(0.5f, 0.5f, 1);
@@ -101,9 +101,9 @@ void TProjectorLight::UpdateProjector(const TMatrix4& cameraMatrix) // NONMATCHI
 
 
 	if (m_dirtyFlags & 3)
+	{
 		Matrix4Mul(&m_projectorMatrix, &m_viewMatrix, &m_localProjMatrix);
-
-
+	}
 
 	m_disCamera = (m_worldToCameraMatrix.rl - cameraMatrix.rl).LengthSquared();
 
@@ -119,7 +119,7 @@ void TProjectorLight::UpdateProjector(const TMatrix4& cameraMatrix) // NONMATCHI
 
 
 
-void TProjectorLight::BuildPlane() // NONMATCHING: needs Vu0Tangent and inline plane construction in Standard math
+void TProjectorLight::BuildPlane() // NONMATCHING: plane construction uses a smaller stack frame and different tangent evaluation
 {
 	float nearDist = m_clipNearDist;
 	float farDist = m_clipFarDist;
@@ -155,7 +155,7 @@ void TProjectorLight::BuildPlane() // NONMATCHING: needs Vu0Tangent and inline p
 		TVector near_corner[4];
 
 
-		float w = farDist * ProjectorTangent(0.5f * m_fallOff);
+		float w = farDist * Vu0Tangent(0.5f * m_fallOff);
 		float h = w * m_aspectRatio;
 
 
@@ -170,7 +170,7 @@ void TProjectorLight::BuildPlane() // NONMATCHING: needs Vu0Tangent and inline p
 		corner[2].Set(-w, -h, farDist);
 		corner[3].Set(w, -h, farDist);
 
-		float nw = nearDist * ProjectorTangent(0.5f * m_fallOff);
+		float nw = nearDist * Vu0Tangent(0.5f * m_fallOff);
 		float nh = w * m_aspectRatio; // QUIRK: near height uses the far width in f20 at 00248d14.
 
 		near_corner[0].Set(-nw, nh, nearDist);
@@ -192,7 +192,7 @@ void TProjectorLight::BuildPlane() // NONMATCHING: needs Vu0Tangent and inline p
 
 }
 
-void TProjectorLight::SetViewMatrix(const TVector& orig, const TVector& target) // NONMATCHING: needs VU0 Normalize, Cross and rigid matrix inverse in Standard math
+void TProjectorLight::SetViewMatrix(const TVector& orig, const TVector& target) // NONMATCHING: the basis vectors use fewer temporary copies before inversion
 {
 	m_dirtyFlags |= 1;
 	TMatrix4& viewMtx = m_viewMatrix;
@@ -213,18 +213,18 @@ void TProjectorLight::SetViewMatrix(const TVector& orig, const TVector& target) 
 	m_worldToCameraMatrix.ry = y;
 	m_worldToCameraMatrix.rz = z;
 	m_worldToCameraMatrix.rl = orig;
-	viewMtx = InvertCameraMatrix(m_worldToCameraMatrix);
+	viewMtx.Inverse(m_worldToCameraMatrix);
 }
 
 
-void TProjectorLight::SetWorldMatrix(const TMatrix4& matrix) // NONMATCHING: needs VU0 Identity and rigid inverse in StdMathMatrix.h
+void TProjectorLight::SetWorldMatrix(const TMatrix4& matrix) // NONMATCHING: world matrix copies omit row addresses after inversion
 {
 	m_dirtyFlags |= 1;
 	TMatrix4& viewMtx = m_viewMatrix;
 	if (m_type != Spherical)
 	{
 
-		viewMtx = InvertCameraMatrix(matrix);
+		viewMtx.Inverse(matrix);
 
 		m_worldToCameraMatrix = matrix;
 	}
@@ -240,7 +240,7 @@ void TProjectorLight::SetWorldMatrix(const TMatrix4& matrix) // NONMATCHING: nee
 }
 
 
-bool TProjectorLight::IsProjected(TVector& center, float radius) // NONMATCHING: needs inline TVector addition and LengthSquared in StdMathVector.h
+bool TProjectorLight::IsProjected(TVector& center, float radius) // NONMATCHING: the radius square is scheduled after the VU length calculation
 {
 	TMatrix4& viewMatrix = m_viewMatrix;
 	bool retVal;
@@ -263,12 +263,12 @@ bool TProjectorLight::IsProjected(TVector& center, float radius) // NONMATCHING:
 
 
 		retVal = m_clip.m_fastClipPlane.TestSphere(viewMatrix, center, radius, false) != 1;
+
 	}
 	else
 	{
 
-
-		TVector vec = viewMatrix.rl + center;
+		TVector vec = m_viewMatrix.rl + center;
 		float testRadius = m_xScale + radius;
 		float radiusSquared = testRadius * testRadius;
 		float distSquared = vec.LengthSquared();

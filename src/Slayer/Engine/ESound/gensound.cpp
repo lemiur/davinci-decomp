@@ -345,7 +345,7 @@ TString CSoundBuffer::QueryDebugInfo()
 
 
 
-CSoundBuffer3D::CSoundBuffer3D(CSample*, const TVector& pos, int posId, float minRad, float maxRad, float obsRange, const TSoundSourceI3D& soundSource) // NONMATCHING: needs TSoundSourceI3D constructor in EGlobalSound.h
+CSoundBuffer3D::CSoundBuffer3D(CSample*, const TVector& pos, int posId, float minRad, float maxRad, float obsRange, const TSoundSourceI3D& soundSource)
 {
 	m_position = pos;
 	m_velocity.Zero();
@@ -498,7 +498,7 @@ float CSoundBuffer3D::GetOcclusionFactor() // NONMATCHING: needs TCollisionInter
 
 
 
-void CSoundBuffer3D::Commit() // NONMATCHING: needs inline vector math in ps2StdMathVector.h and envelope inlining
+void CSoundBuffer3D::Commit() // NONMATCHING: attenuation and envelope inlining differ
 {
 	if (TSoundManager::g_PositionUpdater)
 		TSoundManager::g_PositionUpdater(m_positionId, m_position, m_velocity);
@@ -512,11 +512,11 @@ void CSoundBuffer3D::Commit() // NONMATCHING: needs inline vector math in ps2Std
 }
 
 
-
-bool CSoundBuffer3D::GetStatus() // NONMATCHING: needs inline TVector subtraction and LengthSquared in ps2StdMathVector.h
+bool CSoundBuffer3D::GetStatus()
 {
-	if (TSoundManager::g_bCameraValid && MSqrt((m_position - TSoundManager::g_camera.rl).LengthSquared()) > 2.0f * m_fMaxRadius)
-		return false;
+	if (TSoundManager::g_bCameraValid)
+		return (TVector(m_position) - TSoundManager::g_camera.rl).Length() <= 2.0f * m_fMaxRadius;
+
 	return true;
 }
 
@@ -892,7 +892,7 @@ void TSoundManager::MakeEmtpySlot(unsigned int slot)
 
 
 
-bool TSoundManager::CleanUpSample(void* sample, const TSoundParams& params, unsigned int slot) // NONMATCHING: needs inline TVector subtraction and LengthSquared in ps2StdMathVector.h
+bool TSoundManager::CleanUpSample(void* sample, const TSoundParams& params, unsigned int slot) // NONMATCHING: the fade test branches and the loop count check differ
 {
 
 

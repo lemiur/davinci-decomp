@@ -85,7 +85,7 @@ void TIF_EngineAPI_Implement::Draw_DeletePolyRenderer(TPolyRenderer_Implement* p
 void TPolyRenderer_Implement::SetMaterialDescriptor(void* hDescriptor) { m_material.m_renderLayer.m_descriptor = hDescriptor; }
 
 
-TPolyRenderer_Implement::TPolyRenderer_Implement() // NONMATCHING: needs fixed-point UV conversion and TColor alpha member in StdColor.h
+TPolyRenderer_Implement::TPolyRenderer_Implement() // NONMATCHING: member initialization and the UV bias stores differ
 {
 	m_pVertexData = 0;
 
@@ -213,23 +213,22 @@ unsigned short TPolyRenderer_Implement::GetGroupCategory(EnumPolyRendererGroup g
 
 
 
-void TPolyRenderer_Implement::SetMaterial(TMaterial* material, void* texture, int flag) // NONMATCHING: needs direct TColor alpha member in StdColor.h
+void TPolyRenderer_Implement::SetMaterial(TMaterial* material, void* texture, int flag)
 {
 
-	material->m_ambient.data |= 0xff000000;
-
-
-
-
+	material->m_ambient.a = 255;
 	material->m_flags = 0;
 
 	bool bClamp;
 
 	if (texture)
 	{
+
+
 		material->m_renderLayer.m_numTextures = 1;
 		material->m_renderLayer.m_dLayer[0].m_texture = texture;
-		bClamp = (flag & 0x2000) != 0;
+
+		bClamp = (flag & 0x2000) ? 1 : 0;
 	}
 	else
 	{
@@ -238,14 +237,15 @@ void TPolyRenderer_Implement::SetMaterial(TMaterial* material, void* texture, in
 
 
 
+
 		material->m_renderLayer.m_numTextures = 0;
 		material->m_renderLayer.m_dLayer[0].m_texture = 0;
+
 		bClamp = false;
 	}
 
-
 	if (flag & 0x800)
-		material->m_flags |= 32;
+		material->m_flags = 32;
 
 	if (flag & 0x4000)
 		material->m_flags |= 1;
@@ -253,10 +253,10 @@ void TPolyRenderer_Implement::SetMaterial(TMaterial* material, void* texture, in
 	if (flag & 0x20000)
 		return;
 	if (flag & 0x8000)
-	{
 		material->m_renderLayer.m_descriptor = gI->GetRender()->GetDefaultDescriptorByIndex(33);
-	}
 	else if (flag & 0x10000)
+
+
 	{
 
 		material->m_renderLayer.m_numTextures = 0;
@@ -271,10 +271,10 @@ void TPolyRenderer_Implement::SetMaterial(TMaterial* material, void* texture, in
 
 		bool bZRead = !(flag & 0x100);
 		bool bZWrite = !(flag & 0x200);
-		bool bAddBlend = (flag & 0x400) != 0;
+		bool bAddBlend = (flag & 0x400) ? 1 : 0;
 
 
-		material->m_renderLayer.m_descriptor = gI->GetRender()->GetDefaultDescriptor(bAddBlend, bZWrite, bZRead, bClamp, (flag & 0x80000) != 0);
+		material->m_renderLayer.m_descriptor = gI->GetRender()->GetDefaultDescriptor(bAddBlend, bZWrite, bZRead, bClamp, (flag & 0x80000) ? 1 : 0);
 	}
 
 }

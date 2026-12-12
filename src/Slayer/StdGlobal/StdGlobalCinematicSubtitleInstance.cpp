@@ -157,7 +157,7 @@ void TCinematicSubtitleInstance::Tick(float elapsed)
 
 }
 
-void TCinematicSubtitleInstance::Draw() // NONMATCHING: needs TColor channel storage in StdColor.h
+void TCinematicSubtitleInstance::Draw() // NONMATCHING: subtitle color conversion and opacity scheduling differ
 {
 	if (m_state == Finished)
 		return;

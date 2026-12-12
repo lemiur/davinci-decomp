@@ -96,7 +96,7 @@ public:
 		MemSet(this, 0, sizeof(*this));
 		m_bIsVisible = true;
 		m_tableAnimated = -1;
-		m_ambient.data = 0x01000000;
+		m_ambient.Set(1, 0, 0, 0);
 		m_specularScale = 0.5f;
 		m_flags = 0;
 	}

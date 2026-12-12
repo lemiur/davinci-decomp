@@ -27,20 +27,20 @@ public:
 	int GetElapsed();
 
 };
-class TSoundSourceI3D
-{
-public:
-	float Direct;
-	float DirectHF;
-	float Room;
-	float RoomHF;
-	float RoomRolloffFactor;
-	float OcclusionHF;
-	float OcclusionLFRatio;
-	float ObstructionHF;
-	float ObstructionLFRatio;
-	TSoundSourceI3D();
-};
+#include "EGlobalSound.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 class CVolumeFader
 {

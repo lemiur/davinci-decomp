@@ -375,7 +375,7 @@ bool TTextureImplementation::Uncache(void* texture)
 
 
 
-bool TTextureImplementation::Draw2D(const TTextureVertexInfo& aVertexInfo, void* texture, TRGBA color, bool setZBuffer, bool, bool addBlendMode, const TTextureVertexInfo* (*callback)(void*), void* pUserData, unsigned int numCallBackQuad) // NONMATCHING: needs TColor channel storage in StdColor.h
+bool TTextureImplementation::Draw2D(const TTextureVertexInfo& aVertexInfo, void* texture, TRGBA color, bool setZBuffer, bool, bool addBlendMode, const TTextureVertexInfo* (*callback)(void*), void* pUserData, unsigned int numCallBackQuad) // NONMATCHING: the callback draw path does not retain channel addresses across BeginRender
 {
 
 
@@ -523,7 +523,7 @@ bool TTextureImplementation::Draw2D(const TTextureVertexInfo& aVertexInfo, void*
 
 
 
-	sGlobal2DMaterial.m_renderLayer.m_descriptor = gI->GetRender()->GetDefaultDescriptor(addBlendMode, setZBuffer, false, true, true);
+	sGlobal2DMaterial.m_renderLayer.m_descriptor = gI->pRender->GetDefaultDescriptor(addBlendMode, setZBuffer, false, true, true);
 
 	sGlobal2DMaterial.m_renderLayer.m_numTextures = 1;
 
@@ -532,7 +532,7 @@ bool TTextureImplementation::Draw2D(const TTextureVertexInfo& aVertexInfo, void*
 	TMaterialSortManager::SetMaterial(&sGlobal2DMaterial, 15);
 
 	TColor iColor = color;
-	gI->GetRender()->SetRender_ReferenceValue(iColor);
+	gI->pRender->SetRender_ReferenceValue(iColor);
 
 
 
@@ -594,7 +594,7 @@ bool TTextureImplementation::Draw2D(const TTextureVertexInfo& aVertexInfo, void*
 
 }
 
-bool TTextureImplementation::Draw2D(const TVector& screenSpaceUL, const TVector& screenSpaceLR, void* texture, TRGBA color, bool setZBuffer, bool, float u1, float v1, float u2, float v2, bool addBlendMode) // NONMATCHING: needs TColor channel storage in StdColor.h
+bool TTextureImplementation::Draw2D(const TVector& screenSpaceUL, const TVector& screenSpaceLR, void* texture, TRGBA color, bool setZBuffer, bool, float u1, float v1, float u2, float v2, bool addBlendMode)
 {
 
 
@@ -623,14 +623,14 @@ bool TTextureImplementation::Draw2D(const TVector& screenSpaceUL, const TVector&
 
 	material->m_flags |= 0x60;
 
-	material->m_renderLayer.m_descriptor = gI->GetRender()->GetDefaultDescriptor(addBlendMode, setZBuffer, false, true, true);
+	material->m_renderLayer.m_descriptor = gI->pRender->GetDefaultDescriptor(addBlendMode, setZBuffer, false, true, true);
 	material->m_renderLayer.m_numTextures = 1;
 	material->m_renderLayer.m_dLayer[0].m_texture = pTexture->mipmap;
 
 	TColor iColor = color;
 
 
-	gI->GetRender()->SetRenderMaterial(material, 15);
+	gI->pRender->SetRenderMaterial(material, 15);
 
 
 
@@ -667,7 +667,7 @@ bool TTextureImplementation::Draw2D(const TVector& screenSpaceUL, const TVector&
 	return true;
 
 }
-bool TTextureImplementation::Draw3D(const TVector& center, float width, float height, void* texture, TRGBA color, float u1, float v1, float u2, float v2) // NONMATCHING: needs inline VU0 addition in StdMathVector.h and TColor channels in StdColor.h
+bool TTextureImplementation::Draw3D(const TVector& center, float width, float height, void* texture, TRGBA color, float u1, float v1, float u2, float v2) // NONMATCHING: camera transform and corner addition use fewer vector temporaries
 {
 	if (!gI->pEngine)
 		return false;
@@ -683,15 +683,15 @@ bool TTextureImplementation::Draw3D(const TVector& center, float width, float he
 	TETexture* pTexture = static_cast<TETexture*>(texture);
 
 
-	TMaterial* material = gI->GetRender()->GetDynamicMaterial();
-	material->m_renderLayer.m_descriptor = gI->GetRender()->GetDefaultDescriptor(false, true, true, false, true);
+	TMaterial* material = gI->pRender->GetDynamicMaterial();
+	material->m_renderLayer.m_descriptor = gI->pRender->GetDefaultDescriptor(false, true, true, false, true);
 
 	material->m_renderLayer.m_numTextures = 1;
 	material->m_renderLayer.m_dLayer[0].m_texture = pTexture->mipmap;
 
 	material->m_flags |= 0x40;
 
-	gI->GetRender()->SetRenderMaterial(material, -1);
+	gI->pRender->SetRenderMaterial(material, -1);
 
 	TVector cameraCenter;
 	Matrix4Transform(&cameraCenter, &static_cast<TIF_EngineAPI_Implement*>(gI->pEngine)->cameraMatrix.forward, &center);
@@ -715,15 +715,15 @@ bool TTextureImplementation::Draw3D(const TVector& center, float width, float he
 		pSetIndex[i] = i;
 	}
 
-	gI->GetRender()->View_PushMatrix(0);
-	gI->GetRender()->View_SetMatrix(0, 0);
+	gI->pRender->View_PushMatrix(0);
+	gI->pRender->View_SetMatrix(0, 0);
 
-	gI->GetRender()->SetRender_Vertex(*pDefVertex);
+	gI->pRender->SetRender_Vertex(*pDefVertex);
 
-	gI->GetRender()->SetRender_ReferenceValue(color);
-	gI->GetRender()->Render(*pDefIndex, 0, -1, -1);
+	gI->pRender->SetRender_ReferenceValue(color);
+	gI->pRender->Render(*pDefIndex, 0, -1, -1);
 
-	gI->GetRender()->View_PopMatrix(0);
+	gI->pRender->View_PopMatrix(0);
 	return true;
 }
 

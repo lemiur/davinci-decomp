@@ -5,7 +5,7 @@
 #include "StdRtti.h"
 #include "StdFileName.h"
 #include "StdIDString.h"
-
+#include "TProperty.h"
 class TEMMeshInst;
 class TMMesh;
 class TTrivialMeshRenderList;
@@ -21,30 +21,65 @@ class TMeshModelInstance : public TRTTI
 {
 public:
 	typedef void (*TDebugRender)(const TMatrix4*, int, TMeshModel*);
-	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim((unsigned int)GetRTTI); }
-	virtual TTypeInfoPrim GetTypeInfo() const;
-	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const;
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	virtual const char* GetTypeName();
+	PROPERTY_RTTI(TMeshModelInstance, TRTTI)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	virtual void UpdateMesh(const TMatrix4& model2World, float);
 	virtual bool Material_SetVis(const char*, bool);
 	virtual void LightMesh(signed char mesh, int nLights, TLightDescriptor** dLights);
 	virtual bool RenderMesh(signed char, const TMatrix4&, const TRGBA&, unsigned int, TDebugRender);
-	virtual void RenderAsShadow(signed char, const TVector&, const TVector&, bool, bool, const TMatrix4&);
+	virtual void RenderAsShadow(signed char, const TVector&, const TVector&, bool, bool, const TMatrix4&) {}
 	virtual void RenderAsSimpleShadow(signed char, const TMatrix4&);
 	virtual void RenderAsShadowGPU(signed char, const TVector&, const TVector&);
 	virtual bool RenderTrivialMesh(signed char, const TMatrix4&, const TRGBA&, unsigned int, const TTrivialMeshRenderList*, TDebugRender);
+
 	virtual bool IsAnimated();
 	virtual TArray<TMatrix4>* GetTransformRender();
-	virtual void SetScaleFactor(float);
-	virtual float GetScaleFactor();
+
+	virtual void SetScaleFactor(float) {}
+	virtual float GetScaleFactor() { return 1.0f; }
 	virtual void GetStats(signed char mesh, TCMeshStats& stats);
-	virtual void TexturesConstruct(bool (*)(const TString&, TString&, const char*), TETexture* (*)(const TFileName&), TETexture* (*)(), bool (*)(TETexture*));
+
+
+	virtual void TexturesConstruct(bool (*)(const TString&, TString&, const char*), TETexture* (*)(const TFileName&), TETexture* (*)(), bool (*)(TETexture*)) {}
 	virtual ~TMeshModelInstance();
+
+
+
 	virtual void SetBaseMesh(signed char mesh);
 	virtual int QueryNumberOfMeshTemplate();
 	virtual TMMesh* QueryMeshTemplate(int idx) const;
-	virtual void UpdateCapeMesh();
+
+
+	virtual void UpdateCapeMesh() {}
 
 	TMeshModelInstance* m_pNext;
 	TMeshModelInstance* m_pPrev;
@@ -59,41 +94,6 @@ public:
 class TMeshModelFullInstance : public TMeshModelInstance
 {
 public:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim((unsigned int)GetRTTI); }
@@ -232,9 +232,9 @@ public:
 	TMatrix4* rotationTM;
 	bool m_bCurrentChanged;
 	bool m_interpLocked;
-
+	const TIDString& GetName() const { return pTemplateBone->pNodeName; }
+	short GetID() const { return pTemplateBone->id; }
 };
-
 class TRTKey
 {
 public:

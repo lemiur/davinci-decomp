@@ -105,7 +105,7 @@ void TSimpleMemoryImageManager::Block_Range_Define(void* pAddress, int len)
 }
 
 
-void TSimpleMemoryImageManager::Block_Range_End() // NONMATCHING: needs inline TArrayImpl::Pop in StdDynArray.hpp
+void TSimpleMemoryImageManager::Block_Range_End()
 {
 	m_address = m_dStack.Pop();
 }

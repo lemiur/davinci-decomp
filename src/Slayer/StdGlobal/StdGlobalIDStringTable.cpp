@@ -5,6 +5,7 @@
 #include "StdGlobalIDStringTable.h"
 #include "GameAPIScene.h"
 #include "StdFile.h"
+#include <algorithm>
 namespace localization
 {
 namespace
@@ -27,6 +28,11 @@ public:
 		int lineNum;
 		TRecord() {}
 		TRecord(const TIDString& key, int offset, int line) : id(key), text(offset), lineNum(line) {}
+		bool operator<(const TRecord& other) const
+		{
+			return id == other.id ? lineNum < other.lineNum : id.m_CRC < other.id.m_CRC;
+		}
+		bool operator<(const TIDString& key) const { return id.m_CRC < key.m_CRC; }
 	};
 
 	TArray<TRecord> m_Text;
@@ -44,7 +50,7 @@ public:
 		const TRecord* record = std::lower_bound(m_Text.Begin(), m_Text.End(), key);
 		if (m_Text.End() == record)
 			return TText();
-		if (record->id.m_CRC != key.m_CRC)
+		if (record->id != key)
 			return TText();
 		return TText(const_cast<unsigned char*>(m_Data.Begin() + record->text));
 	}
@@ -53,12 +59,6 @@ public:
 };
 namespace
 {
-
-
-
-
-
-
 
 
 
@@ -129,7 +129,7 @@ TIDString ParseTextTableEntry(const unsigned char* lineBegin, const unsigned cha
 {
 	earlyExitParsing = false;
 	const unsigned char* i = lineBegin;
-	if (*lineBegin != '[')
+	if (*i != '[')
 		return TIDString();
 	const unsigned char* idBegin = i + 1;
 	while (i != lineEnd && *i != ']')
@@ -370,6 +370,7 @@ public:
 			TIDString key;
 			int idx;
 			TEntry(const TIDString& k, int i);
+			bool operator<(const TEntry& other) const { return key.m_CRC < other.key.m_CRC; }
 		};
 		TArray<TEntry> m_Index;
 		TArray<char> m_Data;
@@ -378,7 +379,6 @@ public:
 		inline void ReserveMemory(TTextReader& r);
 		static inline bool L_ReadString(TTextReader& r, char* pOutput, char* outputTag, int& dataLen, unsigned int& scanLine);
 		explicit TNameTable(TTextReader& r);
-
 		const char* GetName(const TIDString& key) const;
 	};
 	TArray<TNameTable*> m_NameTables;
@@ -434,7 +434,7 @@ inline const char* TStringTable_Implementation::TNameTable::GetName(const TIDStr
 	const TEntry* entry = std::lower_bound(m_Index.Begin(), m_Index.End(), TEntry(key, 0));
 	if (m_Index.End() == entry)
 		return m_Data.Begin();
-	if (entry->key.m_CRC != key.m_CRC)
+	if (entry->key != key)
 		return m_Data.Begin();
 	return m_Data.Begin() + entry->idx;
 }

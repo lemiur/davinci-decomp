@@ -131,7 +131,7 @@ void TTrivialMeshRenderList::BuildSubList(const TTrivialMeshRenderList& srcList,
 
 
 
-TTrivialMeshRenderManagedList::TTrivialMeshRenderManagedList(int numToAllocate, unsigned int lightingFlags, bool bAddMode, bool bUsesBias) // NONMATCHING: needs inline Vu0Identity in StdMathMatrix.h
+TTrivialMeshRenderManagedList::TTrivialMeshRenderManagedList(int numToAllocate, unsigned int lightingFlags, bool bAddMode, bool bUsesBias) // NONMATCHING: the identity temporary is copied through row pointers instead of stack offsets
 {
 
 	m_numAllocated = m_nMatrix = numToAllocate;

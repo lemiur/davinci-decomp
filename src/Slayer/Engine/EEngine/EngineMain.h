@@ -259,15 +259,15 @@ public:
 	bool autoSkipMovies;
 };
 
-class TMovieCallbacks
-{
-public:
-	bool (*m_pSubtitles)(int);
-	bool (*m_pMusic)(int);
-	bool (*m_pInput)();
 
-	TMovieCallbacks() : m_pSubtitles(0), m_pMusic(0), m_pInput(0) {}
-};
+
+
+
+
+
+
+
+
 
 // EngineScript.cpp
 void ScriptInit(const TString& scriptName);

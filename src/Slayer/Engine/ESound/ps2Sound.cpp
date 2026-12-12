@@ -53,7 +53,7 @@ static inline int FindFreeChannel(int first, int last)
 	int channel = SOUND_FindFreeSPUChannel(first, last);
 	if (CSoundBufferPS2::IsValidChannel(channel))
 	{
-		TSoundManager* manager = (TSoundManager*)GetSoundInterface(gI);
+		TSoundManager* manager = static_cast<TSoundManager*>(gI->pSound);
 		for (int i = 0; i < manager->g_dSoundBuffers.Length(); i++)
 		{
 			CSoundBufferPS2* buffer = (CSoundBufferPS2*)manager->g_dSoundBuffers[i];
@@ -477,7 +477,7 @@ float PLII_Coeff[722] =
 
 
 
-void L_GetPLIICoeff(TVector v1, TVector v2, unsigned int& angle, bool& phase, float& l, float& r) // NONMATCHING: needs inline Normalize, Dot and Cross in ps2StdMathVector.h
+void L_GetPLIICoeff(TVector v1, TVector v2, unsigned int& angle, bool& phase, float& l, float& r) // NONMATCHING: direction normalization and angle calculation differ
 {
 	v1.y = v2.y = 0.0f;
 	if (!v1.Normalize() || !v2.Normalize())
@@ -654,7 +654,7 @@ void CSoundBufferPS2::Stop() // NONMATCHING: channel range check allocates v1 an
 
 bool CSoundBufferPS2::CreateSoundBuffer() { return true; }
 
-bool CSoundBufferPS2::Play() // NONMATCHING: needs TEInterface::pSound in EEngine
+bool CSoundBufferPS2::Play() // NONMATCHING: loop flag is evaluated after the pitch conversion
 {
 	m_channel = FindFreeChannel(35, 47);
 	if (IsValidChannel(m_channel))
@@ -754,7 +754,7 @@ void CMusicBufferPS2::Stop() // NONMATCHING: channel range check allocates v1 an
 
 }
 
-bool CMusicBufferPS2::Play() // NONMATCHING: needs TEInterface::pSound in EEngine
+bool CMusicBufferPS2::Play() // NONMATCHING: loop flag is evaluated after the pitch conversion
 {
 
 	for (unsigned int i = 1; i < 6; i += 2)
@@ -869,7 +869,7 @@ CSoundBufferPS23D::~CSoundBufferPS23D()
 {
 }
 
-float CSoundBufferPS23D::GetDistanceSquaredToListener(TVector& listenerPos) // NONMATCHING: needs inline TVector subtraction and LengthSquared in ps2StdMathVector.h
+float CSoundBufferPS23D::GetDistanceSquaredToListener(TVector& listenerPos)
 {
 	return (m_position - listenerPos).LengthSquared();
 }
@@ -892,7 +892,7 @@ int CSoundBufferPS23D::ComputeDBVolume(float fVolume, float fader, bool)
 	return SPU_MAX_VOLUME * vol;
 }
 
-bool CSoundBufferPS23D::Play() // NONMATCHING: needs TEInterface::pSound in EEngine
+bool CSoundBufferPS23D::Play() // NONMATCHING: loop flag is evaluated after the pitch conversion
 {
 	m_channel = FindFreeChannel(3, 23);
 	if (IsValidChannel(m_channel))
@@ -910,7 +910,7 @@ bool CSoundBufferPS23D::Play() // NONMATCHING: needs TEInterface::pSound in EEng
 
 }
 
-void CSoundBufferPS23D::Commit() // NONMATCHING: needs inline vector arithmetic and Normalize in ps2StdMathVector.h
+void CSoundBufferPS23D::Commit() // NONMATCHING: listener vector temporaries and gain calculation differ
 {
 	if (!TSoundManager::g_bCameraValid)
 		return;
@@ -1031,7 +1031,7 @@ void CDialogBufferPS23D::Stop() // NONMATCHING: channel range check allocates v1
 
 }
 
-bool CDialogBufferPS23D::Play() // NONMATCHING: needs TEInterface::pSound in EEngine
+bool CDialogBufferPS23D::Play() // NONMATCHING: the channel range test uses v0 instead of v1
 {
 
 	m_channel = FindFreeChannel(0, 3);

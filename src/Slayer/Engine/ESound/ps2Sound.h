@@ -12,11 +12,11 @@ extern "C"
 	int SOUND_AllocateStreamBuffer(int strm, unsigned int spuaddr, unsigned int size);
 }
 
-class TEInterface;
-extern TEInterface* gI;
+#include "EGInterface.h"
+
 extern const TVector g_vY;
-// Replace with engine->pSound when TEInterface is available.
-TSoundInterface* GetSoundInterface(TEInterface* engine);
+
+
 const int SPU_CHANNELS = 48;
 const int SPU_MAX_VOLUME = 0x3fff;
 

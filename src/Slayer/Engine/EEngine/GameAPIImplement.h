@@ -18,19 +18,19 @@ namespace localization { class TText; }
 #include "StdMathPlane.h"
 #include "StdFileName.h"
 
-class TParticleSynthInterface
+#include "eparticlesynthImplement.h"
+
+
+
+
+
+
+bool Image_TGA_Save(const TFileName& outPath, unsigned int* data, int width, int height, bool);
+// The clip plane array releases storage without an element walk at 004cea00.
+namespace opt
 {
-public:
-	virtual ~TParticleSynthInterface();
-	// Remaining virtual methods not yet reconstructed.
-};
-
-bool Image_TGA_Save(const TFileName& outPath, unsigned int* data, int width, int height, bool);
-
-
-
-
-
+	template <> struct IsPOD<TPlane> { static const bool value = true; };
+}
 
 
 

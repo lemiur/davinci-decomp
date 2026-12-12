@@ -111,7 +111,7 @@ template void TXMLPropertyTextStreamReader::XML_ElementList<TMeshBoundInfo::TCap
 
 
 
-void TMeshBoundInfo::TBox::QueryBoundBoxPoints(TVector* dst, const TMatrix4* pAdditionalTransform) const // NONMATCHING: needs inline VU0 vector addition and transform list in Standard math
+void TMeshBoundInfo::TBox::QueryBoundBoxPoints(TVector* dst, const TMatrix4* pAdditionalTransform) const // NONMATCHING: needs inline transform list in StdMathMatrix.h
 {
 	TVector src[8];
 

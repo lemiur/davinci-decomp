@@ -95,12 +95,12 @@ namespace TImmediate2DRenderer
 	void EndRender();
 	inline void SetColor(const TColor& color)
 	{
-		m_immVertex.m_currentVertex.m_color[0] = color.data >> 16;
-		m_immVertex.m_currentVertex.m_color[1] = color.data >> 8;
-		m_immVertex.m_currentVertex.m_color[2] = color.data;
-		m_immVertex.m_currentVertex.m_color[3] = color.data >> 24;
+		m_immVertex.m_currentVertex.m_color[0] = color.r;
+		m_immVertex.m_currentVertex.m_color[1] = color.g;
+		m_immVertex.m_currentVertex.m_color[2] = color.b;
+		m_immVertex.m_currentVertex.m_color[3] = color.a;
 	}
-	inline void SetPosition(int x, int y, int z)
+	inline void SetPosition(float x, float y, int z)
 	{
 		m_immVertex.m_currentVertex.m_x = x;
 		m_immVertex.m_currentVertex.m_y = y;

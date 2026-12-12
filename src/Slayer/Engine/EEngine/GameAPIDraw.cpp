@@ -32,9 +32,9 @@ bool TIF_EngineAPI_Implement::Draw_QueryResolution(int* pDstWidth, int* pDstHeig
 	}
 	return true;
 }
-bool TIF_EngineAPI_Implement::Draw_Rectangle(const TRectangle& rect, bool fill, const TRGBA& color, bool alphaBlend) // NONMATCHING: needs direct color channels in StdColor.h
+bool TIF_EngineAPI_Implement::Draw_Rectangle(const TRectangle& rect, bool fill, const TRGBA& color, bool alphaBlend)
 {
-	gI->pRenderExt->Draw2D_Rectangle(&rect, fill, color, alphaBlend, 0.0f, true);
+	gI->GetRenderExt()->Draw2D_Rectangle(&rect, fill, color, alphaBlend, 0.0f, true);
 	return true;
 }
 
@@ -66,7 +66,7 @@ float TIF_EngineAPI_Implement::Draw_ASCIITextGetStringWidth(const char* szStr, f
 
 
 
-bool TIF_EngineAPI_Implement::Draw_Text(float x, float y, const unsigned char* szStr, TColor color, float scaleX, float scaleY, float angle) // NONMATCHING: needs TColor copy constructor in StdColor.h
+bool TIF_EngineAPI_Implement::Draw_Text(float x, float y, const unsigned char* szStr, TColor color, float scaleX, float scaleY, float angle)
 {
 	return gI->pRenderExt && gI->pRenderExt->Font_DrawString(x, y, szStr, color, scaleX, scaleY, -1, angle);
 }
@@ -74,15 +74,15 @@ bool TIF_EngineAPI_Implement::Draw_Text(float x, float y, const unsigned char* s
 
 
 
-bool TIF_EngineAPI_Implement::Draw_TextArray(float x, float y, float yDelta, const unsigned char** szStr, int nString, TColor color, float scaleX, float scaleY) // NONMATCHING: needs TColor copy constructor in StdColor.h
+bool TIF_EngineAPI_Implement::Draw_TextArray(float x, float y, float yDelta, const unsigned char** szStr, int nString, TColor color, float scaleX, float scaleY)
 {
 	return gI->pRenderExt && gI->pRenderExt->Font_DrawStringList(x, y, yDelta, szStr, nString, color, scaleX, scaleY, -1);
 }
-bool TIF_EngineAPI_Implement::Draw_ASCIIText(float x, float y, const char* szStr, TColor color, float scaleX, float scaleY, float angle) // NONMATCHING: needs TColor copy constructor in StdColor.h
+bool TIF_EngineAPI_Implement::Draw_ASCIIText(float x, float y, const char* szStr, TColor color, float scaleX, float scaleY, float angle)
 {
 	return gI->pRenderExt && gI->pRenderExt->Font_DrawASCIIString(x, y, szStr, color, scaleX, scaleY, -1, angle);
 }
-bool TIF_EngineAPI_Implement::Draw_ASCIITextArray(float x, float y, float yDelta, const char** szStr, int nString, TColor color, float scaleX, float scaleY) // NONMATCHING: needs TColor copy constructor in StdColor.h
+bool TIF_EngineAPI_Implement::Draw_ASCIITextArray(float x, float y, float yDelta, const char** szStr, int nString, TColor color, float scaleX, float scaleY)
 {
 	return gI->pRenderExt && gI->pRenderExt->Font_DrawASCIIStringList(x, y, yDelta, szStr, nString, color, scaleX, scaleY, -1);
 }
@@ -577,13 +577,13 @@ TProjectorLight* TIF_EngineAPI_Implement::Scene_GetLight(unsigned int projectorM
 }
 
 
-bool TIF_EngineAPI_Implement::Scene_SetProjector(unsigned int projectorMask) // NONMATCHING: projector and renderer calls emitted in reverse order
+bool TIF_EngineAPI_Implement::Scene_SetProjector(unsigned int projectorMask) // NONMATCHING: the count test row starts on the manager load instead of the count load
 {
 	if (gSceneProjectorMgrPtr->HasProjectors())
 	{
-		if (projectorMask)
-			return gSceneProjectorMgrPtr->SetProjector(projectorMask);
-		return gI->GetRender()->SetProjectorLights(0);
+		if (projectorMask == 0) return gI->GetRender()->SetProjectorLights(0);
+		return gSceneProjectorMgrPtr->SetProjector(projectorMask);
+
 
 	}
 	return false;

@@ -239,16 +239,16 @@ public:
 
 class TOctTreeNode;
 class TContextViewInfo;
-class TSectorStatus
-{
-public:
-	TSectorStatus* pNextInList;
-	int iRenderSector;
-	TMMeshSector* pSector;
-	int minTraverseDepth;
-	bool visible;
-	// Remaining portal traversal state not yet reconstructed.
-};
+class TSectorStatus;
+
+
+
+
+
+
+
+
+
 class TReflectionInfo;
 class TProfileSystem;
 
@@ -303,13 +303,13 @@ public:
 	TBoundBox* GetSectorBounds(int iSectorID) const;
 };
 
-class TResourceManager : public TEResInterface
-{
-public:
-	virtual void DoneAll();
-	void Tick(float elapsed);
-	// Resource tracking and cache members not yet reconstructed.
-};
+#include "SceneRes.h"
+
+
+
+
+
+
 
 class TProfilePoly
 {
@@ -378,46 +378,46 @@ public:
 };
 
 class TLightHandle;
-class TLightHandleDescriptor : public TRTTI
-{
-public:
-	virtual TTypeInfoPrim GetTypeInfo() const;
-	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const;
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	virtual const char* GetTypeName();
-};
-class TLightDescriptor : public TLightHandleDescriptor
-{
-public:
-	virtual TTypeInfoPrim GetTypeInfo() const;
-	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const;
-	virtual TTypeInfoPrim GetParentTypeInfo() const;
-	virtual const char* GetTypeName();
-	unsigned int type;
-	unsigned int stdFlags;
-	unsigned int dynFlags;
-	unsigned int mix;
-	unsigned char unk14[8]; // data (spot or parallel)
-	TRGBA color;
-	float intensity;
-	TVector location;
-	TVector direction;
-	float range;
-	unsigned int attenuation;
-	unsigned char isDynamic;
-	unsigned char bMoveable;
-	unsigned int mask;
-	TLightHandle* pHandle;
-	int colormodHandle;
-	unsigned int clf;
-	void* pSpatialData[2];
-	unsigned char dirty;
-	unsigned char added;
-	unsigned char isVolatile;
-	unsigned int handle;
-	int debugId;
-	void* pAssociatedData;
-};
+#include "StdLightTypes.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 class TLightHandle
 {
@@ -432,19 +432,5 @@ namespace TSceneLights
 	void EndFrame();
 	void CreateModifyLight(TLightHandleDescriptor*&, TLightDescriptor*, bool);
 	void DeleteDynamicLight(TLightHandleDescriptor*&);
-}
-
-inline TMatrix4 InvertCameraMatrix(const TMatrix4& matrix)
-{
-	TMatrix4 result;
-	result.rx.Set(matrix.rx.x, matrix.ry.x, matrix.rz.x);
-	result.ry.Set(matrix.rx.y, matrix.ry.y, matrix.rz.y);
-	result.rz.Set(matrix.rx.z, matrix.ry.z, matrix.rz.z);
-	result.rx.w = result.ry.w = result.rz.w = 0.0f;
-	result.rl.x = -(matrix.rx.x * matrix.rl.x + matrix.rx.y * matrix.rl.y + matrix.rx.z * matrix.rl.z);
-	result.rl.y = -(matrix.ry.x * matrix.rl.x + matrix.ry.y * matrix.rl.y + matrix.ry.z * matrix.rl.z);
-	result.rl.z = -(matrix.rz.x * matrix.rl.x + matrix.rz.y * matrix.rl.y + matrix.rz.z * matrix.rl.z);
-	result.rl.w = 1.0f;
-	return result;
 }
 #endif

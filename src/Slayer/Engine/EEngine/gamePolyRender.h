@@ -11,7 +11,7 @@ public:
 	union
 	{
 		u_long128 ul128;
-		unsigned long long ul64[2];
+		unsigned long ul64[2];
 		unsigned int ui32[4];
 		float fl32[4];
 		unsigned short ui16[8];

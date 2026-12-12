@@ -1,8 +1,6 @@
 #ifndef RENDERINTERFACE_H
 #define RENDERINTERFACE_H
-
 #include "StdSimple.h"
-
 template<class T> class TArray;
 class TIF_Standard;
 class TDeviceSettings;
@@ -30,7 +28,7 @@ class TMatrix3;
 class TProfileTexture;
 class TImage;
 class TFileName;
-class TMovieCallbacks;
+struct TMovieCallbacks;
 class TFont;
 class TTextureVertexInfo;
 class TTextureVertexIntInfo;
@@ -65,6 +63,10 @@ public:
 	int y;
 	int width;
 	int height;
+	// StdSimple.h, lines 419-420.
+	TRectangle() {}
+	TRectangle(const TRectangle& pSrc) : x(pSrc.x), y(pSrc.y), width(pSrc.width), height(pSrc.height) {}
+	TRectangle(int pX, int pY, int pW, int pH) : x(pX), y(pY), width(pW), height(pH) {}
 };
 
 class TRendVideoMode
@@ -346,39 +348,37 @@ public:
 	virtual void WeatherRenderExclusionSurface_pcxbox(void*, long);
 	virtual void WeatherRenderBegin_pcxbox(bool, bool);
 	virtual void WeatherRenderEnd_pcxbox(bool);
-
 	TRendInfo* pInfo;
 	TRendState* pState;
-
 	const TRendState* GetState() const { return pState; }
 	bool IsFullScreen() const { return pState->isFullScreen; }
 	// dDevice follows.
 };
 
-class TIF_Render_Ext
-{
-public:
-	virtual ~TIF_Render_Ext();
-	virtual bool CloseVideoMode() = 0;
-	virtual bool OpenVideoMode() = 0;
-	virtual bool Draw2D_Rectangle(const TRectangle* lpRect, bool fFill, TColor color, bool fAlphaBlend, float depth, bool ignoreDepthRead) = 0;
-	virtual bool Font_Init() = 0;
-	virtual void* Font_CreateFixedWidth(TETexture* pImage, float kerning, float masterScale, int numChars, int charWidth, int charHeight, int numCharsPerLine) = 0;
-	virtual void* Font_CreateFromFile(TETexture* pImage, TTextReader* pReader, float masterScale) = 0;
-	virtual bool Font_Destroy(void* fontHandle) = 0;
-	virtual bool Font_SetFont(void* fontHandle) = 0;
-	virtual bool Font_SetDefaultFont(void* fontHandle) = 0;
-	virtual float Font_GetDesiredScaleX(void* fontHandle, int desiredCharWidth) = 0;
-	virtual float Font_GetDesiredScaleY(void* fontHandle, int desiredCharHeight) = 0;
-	virtual float Font_GetHeight(void* fontHandle, float scaleY) = 0;
-	virtual float Font_GetMasterScale(void* fontHandle) = 0;
-	virtual float Font_GetStringWidth(void* fontHandle, const unsigned char* string, float scaleX) = 0;
-	virtual bool Font_DrawString(float x, float y, const unsigned char* string, TColor color, float scaleX, float scaleY, int nChars, float angle) = 0;
-	virtual bool Font_DrawStringList(float x, float y, int yDelta, const unsigned char** string, int nString, TColor color, float scaleX, float scaleY, int nChars) = 0;
-	virtual float Font_GetASCIIStringWidth(void* fontHandle, const char* string, float scaleX) = 0;
-	virtual bool Font_DrawASCIIString(float x, float y, const char* string, TColor color, float scaleX, float scaleY, int nChars, float angle) = 0;
-	virtual bool Font_DrawASCIIStringList(float x, float y, int yDelta, const char** string, int nString, TColor color, float scaleX, float scaleY, int nChars) = 0;
-};
+#include "StdGlobalRenderExt.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 #include "StdColor.h"
 

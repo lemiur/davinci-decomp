@@ -23,7 +23,7 @@ inline void TMapSequencer::UnNext()
 
 
 
-TMapSequencer::TMapSequencer(TTextReader* pData) // NONMATCHING: Reset clears nItem before maxItem in StdDynArray.hpp
+TMapSequencer::TMapSequencer(TTextReader* pData) // NONMATCHING: missing line 80 for the temporary entry destructor at +0x418
 {
 	curMapIdx = -1;
 	scanIdx = 0;

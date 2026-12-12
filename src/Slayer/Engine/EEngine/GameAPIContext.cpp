@@ -15,7 +15,7 @@ enum
 	RENDER_FLAG_OVERRIDES = RENDER_FLAG_WIREFRAME | RENDER_FLAG_DEPTH_WRITE |
 		RENDER_FLAG_NO_FOG | RENDER_FLAG_STATE_2 | RENDER_FLAG_STATE_8
 };
-
+#include "RenderManager.h"
 #include "gamePolyRender.h"
 
 static TMeshAttributes s_attributes;
@@ -30,11 +30,11 @@ static TMeshAttributes* AllocateMeshAttributes()
 inline void TIF_EngineAPI_Implement::DrawScreenFilter(const TRGBA& color)
 {
 	Context_PushBias(0);
-	TRectangle rect = gI->pRender->pState->viewport;
+	TRectangle rect;
+	rect = gI->pRender->pState->viewport;
 	gI->pRenderExt->Draw2D_Rectangle(&rect, true, color, true, 0.0f, true);
 	Context_PopBias();
 }
-
 
 
 
@@ -144,9 +144,9 @@ bool TIF_EngineAPI_Implement::Context_SetViewport(const TRectangle* rectangle)
 	gI->pRender->View_SetViewport(rectangle);
 	return true;
 }
-bool TIF_EngineAPI_Implement::Context_ClearDepthRect(const TRectangle& screenRect) // NONMATCHING: needs TColor construction and copy in StdColor.h
+bool TIF_EngineAPI_Implement::Context_ClearDepthRect(const TRectangle& screenRect)
 {
-	TColor color; color.data = 0x01000000;
+	TColor color(1, 0, 0, 0);
 	gI->pRenderExt->Draw2D_Rectangle(&screenRect, true, color, true, 1.0f, true);
 	return true;
 }
@@ -189,10 +189,10 @@ void TIF_EngineAPI_Implement::Context_DirtyParticleSynthContext()
 }
 
 
-bool TIF_EngineAPI_Implement::Context_SetCamera(const TMatrix4& matrix, unsigned int flags) // NONMATCHING: needs inline VU0 rigid inverse in StdMathMatrix.h
+bool TIF_EngineAPI_Implement::Context_SetCamera(const TMatrix4& matrix, unsigned int flags) // NONMATCHING: the scene matrix copy lacks the four row addresses at 004cbefc
 {
 	cameraMatrix.inverse = matrix;
-	cameraMatrix.forward = InvertCameraMatrix(matrix);
+	cameraMatrix.forward.Inverse(matrix);
 	gI->pScene->m_mWorldToCamera = cameraMatrix.forward;
 	gI->pRender->View_SetMatrix(0, &cameraMatrix.forward);
 	cameraFlags = flags;
@@ -276,9 +276,9 @@ bool TIF_EngineAPI_Implement::Context_Render(int brushIndex, const TMatrix4& mat
 	{
 		unsigned int bias = 0;
 
-		gI->GetRender()->State_GetVar(RENDER_Z_BIAS, &bias);
+		gI->pRender->State_GetVar(RENDER_Z_BIAS, &bias);
 
-		gI->GetRender()->State_SetVar(RENDER_Z_BIAS, bias + 1);
+		gI->pRender->State_SetVar(RENDER_Z_BIAS, bias + 1);
 
 		old_zBias = bias;
 	}
@@ -293,7 +293,7 @@ bool TIF_EngineAPI_Implement::Context_Render(int brushIndex, const TMatrix4& mat
 	pMeshAttributes->m_pShaderData = PS2AttrCacheSystemAPI::PreCacheVUData(dataToLoad | 0x80000000, &matrix, 1.0f,
 		0, 0, &matrix.rl, &matrix, 478, 0, 0);
 
-	gI->GetRender()->Mgr_GetPolyProfile(&gI->pScene->profile.other, true);
+	gI->pRender->Mgr_GetPolyProfile(&gI->pScene->profile.other, true);
 	pMeshAttributes->m_ambient = color;
 
 	if (color.a != 1.0f)
@@ -316,12 +316,12 @@ bool TIF_EngineAPI_Implement::Context_Render(int brushIndex, const TMatrix4& mat
 
 	Scene_SetProjector(0);
 
-	gI->GetRender()->Mgr_GetPolyProfile(&gI->pScene->profile.scene, true);
+	gI->pRender->Mgr_GetPolyProfile(&gI->pScene->profile.scene, true);
 
 	RenderFlags_Restore(flags);
 
 	if (old_zBias != 255)
-		gI->GetRender()->State_SetVar(RENDER_Z_BIAS, old_zBias);
+		gI->pRender->State_SetVar(RENDER_Z_BIAS, old_zBias);
 	return true;
 
 }
@@ -369,7 +369,7 @@ void TIF_EngineAPI_Implement::Context_EndShadowRendering(float) {}
 bool TIF_EngineAPI_Implement::Context_SimpleShadowRender(TMeshModelInterface*, const TMatrix4&, bool) { return true; }
 
 
-bool TIF_EngineAPI_Implement::Context_ShadowRender(TMeshModelInterface* obj, const TVector& shadowLocation, const TVector& objectCenter, float objRadius, bool fStencilShadows, bool renderVolumes, bool renderWireframe) // NONMATCHING: needs inline vector division and plane math in StdMathVector.h
+bool TIF_EngineAPI_Implement::Context_ShadowRender(TMeshModelInterface* obj, const TVector& shadowLocation, const TVector& objectCenter, float objRadius, bool fStencilShadows, bool renderVolumes, bool renderWireframe) // NONMATCHING: the shadow plane and camera distance expressions use different vector temporaries
 {
 
 
@@ -377,8 +377,8 @@ bool TIF_EngineAPI_Implement::Context_ShadowRender(TMeshModelInterface* obj, con
 
 	if (renderWireframe)
 	{
-		gI->GetRender()->State_PushVar(RENDER_WIREFRAME);
-		gI->GetRender()->State_SetVar(RENDER_WIREFRAME, 1);
+		gI->pRender->State_PushVar(RENDER_WIREFRAME);
+		gI->pRender->State_SetVar(RENDER_WIREFRAME, 1);
 	}
 
 	const TVector& camera = cameraMatrix.inverse.rl;
@@ -441,7 +441,7 @@ bool TIF_EngineAPI_Implement::Context_ShadowRender(TMeshModelInterface* obj, con
 		}
 	}
 	if (renderWireframe)
-		gI->GetRender()->State_PopVar(RENDER_WIREFRAME);
+		gI->pRender->State_PopVar(RENDER_WIREFRAME);
 	return status;
 
 }
@@ -537,14 +537,14 @@ bool TIF_EngineAPI_Implement::Context_InterruptFrameEnd(bool show, int)
 }
 
 
-bool TIF_EngineAPI_Implement::Context_FrameEnd(bool show, int) // NONMATCHING: needs TColor copy and instance GetClocks in StdTimer.h
+bool TIF_EngineAPI_Implement::Context_FrameEnd(bool show, int) // NONMATCHING: needs nonstatic GetClocks in StdTimer.h
 {
 
 	if (gI->pRenderExt)
 	{
 		for (int i = 0; i < dMessage.Length(); ++i)
 		{
-			gI->pRenderExt->Font_DrawString(dMessage[i].x, dMessage[i].y, dMessage[i].string.UnicodeString(), dMessage[i].color, dMessage[i].scale, dMessage[i].scale, -1, 0.0f);
+			gI->GetRenderExt()->Font_DrawString(dMessage[i].x, dMessage[i].y, dMessage[i].string.UnicodeString(), dMessage[i].color, dMessage[i].scale, dMessage[i].scale, -1, 0.0f);
 
 
 
@@ -614,13 +614,13 @@ bool TIF_EngineAPI_Implement::Context_FrameEnd(bool show, int) // NONMATCHING: n
 
 	return status;
 }
-bool TIF_EngineAPI_Implement::Context_BufferClear(bool backBuffer, bool depthBuffer, TRGBA* pClearColor) // NONMATCHING: needs TColor channels and copy in StdColor.h
+bool TIF_EngineAPI_Implement::Context_BufferClear(bool backBuffer, bool depthBuffer, TRGBA* pClearColor)
 {
 	TColor color;
 	if (pClearColor)
-		color = *pClearColor;
+		color.Set(*pClearColor);
 	else
-		color.data = 0xff000000;
+		color.Set(255, 0, 0, 0);
 	gI->pRender->Buffer_Clear(backBuffer, depthBuffer, color, false);
 	return true;
 }
@@ -716,13 +716,13 @@ bool TIF_EngineAPI_Implement::Context_ScreenCapture(const TString&, bool, bool, 
 
 
 
-bool TIF_EngineAPI_Implement::Context_RenderPrimSphere(const TMatrix4& matrix, float radius, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer) // NONMATCHING: needs inline VU0 scaling and TColor channel storage
+bool TIF_EngineAPI_Implement::Context_RenderPrimSphere(const TMatrix4& matrix, float radius, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer) // NONMATCHING: sphere tessellation keeps different loop registers and depth-state scheduling
 {
-	gI->GetRender()->State_PushVar(RENDER_DEPTH_WRITE);
+	gI->pRender->State_PushVar(RENDER_DEPTH_WRITE);
 
 
 
-	gI->GetRender()->State_SetVar(RENDER_DEPTH_WRITE, 1);
+	gI->pRender->State_SetVar(RENDER_DEPTH_WRITE, 1);
 
 
 	TRDefVertex* pDefVertex = TRDefVertex::GenerateTemporary((nCross + 1) * nRadial, (nCross + 1) * nRadial, 0, 0, 0);
@@ -737,9 +737,9 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimSphere(const TMatrix4& matrix, f
 
 	TMaterial* material;
 	if (ignoreZbuffer)
-		material = gI->GetRender()->GetDefaultMaterial(EDefaultMaterial(6));
+		material = gI->pRender->GetDefaultMaterial(EDefaultMaterial(6));
 	else
-		material = gI->GetRender()->GetDefaultMaterial(EDefaultMaterial(0));
+		material = gI->pRender->GetDefaultMaterial(EDefaultMaterial(0));
 
 	int i, j;
 	int iVector = 0;
@@ -764,10 +764,10 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimSphere(const TMatrix4& matrix, f
 		}
 	}
 
-	gI->GetRender()->State_PushVar(RENDER_WIREFRAME);
-	gI->GetRender()->View_PushMatrix(1);
-	gI->GetRender()->State_SetVar(RENDER_WIREFRAME, wireframe);
-	gI->GetRender()->View_SetMatrix(1, &matrix);
+	gI->pRender->State_PushVar(RENDER_WIREFRAME);
+	gI->pRender->View_PushMatrix(1);
+	gI->pRender->State_SetVar(RENDER_WIREFRAME, wireframe);
+	gI->pRender->View_SetMatrix(1, &matrix);
 
 	int iIndex = 0;
 	for (i = 0; i < nCross; ++i)
@@ -784,25 +784,25 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimSphere(const TMatrix4& matrix, f
 	}
 
 
-	gI->GetRender()->State_PushVar(RENDER_FOG);
-	gI->GetRender()->State_SetVar(RENDER_FOG, 0);
+	gI->pRender->State_PushVar(RENDER_FOG);
+	gI->pRender->State_SetVar(RENDER_FOG, 0);
 
-	gI->GetRender()->SetRender_Vertex(*pDefVertex);
-	gI->GetRender()->SetRender_ReferenceValue(color);
+	gI->pRender->SetRender_Vertex(*pDefVertex);
+	gI->pRender->SetRender_ReferenceValue(color);
 
-	gI->GetRender()->SetRenderMaterial(material, -1);
+	gI->pRender->SetRenderMaterial(material, -1);
 
-	gI->GetRender()->Render(*pDefIndex, 0, -1, -1);
+	gI->pRender->Render(*pDefIndex, 0, -1, -1);
 
-	gI->GetRender()->State_PopVar(RENDER_FOG);
+	gI->pRender->State_PopVar(RENDER_FOG);
 
-	gI->GetRender()->View_PopMatrix(1);
-	gI->GetRender()->State_PopVar(RENDER_WIREFRAME);
-	gI->GetRender()->State_PopVar(RENDER_DEPTH_WRITE);
+	gI->pRender->View_PopMatrix(1);
+	gI->pRender->State_PopVar(RENDER_WIREFRAME);
+	gI->pRender->State_PopVar(RENDER_DEPTH_WRITE);
 	return true;
 }
 
-bool TIF_EngineAPI_Implement::Context_RenderPrimBox(const TMatrix4& matrix, float dx, float dy, float dz, const TRGBA& color, bool wireframe, bool ignoreZbuffer) // NONMATCHING: needs TColor channel storage in StdColor.h
+bool TIF_EngineAPI_Implement::Context_RenderPrimBox(const TMatrix4& matrix, float dx, float dy, float dz, const TRGBA& color, bool wireframe, bool ignoreZbuffer) // NONMATCHING: default material selection and box index loop scheduling differ
 {
 	TRDefVertex* pDefVertex = TRDefVertex::GenerateTemporary(8, 8, 0, 0, 0);
 	TVector* pSetVector = pDefVertex->GetVector();
@@ -815,7 +815,7 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimBox(const TMatrix4& matrix, floa
 
 
 
-	TMaterial* material = gI->GetRender()->GetDefaultMaterial(EDefaultMaterial(ignoreZbuffer ? 6 : 0));
+	TMaterial* material = gI->pRender->GetDefaultMaterial(EDefaultMaterial(ignoreZbuffer ? 6 : 0));
 
 	static unsigned short table[6][4] =
 	{
@@ -849,35 +849,35 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimBox(const TMatrix4& matrix, floa
 	pSetVector[6].Set(-dx, dy, dz);
 	pSetVector[7].Set(dx, dy, dz);
 
-	gI->GetRender()->State_PushVar(RENDER_WIREFRAME);
-	gI->GetRender()->View_PushMatrix(1);
-	gI->GetRender()->State_SetVar(RENDER_WIREFRAME, wireframe);
-	gI->GetRender()->View_SetMatrix(1, &matrix);
+	gI->pRender->State_PushVar(RENDER_WIREFRAME);
+	gI->pRender->View_PushMatrix(1);
+	gI->pRender->State_SetVar(RENDER_WIREFRAME, wireframe);
+	gI->pRender->View_SetMatrix(1, &matrix);
 
-	gI->GetRender()->State_PushVar(RENDER_FOG);
-	gI->GetRender()->State_SetVar(RENDER_FOG, 0);
+	gI->pRender->State_PushVar(RENDER_FOG);
+	gI->pRender->State_SetVar(RENDER_FOG, 0);
 
-	gI->GetRender()->SetRender_Vertex(*pDefVertex);
-	gI->GetRender()->SetRender_ReferenceValue(color);
+	gI->pRender->SetRender_Vertex(*pDefVertex);
+	gI->pRender->SetRender_ReferenceValue(color);
 
-	gI->GetRender()->SetRenderMaterial(material, -1);
+	gI->pRender->SetRenderMaterial(material, -1);
 
-	gI->GetRender()->Render(*pDefIndex, 0, -1, -1);
+	gI->pRender->Render(*pDefIndex, 0, -1, -1);
 
-	gI->GetRender()->State_PopVar(RENDER_FOG);
+	gI->pRender->State_PopVar(RENDER_FOG);
 
-	gI->GetRender()->View_PopMatrix(1);
-	gI->GetRender()->State_PopVar(RENDER_WIREFRAME);
+	gI->pRender->View_PopMatrix(1);
+	gI->pRender->State_PopVar(RENDER_WIREFRAME);
 	return true;
 }
 
 
-bool TIF_EngineAPI_Implement::Context_RenderPrimLine(const TMatrix4&, const TVector& p1, const TVector& p2, float thickness, const TRGBA& color, bool ignoreZbuffer) // NONMATCHING: needs inline VU0 cross, normalize and matrix identity in Standard math
+bool TIF_EngineAPI_Implement::Context_RenderPrimLine(const TMatrix4&, const TVector& p1, const TVector& p2, float thickness, const TRGBA& color, bool ignoreZbuffer) // NONMATCHING: the cylinder basis calculation uses a different vector temporary and stack frame
 {
 	if (color.a < 1.0f)
 	{
-		gI->GetRender()->State_PushVar(RENDER_DEPTH_WRITE);
-		gI->GetRender()->State_SetVar(RENDER_DEPTH_WRITE, 1);
+		gI->pRender->State_PushVar(RENDER_DEPTH_WRITE);
+		gI->pRender->State_SetVar(RENDER_DEPTH_WRITE, 1);
 	}
 
 
@@ -904,8 +904,8 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimLine(const TMatrix4&, const TVec
 	mat.ry = fwd;
 	mat.rz = up;
 
-	gI->GetRender()->State_PushVar(RENDER_FOG);
-	gI->GetRender()->State_SetVar(RENDER_FOG, 0);
+	gI->pRender->State_PushVar(RENDER_FOG);
+	gI->pRender->State_SetVar(RENDER_FOG, 0);
 
 	mat.rl = p1;
 	Context_RenderPrimCylinder(mat, 0.9f * thickness, len, color, 2, 4, false, ignoreZbuffer, true);
@@ -919,15 +919,15 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimLine(const TMatrix4&, const TVec
 	Context_RenderPrimSphere(mat, thickness, color, 4, 4, false, ignoreZbuffer);
 
 	if (color.a < 1.0f)
-		gI->GetRender()->State_PopVar(RENDER_DEPTH_WRITE);
+		gI->pRender->State_PopVar(RENDER_DEPTH_WRITE);
 
-	gI->GetRender()->State_PopVar(RENDER_FOG);
+	gI->pRender->State_PopVar(RENDER_FOG);
 
 	return true;
 }
 
 
-bool TIF_EngineAPI_Implement::Context_RenderPrimCylinder(const TMatrix4& matrix, float radius, float height, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, bool backfaceCulling) // NONMATCHING: needs TColor channel storage in StdColor.h
+bool TIF_EngineAPI_Implement::Context_RenderPrimCylinder(const TMatrix4& matrix, float radius, float height, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, bool backfaceCulling) // NONMATCHING: the vertex setup and radial loop allocate different temporaries
 {
 
 
@@ -949,12 +949,12 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimCylinder(const TMatrix4& matrix,
 	if (backfaceCulling)
 	{
 		if (ignoreZbuffer)
-			material = gI->GetRender()->GetDefaultMaterial(EDefaultMaterial(2));
+			material = gI->pRender->GetDefaultMaterial(EDefaultMaterial(2));
 		else
-			material = gI->GetRender()->GetDefaultMaterial(EDefaultMaterial(0));
+			material = gI->pRender->GetDefaultMaterial(EDefaultMaterial(0));
 	}
 	else
-		material = gI->GetRender()->GetDefaultMaterial(EDefaultMaterial(ignoreZbuffer ? 6 : 4));
+		material = gI->pRender->GetDefaultMaterial(EDefaultMaterial(ignoreZbuffer ? 6 : 4));
 
 
 	for (int i = 0; i < nVertex; ++i)
@@ -983,16 +983,16 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimCylinder(const TMatrix4& matrix,
 
 
 
-	gI->GetRender()->State_PushVar(RENDER_WIREFRAME);
-	gI->GetRender()->View_PushMatrix(1);
-	gI->GetRender()->State_SetVar(RENDER_WIREFRAME, wireframe);
-	gI->GetRender()->View_SetMatrix(1, &matrix);
+	gI->pRender->State_PushVar(RENDER_WIREFRAME);
+	gI->pRender->View_PushMatrix(1);
+	gI->pRender->State_SetVar(RENDER_WIREFRAME, wireframe);
+	gI->pRender->View_SetMatrix(1, &matrix);
 
-	gI->GetRender()->SetRender_Vertex(*pDefVertex);
+	gI->pRender->SetRender_Vertex(*pDefVertex);
 
-	gI->GetRender()->SetRenderMaterial(material, 0);
+	gI->pRender->SetRenderMaterial(material, 0);
 
-	gI->GetRender()->SetRender_ReferenceValue(color);
+	gI->pRender->SetRender_ReferenceValue(color);
 
 
 	int iIndex = 0;
@@ -1028,19 +1028,19 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimCylinder(const TMatrix4& matrix,
 		*pSetIndex++ = iIndex + i + 1;
 		*pSetIndex++ = iIndex + i + 2;
 	}
-	gI->GetRender()->State_PushVar(RENDER_FOG);
-	gI->GetRender()->State_SetVar(RENDER_FOG, 0);
+	gI->pRender->State_PushVar(RENDER_FOG);
+	gI->pRender->State_SetVar(RENDER_FOG, 0);
 
-	gI->GetRender()->Render(*pDefIndex, 0, -1, -1);
+	gI->pRender->Render(*pDefIndex, 0, -1, -1);
 
-	gI->GetRender()->State_PopVar(RENDER_FOG);
+	gI->pRender->State_PopVar(RENDER_FOG);
 
-	gI->GetRender()->View_PopMatrix(1);
-	gI->GetRender()->State_PopVar(RENDER_WIREFRAME);
+	gI->pRender->View_PopMatrix(1);
+	gI->pRender->State_PopVar(RENDER_WIREFRAME);
 
 	return true;
 }
-bool TIF_EngineAPI_Implement::Context_RenderPrimList(const TMatrix4& matrix, TArray<TVector>& dPoint, unsigned int type, const TRGBA& color, bool screenspace, bool ignoreZbuffer) // NONMATCHING: needs TColor channel storage in StdColor.h
+bool TIF_EngineAPI_Implement::Context_RenderPrimList(const TMatrix4& matrix, TArray<TVector>& dPoint, unsigned int type, const TRGBA& color, bool screenspace, bool ignoreZbuffer) // NONMATCHING: the vertex list setup and index generation use different stack slots
 {
 	TRDefVertex* pDefVertex = TRDefVertex::GenerateTemporary(dPoint.Length(), dPoint.Length(), 0, 0, 0);
 	TVector* pSetVector = pDefVertex->GetVector();
@@ -1072,24 +1072,24 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimList(const TMatrix4& matrix, TAr
 
 
 
-	TMaterial* material = gI->GetRender()->GetDefaultMaterial(EDefaultMaterial(ignoreZbuffer ? 2 : 0));
+	TMaterial* material = gI->pRender->GetDefaultMaterial(EDefaultMaterial(ignoreZbuffer ? 2 : 0));
 
-	gI->GetRender()->State_PushVar(RENDER_FOG);
-	gI->GetRender()->State_SetVar(RENDER_FOG, 0);
+	gI->pRender->State_PushVar(RENDER_FOG);
+	gI->pRender->State_SetVar(RENDER_FOG, 0);
 
-	gI->GetRender()->View_PushMatrix(1);
-	gI->GetRender()->View_SetMatrix(1, &matrix);
+	gI->pRender->View_PushMatrix(1);
+	gI->pRender->View_SetMatrix(1, &matrix);
 
-	gI->GetRender()->SetRender_Vertex(*pDefVertex);
-	gI->GetRender()->SetRender_ReferenceValue(color);
+	gI->pRender->SetRender_Vertex(*pDefVertex);
+	gI->pRender->SetRender_ReferenceValue(color);
 
-	gI->GetRender()->SetRenderMaterial(material, -1);
+	gI->pRender->SetRenderMaterial(material, -1);
 
-	gI->GetRender()->Render(*pDefIndex, 0, -1, -1);
+	gI->pRender->Render(*pDefIndex, 0, -1, -1);
 
-	gI->GetRender()->View_PopMatrix(1);
+	gI->pRender->View_PopMatrix(1);
 
-	gI->GetRender()->State_PopVar(RENDER_FOG);
+	gI->pRender->State_PopVar(RENDER_FOG);
 
 	return true;
 }
@@ -1189,18 +1189,18 @@ bool TIF_EngineAPI_Implement::Context_PushClippingPlane(int idx, const TPlane* p
 
 	return gI->pRender->View_SetCustomClipPlane(idx, pData);
 }
-bool TIF_EngineAPI_Implement::Context_PopClippingPlane(int idx) // NONMATCHING: Erase argument evaluation and clip reset have different line rows
+bool TIF_EngineAPI_Implement::Context_PopClippingPlane(int idx)
 {
 	TPlaneStack* stack = dPlaneStack[idx];
-	stack->dPlane.Erase(stack->dPlane.End() - 1, stack->dPlane.End());
+	stack->dPlane.Pop();
 	if (stack->dPlane.Length())
 	{
-		if (!stack->dPlane[stack->dPlane.Length() - 1].isNull)
-		{
+		TPlaneStack::TItem& item = stack->dPlane[stack->dPlane.Length() - 1];
 
-			return gI->pRender->View_SetCustomClipPlane(idx, &stack->dPlane[stack->dPlane.Length() - 1].plane);
-		}
-		return gI->pRender->View_SetCustomClipPlane(idx, 0);
+		if (item.isNull)
+			return gI->pRender->View_SetCustomClipPlane(idx, 0);
+
+		return gI->pRender->View_SetCustomClipPlane(idx, &item.plane);
 	}
 
 	return gI->pRender->View_SetCustomClipPlane(idx, 0);
@@ -1254,7 +1254,7 @@ bool TIF_EngineAPI_Implement::Context_SectorRender(int idx, unsigned int flags, 
 		count = pSector->m_nOpaqueMaterial;
 	}
 
-	gI->GetRender()->State_SetVar(RENDER_Z_BIAS, 0);
+	gI->pRender->State_SetVar(RENDER_Z_BIAS, 0);
 
 	if (count)
 	{
@@ -1288,7 +1288,7 @@ bool TIF_EngineAPI_Implement::Context_SectorRender(int idx, unsigned int flags, 
 				sectorNoProjectorMaterialTest[i] = 1;
 		}
 
-		gI->GetRender()->Mgr_GetPolyProfile(&gI->pScene->profile.other, true);
+		gI->pRender->Mgr_GetPolyProfile(&gI->pScene->profile.other, true);
 
 		TMeshAttributes* pMeshAttributes;
 
@@ -1364,7 +1364,7 @@ bool TIF_EngineAPI_Implement::Context_SectorRender(int idx, unsigned int flags, 
 		if (noSortPresent)
 		{
 
-			gI->GetRender()->State_SetVar(RENDER_Z_BIAS, 1);
+			gI->pRender->State_SetVar(RENDER_Z_BIAS, 1);
 
 
 
@@ -1475,7 +1475,7 @@ bool TIF_EngineAPI_Implement::Context_SectorRender(int idx, unsigned int flags, 
 
 
 
-		gI->GetRender()->Mgr_GetPolyProfile(&gI->pScene->profile.scene, true);
+		gI->pRender->Mgr_GetPolyProfile(&gI->pScene->profile.scene, true);
 
 
 
@@ -1484,12 +1484,12 @@ bool TIF_EngineAPI_Implement::Context_SectorRender(int idx, unsigned int flags, 
 		RenderFlags_Restore(flags);
 	}
 
-	gI->GetRender()->State_SetVar(RENDER_Z_BIAS, 0);
+	gI->pRender->State_SetVar(RENDER_Z_BIAS, 0);
 
 
 	return true;
 }
-bool TIF_EngineAPI_Implement::Context_DrawScreenFilter(const TRGBA& color, bool waitTillEndOfFrame, bool noOverlap) // NONMATCHING: needs TColor channels in StdColor.h
+bool TIF_EngineAPI_Implement::Context_DrawScreenFilter(const TRGBA& color, bool waitTillEndOfFrame, bool noOverlap)
 {
 	if (waitTillEndOfFrame)
 	{
@@ -1501,7 +1501,7 @@ bool TIF_EngineAPI_Implement::Context_DrawScreenFilter(const TRGBA& color, bool 
 	DrawScreenFilter(color);
 	return true;
 }
-bool TIF_EngineAPI_Implement::Context_FlushFilters() // NONMATCHING: needs TColor channels and array Clear in StdDynArray.hpp
+bool TIF_EngineAPI_Implement::Context_FlushFilters()
 {
 
 

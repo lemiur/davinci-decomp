@@ -12,7 +12,7 @@ class TMeshTimer;
 class TCollisionInterface;
 class TMaterialDescriptor;
 class TFileName;
-class TMovieCallbacks;
+struct TMovieCallbacks;
 class TMatrix4;
 class TRGBA;
 class TVector;

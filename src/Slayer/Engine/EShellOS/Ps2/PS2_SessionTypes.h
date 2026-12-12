@@ -48,6 +48,7 @@ class TSessionFile
 {
 public:
 	TSessionFile(TFileInterface* file);
+	~TSessionFile();
 	TFileInterface* m_file;
 	int* m_ref;
 };
@@ -71,17 +72,18 @@ class TSessionStorageInterface
 {
 public:
 	TSessionStorageInterface();
+	void System_Init(int persistentDataSize);
 	virtual bool System_InitializeMemoryUnits(TArray<TMemoryUnit>& memoryUnits) = 0;
 	virtual bool System_UpdateMemoryUnits(TArray<TMemoryUnit>& memoryUnits) = 0;
 	virtual bool System_UpdateMemoryUnit(TMemoryUnit& memoryUnit) = 0;
-	virtual bool System_FormatMemoryUnit(TMemoryUnit& memoryUnit) = 0;
+	virtual bool System_FormatMemoryUnit(TMemoryUnit& memoryUnit);
 	virtual TSessionFile Session_Open(const char* sessionName, TFileMode fileMode, const TMemoryUnit& memoryUnit) = 0;
 	virtual bool Session_PostCreate(const char* sessionName, const TMemoryUnit& memoryUnit) = 0;
 	virtual bool Session_Erase(const char* sessionName, TMemoryUnit& memoryUnit) = 0;
 	virtual bool Session_LastModified(TDateTime& output, const char* sessionName, const TMemoryUnit& memoryUnit) const = 0;
-	virtual bool Session_UpdateFileDateTime(const char* sessionName, const TMemoryUnit& memoryUnit) = 0;
+	virtual bool Session_UpdateFileDateTime(const char* sessionName, const TMemoryUnit& memoryUnit);
 	virtual TSessionFile Persistent_Open(TFileMode) = 0;
-	virtual bool Persistent_Close(const TSessionFile& file, unsigned int usedSize) = 0;
+	virtual bool Persistent_Close(const TSessionFile& file, unsigned int usedSize);
 	virtual void Shell_Reboot(char, unsigned int) = 0;
 	virtual bool Query_SessionPreviews(TArray<TSessionPreview>& output, const TMemoryUnit& memoryUnit) = 0;
 	virtual int Query_NumPorts() const = 0;

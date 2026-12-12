@@ -11,24 +11,24 @@ inline TArchive& operator<<(TArchive& archive, TFixedPointUV& uv)
 
 void (*TMaterial::s_Serialize)(TArchive&, void*&);
 
-inline TArchive& operator<<(TArchive& archive, TRGBA& rgba)
-{
-	archive.LabelBegin("TRGBA");
-	archive << rgba.a << rgba.r << rgba.g << rgba.b;
-	archive.LabelEnd();
-	return archive;
-}
 
-inline TArchive& operator<<(TArchive& archive, TColor& color)
-{
-	unsigned int data = color.data;
-	archive.LabelBegin("TColor");
-	archive << data;
-	archive.LabelEnd();
-	if (archive.IsReading())
-		color.data = data;
-	return archive;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -187,7 +187,7 @@ inline TArchive& operator<<(TArchive& archive, TMaterialRenderLayer& layer)
 
 
 
-TArchive& operator<<(TArchive& archive, TMaterial& material) // NONMATCHING: needs direct color channels in StdColor.h
+TArchive& operator<<(TArchive& archive, TMaterial& material)
 {
 	archive << material.m_flags;
 	if (archive.version < 0x90011)
@@ -221,10 +221,10 @@ TArchive& operator<<(TArchive& archive, TMaterial& material) // NONMATCHING: nee
 		material.m_specularScale = 0.5f;
 
 	}
-
 	TMaterial::s_Serialize(archive, material.m_renderData);
 	return archive;
 }
+
 
 
 
@@ -543,7 +543,7 @@ TMaterialManager_Creator::~TMaterialManager_Creator()
 // 	}
 // 	return box;
 // }
-// }
+
 
 
 void TMaterialManager_Creator::Serialize(TArchive& archive)

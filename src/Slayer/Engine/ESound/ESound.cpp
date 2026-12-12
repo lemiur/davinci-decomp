@@ -3,8 +3,7 @@
 #include "StdTimer.h"
 #include "StdSimple.h"
 
-// Replace with engine->pTimer once TEInterface is available.
-TTimerManager* GetTimerManager(TEInterface* engine);
+#include "EGInterface.h"
 
 
 
@@ -24,22 +23,23 @@ TTimerManager* GetTimerManager(TEInterface* engine);
 
 
 
-void TUpdateThrottle::Init(float delaySecs) // NONMATCHING: needs TEInterface::pTimer in EEngine and nonstatic GetClocks in StdTimer.h
+
+void TUpdateThrottle::Init(float delaySecs) // NONMATCHING: needs nonstatic GetClocks in StdTimer.h
 {
 	m_delaySecs = delaySecs;
-	m_oldClocks = GetTimerManager(IStandard->base.pIF)->GetClocks();
+	m_oldClocks = IStandard->base.pIF->pTimer->GetClocks();
 }
 
 
 
-float TUpdateThrottle::QueryElapsed() // NONMATCHING: needs TEInterface::pTimer in EEngine and nonstatic GetClocks in StdTimer.h
+float TUpdateThrottle::QueryElapsed() // NONMATCHING: needs nonstatic GetClocks in StdTimer.h
 {
 	float delta = m_delaySecs;
-	unsigned int newClocks = GetTimerManager(IStandard->base.pIF)->GetClocks();
+	unsigned int newClocks = IStandard->base.pIF->pTimer->GetClocks();
 
 	if (m_oldClocks < newClocks)
 	{
-		delta = GetTimerManager(IStandard->base.pIF)->GetClocksDeltaAndConvertMs(m_oldClocks) / 1000.0f;
+		delta = IStandard->base.pIF->pTimer->GetClocksDeltaAndConvertMs(m_oldClocks) / 1000.0f;
 		if (delta < m_delaySecs)
 			return 0.0f;
 	}

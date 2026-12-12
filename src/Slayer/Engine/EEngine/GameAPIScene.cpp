@@ -118,13 +118,13 @@ bool TIF_EngineAPI_Implement::Scene_End()
 	pSceneWorld = 0;
 	return true;
 }
-bool TIF_EngineAPI_Implement::Scene_RenderAll(const TMatrix4& matrix, unsigned int flags) // NONMATCHING: needs the VU0 rigid inverse helper in StdMathMatrix.h
+bool TIF_EngineAPI_Implement::Scene_RenderAll(const TMatrix4& matrix, unsigned int flags) // NONMATCHING: the collision flags test has an extra line row during matrix copy
 {
 	if (flags & SCENE_RENDER_COLLISION)
 	{
 		TRenderMatrix rmatrix;
 		rmatrix.inverse = matrix;
-		rmatrix.forward = InvertCameraMatrix(rmatrix.inverse);
+		rmatrix.forward.Inverse(rmatrix.inverse);
 		if (flags & SCENE_WIREFRAME)
 		{
 			IStandard->base.pIF->pRender->State_PushVar(RENDER_WIREFRAME);
