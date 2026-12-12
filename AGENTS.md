@@ -31,7 +31,7 @@ one-off check while investigating is fine, but nothing that others depend on.
 | machine check | `dvc doctor` |
 | `gate` | `dvc report`: exits with 1 when a unit fails to compile, a function is a `REFERENT`, or the rebuilt `COREC.BIN` differs from retail's |
 | referent evidence | `dvc rebuild`: the same as `report`, also listing each spliced function with every referent and how it was resolved, and the functions left out with the reason |
-| `rules` | being built (see "Code rules", "Project profile") |
+| `rules` | `dvc rules [<file>...] [--advisory] [--strict]` checks source rules (default src/ and include/). Strict exits 1 for match findings. `dvc rules --test` checks fixtures. |
 | `permute` | none yet |
 
 ## Target
@@ -210,8 +210,8 @@ The catalogue is the `decomp-code-rules` skill; this section is its project prof
 | placeholders (R7) | `unk<HEX>` for a member span at that offset (`unk5C`), and any name with no evidence that copies a placeholder pattern (`field_`, `var\d+`, `param_`, `local_`, `sub_`, `FUN_`, `DAT_`). Open work, reported as advisory. |
 | source lines in the binary | **Yes:** the DWARF line tables record a row per statement, so layout is [checked], never free. `dvc match --lines` checks it. |
 | parking | **Leave in place (owner ruling 2026-12-12).** A function that compiles but doesn't match stays in its unit with its complete body, so `match` keeps comparing it, and carries a trailing `// NONMATCHING: <reason>` on its definition line (a trailing comment adds no line). A unit always compiles: never commit a body that doesn't. |
-| markers | `// NONMATCHING: <reason>` (parked); `// MATCH-PENDING: <rule>, <reason>` (bytes exact, a [match] rule fails); `// RULE-EXCEPTION: <rule>, <reason the bytes give>` (a style rule the bytes defeat); `// ORIGINAL-ASM` (written in assembly). Each goes as a trailing comment on the definition line, or on the line of the code it excuses. |
-| `rules` command | `dvc rules` (being built; until it lands, grep for the [match] patterns of the catalogue's checker table). |
+| markers | `// NONMATCHING: <reason>` (parked); `// MATCH-PENDING: <rule>, <reason>` (bytes exact, a [match] rule fails); `// RULE-EXCEPTION: <rule>, <reason the bytes give>` (a style rule the bytes defeat); `// ORIGINAL-ASM` (written in assembly); `// BUG: <what the original did>` or `// QUIRK: <...>` labels a genuine quirk of the original (R36: an unused local holding a real value, a shipped bug), and the merge review checks its evidence. Each goes as a trailing comment on the definition line, or on the line of the code it excuses. |
+| `rules` command | `dvc rules` checks the mechanical rows. List evidenced asm helpers in `config/rules.tsv`. `dvc report` counts rule matches before byte matches and records `ok`, `pending:R...` or `asm` in the rules column. |
 | tightened or relaxed rules | None. |
 
 ## Evidence

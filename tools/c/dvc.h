@@ -224,4 +224,8 @@ int cmd_match(int argc, char **argv);
 int cmd_report(int argc, char **argv); /* also 'rebuild' */
 int cmd_unit(int argc, char **argv);
 
+/* ---- rules.c ---- */
+int cmd_rules(int argc, char **argv);
+const char **rules_scan(const Target *t); /* by target function index: ok, pending:R..., asm */
+
 #endif

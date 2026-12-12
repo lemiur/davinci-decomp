@@ -374,6 +374,7 @@ int cmd_match(int argc, char **argv)
 	LineMap lmap;
 	Obj o;
 	Target *t;
+	const char **rules;
 	int i, nmatch = 0, nlines = 0, ndiff = 0, nextra = 0, shown = 0, all = 0, rows = 0;
 	for (i = 2; i < argc; i++) {
 		if (!strcmp(argv[i], "--diff") && i + 1 < argc)
@@ -390,6 +391,7 @@ int cmd_match(int argc, char **argv)
 	if (!file_exists(path))
 		die("no such file: %s", path);
 	t = target_load();
+	rules = rules_scan(t);
 	if (build_unit(path, &o, &lmap, 1))
 		return 1;
 	for (i = 0; i < o.nf; i++) {
@@ -404,9 +406,13 @@ int cmd_match(int argc, char **argv)
 			nextra++;
 		} else if (s.match) {
 			int ls = line_status(t, tf, of, lmsg, sizeof lmsg);
-			printf("MATCH  %08x  %5u  %s  [%s]\n", tf->addr, tf->size, demangled_or(tf, of->name), lmsg);
-			nmatch++;
-			nlines += ls == 1;
+			const char *rule = rules[tf - t->funcs];
+			const char *label = !strcmp(rule, "asm") ? "ORIGINAL-ASM" : *rule == 'p' ? "MATCH-PENDING" : "MATCH";
+			printf("%s  %08x  %5u  %s  [%s]\n", label, tf->addr, tf->size, demangled_or(tf, of->name), lmsg);
+			if (!strcmp(rule, "ok")) {
+				nmatch++;
+				nlines += ls == 1;
+			}
 		} else {
 			line_status(t, tf, of, lmsg, sizeof lmsg);
 			printf("DIFF   %08x  %5u  %s  (%d/%d words; ours %u bytes)  [%s]\n", tf->addr, tf->size,
@@ -515,6 +521,8 @@ int cmd_report(int argc, char **argv)
 {
 	Target *t = target_load();
 	Units u = {0};
+	const char **rules = rules_scan(t);
+	long long clean = 0, clean_bytes = 0;
 	FuncState *st = xcalloc(t->nfuncs, sizeof *st);
 	char *src = path_join(repo_root(), "src");
 	int i, k, failed = 0, verbose = 0, rebuild = !strcmp(argv[1], "rebuild"), same = 0;
@@ -548,7 +556,7 @@ int cmd_report(int argc, char **argv)
 			if (s.match) {
 				char lmsg[160];
 				int ls = line_status(t, tf, &o.f[i], lmsg, sizeof lmsg) == 1;
-				um++;
+				um += !strcmp(rules[fi], "ok");
 				if (st[fi].status == 'M') {
 					if (ls && !st[fi].lines) {
 						st[fi].lines = 1;
@@ -572,7 +580,7 @@ int cmd_report(int argc, char **argv)
 			printf("%-70s %4d match  %4d differ\n", rel, um, ud);
 		free(rel);
 	}
-	sb_puts(&tsv, "# address\tsize\tstatus\tlines\trebuild\tsource\tname\n");
+	sb_puts(&tsv, "# address\tsize\tstatus\tlines\trebuild\tsource\tname\trules\n");
 	for (i = 0; i < t->nfuncs; i++) {
 		const Func *f = &t->funcs[i];
 		nspliced += st[i].rebuilt == 'S';
@@ -580,19 +588,28 @@ int cmd_report(int argc, char **argv)
 		nref += st[i].status == 'R';
 		if (!unit_is_code(f->unit))
 			continue;
-		code_funcs++;
-		code_bytes += f->size;
-		if (st[i].status == 'M') {
+		int original = !strcmp(rules[i], "asm");
+		if (original)
+			printf("ORIGINAL-ASM %08x %s\n", f->addr, demangled_or(f, f->name));
+		else {
+			code_funcs++;
+			code_bytes += f->size;
+		}
+		if (!original && st[i].status == 'M') {
+			if (!strcmp(rules[i], "ok")) {
+				clean++;
+				clean_bytes += f->size;
+			}
 			mf++;
 			mb += f->size;
 			lf += st[i].lines;
 		}
 		if (st[i].status) {
 			char *rel = path_rel(u.paths[st[i].unit]);
-			sb_printf(&tsv, "%08x\t%u\t%s\t%s\t%s\t%s\t%s\n", f->addr, f->size,
+			sb_printf(&tsv, "%08x\t%u\t%s\t%s\t%s\t%s\t%s\t%s\n", f->addr, f->size,
 			          st[i].status == 'M' ? "match" : st[i].status == 'R' ? "referent" : "differs",
 			          st[i].status != 'M' ? "-" : st[i].lines ? "lines" : "off-lines",
-			          st[i].rebuilt == 'S' ? "spliced" : st[i].rebuilt == 'U' ? "unresolved" : "-", rel, f->name);
+			          st[i].rebuilt == 'S' ? "spliced" : st[i].rebuilt == 'U' ? "unresolved" : "-", rel, f->name, rules[i]);
 			free(rel);
 		}
 	}
@@ -603,7 +620,10 @@ int cmd_report(int argc, char **argv)
 	if (problems.len)
 		printf("%s", problems.s);
 	printf("units: %d compiled, %d failed\n", u.n - failed, failed);
-	printf("matched: %lld of %lld functions (%.2f%%), %lld of %lld bytes (%.2f%%)\n", mf, code_funcs,
+	printf("matched under the rules: %lld of %lld functions (%.2f%%), %lld of %lld bytes (%.2f%%)\n",
+	       clean, code_funcs, code_funcs ? 100.0 * clean / code_funcs : 0.0, clean_bytes, code_bytes,
+	       code_bytes ? 100.0 * clean_bytes / code_bytes : 0.0);
+	printf("bytes matched: %lld of %lld functions (%.2f%%), %lld of %lld bytes (%.2f%%)\n", mf, code_funcs,
 	       code_funcs ? 100.0 * mf / code_funcs : 0.0, mb, code_bytes, code_bytes ? 100.0 * mb / code_bytes : 0.0);
 	printf("on their recorded lines: %lld of the %lld matched\n", lf, mf);
 	if (nref)
@@ -719,14 +739,23 @@ int cmd_unit(int argc, char **argv)
 		hit = rep.data ? strstr((char *)rep.data, key) : NULL;
 		if (hit && (hit == (char *)rep.data || hit[-1] == '\n')) {
 			const char *st = strchr(hit + 9, '\t');
-			if (st && !strncmp(st + 1, "match", 5))
+			const char *rule = st;
+			for (int col = 3; rule && col < 8; col++) {
+				size_t len = strcspn(rule + 1, "\t\r\n");
+				rule = rule[1 + len] == '\t' ? rule + 1 + len : NULL;
+			}
+			if (rule && !strncmp(rule + 1, "asm", 3))
+				status = "ORIGINAL-ASM";
+			else if (rule && !strncmp(rule + 1, "pending:", 8) && !strncmp(st + 1, "match", 5))
+				status = "MATCH-PENDING";
+			else if (st && !strncmp(st + 1, "match", 5))
 				status = !strncmp(st + 7, "lines", 5) ? "MATCH" : "MATCH*";
 			else if (st && !strncmp(st + 1, "referent", 8))
 				status = "referent";
 			else
 				status = "differs";
 		}
-		matched += status[0] == 'M';
+		matched += !strcmp(status, "MATCH") || !strcmp(status, "MATCH*");
 		if (fl[i].file)
 			printf("%08x %5u  %-7s %-22s %5u  %s\n", f->addr, f->size, status, path_base(fl[i].file), fl[i].line,
 			       demangled_or(f, f->name));

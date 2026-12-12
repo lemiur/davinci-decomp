@@ -1,0 +1,2 @@
+# source	function	evidence
+src/Slayer/Standard/StdMathTrig.h	MSqrt	Original EE sqrt.s helper inlines as sqrt.s and two nops in vector math.

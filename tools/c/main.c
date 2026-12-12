@@ -11,6 +11,8 @@ static const char *usage =
 	"  unit <File.cpp>                 every function of an original unit, with its source line and match status\n"
 	"  files [text]                    source files named by the debug info (units, and headers that define functions)\n"
 	"  defs <File.h>                   functions the debug info defines in one file, with their recorded lines\n"
+	"  rules [<file>...] [--advisory] [--strict]   check source rules (strict fails on match findings)\n"
+	"  rules --test                    check the rule fixtures\n"
 	"  match <src/...cpp> [--diff <name | 0xaddress>] [--lines] [--all]\n"
 	"                                  compile one unit and compare each of its functions with the overlay\n"
 	"                                  (--lines: line-table rows beside retail's; --all: also functions not in it)\n"
@@ -296,6 +298,8 @@ int main(int argc, char **argv)
 		return cmd_defs(argc, argv);
 	if (!strcmp(c, "match"))
 		return cmd_match(argc, argv);
+	if (!strcmp(c, "rules"))
+		return cmd_rules(argc, argv);
 	if (!strcmp(c, "report") || !strcmp(c, "rebuild"))
 		return cmd_report(argc, argv);
 	fputs(usage, c[0] && strcmp(c, "help") && strcmp(c, "--help") ? stderr : stdout);
