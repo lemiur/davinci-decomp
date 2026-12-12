@@ -140,7 +140,7 @@ inline bool TPS2MemCardManager::HandleCardEvent(TPS2MemCard* pCard, TMemCardStat
 
 
 
-MemCardStatus _SyncWait(int& r1, int& r2, bool convertStatus) // NONMATCHING: needs sound and input updates in EGInterface.h
+MemCardStatus _SyncWait(int& r1, int& r2, bool convertStatus) // NONMATCHING: needs TEInterface::pSound and pInput in EGInterface.h and TSoundInterface::UpdateStatus
 {
 
 	MemCardStatus s = MemCardStatus::ERROR;
@@ -375,7 +375,7 @@ unsigned int TPS2MemCardManager::GetNumSupportedCards() { return m_NumCards; }
 
 
 
-bool TPS2MemCardManager::WaitForAllPendingAsync() // NONMATCHING: needs sound and input updates in EGInterface.h
+bool TPS2MemCardManager::WaitForAllPendingAsync() // NONMATCHING: needs TEInterface::pSound and pInput in EGInterface.h and TSoundInterface::UpdateStatus
 {
 	int r1, r2;
 

@@ -439,16 +439,16 @@ bool TFilePS2MemCard::Write(const void* pData, unsigned int pLen) // NONMATCHING
 
 
 
-bool TFilePS2MemCard::WriteAsync(const void* pData, unsigned int pLen) // NONMATCHING: bytes exact, the compiler merges the null check and return rows
+bool TFilePS2MemCard::WriteAsync(const void* pData, unsigned int pLen)
 {
 
 
 	if (pData == 0)
 		return false;
 
-
 	unsigned int bytesWritten;
-	return m_pFile->WriteAsync(static_cast<const unsigned char*>(pData), pLen, &bytesWritten);
+	if (!m_pFile->WriteAsync(static_cast<const unsigned char*>(pData), pLen, &bytesWritten))
+		return false;
 
-
+	return true;
 }

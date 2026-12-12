@@ -9,7 +9,6 @@ extern "C"
 {
 	void mwInit();
 	void mwExit();
-	int scePrintf(const char*, ...);
 }
 
 namespace StdMoviePlayer

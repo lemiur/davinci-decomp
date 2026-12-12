@@ -864,7 +864,7 @@ void TDefaultMultiLine::Set(const unsigned char* pData, int textLength, float ma
 
 
 
-// unsigned int TPS2BootTRCCheck::PollInput(bool& crossPressed, bool& circlePressed) // NONMATCHING: needs TIF_Input::GetDevice and TInputDevice::GetObjectState in input.h
+// unsigned int TPS2BootTRCCheck::PollInput(bool& crossPressed, bool& circlePressed) // NONMATCHING: needs TEInterface::pInput in EGInterface.h and the controller accessor in input.h
 // {
 // 	unsigned int direction = 0;
 

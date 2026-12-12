@@ -3,7 +3,7 @@
 #include <libcdvd.h>
 #include <libdev.h>
 #include "TModulatorTable.h"
-
+// The link places InitDebugExceptionHandler first and CONSOLE_ClearVRAM last.
 #include "stdMemory.h"
 bool PS2Read(int, void*, int, int&, sceCdRMode*);
 
@@ -82,7 +82,7 @@ static inline void PrintWrapped(const char* text)
 
 
 
-extern "C" int scePrintf(const char* format, ...);
+#include <sifdev.h>
 void ShutDownLoadingScreenThread();
 bool ShellGetMemory(int& allocated, int& available);
 int ShellQueryBaseMemory();

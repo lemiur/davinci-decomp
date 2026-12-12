@@ -1,5 +1,5 @@
 // flags: -inline deferred
-// Save the resident arguments and restore the overlay data between runs.
+// Deferred emission gives Reinit::Init its recorded 312 bytes and puts the overlay loader first.
 #include "ps2reinit.h"
 #include "ps2TTY_Text.h"
 

@@ -11,7 +11,7 @@ char* PS2BOOTPARAMS::diskPakFile = "PS2PAK";
 char* PS2BOOTPARAMS::diskPakHashFile = "PS2PAK.HSH";
 void* g_pPS2SessionBuffer;
 unsigned int PS2BOOTPARAMS::iopSessionBufSize = 50 * 1024;
-
+#include <sifdev.h>
 #include "ps2reinit.h"
 #include "ps2_iop.h"
 #include "ps2Interrupt.h"
@@ -1117,7 +1117,7 @@ void* ShellGetInstanceHandle()
 
 
 
-bool ShellAbort(const char* lpszBuf) // NONMATCHING: needs TCommandManager::GetStreamDeviceInfo and TIF_Input::SetMotorSpeed in input.h
+bool ShellAbort(const char* lpszBuf) // NONMATCHING: needs TCommandManager::GetStreamDeviceInfo and the input member of g_pGInterface
 {
 	IStandard->base.m_pMemoryPool = 0;
 
