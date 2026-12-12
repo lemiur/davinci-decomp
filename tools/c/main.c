@@ -7,14 +7,14 @@ static const char *usage =
 	"  doctor                          check the inputs, their hashes and the compile service\n"
 	"  data <symbol | 0xaddress> [bytes]  annotated words and strings in main, COREC or CORED\n"
 	"  refs <function>                 relocations and referenced contents\n"
-	"  xref <function | global | 0xaddress>  overlay functions referencing a target\n"
+	"  xref <function | global | 0xaddress>  functions referencing a target\n"
 	"  global <name>                   debug type, location, unit and initial contents\n"
 	"  vtables <src/...cpp> [--class <Name>]  compare emitted vtables with retail\n"
-	"  units [text] [--sort size|funcs|matched|path] [--todo] [--headers]  overlay C/C++ units\n"
+	"  units [text] [--sort size|funcs|matched|path] [--todo] [--headers]  EE and VU units\n"
 	"  find <text>                     functions whose mangled or demangled name or unit contains <text>\n"
 	"  func <name | 0xaddress>         one target function: unit, debug info (parameters, locals, lines), disassembly\n"
 	"  type <Class> [--all]            a class, struct or union layout from the debug info\n"
-	"  unit <File.cpp>                 every function of an original unit, with its source line and match status\n"
+	"  unit <unit>                     every function of an original unit, with its source line and match status\n"
 	"  files [text]                    source files named by the debug info (units, and headers that define functions)\n"
 	"  defs <File.h>                   functions the debug info defines in one file, with their recorded lines\n"
 	"  shh <function | 0xaddress> [--full] [--loose] [--all]  Silent Hill: Homecoming's source for its namesake (a draft)\n"
@@ -24,11 +24,11 @@ static const char *usage =
 	"  skeleton [--check] <File.cpp | File.h> [--write]   generate or check recorded function frames\n"
 	"  header <Class>... [--out <file>]                   draft class declarations from debug info\n"
 	"  vtable <Class | __vt symbol | 0xaddress>           inspect retail virtual slots\n"
-	"  match <src/...cpp> [--diff <name | 0xaddress>] [--lines] [--all]\n"
-	"                                  compile one unit and compare each of its functions with the overlay\n"
+	"  match <src/path> [--diff <name | 0xaddress>] [--lines] [--all]\n"
+	"                                  compile one unit and compare each of its functions with retail\n"
 	"                                  (--lines: line-table rows beside retail's; --all: also functions not in it)\n"
 	"  report [--units]                compile every unit under src/, count matched functions and bytes, and rebuild\n"
-	"                                  build/COREC.BIN from the matched functions and compare its sha256 with retail's\n"
+	"                                  build/COREC.BIN and build/SLUS_200.01 and check both hashes\n"
 	"  rebuild                         the same, listing every spliced function and how each referent was resolved\n";
 
 static int cmd_doctor(void)
@@ -293,8 +293,10 @@ int main(int argc, char **argv)
 {
 	const char *c = argc > 1 ? argv[1] : "";
 	setvbuf(stdout, NULL, _IOFBF, 1 << 16);
-	if (!strcmp(c, "doctor"))
+	if (!strcmp(c, "doctor")) {
+		target_overlay_only();
 		return cmd_doctor();
+	}
 	if (!strcmp(c, "data") || !strcmp(c, "refs") || !strcmp(c, "xref") || !strcmp(c, "global"))
 		return cmd_evidence(argc, argv);
 	if (!strcmp(c, "vtables"))

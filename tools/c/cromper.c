@@ -227,11 +227,16 @@ static int request(const char *method, const char *path, const char *body, size_
 
 int cromper_compile(const char *code, size_t len, const char *flags, Blob *obj, Str *err)
 {
+	return compile_with(config_get("compiler"), code, len, flags, obj, err);
+}
+
+int compile_with(const char *compiler, const char *code, size_t len, const char *flags, Blob *obj, Str *err)
+{
 	Str body = {0}, val = {0};
 	Blob resp;
 	int status = 0, nonascii = 0, rc = -1;
 	sb_puts(&body, "{\"compiler_id\": ");
-	json_escape(&body, config_get("compiler"), strlen(config_get("compiler")), &nonascii);
+	json_escape(&body, compiler, strlen(compiler), &nonascii);
 	sb_puts(&body, ", \"compiler_flags\": ");
 	json_escape(&body, flags, strlen(flags), &nonascii);
 	sb_puts(&body, ", \"code\": ");

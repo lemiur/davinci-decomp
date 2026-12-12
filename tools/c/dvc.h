@@ -260,4 +260,19 @@ int cmd_skeleton(int argc, char **argv);
 /* ---- sibling.c ---- */
 int cmd_shh(int argc, char **argv);
 
+/* ---- unit toolchain and EE assembly ---- */
+void target_overlay_only(void);
+char *map_owner(char *raw);
+const char *unit_compiler(const char *path, Str *flags);
+int compile_with(const char *compiler, const char *code, size_t len, const char *flags, Blob *obj, Str *err);
+const char *unit_owner(const char *relative);
+int unit_assembly(const char *unit);
+typedef struct {
+	const char *name, *symbol;
+	u32 line, off;
+	u8 type;
+} AsmLine;
+int assemble_ee(const char *path, Blob *obj, AsmLine **lines, int *count);
+void assembly_rels(Elf *e, Rel **rels, int *counts, const Sym *fn, const AsmLine *line);
+
 #endif

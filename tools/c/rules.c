@@ -722,6 +722,24 @@ static Range *ranges(Check *c, const Target *t)
 	for (int i = 0; i < t->nfuncs; i++) {
 		int n;
 		const LineRow *rows = target_line_rows(t, i, &n);
+		/* Archive members usually lack DWARF. For C functions use the
+		 * linkage name within that member, never a basename across archives. */
+		const Func *target = &t->funcs[i];
+		if (!n && target->unit && !_strnicmp(target->unit, "lib/", 4)) {
+			for (File *f = c->files; f; f = f->next) {
+				if (_stricmp(unit_owner(f->path), target->unit)) continue;
+				for (int j = 1; j < f->tokens[f->n].line; j++) {
+					Scope *fn = f->lines[j].fn;
+					if (!fn || strcmp(fn->name, target->name)) continue;
+					r[i].file = f;
+					r[i].first = fn->first;
+					r[i].last = fn->last;
+					r[i].original = fn->original;
+					fn->recorded = 1;
+					break;
+				}
+			}
+		}
 		if (!n || !rows->file) continue;
 		char *path = xstrdup(rows->file);
 		if (!_strnicmp(path, root, strlen(root))) {
@@ -731,6 +749,11 @@ static Range *ranges(Check *c, const Target *t)
 					r[i].file = f;
 					break;
 				}
+		}
+		else {
+			for (File *f = c->files; f; f = f->next)
+				if (!_strnicmp(f->path, "src/lib/Metrowerks/", 19) && !_stricmp(path_base(path), path_base(f->path)))
+					r[i].file = f;
 		}
 		free(path);
 		if (!r[i].file) continue;
@@ -777,7 +800,9 @@ static void header_units(const char *path, void *ctx)
 	flatten_unit(path, 0, &out, &flags, &err, &m);
 	for (int j = 0; j < m.nfiles; j++)
 		if (!_stricmp(m.files[j], x->file->path)) {
-			sb_printf(&x->file->owners, "\t%s\t", path_base(path));
+			char *rel = path_rel(path);
+			sb_printf(&x->file->owners, "\t%s\t", unit_owner(rel));
+			free(rel);
 			break;
 		}
 	linemap_free(&m);
@@ -790,7 +815,7 @@ static int owner(Finding *x, const Func *fn)
 {
 	File *f = x->file;
 	if (!fn->unit || (_strnicmp(f->path, "src/", 4) && _strnicmp(f->path, "include/", 8))) return 0;
-	if (!f->header) return !_stricmp(fn->unit, path_base(f->path));
+	if (!f->header) return !_stricmp(fn->unit, unit_owner(f->path));
 	if (!f->owners.s) {
 		sb_putc(&f->owners, '\t');
 		walk_files(path_join(repo_root(), "src"), header_units, x);
@@ -876,7 +901,11 @@ const char **rules_scan(const Target *t)
 	Check c = {0};
 	scan(&c, 0, NULL);
 	layout_views(&c);
-	return attribute(&c, t, 0);
+	const char **status = attribute(&c, t, 0);
+	for (int i = 0; i < t->nfuncs; i++)
+		if (unit_assembly(t->funcs[i].unit))
+			status[i] = "asm";
+	return status;
 }
 
 int cmd_rules(int argc, char **argv)

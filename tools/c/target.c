@@ -1,6 +1,14 @@
 /* The target: the symbol ELF, the COREC.BIN overlay bytes and the linker map. */
 #include "dvc.h"
 
+/* doctor prints the original overlay inventory, independent of campaign scope. */
+static int overlay_only;
+
+void target_overlay_only(void)
+{
+	overlay_only = 1;
+}
+
 static int cmp_func(const void *a, const void *b)
 {
 	const Func *x = a, *y = b;
@@ -22,62 +30,37 @@ static int cmp_map(const void *a, const void *b)
 	return x->addr < y->addr ? -1 : x->addr > y->addr;
 }
 
-/* "  001D4B80 00000060 .text   IStaticPC::~IStaticPC()\t(IStaticPC.cpp)" lines of the "# .corec" section. */
-static void parse_map(Target *t, char *text)
+/* Keep the archive in the identity. ar pads names and may leave a long-name offset. */
+char *map_owner(char *raw)
 {
-	char *p = strstr(text, "\n# .corec");
-	int cap = 0;
-	if (!p) {
-		warn("XMAP.TXT has no '# .corec' section");
-		return;
-	}
-	p = strchr(p + 1, '\n'); /* each pass: p is the end of the previous line */
-	while (p) {
-		char *line = p + 1, *next = strchr(line, '\n'), *end;
-		char section[32];
-		unsigned addr, size;
-		int used = 0;
-		if (next)
-			*next = 0;
-		end = line + strlen(line);
-		while (end > line && end[-1] == '\r')
-			*--end = 0;
-		if (line[0] == '#' && line[1] == ' ' && line[2] == '.')
-			break;
-		if (line[0] == ' ' && sscanf(line, " %x %x %31s %n", &addr, &size, section, &used) == 3 && used &&
-		    !strcmp(section, ".text")) {
-			char *name = line + used, *tab = strrchr(name, '\t'), *unit = NULL;
-			if (tab) {
-				*tab = 0;
-				unit = tab + 1;
-				if (*unit == '(')
-					unit++;
-				end = unit + strlen(unit);
-				if (end > unit && end[-1] == ')')
-					end[-1] = 0;
-			}
-			if (t->nmap == cap) {
-				cap = cap ? cap * 2 : 4096;
-				t->map = xrealloc(t->map, sizeof *t->map * cap);
-			}
-			t->map[t->nmap].addr = addr;
-			t->map[t->nmap].size = size;
-			t->map[t->nmap].demangled = name;
-			t->map[t->nmap].unit = unit;
-			t->nmap++;
-		}
-		p = next;
-	}
-	qsort(t->map, t->nmap, sizeof *t->map, cmp_map);
+	char *member = strchr(raw, ' '), *end = raw + strlen(raw);
+	Str path = {0};
+	if (!member || overlay_only)
+		return raw;
+	*member++ = 0;
+	while (end > member && (end[-1] == ' ' || end[-1] == '/'))
+		*--end = 0;
+	if (ends_with_ci(member, ".obj"))
+		end[-4] = 0;
+	else if (ends_with_ci(member, ".o"))
+		end[-2] = 0;
+	sb_printf(&path, "lib/%s/%s%s", raw, *member == '/' ? "offset-" : "", member + (*member == '/'));
+	/* Fixed-size syscall stubs and the exception entry/restore sequences. */
+	int assembly = !_stricmp(path.s, "lib/Libkernl.a/klib") || !_stricmp(path.s, "lib/Libkernl.a/tlbtrap");
+	sb_puts(&path, assembly ? ".s" : ".c");
+	free(raw);
+	return path.s;
 }
 
-/* Every "  ADDR SIZE .sect  name\t(unit)" line of the map, in every section. Copies; leaves text alone. */
-static void parse_map_all(Target *t, const char *text)
+/* Split the map into bounded lines before scanning, including section anchors. */
+static void parse_map_all(Target *t, char *text)
 {
-	const char *line = text;
+	char *line = text;
 	int cap = 0;
 	while (line && *line) {
-		const char *next = strchr(line, '\n'), *end = next ? next : line + strlen(line), *tab, *name;
+		char *next = strchr(line, '\n'), *end = next ? next : line + strlen(line), *tab, *name;
+		if (next)
+			*next = 0;
 		char sect[32];
 		unsigned addr, size;
 		int used = 0;
@@ -99,7 +82,7 @@ static void parse_map_all(Target *t, const char *text)
 				e->size = size;
 				e->sect = xstrdup(sect);
 				e->name = xstrndup(name, (size_t)(tab - 1 - name));
-				e->unit = xstrndup(tab + 1, (size_t)(end - 1 - (tab + 1)));
+				e->unit = map_owner(xstrndup(tab + 1, (size_t)(end - 1 - (tab + 1))));
 			}
 		}
 		line = next ? next + 1 : NULL;
@@ -130,21 +113,6 @@ static int cmp_symidx(const void *a, const void *b)
 	int x = *(const int *)a, y = *(const int *)b;
 	int c = strcmp(sort_target->elf.sym[x].name, sort_target->elf.sym[y].name);
 	return c ? c : x - y;
-}
-
-static const MapEnt *map_at(const Target *t, u32 addr)
-{
-	int lo = 0, hi = t->nmap - 1;
-	while (lo <= hi) {
-		int mid = (lo + hi) / 2;
-		if (t->map[mid].addr == addr)
-			return &t->map[mid];
-		if (t->map[mid].addr < addr)
-			lo = mid + 1;
-		else
-			hi = mid - 1;
-	}
-	return NULL;
 }
 
 Target *target_load(void)
@@ -187,8 +155,15 @@ Target *target_load(void)
 	if (read_file(p, &mapb))
 		die("cannot read %s (see inputs/README.md)", p);
 	free(p);
-	parse_map_all(t, (const char *)mapb.data);
-	parse_map(t, (char *)mapb.data);
+	parse_map_all(t, (char *)mapb.data);
+	free(mapb.data);
+	t->map = xcalloc(t->ndmap, sizeof *t->map);
+	for (i = 0; i < t->ndmap; i++) {
+		DataEnt *e = t->dmap + i;
+		if ((!overlay_only || e->addr >= t->corec_base) && !strcmp(e->sect, ".text") && e->size && strcmp(e->name, ".text"))
+			t->map[t->nmap++] = (MapEnt){e->addr, e->size, e->name, e->unit};
+	}
+	qsort(t->map, t->nmap, sizeof *t->map, cmp_map);
 	qsort(t->dmap, t->ndmap, sizeof *t->dmap, cmp_dmap);
 	sort_target = t;
 	t->dmap_by_unit = xmalloc(sizeof *t->dmap_by_unit * (t->ndmap + 1));
@@ -210,16 +185,31 @@ Target *target_load(void)
 	                         (u64)t->elf.sec[t->main_sec].offset + t->elf.sec[t->main_sec].size > t->elf.b.size))
 		t->main_sec = -1;
 
-	/* functions: FUNC symbols with a size inside the overlay, one per address */
-	t->funcs = xcalloc(t->elf.nsym, sizeof *t->funcs);
-	for (i = 0; i < t->elf.nsym; i++) {
-		const Sym *y = &t->elf.sym[i];
-		if ((y->info & 15) != STT_FUNC || !y->size || y->value < t->corec_base || y->value >= t->corec_end)
+	if (t->main_sec < 0)
+		die("missing main segment");
+
+	/* Sized .text entries include assembly labels with no STT_FUNC. Prefer ELF linkage names. */
+	t->funcs = xcalloc(t->ndmap, sizeof *t->funcs);
+	for (i = 0; i < t->nmap; i++) {
+		MapEnt *m = t->map + i;
+		if (target_code(t, m->addr, m->size))
+			t->funcs[t->nfuncs++] = (Func){m->addr, m->size, m->demangled, m->demangled, m->unit};
+	}
+	/* The map gives VIF/VU programs as pairs of zero-size labels. */
+	for (i = 0; i < t->ndmap; i++) {
+		DataEnt *e = t->dmap + i;
+		if (overlay_only || strcmp(e->sect, ".vutext") || strncmp(e->name, "VU", 2) || !ends_with_ci(e->name, "_Begin"))
 			continue;
-		t->funcs[t->nfuncs].addr = y->value;
-		t->funcs[t->nfuncs].size = y->size;
-		t->funcs[t->nfuncs].name = y->name;
-		t->nfuncs++;
+		Str end = {0};
+		sb_printf(&end, "_$%.*s_End", (int)strlen(e->name) - 6, e->name);
+		for (int j = i + 1; j < t->ndmap; j++)
+			if (!strcmp(t->dmap[j].name, end.s)) {
+				u32 size = t->dmap[j].addr - e->addr;
+				if (target_code(t, e->addr, size))
+					t->funcs[t->nfuncs++] = (Func){e->addr, size, e->name, e->name, e->unit};
+				break;
+			}
+		sb_free(&end);
 	}
 	qsort(t->funcs, t->nfuncs, sizeof *t->funcs, cmp_func);
 	for (i = n = 0; i < t->nfuncs; i++) {
@@ -228,31 +218,37 @@ Target *target_load(void)
 		t->funcs[n++] = t->funcs[i];
 	}
 	t->nfuncs = n;
-	for (i = 0; i < t->nfuncs; i++) {
-		const MapEnt *m = map_at(t, t->funcs[i].addr);
-		if (m) {
-			t->funcs[i].demangled = m->demangled;
-			t->funcs[i].unit = m->unit;
-		}
-	}
-
 	/* every FUNC symbol name, aliases included, points at its address's function */
-	t->names = xcalloc(t->elf.nsym, sizeof *t->names);
+	t->names = xcalloc(t->elf.nsym + n, sizeof *t->names);
 	for (i = 0; i < t->elf.nsym; i++) {
 		const Sym *y = &t->elf.sym[i];
 		const Func *f;
-		if ((y->info & 15) != STT_FUNC || y->value < t->corec_base || y->value >= t->corec_end)
+		if ((y->info & 15) != STT_FUNC)
 			continue;
 		f = target_func_at(t, y->value);
 		if (!f)
 			continue;
+		if (y->size == f->size)
+			t->funcs[f - t->funcs].name = y->name;
 		t->names[t->nnames].name = y->name;
 		t->names[t->nnames].func = (int)(f - t->funcs);
 		t->nnames++;
 	}
+	for (i = 0; i < n; i++)
+		if (t->funcs[i].name == t->funcs[i].demangled)
+			t->names[t->nnames++] = (NameRef){t->funcs[i].name, i};
 	qsort(t->names, t->nnames, sizeof *t->names, cmp_nameref);
 
 	t->rels = elf_rels(&t->elf, sec, &t->nrels);
+	n = 0;
+	Rel *main_rels = overlay_only ? NULL : elf_rels(&t->elf, t->main_sec, &n);
+	if (n) {
+		main_rels = xrealloc(main_rels, sizeof *main_rels * (n + t->nrels));
+		memcpy(main_rels + n, t->rels, sizeof *t->rels * t->nrels);
+		free(t->rels);
+		t->rels = main_rels;
+		t->nrels += n;
+	}
 	cached = t;
 	return t;
 }
@@ -321,7 +317,10 @@ const Rel *target_rel_at(const Target *t, u32 addr)
 
 const u8 *target_code(const Target *t, u32 addr, u32 size)
 {
-	if (addr < t->corec_base || addr + size > t->corec_end)
+	const Shdr *s = &t->elf.sec[t->main_sec];
+	if (addr >= s->addr && (u64)addr + size <= (u64)s->addr + s->size)
+		return t->elf.b.data + s->offset + (addr - s->addr);
+	if (addr < t->corec_base || (u64)addr + size > t->corec_end)
 		return NULL;
 	return t->corec.data + (addr - t->corec_base);
 }
@@ -329,11 +328,7 @@ const u8 *target_code(const Target *t, u32 addr, u32 size)
 const u8 *target_bytes(const Target *t, u32 addr, u32 size)
 {
 	const u8 *p = target_code(t, addr, size);
-	if (!p && t->main_sec >= 0) {
-		const Shdr *s = &t->elf.sec[t->main_sec];
-		if (addr >= s->addr && (u64)addr + size <= (u64)s->addr + s->size)
-			p = t->elf.b.data + s->offset + (addr - s->addr);
-	}
+
 	if (!p && addr >= t->cored_base && (u64)(addr - t->cored_base) + size <= t->cored.size)
 		p = t->cored.data + (addr - t->cored_base);
 	return p;
@@ -394,5 +389,5 @@ int target_syms_named(const Target *t, const char *name, int *first)
 int unit_is_code(const char *unit)
 {
 	return !unit || ends_with_ci(unit, ".cpp") || ends_with_ci(unit, ".c") || ends_with_ci(unit, ".cc") ||
-	       ends_with_ci(unit, ".cp");
+	       ends_with_ci(unit, ".cp") || ends_with_ci(unit, ".s") || ends_with_ci(unit, ".dsm");
 }

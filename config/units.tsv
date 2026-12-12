@@ -1,0 +1,8 @@
+# First matching src-relative pattern. "-" inherits target.tsv. Flags replace cflags.
+# ee-gcc is a placeholder for a service id once the toolchain is available.
+*.s	-	-lang=c++
+lib/Parsifall.a/*	-	-O4 -char unsigned -str pool -g -lang=c
+lib/local_MSLGCC_PS2.LIB/*	-	-
+lib/*.a/*	ee-gcc	-O2
+mwUtils_PS2.c	-	-O4 -g -lang=c
+gcc_wrapper.c	-	-O4 -g -lang=c

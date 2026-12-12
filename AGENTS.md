@@ -1,7 +1,7 @@
 # The Da Vinci Code (PS2) matching decompilation: agent guide
 
 Write C++ source that, compiled with the original compiler and flags, emits object code identical to the game
-code in `COREC.BIN` of the April 18, 2006 prototype, function by function. Correct structure outranks any score:
+code in `COREC.BIN` and `SLUS_200.01` of the April 18, 2006 prototype, function by function. Correct structure outranks any score:
 classes, types, member layout, control flow and referents.
 
 The point is source a reader can understand. Every function must pass the reader test of the `decomp-code-rules`
@@ -20,15 +20,15 @@ one-off check while investigating is fine, but nothing that others depend on.
 
 | verb | command |
 |---|---|
-| `build` / `report` | `dvc report [--units]`: compiles every unit under `src/`, counts matched functions and bytes of the C/C++ units, writes `build/report.tsv`, and rebuilds `build/COREC.BIN` (see "What counts as a match") |
-| `match <unit>` | `dvc match src/<path>.cpp [--lines] [--all]`: `--lines` sets each function's line rows beside the recorded ones; `--all` also lists functions the object has and the target doesn't |
-| `diff <function>` | `dvc match src/<path>.cpp --diff <name substring or 0xaddress>` |
+| `build` / `report` | `dvc report [--units]`: compiles every unit under `src/`, reports rule and byte matches per image and in total, lists assembly separately, writes `build/report.tsv`, and rebuilds `build/COREC.BIN` and `build/SLUS_200.01` (see "What counts as a match") |
+| `match <unit>` | `dvc match src/<path> [--lines] [--all]`: `--lines` sets each function's line rows beside the recorded ones; `--all` also lists functions the object has and the target doesn't |
+| `diff <function>` | `dvc match src/<path> --diff <name substring or 0xaddress>` |
 | `disasm` and function evidence | `dvc func <mangled name, demangled substring or 0xaddress>`: unit, defining file, parameters and locals with their registers or stack slots, line table, disassembly with relocations |
 | `class` | `dvc type <Class> [--all]` (members, offsets, bases; `--all` lists every distinct definition) |
-| unit evidence | `dvc unit <File.cpp>`: the unit's source path and every function with its defining file, first line and match status |
-| lane planning | `dvc units [text] [--sort size\|funcs\|matched\|path] [--todo] [--headers]` lists C/C++ units, source presence, byte matches from the last report and optional line-table headers |
+| unit evidence | `dvc unit <file>` or `dvc unit "Libkernl.a tlbfunc.o"`: the unit's source path and every function with its defining file, first line and match status |
+| lane planning | `dvc units [text] [--sort size\|funcs\|matched\|path] [--todo] [--headers]` lists EE and VU units, source presence, byte matches from the last report and optional line-table headers |
 | data | `dvc data <symbol \| 0xaddress> [bytes]` shows annotated words and strings. `dvc global <name>` shows located DWARF globals and statics with initial contents |
-| references | `dvc refs <function>` shows relocations with inline data. `dvc xref <function \| global \| 0xaddress>` lists referring overlay functions by unit |
+| references | `dvc refs <function>` shows relocations with inline data. `dvc xref <function \| global \| 0xaddress>` lists referring functions in both images by unit |
 | R13 | `dvc vtables <src/...cpp> [--class <Name>]` compares emitted tables with retail (two head words, then four-byte slots). Differences exit 1 |
 | file layout | `dvc defs <File.h \| File.cpp>`: every function the debug info defines in that file, with its recorded first and last line |
 | source frames | `dvc skeleton <File.cpp \| File.h> [--write]`: print commented frames or fill only blank ranges under src/. `dvc skeleton --check <file>` compares existing definitions' declarator and brace lines. Placement outside recorded rows is inferred. |
@@ -37,7 +37,7 @@ one-off check while investigating is fine, but nothing that others depend on.
 | lookup | `dvc find <text>`, `dvc files [text]` |
 | sibling source | `dvc shh <function \| 0xaddress> [--full] [--loose]`: the Silent Hill: Homecoming project's matched source for the function's namesake (same qualified name, ranked by parameter types; `--loose` matches the method name in any class, for classes renamed since 2006); `dvc shh --unit <File.cpp>` lists a unit's functions with their namesakes. Needs `shh_root<TAB><path>` in the unversioned `config/local.tsv` (a worktree reads the main checkout's) or `DVC_SHH`. A draft, never evidence ("Evidence") |
 | machine check | `dvc doctor` |
-| `gate` | `dvc report`: exits with 1 when a unit fails to compile, a function is a `REFERENT`, or the rebuilt `COREC.BIN` differs from retail's |
+| `gate` | `dvc report`: exits with 1 when a unit fails to compile, a function is a `REFERENT`, or either rebuilt file fails its pinned SHA-256 check |
 | referent evidence | `dvc rebuild`: the same as `report`, also listing each spliced function with every referent and how it was resolved, and the functions left out with the reason |
 | `rules` | `dvc rules [<file>...] [--advisory] [--strict]` checks source rules (default src/ and include/). Strict exits 1 for match findings. `dvc rules --test` checks fixtures. |
 | `permute` | none yet |
@@ -49,34 +49,34 @@ one-off check while investigating is fine, but nothing that others depend on.
 | code | where | functions | bytes | compiler |
 |---|---|---|---|---|
 | studio C/C++ units | COREC overlay | 24,959 | 5.38 MB | CodeWarrior PS2 3.0 b52 |
-| Parsifal XML parser (`Parsifall.a`) | COREC | 50 | 29 KB | to prove |
-| VU microcode (`ps2shaders.dsm`) | COREC, from `0x00721380` | — | ~36 KB | assembler |
-| studio C/C++ (`ps2main.cpp`, `ps2exceptions.cpp`, `ps2_iop.cpp`, `StdMalloc.cpp`, ...) | `SLUS_200.01` main segment | 79 | ~19 KB | CodeWarrior |
-| Metrowerks runtime (`mwUtils_PS2.c`, `gcc_wrapper.c`, `local_MSLGCC_PS2.LIB`) | main | 14 | ~1.5 KB | CodeWarrior |
-| Sony SDK libraries (libkernl, libcdvd, libpad, libmc, libdma, libgraph, ...) | main | ~750 | ~140 KB | Sony ee-gcc, version to prove |
-| GNU libgcc, libm, libg | main | ~146 | ~55 KB | ee-gcc, version to prove |
-| RAD Bink (`binkps2.a`) | main | 240 | 104 KB | to prove |
-| `boot.s` | main | 3 | 0.5 KB | assembler |
+| Parsifal XML parser (`Parsifall.a`) | COREC | 50 | 29,308 | CodeWarrior compatible, version to prove |
+| VU microcode (`ps2shaders.dsm`) | COREC, from `0x00721380` | 31 programs | 35,944 | VIF/VU assembler needed |
+| studio C/C++ (`ps2main.cpp`, `ps2exceptions.cpp`, `ps2_iop.cpp`, `StdMalloc.cpp`, ...) | `SLUS_200.01` main segment | 79 | 17,092 | CodeWarrior |
+| Metrowerks runtime (`mwUtils_PS2.c`, `gcc_wrapper.c`, `local_MSLGCC_PS2.LIB`) | main | 14 | 1,476 | CodeWarrior, version to prove |
+| Sony SDK libraries (libkernl, libcdvd, libpad, libmc, libdma, libgraph, ...) | main | 647 | 86,804 | Sony ee-gcc 2.x and assembly, version to prove |
+| GNU libgcc, libm, libg | main | 146 | 54,720 | ee-gcc, version to prove |
+| RAD Bink (`binkps2.a`) | main | 240 | 104,176 | ee-gcc 2.x, version to prove |
+| `boot.s` | main | 3 | 464 | CodeWarrior EE assembler compatible |
 
 - Assembly (`boot.s`, the VU microcode, any library function the evidence shows was written in assembly) is
   reconstructed as assembler source, checked byte for byte by the gate, and reported as `ORIGINAL-ASM`, apart from
   the two numbers ("Code rules").
 - The IOP modules (`.IRX`) on the disc are not targets. Data (`CORED.BIN`, the main segment's data sections) is not
   a target; the gate compares the data that matched functions reference.
-- **Coverage today:** `dvc` targets only COREC's studio C/C++ units. The rest of the table is being added to the
-  tools; until then those functions are retail bytes.
+- The 1,129 main functions are the sized `.text` entries in XMAP's `# .main`, excluding the section itself.
+  The ELF supplies linkage names, aliases, file-backed `main` bytes and 85,801 `.relmain` relocations (including
+  data). Both images use the same relocation and referent checks. `doctor` retains its overlay-only inventory.
 
 - `inputs/COREC.BIN` is the overlay: a 0x40-byte CodeWarrior "MWo3" header, then text from `0x001d4b40`. It loads
   at `0x001d4b00`, so file offset = address − `0x001d4b00`. All 98,065 `R_MIPS_26` relocations in the symbol ELF
   land on their targets in these bytes.
 - `inputs/SLUS_200.01` is the same link's boot ELF. Its `corec.bin` section is empty, but it keeps the symbol
-  table, the relocations of the overlay and DWARF 1 debug info. These record every function's parameters and
+  table, the relocations of both images and DWARF 1 debug info. For units with DWARF these record parameters and
   locals (with registers or stack slots), class layouts and line tables.
-- `inputs/XMAP.TXT` lists every overlay symbol with its demangled name and the source file of its object
+- `inputs/XMAP.TXT` lists linked symbols with their demangled names and object owners
   (`(StdString.cpp)`). That source file is the **unit**.
-- 25,009 functions are in the overlay; 24,959 of them come from C/C++ units, which are the targets. The other 50
-  are the Parsifal XML parser's, linked from the prebuilt `Parsifall.a` (public domain; its `COPYING` asks that the
-  copyright notice be kept and changes documented). Whether they become targets is open.
+- The 25,009 overlay functions include 50 from the prebuilt `Parsifall.a` (public domain, with a request in
+  `COPYING` to keep the copyright notice and document changes). VU programs are counted separately.
 - COREC holds the units' `.text`. The main segment of `SLUS_200.01` holds vtables (`TFile::__vt` at
   `0x00190280`), small data and literals. BSS has no file contents.
 - `inputs/CORED.BIN` loads at `0x0078db00` and ends before `0x007e9c80`. After its MWo3 header and padding,
@@ -116,8 +116,22 @@ one-off check while investigating is fine, but nothing that others depend on.
   - `-O4`: scheduling and tail calls. `-O3` and `-O4,s` give the same output on every function tried;
     `-O4,p` changes `XML_ElementList<TBumpCollection>` and no longer matches.
   - Not settled yet: the enum size option, and anything no matched function exercises.
-- A unit that needs other options says so in a `// flags: ...` line in its first 40 lines. That is a fact to
-  prove, not a lever.
+- `config/units.tsv` selects per-unit defaults. Each row has three tab-separated fields (pattern, compiler ID,
+  flags). The first case-insensitive match against the path below `src/` or its basename wins. `*` matches any
+  sequence and `-` inherits that field from `target.tsv`. A unit's first 40 lines may set `// compiler: <cromper id>`
+  and append `// flags: ...`. Both effective settings enter the C/C++ object cache key. Prove exceptions from the bytes.
+- The ELF's single `.comment` says `MW MIPS C Compiler (2.4.1.01)` without an object attribution. Parsifal has
+  CodeWarrior-style `@N` constants and b52 reproduces `BufferedIStream_Free` in C mode. The SDK and Bink have
+  `gcc2_compiled.` and `__gnu_compiled_c` labels. Try Sony ee-gcc 2.95.3 for these and the GNU archives.
+  The exact release and flags remain unproven. `ee-gcc` in the table is a placeholder until cromper offers an ID.
+- `.s` files use CodeWarrior's EE function assembler through cromper. Declare external calls with `.extern name`,
+  wrap each function in `.ent name` and `.end name`, and put each instruction or label on its own line.
+  `dvc` supplies C linkage, records the instruction lines and creates MIPS HI16/LO16 relocations for
+  `%hi(symbol)` and `%lo(symbol)`. No scheduling or automatic delay slots. The assembler runs on each build.
+- `src/ps2shaders.dsm` is one VIF/VU unit with a `.vutext` section. Keep the map's `VU..._Begin` and
+  `_$VU..._End` labels around each program, excluding alignment between programs. The index uses these ranges.
+  No VU assembler is exposed by local cromper or on PATH. Building a `.dsm` fails explicitly until a DVP
+  assembler is connected. The EE disassembler does not decode VIF/VU instructions.
 
 ### How a unit is compiled
 
@@ -131,7 +145,7 @@ Lookup follows CodeWarrior's recursive access paths:
 
 An include that resolves nowhere is left in place, and the compiler reports it.
 
-Each unit is compiled twice:
+Each C/C++ unit is compiled twice:
 
 - **for the bytes**, with the `#line` directives, so `__LINE__` and error positions are the original ones;
 - **for the line tables**, without them: under `#line` CodeWarrior drops most line rows of template instances.
@@ -171,6 +185,11 @@ The text that was sent is kept beside each object as `.i`.
   (`C:\Slayer\DVC\Slayer\Standard\StdString.cpp` becomes `src/Slayer/Standard/StdString.cpp`; `dvc unit` prints
   it). Headers go where the debug info names them (`dvc files`, or `defined in` from `dvc func`). A header the
   debug info doesn't name goes beside its users, under the name the engine's later code uses.
+- **Archives** use `src/lib/<archive>/<member>.c` with the map's spelling, dropping ar padding, trailing slash
+  and `.o` or `.obj`. For example `dvc unit lib/Parsifall.a/parsifal.c` and `dvc unit "Parsifall.a parsifal.o"`
+  identify the same member. No Parsifal source path survives in the debug info. Preserve truncated names and use
+  `offset-19.c` for the unresolved ar name `/19`. Libkernl's syscall stubs and exception handlers are `klib.s` and
+  `tlbtrap.s`. Loose CodeWarrior support sources outside the game tree go under `src/lib/Metrowerks/`.
 - **Names come from the debug info:** classes, members, parameters, locals. A name that reaches the bytes
   (mangled names) is never changed.
 - **Placeholders:**
@@ -203,9 +222,10 @@ The text that was sent is kept beside each object as `.i`.
 Referents without a stable name (`@N` labels, string pools, section symbols) are only checked for being
 anonymous on both sides.
 
-`report` then rebuilds the overlay as `build/COREC.BIN`. It starts from a copy of retail's file and writes each
+`report` rebuilds `build/COREC.BIN` and `build/SLUS_200.01` from retail copies. It writes each
 matched function's code at its address, with every relocation resolved against retail's addresses:
 
+- an archive section-relative reference through the member's unique input section start in the map,
 - a named referent through the symbol ELF's symbol table, preferring the copy that the map gives to the same
   unit;
 - a constant or file static whose name carries a compiler counter (`@123`, `name$123`) through the map's entries
@@ -221,14 +241,14 @@ sizes are equal and the data holds no relocations. This check reads the main seg
 - A function with a referent that can't be resolved yet (a section-relative reference) is left out of the
   rebuild and still counts as a match. `dvc rebuild` lists these with the reason.
 
-The rebuilt file's sha256 is compared with `config/inputs.tsv`. Until every function matches, the other
+Both rebuilt files are hashed in full against `config/inputs.tsv`. Until every function matches, the other
 functions' bytes are retail's, and so are the header, the VU code from `ps2shaders.dsm` and the padding. So an
 equal hash says that no matched function is wrong; it does not prove the source builds the overlay. Relinking
 it from source is future work: CodeWarrior's own linker (`mwldps2.exe`, "3.0 build 27") is in the build-52
 compiler folder in WSL and runs in the cromper container.
 
-A function is finished when it matches, its referents are right, **and** its line rows are on their recorded
-lines (`[lines ok]`). The percentages are navigation; the goal is every function exact.
+A function is finished when it matches, its referents are right, **and** any recorded rows are on their original
+lines (`[lines ok]`). Stripped archive members have no recorded rows to check. The percentages are navigation; the goal is every function exact.
 
 ## Code rules
 

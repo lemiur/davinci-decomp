@@ -1,4 +1,4 @@
-/* Relocating a compiled function against retail's addresses, for rebuilding COREC.BIN.
+/* Relocating a compiled function against retail's addresses, for rebuilding either image.
  *
  * A referent is resolved, in order:
  *  1. by its name in retail's symbol table, preferring the copy whose map entry names the same unit;
@@ -8,7 +8,7 @@
  * Data the object defines is compared with retail's where both have contents, the sizes are equal and the
  * object has no relocations inside it: such data lives in the main segment or CORED, so the overlay's hash can't see
  * it. A difference is reported as -2. A reference into a unit's string pool (@stringBase0) is resolved by the
- * string's contents (pooled_string). Section-relative references are not resolved yet. */
+ * string's contents (pooled_string). Archive section bases come from the owning member. */
 #include "dvc.h"
 
 static u32 rd32(const u8 *p)
@@ -257,6 +257,28 @@ static int resolve(const Target *t, const Elf *oe, u32 symi, const char *unit, u
 		return -1;
 	}
 	y = &oe->sym[symi];
+	/* GNU objects use section symbols plus addends for local references. The map
+	 * retains the input section starts, even though the linked ELF says "main". */
+	if ((y->info & 15) == STT_SECTION && !_strnicmp(unit, "lib/", 4)) {
+		const char *section = elf_sym_name(oe, symi);
+		const DataEnt *base = NULL;
+		int first, n = target_unit_entries(t, unit, &first);
+		for (int i = 0; i < n; i++) {
+			const DataEnt *e = &t->dmap[t->dmap_by_unit[first + i]];
+			if (strcmp(e->sect, section) || strcmp(e->name, section))
+				continue;
+			if (base && base->addr != e->addr) {
+				sb_printf(how, "ambiguous %s base in %s", section, unit);
+				return -1;
+			}
+			base = e;
+		}
+		if (base) {
+			*addr = base->addr;
+			sb_printf(how, "%s section start in %s", section, unit);
+			return 0;
+		}
+	}
 	if ((y->info & 15) == STT_SECTION || !y->name[0]) {
 		sb_printf(how, "section-relative reference to %s", elf_sym_name(oe, symi));
 		return -1;

@@ -385,7 +385,7 @@ static int references(const Image *im, u32 addr, int reverse)
 	int i, count = 0;
 	if (!reverse) {
 		if (!f)
-			die("no overlay function at %08x", addr);
+			die("no function at %08x", addr);
 		printf("%08x %s (%s)\n", f->addr, f->name, f->unit);
 	} else
 		printf("references to %08x\n", addr);

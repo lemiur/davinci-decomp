@@ -1,4 +1,4 @@
-/* Group the overlay by map owner, using DWARF for original source paths. */
+/* Group both images by map owner, using DWARF for original source paths. */
 #include "dvc.h"
 
 typedef struct {
@@ -38,6 +38,7 @@ static void find_paths(const Target *t, Unit *units, int n)
 	Die d;
 	u32 off = 0;
 	int i;
+	const char *root = config_get("source_root");
 	dwarf_init(&dw, t);
 	while (off < dw.n) {
 		int len = dwarf_die(&dw, off, &d);
@@ -49,7 +50,8 @@ static void find_paths(const Target *t, Unit *units, int n)
 			if (unit_is_code(base))
 				for (i = 0; i < n; i++)
 					if (!units[i].path && !_stricmp(base, units[i].name))
-						units[i].path = source_path(file);
+						units[i].path = _strnicmp(file, root, strlen(root)) ?
+						                path_join("src/lib/Metrowerks", base) : source_path(file);
 			if (sib && sib->val > off) {
 				off = sib->val;
 				continue;
@@ -59,7 +61,7 @@ static void find_paths(const Target *t, Unit *units, int n)
 	}
 	for (i = 0; i < n; i++)
 		if (!units[i].path)
-			units[i].path = path_join("?", units[i].name);
+			units[i].path = path_join("src", units[i].name);
 }
 
 static void add_headers(Unit *u, const Target *t, int index)

@@ -7,10 +7,9 @@ static void load_object(const char *path, Elf *e)
 	Str text = {0}, flags = {0}, err = {0}, obj = {0}, key = {0};
 	Blob b, old = {0};
 	char *rel = path_rel(path);
-	const char *compiler = config_get("compiler");
+	const char *compiler = unit_compiler(path, &flags);
 	u64 h;
 	char hash[32];
-	sb_puts(&flags, config_get("cflags"));
 	if (!file_exists(path) || flatten_unit(path, 1, &text, &flags, &err, NULL))
 		die("%s: %s", path, err.s ? err.s : "cannot read source");
 	if (err.len)
@@ -24,7 +23,7 @@ static void load_object(const char *path, Elf *e)
 	if (read_file(key.s, &old) || old.size != strlen(hash) || memcmp(old.data, hash, old.size) ||
 	    read_file(obj.s, &b)) {
 		sb_clear(&err);
-		if (cromper_compile(text.s, text.len, flags.s, &b, &err))
+		if (compile_with(compiler, text.s, text.len, flags.s, &b, &err))
 			die("%s: %s", path, err.s ? err.s : "compile failed");
 	}
 	if (elf_parse(e, b, path))
@@ -139,6 +138,7 @@ int cmd_vtables(int argc, char **argv)
 	Rel *rels;
 	if (argc != 3 && (argc != 5 || strcmp(argv[3], "--class")))
 		die("usage: dvc vtables <src/...cpp> [--class <Name>]");
+	char *rel = path_rel(argv[2]);
 	load_object(argv[2], &e);
 	t = target_load();
 	rels = elf_rels(&t->elf, t->main_sec, &nr);
@@ -148,7 +148,7 @@ int cmd_vtables(int argc, char **argv)
 		const char *name;
 		if (!s->size || !s->shndx || s->shndx >= e.nsec || strncmp(s->name, "__vt__", 6))
 			continue;
-		ret = retail_table(t, s->name, path_base(argv[2]));
+		ret = retail_table(t, s->name, unit_owner(rel));
 		m = ret ? target_map_at(t, ret->value) : NULL;
 		name = m ? m->name : s->name;
 		if (argc == 5 && !class_matches(argv[4], name, s->name))
@@ -156,6 +156,7 @@ int cmd_vtables(int argc, char **argv)
 		n++;
 		bad += compare_table(t, rels, nr, ret, &e, s, name);
 	}
+	free(rel);
 	if (!n)
 		printf("%s: no vtables emitted%s%s\n", argv[2], argc == 5 ? " for " : "", argc == 5 ? argv[4] : "");
 	return bad || (!n && argc == 5);
