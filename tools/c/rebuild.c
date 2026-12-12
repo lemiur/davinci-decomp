@@ -238,13 +238,23 @@ int relocate_function(const Target *t, const Elf *oe, int sec, const Rel *rels, 
 			v = s + a;
 			w = (w & 0xfc000000u) | ((v >> 2) & 0x3ffffffu);
 			break;
-		case 5: { /* HI16, with the addend's low half from the next LO16 against the same symbol */
+		case 5: { /* HI16, with the addend's low half from its LO16: the next LO16 against the same symbol whose
+		             instruction uses the lui's register as its base. The scheduler interleaves two address loads
+		             of one symbol (s_state + 0x7ffc, s_state + 0x8010), so the first following LO16 may belong to
+		             the other lui and carry differently. Without a register match, the first LO16 is used. */
 			const Rel *q;
-			int lo = 0;
+			int lo = 0, found = 0;
+			u32 rt = (w >> 16) & 31;
 			for (q = r + 1; q < rels + nrels; q++)
 				if (q->type == 6 && q->sym == r->sym && q->offset >= value && q->offset < value + size) {
-					lo = (int16_t)(rd32(code + (q->offset - value)) & 0xffff);
-					break;
+					u32 iw = rd32(code + (q->offset - value));
+					if (!found)
+						lo = (int16_t)(iw & 0xffff);
+					if (((iw >> 21) & 31) == rt) {
+						lo = (int16_t)(iw & 0xffff);
+						break;
+					}
+					found = 1;
 				}
 			v = s + ((w & 0xffff) << 16) + (u32)lo;
 			w = (w & 0xffff0000u) | (((v + 0x8000) >> 16) & 0xffff);
