@@ -1,0 +1,12 @@
+# Disc and symbol files: copyrighted inputs, never committed (see README, "Inputs").
+/inputs/*
+!/inputs/README.md
+# Tool binaries, compiled objects, caches and reports.
+/build/
+*.o
+*.obj
+*.exe
+*.pdb
+*.ilk
+# Per-machine settings.
+/config/local.tsv

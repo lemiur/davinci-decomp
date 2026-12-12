@@ -1,0 +1,6 @@
+# The four input files, from the "PS2 - DVC Build.bin" disc image of the Apr 18, 2006 prototype.
+# file	sha256	what
+SLUS_200.01	97c4d47d007d7e83fab955acf02f5e853b2619259bb597e0b2397d502dd80151	boot ELF: symbol table, DWARF 1 debug info and relocations for the overlays (overlay sections empty)
+COREC.BIN	27f91fab24481585d25f119665520a678df31b2dc4b17a15880e67023d42bd15	code overlay: the match target
+CORED.BIN	a51c1b914d926bb4a3da388085fe54a3c24bf3e871ba01dd374a8a37c6742d57	data overlay
+XMAP.TXT	02240795c8b3fff86e2bdf784ebaac47ad66d6671bb13a2af621c15b315358d2	linker map: address, size, demangled name and source file of every overlay symbol

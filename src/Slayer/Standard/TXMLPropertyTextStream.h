@@ -1,0 +1,25 @@
+#ifndef TXMLPROPERTYTEXTSTREAM_H
+#define TXMLPROPERTYTEXTSTREAM_H
+
+#include "StdDynArray.h"
+#include "TXMLPropertyLinks.h"
+
+class TXMLPropertyFormatter;
+
+class TXMLPropertyTextStream
+{
+public:
+	const TXMLPropNodeLink* FindChild(const char* name, const char* selectAttrValue, const char* selectAttrName) const;
+
+	const TXMLPropNodeLink* m_pCurrent;
+};
+
+class TXMLPropertyTextStreamReader : public TXMLPropertyTextStream
+{
+public:
+	template <class T> void XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max);
+};
+
+#include "TXMLPropertyTextStream.hpp"
+
+#endif

@@ -1,0 +1,740 @@
+/* Compiling units and comparing their functions with the overlay: match, report, unit. */
+#include "dvc.h"
+
+typedef struct {
+	const char *name;
+	u32 value, size;
+	int sec, sym;
+	LineRow *rows; /* from the object's .line, when compiled with -g */
+	int nrows, has_lines;
+} ObjFunc;
+
+typedef struct {
+	Elf elf;
+	ObjFunc *f;
+	int nf;
+	Rel **rels; /* per section, sorted */
+	int *nrels;
+} Obj;
+
+/* ---------- compiling ---------- */
+
+/* Compiles a unit (cached by the hash of its flattened text, compiler and flags). The bytes compile keeps
+ * #line directives (__LINE__ and __FILE__ come out right); the lines compile leaves them out, because
+ * CodeWarrior drops most line-table rows of a template instance under #line, and its rows are mapped back to
+ * files and lines through map. */
+static int compile_unit(const char *path, int for_lines, Blob *obj, LineMap *map, int verbose)
+{
+	Str text = {0}, flags = {0}, err = {0}, key = {0};
+	char *rel = path_rel(path), *base, *opath, *kpath, *ipath;
+	const char *suffix = for_lines ? ".lines.o" : ".o";
+	Blob old;
+	u64 h;
+	int rc = -1;
+	sb_puts(&flags, config_get("cflags"));
+	if (flatten_unit(path, !for_lines, &text, &flags, &err, for_lines ? map : NULL)) {
+		fprintf(stderr, "%s", err.s ? err.s : "");
+		goto done;
+	}
+	if (err.len)
+		fprintf(stderr, "%s", err.s);
+	h = fnv1a(text.s, text.len, 0);
+	h = fnv1a(config_get("compiler"), strlen(config_get("compiler")), h);
+	h = fnv1a(flags.s, flags.len, h);
+	sb_printf(&key, "%016llx\n", (unsigned long long)h);
+	base = path_join(repo_root(), "build/obj");
+	opath = xmalloc(strlen(base) + strlen(rel) + 16);
+	sprintf(opath, "%s/%s%s", base, rel, suffix);
+	kpath = xmalloc(strlen(opath) + 8);
+	sprintf(kpath, "%s.key", opath);
+	ipath = xmalloc(strlen(opath) + 8);
+	sprintf(ipath, "%s.i", opath);
+	if (!read_file(kpath, &old) && old.size == key.len && !memcmp(old.data, key.s, key.len) && !read_file(opath, obj)) {
+		free(old.data);
+		rc = 0;
+	} else {
+		sb_clear(&err);
+		if (verbose)
+			fprintf(stderr, "compiling %s%s\n", rel, for_lines ? " (line tables)" : "");
+		write_file(ipath, text.s, text.len);
+		if (cromper_compile(text.s, text.len, flags.s, obj, &err)) {
+			fprintf(stderr, "%s: %s\n", rel, err.s ? err.s : "compile failed");
+			remove(kpath);
+		} else {
+			write_file(opath, obj->data, obj->size);
+			write_file(kpath, key.s, key.len);
+			rc = 0;
+		}
+	}
+	free(opath);
+	free(kpath);
+	free(ipath);
+	free(base);
+done:
+	free(rel);
+	sb_free(&text);
+	sb_free(&flags);
+	sb_free(&err);
+	sb_free(&key);
+	return rc;
+}
+
+static int cmp_objfunc(const void *a, const void *b)
+{
+	const ObjFunc *x = a, *y = b;
+	if (x->sec != y->sec)
+		return x->sec - y->sec;
+	return x->value < y->value ? -1 : x->value > y->value;
+}
+
+static int obj_load(Obj *o, Blob b, const char *what)
+{
+	int i;
+	memset(o, 0, sizeof *o);
+	if (elf_parse(&o->elf, b, what))
+		return -1;
+	o->f = xcalloc(o->elf.nsym, sizeof *o->f);
+	for (i = 0; i < o->elf.nsym; i++) {
+		const Sym *y = &o->elf.sym[i];
+		if ((y->info & 15) != STT_FUNC || !y->size || !y->shndx || y->shndx >= o->elf.nsec)
+			continue;
+		o->f[o->nf].name = y->name;
+		o->f[o->nf].value = y->value;
+		o->f[o->nf].size = y->size;
+		o->f[o->nf].sec = y->shndx;
+		o->f[o->nf].sym = i;
+		o->nf++;
+	}
+	qsort(o->f, o->nf, sizeof *o->f, cmp_objfunc);
+	o->rels = xcalloc(o->elf.nsec, sizeof *o->rels);
+	o->nrels = xcalloc(o->elf.nsec, sizeof *o->nrels);
+	for (i = 0; i < o->elf.nsec; i++)
+		o->rels[i] = elf_rels(&o->elf, i, &o->nrels[i]);
+	/* each function's .line section: its base address (offset 4) is relocated against the function */
+	for (i = 0; i < o->elf.nsec; i++) {
+		const Shdr *s = &o->elf.sec[i];
+		int k, f;
+		if (strcmp(s->nm, ".line"))
+			continue;
+		for (k = 0; k < o->nrels[i]; k++) {
+			const Sym *y;
+			if (o->rels[i][k].offset != 4 || o->rels[i][k].sym >= (u32)o->elf.nsym)
+				continue;
+			y = &o->elf.sym[o->rels[i][k].sym];
+			for (f = 0; f < o->nf; f++) {
+				if (o->f[f].sec != y->shndx || o->f[f].value != y->value || o->f[f].has_lines)
+					continue;
+				o->f[f].nrows = object_line_rows(o->elf.b.data + s->offset, s->size, o->f[f].size, &o->f[f].rows);
+				o->f[f].has_lines = 1;
+				break;
+			}
+		}
+	}
+	return 0;
+}
+
+static const Rel *obj_rel_at(const Obj *o, int sec, u32 off)
+{
+	int lo = 0, hi = o->nrels[sec] - 1;
+	while (lo <= hi) {
+		int mid = (lo + hi) / 2;
+		if (o->rels[sec][mid].offset == off)
+			return &o->rels[sec][mid];
+		if (o->rels[sec][mid].offset < off)
+			lo = mid + 1;
+		else
+			hi = mid - 1;
+	}
+	return NULL;
+}
+
+/* Line-table rows from the lines compile, mapped to source files and lines, replace the bytes compile's. */
+static void adopt_rows(Obj *o, const Obj *lo, const LineMap *map)
+{
+	int i, j, k;
+	for (i = 0; i < o->nf; i++) {
+		o->f[i].has_lines = 0;
+		o->f[i].nrows = 0;
+		for (j = 0; j < lo->nf; j++) {
+			if (strcmp(lo->f[j].name, o->f[i].name) || lo->f[j].size != o->f[i].size || !lo->f[j].has_lines)
+				continue;
+			o->f[i].rows = xmalloc(sizeof *o->f[i].rows * (lo->f[j].nrows + 1));
+			for (k = 0; k < lo->f[j].nrows; k++) {
+				u32 line = 0;
+				const char *file = linemap_at(map, lo->f[j].rows[k].line, &line);
+				o->f[i].rows[k].off = lo->f[j].rows[k].off;
+				o->f[i].rows[k].line = file ? line : 0;
+				o->f[i].rows[k].file = file;
+			}
+			o->f[i].nrows = lo->f[j].nrows;
+			o->f[i].has_lines = 1;
+			break;
+		}
+	}
+}
+
+/* Compiles both ways and loads the bytes object with the mapped rows. */
+static int build_unit(const char *path, Obj *o, LineMap *map, int verbose)
+{
+	Blob b, lb;
+	Obj lo;
+	if (compile_unit(path, 0, &b, NULL, verbose) || obj_load(o, b, path))
+		return -1;
+	memset(map, 0, sizeof *map);
+	if (compile_unit(path, 1, &lb, map, verbose) || obj_load(&lo, lb, path)) {
+		int i;
+		for (i = 0; i < o->nf; i++)
+			o->f[i].has_lines = 0;
+		return 0;
+	}
+	adopt_rows(o, &lo, map);
+	return 0;
+}
+
+/* ---------- comparing ---------- */
+
+/* Anonymous referents (@N labels, string pools, section symbols) are not compared by name. */
+static int anon_ref(const Elf *e, u32 sym)
+{
+	const char *n;
+	if (sym >= (u32)e->nsym)
+		return 1;
+	if ((e->sym[sym].info & 15) == STT_SECTION)
+		return 1;
+	n = e->sym[sym].name;
+	return !*n || *n == '@';
+}
+
+/* Names with the compiler's $N counters removed (file statics, local classes). */
+static void norm_name(const char *s, char *out, size_t n)
+{
+	size_t k = 0;
+	while (*s && k + 1 < n) {
+		if (*s == '$' && s[1] >= '0' && s[1] <= '9') {
+			s++;
+			while (*s >= '0' && *s <= '9')
+				s++;
+			out[k++] = '$';
+			continue;
+		}
+		out[k++] = *s++;
+	}
+	out[k] = 0;
+}
+
+static int same_ref(const Target *t, const Rel *tr, const Obj *o, const Rel *orl)
+{
+	char a[1024], b[1024];
+	int ta = anon_ref(&t->elf, tr->sym), oa = anon_ref(&o->elf, orl->sym);
+	if (ta || oa)
+		return ta && oa;
+	norm_name(elf_sym_name(&t->elf, tr->sym), a, sizeof a);
+	norm_name(elf_sym_name(&o->elf, orl->sym), b, sizeof b);
+	return !strcmp(a, b);
+}
+
+typedef struct {
+	int same, total, match;
+} Score;
+
+static Score compare(const Target *t, const Func *tf, const Obj *o, const ObjFunc *of)
+{
+	const u8 *tb = target_code(t, tf->addr, tf->size);
+	const u8 *ob = o->elf.b.data + o->elf.sec[of->sec].offset + of->value;
+	u32 n = (tf->size > of->size ? tf->size : of->size) / 4, i;
+	Score s = {0, (int)n, 0};
+	for (i = 0; i < n && tb; i++) {
+		u32 tw, ow;
+		const Rel *tr, *orl;
+		if (i * 4 + 4 > tf->size || i * 4 + 4 > of->size)
+			continue;
+		memcpy(&tw, tb + i * 4, 4);
+		memcpy(&ow, ob + i * 4, 4);
+		tr = target_rel_at(t, tf->addr + i * 4);
+		orl = obj_rel_at(o, of->sec, of->value + i * 4);
+		if (!tr != !orl)
+			continue;
+		if (tr) {
+			if (tr->type != orl->type || reloc_mask(tw, tr->type) != reloc_mask(ow, orl->type) || !same_ref(t, tr, o, orl))
+				continue;
+		} else if (tw != ow)
+			continue;
+		s.same++;
+	}
+	s.match = tb && tf->size == of->size && s.same == s.total;
+	return s;
+}
+
+/* The target function an object function stands for: by name, preferring the map's owner unit. */
+static const Func *pick_target(const Target *t, const Obj *o, const ObjFunc *of, const char *unit, Score *best)
+{
+	int first, n = target_lookup(t, of->name, &first), i;
+	const Func *pick = NULL;
+	memset(best, 0, sizeof *best);
+	for (i = 0; i < n; i++) {
+		const Func *f = &t->funcs[t->names[first + i].func];
+		Score s = compare(t, f, o, of);
+		int owner = f->unit && !_stricmp(f->unit, unit);
+		if (!pick || s.match > best->match || (s.match == best->match && owner) ||
+		    (s.match == best->match && s.same > best->same)) {
+			pick = f;
+			*best = s;
+			if (s.match && owner)
+				break;
+		}
+	}
+	return pick;
+}
+
+/* 1: every line-table row equal; 0: differs; -1: the object has no line table (compiled without -g) */
+static int line_status(const Target *t, const Func *tf, const ObjFunc *of, char *msg, size_t n)
+{
+	int nt;
+	const LineRow *tr;
+	if (!of->has_lines) {
+		snprintf(msg, n, "no line table in the object");
+		return -1;
+	}
+	tr = target_line_rows(t, (int)(tf - t->funcs), &nt);
+	return lines_compare(tr, nt, of->rows, of->nrows, msg, n);
+}
+
+/* ---------- diff ---------- */
+
+static void line_text(const Elf *e, const u8 *code, u32 off, u32 pc, u32 base, const Rel *r, char *out, size_t n)
+{
+	u32 w;
+	char ins[96];
+	memcpy(&w, code + off, 4);
+	if (r) {
+		char nm[512];
+		mips_dis(reloc_mask(w, r->type), pc, base, ins, sizeof ins);
+		norm_name(anon_ref(e, r->sym) ? "@" : elf_sym_name(e, r->sym), nm, sizeof nm);
+		snprintf(out, n, "%-34s %s %s", ins, reloc_type_name(r->type), nm);
+	} else {
+		mips_dis(w, pc, base, ins, sizeof ins);
+		snprintf(out, n, "%s", ins);
+	}
+}
+
+static void print_diff(const Target *t, const Func *tf, const Obj *o, const ObjFunc *of)
+{
+	int n = (int)(tf->size / 4), m = (int)(of->size / 4), i, j;
+	const u8 *tb = target_code(t, tf->addr, tf->size);
+	const u8 *ob = o->elf.b.data + o->elf.sec[of->sec].offset + of->value;
+	char (*A)[160] = xmalloc(sizeof *A * (n + 1)), (*B)[160] = xmalloc(sizeof *B * (m + 1));
+	u16 *L;
+	for (i = 0; i < n; i++)
+		line_text(&t->elf, tb, (u32)i * 4, tf->addr + (u32)i * 4, tf->addr, target_rel_at(t, tf->addr + (u32)i * 4), A[i], 160);
+	for (j = 0; j < m; j++)
+		line_text(&o->elf, ob, (u32)j * 4, of->value + (u32)j * 4, of->value, obj_rel_at(o, of->sec, of->value + (u32)j * 4), B[j], 160);
+	if ((long long)(n + 1) * (m + 1) > 40000000) {
+		printf("(too long to align; listing side by side)\n");
+		for (i = 0; i < n || i < m; i++)
+			printf("%c %04x  %-58s | %s\n", i < n && i < m && !strcmp(A[i], B[i]) ? ' ' : '!', i * 4, i < n ? A[i] : "-", i < m ? B[i] : "-");
+		goto done;
+	}
+	L = xcalloc((size_t)(n + 1) * (m + 1), sizeof *L);
+	for (i = n - 1; i >= 0; i--)
+		for (j = m - 1; j >= 0; j--)
+			L[i * (m + 1) + j] = !strcmp(A[i], B[j]) ? (u16)(L[(i + 1) * (m + 1) + j + 1] + 1)
+			                     : (u16)(L[(i + 1) * (m + 1) + j] > L[i * (m + 1) + j + 1] ? L[(i + 1) * (m + 1) + j] : L[i * (m + 1) + j + 1]);
+	printf("aligned: %d of %d target instructions in order (ours %d); '-' target only, '+' ours only\n",
+	       L[0], n, m);
+	for (i = j = 0; i < n || j < m;) {
+		if (i < n && j < m && !strcmp(A[i], B[j])) {
+			printf("  %04x %04x  %s\n", i * 4, j * 4, A[i]);
+			i++;
+			j++;
+		} else if (j < m && (i == n || L[i * (m + 1) + j + 1] >= L[(i + 1) * (m + 1) + j])) {
+			printf("+      %04x  %s\n", j * 4, B[j]);
+			j++;
+		} else {
+			printf("- %04x       %s\n", i * 4, A[i]);
+			i++;
+		}
+	}
+	free(L);
+done:
+	free(A);
+	free(B);
+}
+
+/* ---------- match ---------- */
+
+static const char *demangled_or(const Func *f, const char *fallback)
+{
+	return f && f->demangled ? f->demangled : fallback;
+}
+
+int cmd_match(int argc, char **argv)
+{
+	const char *diff = NULL;
+	const char *path = NULL;
+	LineMap lmap;
+	Obj o;
+	Target *t;
+	int i, nmatch = 0, nlines = 0, ndiff = 0, nextra = 0, shown = 0, all = 0, rows = 0;
+	for (i = 2; i < argc; i++) {
+		if (!strcmp(argv[i], "--diff") && i + 1 < argc)
+			diff = argv[++i];
+		else if (!strcmp(argv[i], "--all"))
+			all = 1;
+		else if (!strcmp(argv[i], "--lines"))
+			rows = 1;
+		else if (!path)
+			path = argv[i];
+	}
+	if (!path)
+		die("usage: dvc match <src/...cpp> [--diff <name substring or 0xaddress>] [--lines] [--all]");
+	if (!file_exists(path))
+		die("no such file: %s", path);
+	t = target_load();
+	if (build_unit(path, &o, &lmap, 1))
+		return 1;
+	for (i = 0; i < o.nf; i++) {
+		const ObjFunc *of = &o.f[i];
+		Score s;
+		const Func *tf = pick_target(t, &o, of, path_base(path), &s);
+		char lmsg[160];
+		if (!tf) {
+			/* inline functions -g emits out of line; retail's linker strips the unreferenced ones */
+			if (all)
+				printf("EXTRA  -           %5u  %s  (not in the target)\n", of->size, of->name);
+			nextra++;
+		} else if (s.match) {
+			int ls = line_status(t, tf, of, lmsg, sizeof lmsg);
+			printf("MATCH  %08x  %5u  %s  [%s]\n", tf->addr, tf->size, demangled_or(tf, of->name), lmsg);
+			nmatch++;
+			nlines += ls == 1;
+		} else {
+			line_status(t, tf, of, lmsg, sizeof lmsg);
+			printf("DIFF   %08x  %5u  %s  (%d/%d words; ours %u bytes)  [%s]\n", tf->addr, tf->size,
+			       demangled_or(tf, of->name), s.same, s.total, of->size, lmsg);
+			ndiff++;
+		}
+		if (rows && tf) {
+			int nt, k;
+			const LineRow *tr = target_line_rows(t, (int)(tf - t->funcs), &nt);
+			printf("      recorded                                     ours\n");
+			for (k = 0; k < nt || k < of->nrows; k++) {
+				char ta[96] = "", ob[96] = "";
+				if (k < nt)
+					snprintf(ta, sizeof ta, "+0x%04x %5u %s", tr[k].off, tr[k].line, tr[k].file ? path_base(tr[k].file) : "");
+				if (k < of->nrows)
+					snprintf(ob, sizeof ob, "+0x%04x %5u %s", of->rows[k].off, of->rows[k].line,
+					         of->rows[k].file ? path_base(of->rows[k].file) : "");
+				printf("    %c %-44s %s\n",
+				       k < nt && k < of->nrows && tr[k].off == of->rows[k].off && tr[k].line == of->rows[k].line ? ' ' : '!', ta, ob);
+			}
+		}
+		if (diff && tf) {
+			char hex[16];
+			snprintf(hex, sizeof hex, "0x%08x", tf->addr);
+			if (strstr(of->name, diff) || (tf->demangled && strstr(tf->demangled, diff)) || !_stricmp(hex, diff) ||
+			    (diff[0] == '0' && (diff[1] == 'x' || diff[1] == 'X') && strtoul(diff, NULL, 16) == tf->addr)) {
+				printf("\n%s\n", of->name);
+				print_diff(t, tf, &o, of);
+				printf("\n");
+				shown++;
+			}
+		}
+	}
+	printf("%s: %d match (%d on their recorded lines), %d differ, %d not in the target%s\n", path, nmatch, nlines,
+	       ndiff, nextra, nextra && !all ? " (--all lists them)" : "");
+	if (diff && !shown)
+		printf("no function in this unit matches '%s' for --diff\n", diff);
+	return 0;
+}
+
+/* ---------- report ---------- */
+
+typedef struct {
+	char **paths;
+	int n;
+} Units;
+
+static void add_unit(const char *path, void *ctx)
+{
+	Units *u = ctx;
+	if (!ends_with_ci(path, ".cpp") && !ends_with_ci(path, ".c"))
+		return;
+	u->paths = xrealloc(u->paths, sizeof *u->paths * (u->n + 1));
+	u->paths[u->n++] = xstrdup(path);
+}
+
+typedef struct {
+	char status; /* 0 none, 'D' differs, 'M' matches, 'R' matches until relocated: a referent lands elsewhere */
+	char lines;  /* matches: 1 when every line-table row is equal */
+	char rebuilt; /* 'S' spliced into the rebuilt overlay, 'U' not: a referent could not be resolved */
+	int unit;
+} FuncState;
+
+/* Splices one matched function into the rebuilt overlay: its code, relocated against retail's addresses. */
+static void splice(const Target *t, u8 *image, FuncState *st, const Func *tf, const Obj *o, const ObjFunc *of,
+                   const char *unit, int verbose, Str *problems)
+{
+	u8 *buf = xmalloc(of->size);
+	Str why = {0}, trace = {0};
+	const u8 *retail = target_code(t, tf->addr, tf->size);
+	const char *nm = tf->demangled ? tf->demangled : tf->name;
+	int rc = relocate_function(t, &o->elf, of->sec, o->rels[of->sec], o->nrels[of->sec], of->value, of->size, unit, buf,
+	                           &why, verbose ? &trace : NULL);
+	if (rc == -2) {
+		st->status = 'R';
+		sb_printf(problems, "REFERENT     %08x  %s: %s\n", tf->addr, nm, why.s);
+	} else if (rc) {
+		st->rebuilt = 'U';
+		if (verbose)
+			sb_printf(problems, "NOT SPLICED  %08x  %s: %s\n", tf->addr, nm, why.s);
+	} else {
+		u32 i;
+		memcpy(image + (tf->addr - t->corec_base), buf, tf->size);
+		st->rebuilt = 'S';
+		for (i = 0; i + 4 <= tf->size && !memcmp(buf + i, retail + i, 4); i += 4)
+			;
+		if (i + 4 <= tf->size) {
+			u32 ow, tw;
+			const Rel *tr = target_rel_at(t, tf->addr + i);
+			memcpy(&ow, buf + i, 4);
+			memcpy(&tw, retail + i, 4);
+			st->status = 'R';
+			sb_printf(problems, "REFERENT     %08x  %s: +0x%x is %08x, retail %08x%s%s\n", tf->addr, nm, i, ow, tw,
+			          tr ? " -> " : "", tr ? elf_sym_name(&t->elf, tr->sym) : "");
+		} else if (verbose)
+			printf("SPLICED      %08x  %s\n%s", tf->addr, nm, trace.s ? trace.s : "");
+	}
+	free(buf);
+	sb_free(&why);
+	sb_free(&trace);
+}
+
+/* report: compiles every unit, counts matches, and rebuilds COREC.BIN from the matched functions.
+ * rebuild: the same, listing every spliced function with how each referent was resolved. */
+int cmd_report(int argc, char **argv)
+{
+	Target *t = target_load();
+	Units u = {0};
+	FuncState *st = xcalloc(t->nfuncs, sizeof *st);
+	char *src = path_join(repo_root(), "src");
+	int i, k, failed = 0, verbose = 0, rebuild = !strcmp(argv[1], "rebuild"), same = 0;
+	long long code_funcs = 0, code_bytes = 0, mf = 0, mb = 0, lf = 0, nspliced = 0, nunres = 0, nref = 0;
+	Str tsv = {0}, problems = {0};
+	char *tsvpath, *binpath, got[65], want[65];
+	u8 *image = xmalloc(t->corec.size);
+	memcpy(image, t->corec.data, t->corec.size);
+	for (i = 2; i < argc; i++)
+		if (!strcmp(argv[i], "--units"))
+			verbose = 1;
+	walk_files(src, add_unit, &u);
+	for (k = 0; k < u.n; k++) {
+		LineMap lmap;
+		Obj o;
+		int um = 0, ud = 0;
+		char *rel = path_rel(u.paths[k]);
+		if (build_unit(u.paths[k], &o, &lmap, 1)) {
+			printf("FAILED %s\n", rel);
+			failed++;
+			free(rel);
+			continue;
+		}
+		for (i = 0; i < o.nf; i++) {
+			Score s;
+			const Func *tf = pick_target(t, &o, &o.f[i], path_base(u.paths[k]), &s);
+			int fi;
+			if (!tf)
+				continue;
+			fi = (int)(tf - t->funcs);
+			if (s.match) {
+				char lmsg[160];
+				int ls = line_status(t, tf, &o.f[i], lmsg, sizeof lmsg) == 1;
+				um++;
+				if (st[fi].status == 'M') {
+					if (ls && !st[fi].lines) {
+						st[fi].lines = 1;
+						st[fi].unit = k;
+					}
+					continue;
+				}
+				st[fi].lines = (char)ls;
+				st[fi].unit = k;
+				st[fi].status = 'M';
+				splice(t, image, &st[fi], tf, &o, &o.f[i], path_base(u.paths[k]), rebuild, &problems);
+			} else {
+				ud++;
+				if (!st[fi].status) {
+					st[fi].status = 'D';
+					st[fi].unit = k;
+				}
+			}
+		}
+		if (verbose)
+			printf("%-70s %4d match  %4d differ\n", rel, um, ud);
+		free(rel);
+	}
+	sb_puts(&tsv, "# address\tsize\tstatus\tlines\trebuild\tsource\tname\n");
+	for (i = 0; i < t->nfuncs; i++) {
+		const Func *f = &t->funcs[i];
+		nspliced += st[i].rebuilt == 'S';
+		nunres += st[i].rebuilt == 'U';
+		nref += st[i].status == 'R';
+		if (!unit_is_code(f->unit))
+			continue;
+		code_funcs++;
+		code_bytes += f->size;
+		if (st[i].status == 'M') {
+			mf++;
+			mb += f->size;
+			lf += st[i].lines;
+		}
+		if (st[i].status) {
+			char *rel = path_rel(u.paths[st[i].unit]);
+			sb_printf(&tsv, "%08x\t%u\t%s\t%s\t%s\t%s\t%s\n", f->addr, f->size,
+			          st[i].status == 'M' ? "match" : st[i].status == 'R' ? "referent" : "differs",
+			          st[i].status != 'M' ? "-" : st[i].lines ? "lines" : "off-lines",
+			          st[i].rebuilt == 'S' ? "spliced" : st[i].rebuilt == 'U' ? "unresolved" : "-", rel, f->name);
+			free(rel);
+		}
+	}
+	tsvpath = path_join(repo_root(), "build/report.tsv");
+	write_file(tsvpath, tsv.s, tsv.len);
+	binpath = path_join(repo_root(), "build/COREC.BIN");
+	write_file(binpath, image, t->corec.size);
+	if (problems.len)
+		printf("%s", problems.s);
+	printf("units: %d compiled, %d failed\n", u.n - failed, failed);
+	printf("matched: %lld of %lld functions (%.2f%%), %lld of %lld bytes (%.2f%%)\n", mf, code_funcs,
+	       code_funcs ? 100.0 * mf / code_funcs : 0.0, mb, code_bytes, code_bytes ? 100.0 * mb / code_bytes : 0.0);
+	printf("on their recorded lines: %lld of the %lld matched\n", lf, mf);
+	if (nref)
+		printf("referents: %lld function%s match until relocated, or reach data that differs (REFERENT above)\n", nref,
+		       nref == 1 ? "" : "s");
+	printf("rebuilt COREC.BIN: %lld function%s spliced in", nspliced, nspliced == 1 ? "" : "s");
+	if (nunres)
+		printf(", %lld left out (a referent could not be resolved; 'dvc rebuild' says which)", nunres);
+	printf("\n");
+	if (sha256_file(binpath, got))
+		printf("  cannot hash build/COREC.BIN\n");
+	else if (input_expected_sha256("COREC.BIN", want))
+		printf("  build/COREC.BIN: sha256 %s (config/inputs.tsv has no COREC.BIN hash)\n", got);
+	else {
+		same = !strcmp(got, want);
+		printf("  build/COREC.BIN: sha256 %s %s\n", got, same ? "equals inputs/COREC.BIN" : "DIFFERS from inputs/COREC.BIN");
+	}
+	printf("per function: build/report.tsv\n");
+	free(tsvpath);
+	free(binpath);
+	free(src);
+	free(image);
+	sb_free(&tsv);
+	sb_free(&problems);
+	return failed || nref || !same ? 1 : 0;
+}
+
+/* ---------- unit ---------- */
+
+typedef struct {
+	u32 line, addr;
+	const char *file;
+} FirstLine;
+
+/* The lowest-addressed line-table row inside each function, from every compile unit's line table. */
+static void first_lines(const Target *t, const Dwarf *dw, FirstLine *out)
+{
+	u32 off = 0;
+	Die d;
+	while (off + 4 <= dw->n) {
+		int len = dwarf_die(dw, off, &d);
+		if (len <= 0)
+			break;
+		if (d.tag == 0x11) {
+			const Attr *stmt = die_attr(&d, 0x0106), *sib = die_attr(&d, 0x0012);
+			if (stmt && stmt->val + 8 <= dw->nline) {
+				const u8 *L = dw->line + stmt->val;
+				u32 total, base, q;
+				memcpy(&total, L, 4);
+				memcpy(&base, L + 4, 4);
+				for (q = 8; q + 10 <= total && stmt->val + q + 10 <= dw->nline; q += 10) {
+					u32 line, delta;
+					const Func *f;
+					memcpy(&line, L + q, 4);
+					memcpy(&delta, L + q + 6, 4);
+					f = line ? target_func_containing(t, base + delta) : NULL;
+					if (f) {
+						FirstLine *r = &out[f - t->funcs];
+						if (!r->file || base + delta < r->addr) {
+							r->line = line;
+							r->addr = base + delta;
+							r->file = die_name(&d);
+						}
+					}
+				}
+			}
+			if (sib && sib->val > off) {
+				off = sib->val;
+				continue;
+			}
+		}
+		off += (u32)len;
+	}
+}
+
+int cmd_unit(int argc, char **argv)
+{
+	Target *t;
+	Dwarf dw;
+	FirstLine *fl;
+	Blob rep = {0};
+	char *rp, *cu;
+	const char *root;
+	int i, n = 0, matched = 0;
+	if (argc < 3)
+		die("usage: dvc unit <File.cpp>   (the map's source file name)");
+	t = target_load();
+	dwarf_init(&dw, t);
+	cu = dwarf_unit_path(&dw, argv[2]);
+	root = config_get("source_root");
+	if (cu) {
+		const char *rel = cu;
+		char *s;
+		if (!_strnicmp(cu, root, strlen(root)))
+			rel = cu + strlen(root);
+		s = path_join("src", rel);
+		printf("%s  ->  %s\n", cu, s);
+		free(s);
+	} else
+		printf("%s: no compile unit of that name in the debug info\n", argv[2]);
+	rp = path_join(repo_root(), "build/report.tsv");
+	read_file(rp, &rep);
+	free(rp);
+	fl = xcalloc(t->nfuncs, sizeof *fl);
+	first_lines(t, &dw, fl);
+	for (i = 0; i < t->nfuncs; i++) {
+		const Func *f = &t->funcs[i];
+		char key[16], *hit;
+		const char *status = "";
+		if (!f->unit || _stricmp(f->unit, argv[2]))
+			continue;
+		snprintf(key, sizeof key, "%08x\t", f->addr);
+		hit = rep.data ? strstr((char *)rep.data, key) : NULL;
+		if (hit && (hit == (char *)rep.data || hit[-1] == '\n')) {
+			const char *st = strchr(hit + 9, '\t');
+			if (st && !strncmp(st + 1, "match", 5))
+				status = !strncmp(st + 7, "lines", 5) ? "MATCH" : "MATCH*";
+			else if (st && !strncmp(st + 1, "referent", 8))
+				status = "referent";
+			else
+				status = "differs";
+		}
+		matched += status[0] == 'M';
+		if (fl[i].file)
+			printf("%08x %5u  %-7s %-22s %5u  %s\n", f->addr, f->size, status, path_base(fl[i].file), fl[i].line,
+			       demangled_or(f, f->name));
+		else
+			printf("%08x %5u  %-7s %-22s %5s  %s\n", f->addr, f->size, status, "-", "", demangled_or(f, f->name));
+		n++;
+	}
+	printf("%d functions, %d matched (status from the last 'dvc report'; MATCH* = bytes equal, not on the recorded lines)\n",
+	       n, matched);
+	return n ? 0 : 1;
+}
