@@ -437,11 +437,11 @@ static int pooled_string_retail(const Target *t, const Elf *oe, int sec, u32 val
 	return 1;
 }
 
-/* Pooled literals have zero ELF values and no map entries. Even within one
- * unit equal literals can occupy different addresses. Match the use by its
- * function and offset, and require the object's exact bits at the GP address. */
+/* Pooled literals (an R_MIPS_LITERAL load, or an R_MIPS_GPREL16 address of one) have zero ELF values and no map
+ * entries, and equal literals of one unit can occupy different addresses. Match the use by its function and
+ * offset, and require the object's exact bits at the GP address. */
 static int pooled_literal(const Target *t, const Elf *oe, int sec, u32 value, const char *unit,
-                          const Sym *y, u32 off, u32 *addr, Str *how)
+                          const Sym *y, u32 type, u32 off, u32 *addr, Str *how)
 {
 	const u8 *ours = obj_data(oe, y);
 	if (!ours || !t->gp || has_relocs(oe, y))
@@ -457,7 +457,7 @@ static int pooled_literal(const Target *t, const Elf *oe, int sec, u32 value, co
 			if (_stricmp(f->unit, unit) || f->size != fn->size)
 				continue;
 			const Rel *r = target_rel_at(t, f->addr + off);
-			if (!r || r->type != 8 || r->sym >= (u32)t->elf.nsym || t->elf.sym[r->sym].size != y->size)
+			if (!r || r->type != type || r->sym >= (u32)t->elf.nsym || t->elf.sym[r->sym].size != y->size)
 				continue;
 			*addr = t->gp + (int16_t)rd32(target_code(t, r->offset, 4));
 			const u8 *p = target_bytes(t, *addr, y->size);
@@ -500,8 +500,8 @@ int relocate_function(const Target *t, const Elf *oe, int sec, const Rel *rels, 
 			if (str)
 				rc = str < 0 ? str : 0;
 		}
-		if (r->type == 8 && y && y->name[0] == '@' && !(w & 0xffff))
-			rc = pooled_literal(t, oe, sec, value, unit, y, off, &s, &how);
+		if ((r->type == 8 || r->type == 7) && y && y->name[0] == '@' && !(w & 0xffff))
+			rc = pooled_literal(t, oe, sec, value, unit, y, r->type, off, &s, &how);
 		if (rc == -1 && !str)
 			rc = resolve(t, oe, r->sym, unit, &s, &how);
 		if (!rc && !str && (r->type == 2 || r->type == 5 || r->type == 6)) {
