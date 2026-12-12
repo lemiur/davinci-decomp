@@ -33,6 +33,7 @@ struct RAD_IOP_ASYNC_READ_DATA
 extern "C" {
 #endif
 
+unsigned int RAD_IOPMemoryAmount(unsigned int flags);
 int RAD_IOPQueueAsyncOpenFile(RAD_IOP_ASYNC_OPEN_DATA* data);
 void RAD_IOPCloseFile(int file_handle);
 int RAD_IOPQueueAsyncReadAtTop(RAD_IOP_ASYNC_READ_DATA* data);

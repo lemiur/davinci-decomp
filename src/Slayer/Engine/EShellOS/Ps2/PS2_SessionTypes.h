@@ -1,0 +1,99 @@
+#ifndef PS2_SESSIONTYPES_H
+#define PS2_SESSIONTYPES_H
+
+#include "ps2MemoryCard.h"
+#include "StdString.h"
+
+namespace Sessions
+{
+enum TFileMode { CREATE_FILE, WRITE_FILE, READ_FILE };
+enum TError {};
+enum TStatus { REMOVED, READY, UNUSABLE, UNFORMATTED, FULL };
+class TSessionPreview
+{
+public:
+	TSessionPreview(const TString& name) : m_sessionName(name) {}
+	TString m_sessionName;
+};
+
+class TDateTime
+{
+public:
+	unsigned short m_year;
+	unsigned char m_month, m_day, m_hour, m_minute, m_second;
+	unsigned char pad[1]; // DWARF: pad at +0x7
+};
+
+class TMemoryUnit
+{
+public:
+	TMemoryUnit() : m_id(0), m_drive(0), m_port(-1), m_slot(-1),
+		m_availableBlocks(0), m_totalBlocks(0), m_status(REMOVED) {}
+
+	int m_id;
+	char m_drive;
+	int m_port;
+	int m_slot;
+	int m_availableBlocks;
+	int m_totalBlocks;
+	TStatus m_status;
+	TString m_personalizedName;
+};
+
+class TSessionFile
+{
+public:
+	TSessionFile(TFileInterface* file);
+	TFileInterface* m_file;
+	int* m_ref;
+};
+
+class TPS2SessionHelperInterface
+{
+public:
+	virtual bool IsCurrentAsyncDone() = 0;
+	virtual bool WaitDoneAllAsyncProcesses() = 0;
+	virtual void PollMemoryCards() = 0;
+	virtual void BeginMemoryCardPolling() = 0;
+	virtual void EndMemoryCardPolling() = 0;
+	virtual bool IsMemoryCardPolling() const = 0;
+	virtual void SetSCEName(const char* name) = 0;
+	virtual void SetIconName(const char* name) = 0;
+	virtual void SetIconNameBreak(unsigned int index) = 0;
+	virtual void SetMaxSessions(unsigned int num) = 0;
+};
+
+class TSessionStorageInterface
+{
+public:
+	TSessionStorageInterface();
+	virtual bool System_InitializeMemoryUnits(TArray<TMemoryUnit>& memoryUnits) = 0;
+	virtual bool System_UpdateMemoryUnits(TArray<TMemoryUnit>& memoryUnits) = 0;
+	virtual bool System_UpdateMemoryUnit(TMemoryUnit& memoryUnit) = 0;
+	virtual bool System_FormatMemoryUnit(TMemoryUnit& memoryUnit) = 0;
+	virtual TSessionFile Session_Open(const char* sessionName, TFileMode fileMode, const TMemoryUnit& memoryUnit) = 0;
+	virtual bool Session_PostCreate(const char* sessionName, const TMemoryUnit& memoryUnit) = 0;
+	virtual bool Session_Erase(const char* sessionName, TMemoryUnit& memoryUnit) = 0;
+	virtual bool Session_LastModified(TDateTime& output, const char* sessionName, const TMemoryUnit& memoryUnit) const = 0;
+	virtual bool Session_UpdateFileDateTime(const char* sessionName, const TMemoryUnit& memoryUnit) = 0;
+	virtual TSessionFile Persistent_Open(TFileMode) = 0;
+	virtual bool Persistent_Close(const TSessionFile& file, unsigned int usedSize) = 0;
+	virtual void Shell_Reboot(char, unsigned int) = 0;
+	virtual bool Query_SessionPreviews(TArray<TSessionPreview>& output, const TMemoryUnit& memoryUnit) = 0;
+	virtual int Query_NumPorts() const = 0;
+	virtual int Query_NumSlots() const = 0;
+	virtual int Query_BytesPerBlock() const = 0;
+	virtual int Query_ConvertToBytes(int blocks) = 0;
+	virtual int Query_ConvertToBlocks(int bytes) = 0;
+	virtual TError Query_LastError() const;
+	virtual unsigned int Query_PersistentSaveSize() const = 0;
+	virtual bool CalculateSignature(unsigned char* pSignature, const unsigned char& pData, unsigned int dataSize) const = 0;
+
+	bool m_allowBlocking;
+	int m_persistentDataSize;
+	TError m_lastError;
+	TPS2SessionHelperInterface* m_ps2IF;
+};
+}
+
+#endif

@@ -29,6 +29,7 @@ struct sce_stat
 	unsigned int st_private[6];
 };
 
+void sceFsReset();
 int sceMkdir(const char* path, int mode);
 int sceGetstat(const char* path, sce_stat* stats);
 int sceOpen(const char* name, int flags, ...);
