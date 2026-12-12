@@ -562,13 +562,13 @@ typedef struct {
 
 /* Splices one matched function into the rebuilt image: its code, relocated against retail's addresses. */
 static void splice(const Target *t, u8 *image, u32 base, FuncState *st, const Func *tf, const Obj *o, const ObjFunc *of,
-                   const char *unit, int verbose, Str *problems)
+                   int verbose, Str *problems)
 {
 	u8 *buf = xmalloc(of->size);
 	Str why = {0}, trace = {0};
 	const u8 *retail = target_code(t, tf->addr, tf->size);
 	const char *nm = tf->demangled ? tf->demangled : tf->name;
-	int rc = relocate_function(t, &o->elf, of->sec, o->rels[of->sec], o->nrels[of->sec], of->value, of->size, unit, buf,
+	int rc = relocate_function(t, &o->elf, of->sec, o->rels[of->sec], o->nrels[of->sec], of->value, of->size, tf->unit, buf,
 	                           &why, verbose ? &trace : NULL);
 	if (rc == -2) {
 		st->status = 'R';
@@ -661,7 +661,7 @@ int cmd_report(int argc, char **argv)
 				st[fi].unit = k;
 				st[fi].status = 'M';
 				int bin = tf->addr < t->corec_base;
-				splice(t, images[bin], bin ? main->addr : t->corec_base, &st[fi], tf, &o, &o.f[i], unit_owner(rel), rebuild, &problems);
+				splice(t, images[bin], bin ? main->addr : t->corec_base, &st[fi], tf, &o, &o.f[i], rebuild, &problems);
 			} else {
 				ud++;
 				if (!st[fi].status) {

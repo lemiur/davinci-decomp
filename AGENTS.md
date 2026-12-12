@@ -23,7 +23,7 @@ one-off check while investigating is fine, but nothing that others depend on.
 | `build` / `report` | `dvc report [--units]`: compiles every unit under `src/`, reports rule and byte matches per image and in total, lists assembly separately, writes `build/report.tsv`, and rebuilds `build/COREC.BIN` and `build/SLUS_200.01` (see "What counts as a match") |
 | `match <unit>` | `dvc match src/<path> [--lines] [--all]`: `--lines` sets each function's line rows beside the recorded ones; `--all` also lists functions the object has and the target doesn't |
 | `diff <function>` | `dvc match src/<path> --diff <name substring or 0xaddress>` |
-| `disasm` and function evidence | `dvc func <mangled name, demangled substring or 0xaddress>`: unit, defining file, parameters and locals with their registers or stack slots, line table, disassembly with relocations |
+| `disasm` and function evidence | `dvc func <mangled name, demangled substring or 0xaddress>`: unit, defining file, parameters and locals with their registers or stack slots, line table, disassembly with relocations and VU0 macro-mode operands |
 | `class` | `dvc type <Class> [--all]` (members, offsets, bases; `--all` lists every distinct definition) |
 | unit evidence | `dvc unit <file>` or `dvc unit "Libkernl.a tlbfunc.o"`: the unit's source path and every function with its defining file, first line and match status |
 | lane planning | `dvc units [text] [--sort size\|funcs\|matched\|path] [--todo] [--headers]` lists EE and VU units, source presence, byte matches from the last report and optional line-table headers |
@@ -35,10 +35,10 @@ one-off check while investigating is fine, but nothing that others depend on.
 | class draft | `dvc header <Class>... [--out <file>]`: distinct layouts, dependencies, gaps, inferred vptr placement and method declarations. Null slots have no recorded target. |
 | virtual slots | `dvc vtable <Class \| __vt symbol \| 0xaddress>`: ELF table words, symbols and map names |
 | lookup | `dvc find <text>`, `dvc files [text]` |
-| sibling source | `dvc shh <function \| 0xaddress> [--full] [--loose]`: the Silent Hill: Homecoming project's matched source for the function's namesake (same qualified name, ranked by parameter types; `--loose` matches the method name in any class, for classes renamed since 2006); `dvc shh --unit <File.cpp>` lists a unit's functions with their namesakes. Needs `shh_root<TAB><path>` in the unversioned `config/local.tsv` (a worktree reads the main checkout's) or `DVC_SHH`. A draft, never evidence ("Evidence") |
+| sibling source | `dvc shh <function \| 0xaddress> [--full] [--loose]`: the Silent Hill: Homecoming project's matched source for the function's namesake (same qualified name, ranked by parameter types; `--loose` matches the method name in any class, for classes renamed since 2006); `dvc shh --unit <File.cpp>` lists a unit's functions with their namesakes. Needs `shh_root<TAB><path>` in the unversioned `config/local.tsv` (a worktree reads the main checkout's) or `DVC_SHH`. Caches declarators in `build/shh.idx` by tool build, source paths, sizes and write times. A draft, never evidence ("Evidence") |
 | machine check | `dvc doctor` |
 | `gate` | `dvc report`: exits with 1 when a unit fails to compile, a function is a `REFERENT`, or either rebuilt file fails its pinned SHA-256 check |
-| referent evidence | `dvc rebuild`: the same as `report`, also listing each spliced function with every referent and how it was resolved, and the functions left out with the reason |
+| referent evidence | `dvc rebuild`: the same as `report`, also listing each spliced function with its referents, including pooled literals checked at the linked GP address and statics from the mapped unit, and explaining any omissions |
 | `rules` | `dvc rules [<file>...] [--advisory] [--strict]` checks source rules (default src/ and include/). Strict exits 1 for match findings. `dvc rules --test` checks fixtures. |
 | `permute` | none yet |
 

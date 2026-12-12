@@ -61,17 +61,26 @@ static void parse_map_all(Target *t, char *text)
 		char *next = strchr(line, '\n'), *end = next ? next : line + strlen(line), *tab, *name;
 		if (next)
 			*next = 0;
-		char sect[32];
+		char *sect, *tail;
 		unsigned addr, size;
-		int used = 0;
 		while (end > line && end[-1] == '\r')
 			end--;
-		if (line[0] == ' ' && line[1] == ' ' && sscanf(line, " %x %x %31s %n", &addr, &size, sect, &used) == 3 && used &&
-		    line + used < end) {
-			name = line + used;
+		if (line[0] == ' ' && line[1] == ' ') {
+			addr = strtoul(line, &tail, 16);
+			if (tail == line)
+				goto advance;
+			size = strtoul(tail, &sect, 16);
+			if (sect == tail)
+				goto advance;
+			sect += strspn(sect, " \t");
+			tail = sect + strcspn(sect, " \t\r");
+			if (tail >= end || tail - sect > 31)
+				goto advance;
+			*tail++ = 0;
+			name = tail + strspn(tail, " \t");
 			for (tab = end; tab > name && tab[-1] != '\t'; tab--)
 				;
-			if (tab > name && tab[0] == '(' && end > tab && end[-1] == ')') {
+			if (tab > name && tab[0] == '(' && end - tab >= 2 && end[-1] == ')') {
 				DataEnt *e;
 				if (t->ndmap == cap) {
 					cap = cap ? cap * 2 : 8192;
@@ -80,11 +89,13 @@ static void parse_map_all(Target *t, char *text)
 				e = &t->dmap[t->ndmap++];
 				e->addr = addr;
 				e->size = size;
-				e->sect = xstrdup(sect);
-				e->name = xstrndup(name, (size_t)(tab - 1 - name));
-				e->unit = map_owner(xstrndup(tab + 1, (size_t)(end - 1 - (tab + 1))));
+				tab[-1] = end[-1] = 0;
+				e->sect = sect;
+				e->name = name;
+				e->unit = strchr(tab + 1, ' ') ? map_owner(xstrdup(tab + 1)) : tab + 1;
 			}
 		}
+advance:
 		line = next ? next + 1 : NULL;
 	}
 }
@@ -95,6 +106,7 @@ static int cmp_dmap(const void *a, const void *b)
 	return x->addr < y->addr ? -1 : x->addr > y->addr;
 }
 
+/* One immutable target per process. Sort each lookup index only on first use. */
 static const Target *sort_target;
 
 static int cmp_dmap_unit(const void *a, const void *b)
@@ -156,7 +168,7 @@ Target *target_load(void)
 		die("cannot read %s (see inputs/README.md)", p);
 	free(p);
 	parse_map_all(t, (char *)mapb.data);
-	free(mapb.data);
+	/* Map entries borrow strings from mapb for the lifetime of the target. */
 	t->map = xcalloc(t->ndmap, sizeof *t->map);
 	for (i = 0; i < t->ndmap; i++) {
 		DataEnt *e = t->dmap + i;
@@ -169,7 +181,6 @@ Target *target_load(void)
 	t->dmap_by_unit = xmalloc(sizeof *t->dmap_by_unit * (t->ndmap + 1));
 	for (i = 0; i < t->ndmap; i++)
 		t->dmap_by_unit[i] = i;
-	qsort(t->dmap_by_unit, t->ndmap, sizeof *t->dmap_by_unit, cmp_dmap_unit);
 
 	/* named symbols by name; _gp; the main segment, whose contents are in the file */
 	t->symidx = xmalloc(sizeof *t->symidx * (t->elf.nsym + 1));
@@ -179,7 +190,6 @@ Target *target_load(void)
 		if (!strcmp(t->elf.sym[i].name, "_gp"))
 			t->gp = t->elf.sym[i].value;
 	}
-	qsort(t->symidx, t->nsymidx, sizeof *t->symidx, cmp_symidx);
 	t->main_sec = elf_section(&t->elf, "main");
 	if (t->main_sec >= 0 && (t->elf.sec[t->main_sec].type != 1 ||
 	                         (u64)t->elf.sec[t->main_sec].offset + t->elf.sec[t->main_sec].size > t->elf.b.size))
@@ -237,7 +247,6 @@ Target *target_load(void)
 	for (i = 0; i < n; i++)
 		if (t->funcs[i].name == t->funcs[i].demangled)
 			t->names[t->nnames++] = (NameRef){t->funcs[i].name, i};
-	qsort(t->names, t->nnames, sizeof *t->names, cmp_nameref);
 
 	t->rels = elf_rels(&t->elf, sec, &t->nrels);
 	n = 0;
@@ -286,6 +295,11 @@ const Func *target_func_containing(const Target *t, u32 a)
 
 int target_lookup(const Target *t, const char *name, int *first)
 {
+	static int sorted;
+	if (!sorted) {
+		qsort(t->names, t->nnames, sizeof *t->names, cmp_nameref);
+		sorted = 1;
+	}
 	int lo = 0, hi = t->nnames, n = 0;
 	while (lo < hi) {
 		int mid = (lo + hi) / 2;
@@ -356,6 +370,11 @@ const DataEnt *target_map_at(const Target *t, u32 addr)
 
 int target_unit_entries(const Target *t, const char *unit, int *first)
 {
+	static int sorted;
+	if (!sorted) {
+		qsort(t->dmap_by_unit, t->ndmap, sizeof *t->dmap_by_unit, cmp_dmap_unit);
+		sorted = 1;
+	}
 	int lo = 0, hi = t->ndmap, n = 0;
 	while (lo < hi) {
 		int mid = (lo + hi) / 2;
@@ -372,6 +391,11 @@ int target_unit_entries(const Target *t, const char *unit, int *first)
 
 int target_syms_named(const Target *t, const char *name, int *first)
 {
+	static int sorted;
+	if (!sorted) {
+		qsort(t->symidx, t->nsymidx, sizeof *t->symidx, cmp_symidx);
+		sorted = 1;
+	}
 	int lo = 0, hi = t->nsymidx, n = 0;
 	while (lo < hi) {
 		int mid = (lo + hi) / 2;

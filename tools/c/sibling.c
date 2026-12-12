@@ -8,7 +8,7 @@
  *
  * The result is a draft and a hint about shape, never evidence for this build: names, layouts and lines come
  * from DVC's own debug info, and DVC's bytes decide (AGENTS.md, "Evidence"). */
-#include "dvc.h"
+#include "walk.h"
 
 typedef struct {
 	char *key;    /* normalized qualified name */
@@ -445,6 +445,7 @@ static void add_declarator(Index *x, const char *file, const char *linestart, u3
 typedef struct {
 	Index *x;
 	size_t rootlen;
+	int failed;
 } ScanCtx;
 
 static void scan_file(const char *path, void *vctx)
@@ -459,8 +460,10 @@ static void scan_file(const char *path, void *vctx)
 	if (!(ends_with_ci(path, ".cpp") || ends_with_ci(path, ".c") || ends_with_ci(path, ".h") ||
 	      ends_with_ci(path, ".hpp") || ends_with_ci(path, ".inl") || ends_with_ci(path, ".cc")))
 		return;
-	if (read_file(path, &b))
+	if (read_file(path, &b)) {
+		c->failed = 1;
 		return;
+	}
 	rel = path + c->rootlen;
 	while (*rel == '/' || *rel == '\\')
 		rel++;
@@ -579,17 +582,82 @@ static const char *shh_root(void)
 	return root;
 }
 
+/* Store declarators only. Status always comes from the current ledger and
+ * print_body reads the selected source. A short or stale cache is a miss. */
+static void save_index(const Index *x, const char *path, u64 stamp)
+{
+	Str b = {0};
+	sb_putn(&b, (const char *)&stamp, sizeof stamp);
+	for (int i = 0; i < x->n; i++) {
+		const Entry *e = &x->e[i];
+		u32 fields[] = {e->line, e->end, e->va, e->params != NULL};
+		const char *strings[] = {e->key, e->decl, e->file, e->params};
+		sb_putn(&b, (const char *)fields, sizeof fields);
+		for (int j = 0; j < 4 && strings[j]; j++)
+			sb_putn(&b, strings[j], strlen(strings[j]) + 1);
+	}
+	u64 hash = fnv1a(b.s, b.len, 0);
+	sb_putn(&b, (const char *)&hash, sizeof hash);
+	write_file(path, b.s, b.len);
+	sb_free(&b);
+}
+
+static int read_index(Index *x, const char *path, u64 stamp)
+{
+	Blob b;
+	if (read_file(path, &b) || b.size < 2 * sizeof(u64))
+		goto miss;
+	char *p = (char *)b.data, *end = p + b.size - sizeof(u64);
+	if (memcmp(p, &stamp, sizeof stamp))
+		goto miss;
+	u64 hash = fnv1a(p, b.size - sizeof hash, 0);
+	if (memcmp(end, &hash, sizeof hash))
+		goto miss;
+	p += sizeof stamp;
+	while (p < end) {
+		u32 fields[4];
+		char *strings[4] = {0};
+		if ((size_t)(end - p) < sizeof fields)
+			goto miss;
+		memcpy(fields, p, sizeof fields);
+		p += sizeof fields;
+		for (int j = 0; j < (fields[3] ? 4 : 3); j++) {
+			char *zero = memchr(p, 0, (size_t)(end - p));
+			if (!zero)
+				goto miss;
+			strings[j] = p;
+			p = zero + 1;
+		}
+		add_entry(x, strings[0], strings[3] ? xstrdup(strings[3]) : NULL, strings[1], strings[2],
+		          fields[0], fields[1], fields[2]);
+	}
+	free(b.data);
+	return 1;
+miss:
+	free(b.data);
+	x->n = 0;
+	return 0;
+}
+
 static Index *index_load(void)
 {
 	Index *x = xcalloc(1, sizeof *x);
-	ScanCtx c;
-	char *src;
+	ScanCtx c = {0};
+	const char build[] = __DATE__ " " __TIME__;
+	u64 stamp = fnv1a(build, sizeof build, 0);
+	char *cache = path_join(repo_root(), "build/shh.idx");
 	x->root = xstrdup(shh_root());
 	load_ledger(x);
-	src = path_join(x->root, "src");
-	c.x = x;
-	c.rootlen = strlen(x->root);
-	walk_files(src, scan_file, &c);
+	char *src = path_join(x->root, "src");
+	int valid = tree_stamp(src, &stamp);
+	if (!valid || !read_index(x, cache, stamp)) {
+		c.x = x;
+		c.rootlen = strlen(x->root);
+		walk_files(src, scan_file, &c);
+		if (valid && !c.failed)
+			save_index(x, cache, stamp);
+	}
+	free(cache);
 	free(src);
 	return x;
 }

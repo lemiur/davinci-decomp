@@ -366,6 +366,41 @@ static u32 hilo_addend(const u8 *code, const Rel *rels, int nrels, const Rel *r,
 	return 0;
 }
 
+/* Pooled literals have zero ELF values and no map entries. Even within one
+ * unit equal literals can occupy different addresses. Match the use by its
+ * function and offset, and require the object's exact bits at the GP address. */
+static int pooled_literal(const Target *t, const Elf *oe, int sec, u32 value, const char *unit,
+                          const Sym *y, u32 off, u32 *addr, Str *how)
+{
+	const u8 *ours = obj_data(oe, y);
+	if (!ours || !t->gp || has_relocs(oe, y))
+		return -1;
+	for (int i = 0; i < oe->nsym; i++) {
+		const Sym *fn = oe->sym + i;
+		int first, n;
+		if (fn->shndx != sec || fn->value != value || (fn->info & 15) != STT_FUNC)
+			continue;
+		n = target_lookup(t, fn->name, &first);
+		for (int j = 0; j < n; j++) {
+			const Func *f = &t->funcs[t->names[first + j].func];
+			if (_stricmp(f->unit, unit) || f->size != fn->size)
+				continue;
+			const Rel *r = target_rel_at(t, f->addr + off);
+			if (!r || r->type != 8 || r->sym >= (u32)t->elf.nsym || t->elf.sym[r->sym].size != y->size)
+				continue;
+			*addr = t->gp + (int16_t)rd32(target_code(t, r->offset, 4));
+			const u8 *p = target_bytes(t, *addr, y->size);
+			if (!p)
+				continue;
+			if (memcmp(p, ours, y->size))
+				return same_data(t, oe, y, *addr, y->size, how);
+			sb_puts(how, "pooled literal by contents at this GP reference");
+			return 0;
+		}
+	}
+	return -1;
+}
+
 int relocate_function(const Target *t, const Elf *oe, int sec, const Rel *rels, int nrels, u32 value, u32 size,
                       const char *unit, u8 *out, Str *why, Str *trace)
 {
@@ -384,7 +419,12 @@ int relocate_function(const Target *t, const Elf *oe, int sec, const Rel *rels, 
 			continue;
 		off = r->offset - value;
 		w = rd32(code + off);
-		int rc = resolve(t, oe, r->sym, unit, &s, &how);
+		const Sym *y = r->sym < (u32)oe->nsym ? oe->sym + r->sym : NULL;
+		int rc = -1;
+		if (r->type == 8 && y && y->name[0] == '@' && !(w & 0xffff))
+			rc = pooled_literal(t, oe, sec, value, unit, y, off, &s, &how);
+		if (rc == -1)
+			rc = resolve(t, oe, r->sym, unit, &s, &how);
 		if (!rc && (r->type == 2 || r->type == 5 || r->type == 6)) {
 			u32 addend = r->type == 2 ? w : hilo_addend(code, rels, nrels, r, value, size);
 			if (how.len)

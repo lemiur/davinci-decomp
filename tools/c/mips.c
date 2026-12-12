@@ -20,6 +20,106 @@ static void target_text(u32 pc, u32 base, int simm, char *out, size_t n)
 		snprintf(out, n, "%08x", t);
 }
 
+/* EE COP2 macro mode. The four SPECIAL2 escapes use fd and the low
+ * two function bits as an extended opcode. Arithmetic keeps the same
+ * opcode there but writes ACC instead of fd. */
+static void cop2(u32 w, const char *br, char *out, size_t n)
+{
+	static const char *mask[] = {"", ".w", ".z", ".zw", ".y", ".yw", ".yz", ".yzw",
+	                             ".x", ".xw", ".xz", ".xzw", ".xy", ".xyw", ".xyz", ".xyzw"};
+	static const char *bc[] = {"vadd", "vsub", "vmadd", "vmsub", "vmax", "vmini", "vmul"};
+	static const char *arith[] = {"vmul", "vmax", "vmul", "vmini", "vadd", "vmadd", "vadd", "vmadd",
+	                              "vsub", "vmsub", "vsub", "vmsub", "vadd", "vmadd", "vmul", "vmax",
+	                              "vsub", "vmsub", "vopmsub", "vmini"};
+	static const char lanes[] = "xyzw";
+	u32 rs = w >> 21 & 31, ft = w >> 16 & 31, fs = w >> 11 & 31, fd = w >> 6 & 31;
+	u32 fn = w & 63, dest = rs & 15;
+	const char *m = mask[dest];
+	char s = lanes[dest & 3], t = lanes[dest >> 2];
+	int ext = fn >= 60;
+	u32 op = ext ? fd * 4 + (fn & 3) : fn;
+
+	if (rs < 16) {
+		static const char *move[] = {NULL, "qmfc2", "cfc2", NULL, NULL, "qmtc2", "ctc2", NULL};
+		static const char *branch[] = {"bc2f", "bc2t", "bc2fl", "bc2tl"};
+		if (rs < 8 && move[rs] && !(w & 0x7fe))
+			snprintf(out, n, "%s%s %s, v%c%u", move[rs], w & 1 ? ".i" : "", R[ft], rs & 1 ? 'f' : 'i', fs);
+		else if (rs == 8 && ft < 4)
+			snprintf(out, n, "%s %s", branch[ft], br);
+		else
+			goto unknown;
+		return;
+	}
+	if (!ext && op >= 0x30) {
+		static const char *integer[] = {"viadd", "visub", NULL, NULL, "viand", "vior"};
+		if (op < 0x36 && integer[op - 0x30])
+			snprintf(out, n, "%s vi%u, vi%u, vi%u", integer[op - 0x30], fd, fs, ft);
+		else if (op == 0x32)
+			snprintf(out, n, "viaddi vi%u, vi%u, %d", ft, fs, (int)(fd ^ 16) - 16);
+		else if (op == 0x38)
+			snprintf(out, n, "vcallms 0x%x", (w >> 6) & 0x7fff);
+		else if (op == 0x39)
+			snprintf(out, n, "vcallmsr vi%u", fs);
+		else
+			goto unknown;
+		return;
+	}
+	if (ext) {
+		static const char *convert[] = {"vitof0", "vitof4", "vitof12", "vitof15",
+		                                "vftoi0", "vftoi4", "vftoi12", "vftoi15"};
+		if (op >= 0x10 && op < 0x18) {
+			snprintf(out, n, "%s%s vf%u, vf%u", convert[op - 0x10], m, ft, fs);
+			return;
+		}
+		switch (op) {
+		case 0x1d: snprintf(out, n, "vabs%s vf%u, vf%u", m, ft, fs); return;
+		case 0x1f: snprintf(out, n, "vclipw%s vf%u, vf%uw", m, fs, ft); return;
+		case 0x2b: goto unknown;
+		case 0x2e: snprintf(out, n, "vopmula%s ACC, vf%u, vf%u", m, fs, ft); return;
+		case 0x2f: snprintf(out, n, "vnop"); return;
+		case 0x30: snprintf(out, n, "vmove%s vf%u, vf%u", m, ft, fs); return;
+		case 0x31: snprintf(out, n, "vmr32%s vf%u, vf%u", m, ft, fs); return;
+		case 0x34: snprintf(out, n, "vlqi%s vf%u, (vi%u++)", m, ft, fs); return;
+		case 0x35: snprintf(out, n, "vsqi%s vf%u, (vi%u++)", m, fs, ft); return;
+		case 0x36: snprintf(out, n, "vlqd%s vf%u, (--vi%u)", m, ft, fs); return;
+		case 0x37: snprintf(out, n, "vsqd%s vf%u, (--vi%u)", m, fs, ft); return;
+		case 0x38: snprintf(out, n, "vdiv Q, vf%u%c, vf%u%c", fs, s, ft, t); return;
+		case 0x39: snprintf(out, n, "vsqrt Q, vf%u%c", ft, t); return;
+		case 0x3a: snprintf(out, n, "vrsqrt Q, vf%u%c, vf%u%c", fs, s, ft, t); return;
+		case 0x3b: snprintf(out, n, "vwaitq"); return;
+		case 0x3c: snprintf(out, n, "vmtir vi%u, vf%u%c", ft, fs, s); return;
+		case 0x3d: snprintf(out, n, "vmfir%s vf%u, vi%u", m, ft, fs); return;
+		case 0x3e: snprintf(out, n, "vilwr%s vi%u, (vi%u)", m, ft, fs); return;
+		case 0x3f: snprintf(out, n, "viswr%s vi%u, (vi%u)", m, ft, fs); return;
+		case 0x40: snprintf(out, n, "vrnext%s vf%u, R", m, ft); return;
+		case 0x41: snprintf(out, n, "vrget%s vf%u, R", m, ft); return;
+		case 0x42: snprintf(out, n, "vrinit R, vf%u%c", fs, s); return;
+		case 0x43: snprintf(out, n, "vrxor R, vf%u%c", fs, s); return;
+		}
+	}
+	if (op < 0x30) {
+		const char *name = op < 0x1c ? bc[op / 4] : arith[op - 0x1c];
+		char dst[8], rhs[8], suffix[2] = {0};
+		if (ext)
+			strcpy(dst, "ACC");
+		else
+			snprintf(dst, sizeof dst, "vf%u", fd);
+		if (op < 0x1c) {
+			suffix[0] = lanes[op & 3];
+			snprintf(rhs, sizeof rhs, "vf%u%c", ft, suffix[0]);
+		} else if (op < 0x28) {
+			int immediate = op == 0x1d || (op & 2);
+			suffix[0] = immediate ? 'i' : 'q';
+			strcpy(rhs, immediate ? "I" : "Q");
+		} else
+			snprintf(rhs, sizeof rhs, "vf%u", ft);
+		snprintf(out, n, "%s%s%s%s %s, vf%u, %s", name, ext ? "a" : "", suffix, m, dst, fs, rhs);
+		return;
+	}
+unknown:
+	snprintf(out, n, "cop2 %08x", w);
+}
+
 void mips_dis(u32 w, u32 pc, u32 base, char *out, size_t n)
 {
 	u32 op = w >> 26, rs = (w >> 21) & 31, rt = (w >> 16) & 31, rd = (w >> 11) & 31, sa = (w >> 6) & 31;
@@ -150,7 +250,7 @@ void mips_dis(u32 w, u32 pc, u32 base, char *out, size_t n)
 		return;
 	}
 	case 18:
-		snprintf(out, n, "cop2 %08x", w);
+		cop2(w, br, out, n);
 		return;
 	case 28: {
 		static const char *mmi[64] = {[0] = "madd", [1] = "maddu", [4] = "plzcw", [16] = "mfhi1", [17] = "mthi1",

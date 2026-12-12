@@ -37,28 +37,10 @@ static void load_object(const char *path, Elf *e)
 	sb_free(&key);
 }
 
-static const Sym *retail_table(const Target *t, const char *name, const char *unit)
-{
-	int first, i, n = target_syms_named(t, name, &first);
-	const Sym *best = NULL;
-	for (i = 0; i < n; i++) {
-		const Sym *s = &t->elf.sym[t->symidx[first + i]];
-		const DataEnt *m = target_map_at(t, s->value);
-		if (!s->size || s->shndx != t->main_sec)
-			continue;
-		if (m && !_stricmp(m->unit, unit))
-			return s;
-		best = s;
-	}
-	return best;
-}
-
 /* Linked words already contain the target address. Object R_32 words hold an addend. */
-static void describe_word(Str *out, const Elf *e, const Rel *rels, int n, u32 addr, const u8 *p, int linked)
+static void describe_word(Str *out, const Elf *e, const Rel *rels, int n, u32 addr, u32 w, int linked)
 {
 	int lo = 0, hi = n;
-	u32 w;
-	memcpy(&w, p, 4);
 	while (lo < hi) {
 		int mid = (lo + hi) / 2;
 		if (rels[mid].offset < addr)
@@ -79,29 +61,31 @@ static void describe_word(Str *out, const Elf *e, const Rel *rels, int n, u32 ad
 		sb_printf(out, "0x%08x", w);
 }
 
-static int compare_table(const Target *t, const Rel *mainrels, int nr, const Sym *ret,
+static int compare_table(const Target *t, const VTable *vt,
                          const Elf *e, const Sym *obj, const char *name)
 {
 	const Shdr *sec = &e->sec[obj->shndx];
-	const u8 *p = ret ? target_bytes(t, ret->value, ret->size) : NULL;
+	const Sym *ret = vt->sym;
 	u32 k;
 	int no, different;
 	Rel *rels;
 	Str diff = {0};
-	if (!p || obj->size < 8 || ret->size < 8 || (obj->size | ret->size) % 4 ||
+	if (!ret || obj->size < 8 || ret->size < 8 || (obj->size | ret->size) % 4 ||
 	    (u64)obj->value + obj->size > sec->size) {
-		printf("DIFF %s: %s\n", name, !p ? "no retail table" : "invalid vtable extent");
+		printf("DIFF %s: %s\n", name, !ret ? "no retail table" : "invalid vtable extent");
 		return 1;
 	}
 	rels = elf_rels(e, obj->shndx, &no);
 	for (k = 0; k < obj->size || k < ret->size; k += 4) {
 		Str a = {0}, b = {0};
-		if (k < obj->size)
-			describe_word(&a, e, rels, no, obj->value + k, e->b.data + sec->offset + obj->value + k, 0);
-		else
+		if (k < obj->size) {
+			u32 w;
+			memcpy(&w, e->b.data + sec->offset + obj->value + k, 4);
+			describe_word(&a, e, rels, no, obj->value + k, w, 0);
+		} else
 			sb_puts(&a, "<missing>");
 		if (k < ret->size)
-			describe_word(&b, &t->elf, mainrels, nr, ret->value + k, p + k, 1);
+			describe_word(&b, &t->elf, t->rels, t->nrels, ret->value + k, vt->slots[k / 4].word, 1);
 		else
 			sb_puts(&b, "<missing>");
 		if (strcmp(a.s, b.s))
@@ -134,29 +118,27 @@ int cmd_vtables(int argc, char **argv)
 {
 	Elf e;
 	Target *t;
-	int n = 0, bad = 0, nr, i;
-	Rel *rels;
+	int n = 0, bad = 0, i;
 	if (argc != 3 && (argc != 5 || strcmp(argv[3], "--class")))
 		die("usage: dvc vtables <src/...cpp> [--class <Name>]");
-	char *rel = path_rel(argv[2]);
 	load_object(argv[2], &e);
 	t = target_load();
-	rels = elf_rels(&t->elf, t->main_sec, &nr);
 	for (i = 0; i < e.nsym; i++) {
-		const Sym *s = &e.sym[i], *ret;
+		const Sym *s = &e.sym[i];
+		VTable vt;
 		const DataEnt *m;
 		const char *name;
 		if (!s->size || !s->shndx || s->shndx >= e.nsec || strncmp(s->name, "__vt__", 6))
 			continue;
-		ret = retail_table(t, s->name, unit_owner(rel));
-		m = ret ? target_map_at(t, ret->value) : NULL;
+		vtable_read(t, s->name, &vt);
+		m = vt.sym ? target_map_at(t, vt.sym->value) : NULL;
 		name = m ? m->name : s->name;
-		if (argc == 5 && !class_matches(argv[4], name, s->name))
-			continue;
-		n++;
-		bad += compare_table(t, rels, nr, ret, &e, s, name);
+		if (argc != 5 || class_matches(argv[4], name, s->name)) {
+			n++;
+			bad += compare_table(t, &vt, &e, s, name);
+		}
+		free(vt.slots);
 	}
-	free(rel);
 	if (!n)
 		printf("%s: no vtables emitted%s%s\n", argv[2], argc == 5 ? " for " : "", argc == 5 ? argv[4] : "");
 	return bad || (!n && argc == 5);

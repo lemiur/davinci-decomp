@@ -1,5 +1,5 @@
 /* Memory, files, strings, hashing and paths. */
-#include "dvc.h"
+#include "walk.h"
 
 #include <windows.h>
 #include <bcrypt.h>
@@ -327,21 +327,28 @@ int contains_ci(const char *hay, const char *needle)
 	return 0;
 }
 
+typedef struct {
+	char *name;
+	DWORD attributes;
+	FILETIME modified;
+	DWORD high, low;
+} WalkEntry;
+
 static int cmp_names(const void *a, const void *b)
 {
-	return strcmp(*(char *const *)a, *(char *const *)b);
+	return strcmp(((const WalkEntry *)a)->name, ((const WalkEntry *)b)->name);
 }
 
-void walk_files(const char *dir, WalkFn fn, void *ctx)
+static int walk(const char *dir, WalkFn fn, void *ctx, u64 *stamp)
 {
 	WIN32_FIND_DATAA fd;
 	char *pattern = path_join(dir, "*");
 	HANDLE h = FindFirstFileA(pattern, &fd);
-	char **names = NULL;
-	int n = 0, cap = 0, i;
+	WalkEntry *names = NULL;
+	int n = 0, cap = 0, i, ok;
 	free(pattern);
 	if (h == INVALID_HANDLE_VALUE)
-		return;
+		return 0;
 	do {
 		if (!strcmp(fd.cFileName, ".") || !strcmp(fd.cFileName, ".."))
 			continue;
@@ -349,19 +356,37 @@ void walk_files(const char *dir, WalkFn fn, void *ctx)
 			cap = cap ? cap * 2 : 64;
 			names = xrealloc(names, sizeof *names * cap);
 		}
-		names[n++] = xstrdup(fd.cFileName);
+		names[n++] = (WalkEntry){xstrdup(fd.cFileName), fd.dwFileAttributes,
+		                         fd.ftLastWriteTime, fd.nFileSizeHigh, fd.nFileSizeLow};
 	} while (FindNextFileA(h, &fd));
+	ok = GetLastError() == ERROR_NO_MORE_FILES;
 	FindClose(h);
 	qsort(names, n, sizeof *names, cmp_names);
 	for (i = 0; i < n; i++) {
-		char *p = path_join(dir, names[i]);
-		DWORD a = GetFileAttributesA(p);
+		char *p = path_join(dir, names[i].name);
+		DWORD a = names[i].attributes;
 		if (a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY))
-			walk_files(p, fn, ctx);
-		else
+			ok &= walk(p, fn, ctx, stamp);
+		else if (stamp) {
+			*stamp = fnv1a(p, strlen(p) + 1, *stamp);
+			*stamp = fnv1a(&names[i].modified, sizeof names[i].modified, *stamp);
+			*stamp = fnv1a(&names[i].high, sizeof names[i].high, *stamp);
+			*stamp = fnv1a(&names[i].low, sizeof names[i].low, *stamp);
+		} else
 			fn(p, ctx);
 		free(p);
-		free(names[i]);
+		free(names[i].name);
 	}
 	free(names);
+	return ok;
+}
+
+void walk_files(const char *dir, WalkFn fn, void *ctx)
+{
+	walk(dir, fn, ctx, NULL);
+}
+
+int tree_stamp(const char *dir, u64 *stamp)
+{
+	return walk(dir, NULL, NULL, stamp);
 }
