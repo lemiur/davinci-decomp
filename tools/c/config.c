@@ -59,12 +59,57 @@ const char *config_get(const char *key)
 	return v;
 }
 
+/* The main checkout of a git worktree, from the worktree's ".git" file ("gitdir: <main>/.git/worktrees/<name>"),
+   or NULL when the checkout is not a linked worktree. */
+static char *main_checkout(void)
+{
+	Blob b;
+	char *p = path_join(repo_root(), ".git"), *dir, *end, *cut, *main = NULL;
+	if (read_file(p, &b)) {
+		free(p);
+		return NULL;
+	}
+	free(p);
+	dir = (char *)b.data;
+	if (!strncmp(dir, "gitdir:", 7)) {
+		dir += 7;
+		while (*dir == ' ')
+			dir++;
+		for (end = dir; *end && *end != '\r' && *end != '\n'; end++)
+			;
+		*end = 0;
+		path_slashes(dir);
+		cut = strstr(dir, "/.git/worktrees/");
+		if (cut) {
+			*cut = 0;
+			main = xstrdup(dir);
+		}
+	}
+	free(b.data);
+	return main;
+}
+
+/* An input file: in DVC_INPUTS when that is set, else in the checkout's inputs folder, else, in a linked worktree,
+   in the main checkout's. */
 char *input_path(const char *file)
 {
 	const char *dir = getenv("DVC_INPUTS");
 	char *d = dir ? xstrdup(dir) : path_join(repo_root(), "inputs");
 	char *p = path_join(d, file);
 	free(d);
+	if (!dir && !file_exists(p)) {
+		char *main = main_checkout();
+		if (main) {
+			char *md = path_join(main, "inputs"), *mp = path_join(md, file);
+			free(md);
+			free(main);
+			if (file_exists(mp)) {
+				free(p);
+				return mp;
+			}
+			free(mp);
+		}
+	}
 	return p;
 }
 

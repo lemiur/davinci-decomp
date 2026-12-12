@@ -12,7 +12,11 @@ takes precedence over them.**
 ## Project adapter
 
 All tools are subcommands of one C program, `build\tools\dvc.exe` (sources in `tools/c`, built by
-`tools\build-tools.cmd`). It works on the checkout around the current directory, or on `DVC_ROOT`.
+`tools\build-tools.cmd`). It works on the checkout around the current directory, or on `DVC_ROOT`. In a linked git
+worktree it reads the inputs from the main checkout's `inputs/` when its own has none.
+
+**Tooling is written in C** (owner preference): new tools are `dvc` subcommands in `tools/c`. Avoid Python; a
+one-off check while investigating is fine, but nothing that others depend on.
 
 | verb | command |
 |---|---|
@@ -27,7 +31,8 @@ All tools are subcommands of one C program, `build\tools\dvc.exe` (sources in `t
 | machine check | `dvc doctor` |
 | `gate` | `dvc report`: exits with 1 when a unit fails to compile, a function is a `REFERENT`, or the rebuilt `COREC.BIN` differs from retail's |
 | referent evidence | `dvc rebuild`: the same as `report`, also listing each spliced function with every referent and how it was resolved, and the functions left out with the reason |
-| `rules`, `permute` | none yet |
+| `rules` | being built (see "Code rules", "Project profile") |
+| `permute` | none yet |
 
 ## Target
 
@@ -183,6 +188,32 @@ compiler folder in WSL and runs in the cromper container.
 A function is finished when it matches, its referents are right, **and** its line rows are on their recorded
 lines (`[lines ok]`). The percentages are navigation; the goal is every function exact.
 
+## Code rules
+
+The catalogue is the `decomp-code-rules` skill; this section is its project profile and overrides it.
+
+1. **The bytes win.** A change made for style must not change what the compiler emits. When a rule and the bytes
+   disagree, keep the bytes and write `// RULE-EXCEPTION: <rule>, <reason the bytes give>` at the code.
+2. **Identical bytes alone are not a match.** A function counts as matched only when its bytes match *and* it
+   passes every [match] rule (R1, R2, R4, R13, R17, R18). Byte-exact but failing one is `MATCH-PENDING`: kept as
+   the best-known source, counted in "bytes matched" and not in "matched under the rules", and open work. A
+   function the evidence shows was written in assembly is `ORIGINAL-ASM`, listed apart and counted neither way.
+3. **Two numbers, always:** **matched under the rules** (the headline) and **bytes matched**.
+
+### Project profile
+
+| item | this project |
+|---|---|
+| dialect (R22) | CodeWarrior PS2 3.0 C++ (C++98 era, with CW extensions). In use and accepted: namespaces (`opt::detail`), class templates with partial specialisation, `bool`, `asm { }` blocks (`MSqrt`), `-char unsigned`. Exceptions are off (`-Cpp_exceptions off`); the engine's own RTTI (`rtti_cast`, `StdRtti.h`) stands in for C++ RTTI. Not settled: the enum size and the width of `long`; prove them from the bytes before relying on them. |
+| naming (R7, R8) | **From the debug info and the Slayer engine (owner ruling 2026-12-12).** Recorded names are evidence and keep their spelling: classes, members, parameters, locals (`dvc func`, `dvc type`) and mangled names. Names the debug info doesn't record follow the engine's style, as this binary and the Silent Hill sibling show it: classes PascalCase with a `T` prefix for concrete and engine types (`TString`, `TFile`) and `I` for game-object interfaces and systems (`IObject`, `ICharacter`); members `m_` plus a type tag plus camelCase (`m_pParams`, `m_dItem` for dynamic arrays, `m_bFlag`, `m_fValue`), and the original's untagged or bare names (`pData`) where recorded; methods PascalCase, verb first; globals `g` prefix, static members `sm_`. |
+| layout (R23, R32, R33) | **Line-faithful** (see "Source conventions"): every recorded row on its recorded line. Allman braces, tab indent. A one-statement body sits on the line after its `if`/`else`/loop without braces where the rows leave no line for a brace (`RemoveCharacter`: `if` on 1663, `return 0;` on 1664); that braceless form is the original's and R35 does not flag it. Banners and comments go only in line gaps; never shift a recorded row to fit one. R33 (function header comments) is advisory. |
+| placeholders (R7) | `unk<HEX>` for a member span at that offset (`unk5C`), and any name with no evidence that copies a placeholder pattern (`field_`, `var\d+`, `param_`, `local_`, `sub_`, `FUN_`, `DAT_`). Open work, reported as advisory. |
+| source lines in the binary | **Yes:** the DWARF line tables record a row per statement, so layout is [checked], never free. `dvc match --lines` checks it. |
+| parking | **Leave in place (owner ruling 2026-12-12).** A function that compiles but doesn't match stays in its unit with its complete body, so `match` keeps comparing it, and carries a trailing `// NONMATCHING: <reason>` on its definition line (a trailing comment adds no line). A unit always compiles: never commit a body that doesn't. |
+| markers | `// NONMATCHING: <reason>` (parked); `// MATCH-PENDING: <rule>, <reason>` (bytes exact, a [match] rule fails); `// RULE-EXCEPTION: <rule>, <reason the bytes give>` (a style rule the bytes defeat); `// ORIGINAL-ASM` (written in assembly). Each goes as a trailing comment on the definition line, or on the line of the code it excuses. |
+| `rules` command | `dvc rules` (being built; until it lands, grep for the [match] patterns of the catalogue's checker table). |
+| tightened or relaxed rules | None. |
+
 ## Evidence
 
 In order of trust:
@@ -202,3 +233,16 @@ Use them for names and shapes only; the bytes here decide.
 - Docs describe current usage and contracts only: no diaries or score snapshots.
 - Commit messages name the change: `match: StdString RemoveCharacter`, `tools: dvc files`. Stage only your own
   unit of work.
+
+## Lanes and worktrees
+
+- Slots are worktrees beside the main checkout, `E:\davinci-decomp-wt\slot1` to `slot3`, one lane branch each,
+  parked at `main` between lanes. Build the tools in each slot (`tools\build-tools.cmd`); a slot reads the inputs
+  from the main checkout.
+- Lanes are disjoint by unit. A lane that changes a shared header owns that header until it merges.
+- **Workers (owner ruling 2026-12-12):** GPT-6.3 Astra at medium effort through `codex exec -m gpt-6.3-astra -c
+  model_reasoning_effort="medium" -s workspace-write -C <slot>`. Its sandbox cannot write the worktree's git
+  metadata or start WSL, so the orchestrator commits for it and keeps the compile service running. Codex reads
+  only the first 32 KB of this file.
+- The compile service is shared by every slot. When `dvc` reports that cromper is not answering, stop and report
+  it; don't work around it.
