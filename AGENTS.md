@@ -43,6 +43,28 @@ one-off check while investigating is fine, but nothing that others depend on.
 
 ## Target
 
+**Scope (owner ruling 2026-12-12): every function of the game's two EE binaries, everything that isn't data.**
+
+| code | where | functions | bytes | compiler |
+|---|---|---|---|---|
+| studio C/C++ units | COREC overlay | 24,959 | 5.38 MB | CodeWarrior PS2 3.0 b52 |
+| Parsifal XML parser (`Parsifall.a`) | COREC | 50 | 29 KB | to prove |
+| VU microcode (`ps2shaders.dsm`) | COREC, from `0x00721380` | — | ~36 KB | assembler |
+| studio C/C++ (`ps2main.cpp`, `ps2exceptions.cpp`, `ps2_iop.cpp`, `StdMalloc.cpp`, ...) | `SLUS_200.01` main segment | 79 | ~19 KB | CodeWarrior |
+| Metrowerks runtime (`mwUtils_PS2.c`, `gcc_wrapper.c`, `local_MSLGCC_PS2.LIB`) | main | 14 | ~1.5 KB | CodeWarrior |
+| Sony SDK libraries (libkernl, libcdvd, libpad, libmc, libdma, libgraph, ...) | main | ~750 | ~140 KB | Sony ee-gcc, version to prove |
+| GNU libgcc, libm, libg | main | ~146 | ~55 KB | ee-gcc, version to prove |
+| RAD Bink (`binkps2.a`) | main | 240 | 104 KB | to prove |
+| `boot.s` | main | 3 | 0.5 KB | assembler |
+
+- Assembly (`boot.s`, the VU microcode, any library function the evidence shows was written in assembly) is
+  reconstructed as assembler source, checked byte for byte by the gate, and reported as `ORIGINAL-ASM`, apart from
+  the two numbers ("Code rules").
+- The IOP modules (`.IRX`) on the disc are not targets. Data (`CORED.BIN`, the main segment's data sections) is not
+  a target; the gate compares the data that matched functions reference.
+- **Coverage today:** `dvc` targets only COREC's studio C/C++ units. The rest of the table is being added to the
+  tools; until then those functions are retail bytes.
+
 - `inputs/COREC.BIN` is the overlay: a 0x40-byte CodeWarrior "MWo3" header, then text from `0x001d4b40`. It loads
   at `0x001d4b00`, so file offset = address − `0x001d4b00`. All 98,065 `R_MIPS_26` relocations in the symbol ELF
   land on their targets in these bytes.
