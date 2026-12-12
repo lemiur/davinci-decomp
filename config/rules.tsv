@@ -1,2 +1,3 @@
 # source	function	evidence
 src/Slayer/Standard/StdMathTrig.h	MSqrt	Original EE sqrt.s helper inlines as sqrt.s and two nops in vector math.
+src/Slayer/Standard/StdTimer.cpp	ReadCount	Reads the EE COP0 Count register ($9), which C cannot express; retail TTimerManager::GetClocks is mfc0 v0, $9.
