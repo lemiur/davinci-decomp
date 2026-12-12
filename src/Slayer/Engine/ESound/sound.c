@@ -4731,7 +4731,7 @@ void SOUND_SetWaitUpdate(void)
 
 
 
-int SOUND_CheckForUpdate(void) // MATCH-PENDING: R17, uncached IOP counter is read twice
+int SOUND_CheckForUpdate(void)
 {
 	volatile int* ssp = (int*)((unsigned int)SOUND_MSUpdate | UNCACHED_SEGMENT); // volatile: IOP writes this counter asynchronously
 
