@@ -1,23 +1,23 @@
 // ps2input.cpp -- controller polling, connection changes and vibration
 #include "ps2input.h"
 // flags: -sdatathreshold 4
-// libpad entry points
-extern "C"
-{
-	int scePadInit(int);
-	int scePadEnd();
-	int scePadPortOpen(int, int, void*);
-	int scePadGetState(int, int);
-	int scePadGetReqState(int, int);
-	int scePadRead(int, int, unsigned char*);
-	int scePadSetActDirect(int, int, unsigned char*);
-	int scePadSetActAlign(int, int, unsigned char*);
-	int scePadSetMainMode(int, int, int, int);
-	int scePadInfoMode(int, int, int, int);
-	int scePadInfoPressMode(int, int);
-	int scePadEnterPressMode(int, int);
-	int scePrintf(const char*, ...);
-}
+#include <libpad.h>
+#include <sifdev.h>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 enum { PAD_PORTS = 2, PAD_BUTTONS = 16, PRESSURE_BUTTONS = 12, PAD_ACTUATORS = 6 };
 enum { PAD_DISCONNECTED = 0, PAD_FINDCTP1 = 2, PAD_STABLE = 6, PAD_BUSY = 2 };

@@ -37,6 +37,7 @@ int sceClose(int fd);
 int sceRead(int fd, void* buffer, int size);
 int sceWrite(int fd, const void* buffer, int size);
 int sceLseek(int fd, int offset, int where);
+int scePrintf(const char* format, ...);
 
 #ifdef __cplusplus
 }
