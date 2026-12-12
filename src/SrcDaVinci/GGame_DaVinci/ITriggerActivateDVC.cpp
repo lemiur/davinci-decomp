@@ -1,0 +1,770 @@
+#include "ITriggerACtivateDVC.h"
+#include "InstanceManager.h"
+
+
+
+TPickupSelectionHelper::TPickupSelectionHelper()
+	: m_entityId(0)
+{
+}
+
+// UNWRITTEN: unsigned char TPickupSelectionHelper::IsSame(IPickupDaVinci* pickup) const
+// {
+
+
+
+
+
+// }
+
+void TPickupSelectionHelper::Clear()
+{
+	m_entityId = 0;
+	m_pickupClass = TTypeInfoPrim();
+}
+
+// UNWRITTEN: void TPickupSelectionHelper::Prop_Serialize(TScriptDef* scriptDef)
+// {
+
+
+// }
+
+IMPLEMENT_INSTANCE(IGivePickupTrigger, "IEntity")
+IGivePickupTrigger::IGivePickupTrigger()
+{
+}
+
+// UNWRITTEN: unsigned char IGivePickupTrigger::Init()
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void IGivePickupTrigger::Prop_Serialize()
+// {
+
+
+// }
+
+// UNWRITTEN: void IGivePickupTrigger::Trigger()
+// {
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void ITriggerActivateDVC::TUseItemTrigger::Prop_Serialize(TScriptDef* scriptDef)
+// {
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IMPLEMENT_INSTANCE(ITriggerActivateDVC, "ITriggerActivate")
+
+ITriggerActivateDVC::ITriggerActivateDVC() // NONMATCHING: needs TInteractionDialogHelper in Types_Instance.h
+{
+	managerFlags |= 0x100000;
+	m_TriggeredBothRadius = 512.0f;
+	m_DisableWhenEnemyIsAlerted = true;
+	m_EnableDebuggingInfo = false;
+	m_destroyItemWhenUsed = true;
+	m_playerHasItem = false;
+	m_triggerOnFail = 0;
+	m_actionTextTag = TIDStringLiteral("IDS_SHELL_USE");
+	m_activatingCharacter = 0;
+	m_useFacingAngle = false;
+	m_checkForItemInTrigger = true;
+}
+
+// UNWRITTEN: unsigned char ITriggerActivateDVC::Init()
+// {
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ITriggerActivateDVC::Trigger() { DoTrigger(); }
+
+
+// UNWRITTEN: void ITriggerActivateDVC::Start(ICharacter* pCharacter)
+// {
+//   IPickupDaVinci* itemInHand;
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+void ITriggerActivateDVC::Completed()
+{
+	ITriggerActivate::Completed();
+}
+
+void ITriggerActivateDVC::Execute(ICharacter* pCharacter)
+{
+	ITriggerActivate::Execute(pCharacter);
+}
+
+// UNWRITTEN: void ITriggerActivateDVC::DoTrigger()
+// {
+//   ICharacterDaVinci* player;
+//   IPickupDaVinci* itemInHand;
+//   ICharacterDaVinci* ally;
+//   ICharacterDaVinci* robert;
+//   ICharacterDaVinci* sophie;
+//   TVector allyDistanceToObject;
+//   unsigned char allyWithinRange;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char ITriggerActivateDVC::HandItemUsedWithinBound()
+// {
+//   IPickupDaVinci* itemInHand;
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char ITriggerActivateDVC::ItemUsedWithinBound(IPickupDaVinci* pickup, bool playFailure)
+// {
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+void ITriggerActivateDVC::OnItemUsed(IPickupDaVinci*)
+{
+	m_checkForItemInTrigger = false;
+	Trigger();
+	m_checkForItemInTrigger = true;
+}
+
+// UNWRITTEN: void ITriggerActivateDVC::Prop_Serialize()
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char ITriggerActivateDVC::CanApplyTo(ICharacter* character)
+// {
+//   ICharacterDaVinci* currentPlayer;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char ITriggerActivateDVC::GetPromptInfo(TIDString& headerTag, TIDString& actionPromptTag, ICharacterDaVinci* character)
+// {
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void ITriggerActivateDVC::PostRender(const TGRenderParams&)
+// {
+
+
+
+// }
+
+
+
+IMPLEMENT_INSTANCE(ITriggerActivateLadder, "ITriggerActivateDVC")
+
+ITriggerActivateLadder::ITriggerActivateLadder()
+	: m_ladderState(0), m_fadeOutTime(3.0f), m_fadeInTime(1.0f), m_fadeWaitTime(0.1f),
+	  m_fadeTimer(0.0f), m_pFadeOutTrigger(0), m_pFadeInTrigger(0), m_bGhostWhenDone(false)
+{
+	managerFlags |= 0x8;
+	m_triggerOnlyOnce = false;
+}
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void ITriggerActivateLadder::Prop_Serialize()
+// {
+
+
+
+
+
+
+// }
+
+void ITriggerActivateLadder::Trigger()
+{
+	ITriggerActivateDVC::Trigger();
+
+	if (!m_ladderState)
+	{
+		m_ladderState = 1;
+		m_fadeTimer = m_fadeOutTime;
+	}
+}
+
+void ITriggerActivateLadder::Execute(ICharacter* pCharacter)
+{
+	ITriggerActivateDVC::Execute(pCharacter);
+
+	if (!m_ladderState)
+	{
+		m_ladderState = 1;
+		m_fadeTimer = m_fadeOutTime;
+	}
+}
+
+// UNWRITTEN: void ITriggerActivateLadder::Tick(const TGTickParams& params)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+void ITriggerActivateLadder::Ghost()
+{
+
+
+
+	if (!m_ladderState)
+	{
+		ITriggerActivateDVC::Ghost();
+	}
+	else
+	{
+		m_bGhostWhenDone = true;
+	}
+}
+
+
+
+IMPLEMENT_INSTANCE(IPentagramTriggerSwitch, "IEntity")
+IPentagramTriggerSwitch::IPentagramTriggerSwitch()
+{
+	m_on = false;
+	m_connection1 = 0;
+	m_connection2 = 0;
+	m_triggerWhenCompleted = 0;
+}
+
+// UNWRITTEN: void IPentagramTriggerSwitch::Prop_Serialize()
+// {
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void IPentagramTriggerSwitch::Trigger()
+// {
+//   int i;
+//   TArray tested;
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: int IPentagramTriggerSwitch::Test(TArray<IPentagramTriggerSwitch*>& tested, int count)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void IPentagramTriggerSwitch::TurnOn(IPentagramTriggerSwitch*)
+// {
+//   int i;
+//   int i;
+//   int i;
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void IPentagramTriggerSwitch::TurnOff(IPentagramTriggerSwitch*)
+// {
+//   int i;
+//   int i;
+//   int i;
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IMPLEMENT_INSTANCE(ILightSwitchPuzzle, "IEntity")
+ILightSwitchPuzzle::ILightSwitchPuzzle()
+{
+	m_litSwitch = 0;
+	m_unlitSwitch = 0;
+	m_puzzle = 0;
+	m_index = SWITCH_1;
+	Sleep_Allow(false);
+}
+
+
+bool ILightSwitchPuzzle::Init()
+{
+	return IEntity::Init();
+}
+
+
+
+
+
+
+
+
+// UNWRITTEN: void ILightSwitchPuzzle::Prop_Serialize()
+// {
+
+
+
+// }
+
+void ILightSwitchPuzzle::Trigger()
+{
+	IEntity::Trigger();
+
+	m_puzzle->OnSwitch(m_index);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ILightSwitchPuzzle::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
+
+IMPLEMENT_INSTANCE(ILightSwitchPuzzleController, "IEntity")
+ILightSwitchPuzzleController::ILightSwitchPuzzleController()
+{
+	Sleep_Allow(false);
+	for (int i = 0; i < 4; i++)
+		m_switches[i] = 0;
+}
+
+bool ILightSwitchPuzzleController::Init()
+{
+	if (!IEntity::Init())
+		return false;
+
+
+	for (int i = 0; i < 4; ++i)
+	{
+		m_switches[i]->SetPuzzle(this, static_cast<TSwitchIndex>(i));
+	}
+
+	return true;
+}
+
+// UNWRITTEN: void ILightSwitchPuzzleController::Prop_Serialize()
+// {
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void ILightSwitchPuzzleController::OnSwitch(TSwitchIndex index)
+// {
+//   unsigned char allLit;
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+void ILightSwitchPuzzleController::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
