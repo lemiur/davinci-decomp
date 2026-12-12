@@ -9,13 +9,9 @@ class TIDLinkHash;
 
 class TMatrix4;
 
-
-
-
-
-
-
-
+#define INSTANCE_RTTI(Type, Parent) \
+	PROPERTY_RTTI(Type, Parent) \
+	virtual bool IsEditorType() const { return false; }
 
 
 
@@ -65,11 +61,15 @@ class TMatrix4;
 class IInstance : public TPropertyHandler
 {
 public:
-	PROPERTY_RTTI(IInstance, TPropertyHandler)
+	virtual TScriptDef* GetScriptDef();
+	virtual unsigned int GetScriptSize();
+	virtual const char* GetScriptName() const;
 
+	INSTANCE_RTTI(IInstance, TPropertyHandler)
+	IInstance();
 	virtual void Serialize(TArchive& aArchive);
 	virtual void SerializeProperties(TArchive& aArchive);
-	virtual void Prop_ConstructDefaults();
+
 	virtual void Prop_Serialize();
 	virtual void* Prop_GetPropertyDataPtr();
 	virtual void* Prop_GetPropertyDataPtrDefault();
@@ -77,28 +77,58 @@ public:
 	virtual TProperty* Prop_FindProperty(const char* pszDesc);
 
 
+	virtual void Prop_ConstructDefaults() {}
 
 
-	virtual TScriptDef* GetScriptDef();
-	virtual unsigned int GetScriptSize();
-	virtual const char* GetScriptName() const;
-	virtual bool IsEditorType() const;
+
+
+
 	virtual ~IInstance();
 
-	virtual bool Init();
-	virtual void InitLevelLoaded();
+
+	virtual bool Init() { return true; }
+	virtual void InitLevelLoaded() {}
 	virtual int NewID();
-	virtual const int& GetID() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	virtual const int& GetID() const { return id; }
 	virtual void SetID(int nID);
 	virtual void OnNew();
 	virtual void SerializeClass(TArchive&);
 	virtual void SerializeHierarchy(TArchive&);
-	virtual int QueryInputStreamId();
+
+
+
+
+
+
+
+
+
+	virtual int QueryInputStreamId() { return -1; }
 	virtual void UpdateIDLinks(TIDLinkHash& aIDLinkHash, unsigned int nUpdateTypes);
 	virtual bool IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes);
 	virtual void UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew, unsigned int nUpdateTypes);
 	virtual void AccumulateInstanceRef(TArray<IInstance*>& aInstanceArray, unsigned int nUpdateTypes);
-	virtual bool StaticMeshesCastShadows();
+
+
+	virtual bool StaticMeshesCastShadows() { return false; }
+	static int sm_nLastID;
 	static TMatrix4* sm_pCameraTransform;
 	static TMatrix4* sm_pPlayerTransform;
 	static void SetCameraTransform(TMatrix4* pMatrix) { sm_pCameraTransform = pMatrix; }

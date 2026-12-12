@@ -239,7 +239,7 @@ public:
 
 	TRGBA() {}
 	TRGBA(const TColor& color) { Set(color); }
-
+	TRGBA(const TRGB& color) : a(1), r(color.r), g(color.g), b(color.b) {}
 
 
 
@@ -281,10 +281,10 @@ public:
 	TRGBA operator+(const TRGBA& rgbColor) const { return TRGBA(a + rgbColor.a, r + rgbColor.r, g + rgbColor.g, b + rgbColor.b); }
 
 
-
-
-
-
+	TRGBA AddRGB(const TRGBA& color) const
+	{
+		return TRGBA(a, r + color.r, g + color.g, b + color.b);
+	}
 	TRGBA operator*(float fMul) const { return TRGBA(a * fMul, r * fMul, g * fMul, b * fMul); }
 };
 

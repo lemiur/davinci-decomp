@@ -14,6 +14,7 @@ public:
 	TLightDescriptor* CreateDynamicLight(bool (*update)(TDynLightParams&), float lifeTime, const TLightDescriptor& createFrom, void* pAppData);
 	void UpdateList(TArray<unsigned int>& dList, unsigned int mask, const TVector& center, float radius, unsigned int group, bool objectIsStatic, bool moveableLightsOnly, bool excludeDynamic);
 	void RemoveLight(unsigned int handle);
+	void AddLight(TLightDescriptor* pLight);
 	bool DeleteDynamicLight(TLightDescriptor* pLight);
 
 	TDynamicDescriptorNode* m_pDynamicDescriptor;

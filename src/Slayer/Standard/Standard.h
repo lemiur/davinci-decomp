@@ -4,7 +4,7 @@
 class TTickTime
 {
 public:
+	static int m_tps;
 	static float m_tickTime;
 };
-
 #endif

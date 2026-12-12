@@ -38,7 +38,7 @@ public:
 	bool asleep;
 };
 
-
+class TInstRenderData;
 
 
 
@@ -83,15 +83,15 @@ namespace ChunkSystem
 	class TEventParams_ChunkBump;
 	class TEventOutput_ChunkBump;
 }
-
-
-
-
-
-
-
-
-
+class TRotationVelocity;
+class TRotVelocity : public TControllerInterface<unsigned int, TRotationVelocity>
+{
+public:
+	TRotVelocity() { SetTrait(0); }
+	~TRotVelocity() { SetTrait(-1); }
+	void SetTrait(unsigned int nTrait);
+	void Prop_Serialize(TScriptDef* pScriptDef);
+};
 
 
 
@@ -164,14 +164,14 @@ public:
 
 
 
-
-
-
-
-
-
-
-
+class TObjectTickData
+{
+public:
+	TObjectTickData();
+	TVector m_instantaniousVelocity;
+	TVector m_averagevelocity;
+	TVector m_oldLocation;
+};
 
 
 
@@ -185,7 +185,7 @@ public:
 class IObject : public IInstance
 {
 public:
-	PROPERTY_RTTI(IObject, IInstance)
+	INSTANCE_RTTI(IObject, IInstance)
 	IObject();
 
 
@@ -225,7 +225,10 @@ public:
 	TString m_strTargetCinematicSequence;
 	TString m_DialogueTag;
 	TString m_SpeakerTag;
-	unsigned char unk100[0x3c]; // m_dPassthroughTrigger, m_dTouching, m_dLinkedFadingObjects, m_dParentSurface, m_dLightEffects
+	TArray<IObject*> m_dPassthroughTrigger;
+	unsigned char unk10C[12]; // m_dTouching
+	TArray<int> m_dLinkedFadingObjects;
+	unsigned char unk124[24]; // m_dParentSurface, m_dLightEffects
 	TDListFields m_lPrioritized_Tick;
 	TDListFields m_lPrioritized_FixedTick;
 	TDListFields m_lInSector;
@@ -282,34 +285,34 @@ public:
 	bool m_tickDisabled;
 	bool m_renderingMirrored;
 	bool m_autoCheckpointSave;
-
+	static bool GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom, bool bCinematicsTrigger, const TString* pCinematicName, bool bRelative);
 	static void Object_QueryList(TArray<IObject*>& aObjectList, TScriptDef* pDef, bool includeChildren);
 	void SetWaitingForDeletion();
 	void SetDisabled(unsigned char state);
 	void UpdateObjectLinks();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	void SetManagerFlags(unsigned int newManagerFlags);
+	static void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&);
+	void Sleep_Set(bool state);
+	void Sleep_Allow(bool status);
+	void TickOrFixedTick(unsigned int managerFlag, const TGTickParams& params);
+	TMatrix4& Mtx_GetAbsolute() const;
+	TMatrix4& Mtx_GetOriginalWorld() const;
+	void SetVelocity(const TVector& incoming);
+	void Hier_SetParent(IObject* pParent);
+	static TScriptDef* GetClassScriptDef();
+	void SetPlayingCinematic(bool status);
+	void UpdateTickDisabled()
+	{
+		m_tickDisabled = m_ghosted || m_disabled || (m_fPlayingCinematic && !m_fTickDuringStreamedCinematic) || m_waitingForDeletion;
+	}
+	bool SendTrigger(IObject* pObject, bool unTrigger = false);
 	virtual void Serialize(TArchive& aArchive);
 	virtual void SerializeProperties(TArchive& aArchive);
 	virtual void Prop_Serialize();
 	virtual TScriptDef* GetScriptDef();
 	virtual unsigned int GetScriptSize();
 	virtual const char* GetScriptName() const;
-	virtual bool IsEditorType() const;
+	void CheckDelayedInit();
 	virtual ~IObject();
 	virtual bool Init();
 	virtual void SerializeClass(TArchive& aArchive);
@@ -325,9 +328,6 @@ public:
 	virtual void CinematicsTrigger(const TString& strSequence, bool bRelative);
 	virtual void Ghost();
 	virtual void UnGhost();
-
-
-
 
 
 
@@ -564,9 +564,9 @@ public:
 
 	TMatrix4& Mtx_GetWorld() const;
 	const TVector& Mtx_GetPosition() const { return m_matrix.rl; }
-
-
-
+	const TVector& Mtx_GetAxis(unsigned int axis) const;
+	static void MatrixNormalize(TMatrix4& matrix);
+	TRGBA GetAmbient() const;
 
 
 

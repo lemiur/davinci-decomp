@@ -7,6 +7,7 @@
 #include "StdColor.h"
 #include "StdMathMatrix.h"
 class TSurfaceMini;
+class TSoundParams;
 class TTextureProperties;
 class TReactionDescDetailed;
 class TNoiseMask;
@@ -122,9 +123,47 @@ class TCapsulesTrivialBoundData;
 
 class TGUIFont;
 class TIDString;
+#include "bindstrings.h"
+
+class TTrivialMesh;
+class TMeshModelInterface;
+class TRectangle;
+class TProjectorLight;
+class TCollisionInterface;
+class TLightingDesc;
+class TFileName;
+class TETexture;
+class TTextReader;
+class ICharacter;
+class TGOMover
+{
+public:
+	static TCollisionInterface* GetCollisionData(int persistentBrushHandle);
+	static bool IsBrushLoaded(int handle);
+	static bool MoverGetBoundSphere(int brushHandle, TVector& center, float& radius, const TMatrix4& matrix);
+	static bool Render(int brushHandle, const TMatrix4& matrix, unsigned int flags, const TRGBA& color, const TLightingDesc* pDesc);
+};
+class TGOMovie
+{
+public:
+	static bool Play(const TFileName& movieFile, bool async, bool, bool (*syncCallback)(void));
+};
 class TGOFont
 {
 public:
+	static void* FontCreateFromFile(TETexture* pImage, TTextReader* pFilename, float masterScale);
+	static bool FontDestroy(void* fontHandle);
+	static void SetCurrentFont(const char* name);
+	static void DrawString(int id, float x, float y, const unsigned char* str, const TColor& color, float scaleX, float scaleY, float angle);
+	static void DrawStringAbsoluteCoordinate(int id, float x, float y, const unsigned char* str, const TColor& color, float scaleX, float scaleY, float angle);
+	static void DrawASCIIString(int id, float x, float y, const char* str, const TColor& color, float scaleX, float scaleY, float angle);
+	static void DrawASCIIStringAbsoluteCoordinate(float x, float y, const char* str, const TColor& color, float scaleX, float scaleY, float angle);
+	static float GetStringWidth(int id, const unsigned char* str, float scale);
+	static float GetASCIIStringWidth(int id, const char* str, float scale);
+	static float GetHeight(int id, float scale);
+	static float GetMasterScale(int id);
+	static bool Draw2D_Rectangle(const TRectangle* pRect, bool fill, TColor color, bool alphaBlend, float depth, bool ignoreDepthRead);
+
 	struct TFontRecord
 	{
 		TString m_filename;
@@ -148,6 +187,46 @@ public:
 class TGORender
 {
 public:
+	static void DebugText(float x, float y, const char* szStr, TColor color, float scale);
+	static void DrawScreenFilter(const TRGBA& color, bool waitTillEndOfFrame, bool noOverlap);
+	static int GetResolution_Width();
+	static int GetResolution_Height();
+	static bool GetResolution(int* pDstWidth, int* pDstHeight);
+	static void GetSafeRect(TRectangle* safeRect, bool isText);
+	static void TrivialMesh_Uncache(TTrivialMesh& input);
+	static TMeshModelInterface* TrivialMesh_GetMeshIF(const TTrivialMesh& input);
+	static void QueryResolution(int* width, int* height);
+	static void QueryUIVectors(TVector& screenOffset, TVector& screenScale);
+	static void SetBloomEnable(bool isEnabled);
+	static void SetBloomParams(float red, float green, float blue, float cutOffThreshold, unsigned char bloomScale);
+	static void SetBloomType(int bloomType);
+	static void SetHeatHazeEnable(bool isEnabled);
+	static void SetHeatHazeParams(float amplitudeX, float amplitudeY, float displacement, float tickScale, float velocityX, float velocityY);
+	static void SetFoggingEnable(bool isEnabled);
+	static void SetFoggingParams(float nearDistance, float farDistance, float red, float green, float blue, float fogDensity, bool bIncludeAlpha, bool bIncludeFarthest, void* hTexture);
+	static void SetWipeEnable(bool isEnabled);
+	static void SetWipeParams(int direction, float durationSeconds);
+	static void SetXFadeEnable(bool isEnabled);
+	static void SetXFadeParams(float durationSeconds);
+	static void SetFeedbackEnable(bool isEnabled);
+	static void SetFeedbackParams(float scale);
+	static void SetObjectGlowEnable(bool isEnabled);
+	static void SetObjectGlowState(bool on);
+	static void SetObjectGlowParams(float red, float green, float blue);
+	static void SetCCTVEnable(bool isEnabled);
+	static void SetCCTVParams(float noiseScale, float barScale, float barSpeed);
+	static void SetCCTVTextures(void* pNoiseTexture, void* pBarsTexture);
+	static void PauseFXCaptureScreen();
+	static void PauseFXReleaseScreen();
+	static void PauseFXBlendScreen(float blendVal);
+	static void SetStillBlurEnable(bool isEnabled);
+	static void SetStillBlurParams(float xZoom, float yZoom);
+	static void SetStillBlurTexture(void* pBlurTexture);
+	static void SetBlurEnable(bool isEnabled);
+	static void SetBlurParams(float red, float green, float blue, float blendAmount);
+	static void AddProjector(TProjectorLight* light);
+	static void RemoveProjector(TProjectorLight* light);
+
 	static void CoordinateSystem(const TMatrix4&, const TVector&, const TVector&, const TRGBA&, const TRGBA&, const TRGBA&);
 	static void FrameSetFOV(float fov);
 	static void FrameRender_Enable(bool status);
@@ -181,9 +260,38 @@ public:
 class TGO
 {
 public:
+	static const char* Interface_GetGameName();
+	static bool DialogUnload(void* sample);
+	static bool InShellMode();
+	static bool RunningEngine();
+	static bool RunningEditor();
+	static bool GameShuttingDown();
+	static IObject* Object_Spawn(TTypeInfoPrim id, IObject* pOwner, const TMatrix4& matrix);
+	static IObject* Object_Spawn(TScriptDef* pDef, IObject* pOwner, const TMatrix4& matrix);
+	static bool Object_SpawnEnd(IObject* pObject, IObject* pOwner, const TMatrix4& matrix, bool allowInitInLevel);
+	static void SetPlayer(ICharacter* player);
+	static bool AIDisabled();
+	static bool GodMode();
+	static bool UseAttackRanges();
+	static bool InViewFrustum(const TVector& position, float radius);
+	static bool InViewFrustumEntirely(const TVector& position, float radius);
+	static bool WorldToScreen(TVector2& screen, const TVector& world);
+	static bool ScreenToWorld(TVector& world, const TVector2& screen, bool clipNearDepth, float depth);
+	static int TestCollision_GetSectorOfPoint(const TVector& location);
+	static ISectorInfo* TestCollision_GetSectorInfoOfPoint(const TVector& location);
+	static bool RenderHUDEnabled();
+	static bool StopSound(int handle);
+	static int PlaySound(void* sample, const TSoundParams& params, unsigned int slot, IObject* pAssociateWithObject);
+	static void MakeNoise(IObject* pNoiseMaker, const TVector& location, float radius, float volume, int Severity);
+	static void SetMovieVolume(float volume);
+	static bool GetButton(COMMAND com, INPUT_STREAM is, bool debounce);
+	static float GetControl(COMMAND com, INPUT_STREAM is);
+	static void AppendAudioLanguageString(TString& strFile);
+
 	static TReactionDescDetailed& GetDetailedReaction();
 	static void WakeObject(IObject* pObject);
 	static bool IsGameFrozen();
+	static void FreezeGame(bool bActive, bool pauseSound, bool bFreezeMusic);
 	static int Lookup_SectorToSegment(int iSector);
 	static bool Map_Set(const TParamsMapSet& params);
 	static bool TestCollision_ObjectInSolid(IObject* pObject, unsigned int type, TVector* pAdjustment);
@@ -244,6 +352,7 @@ public:
 	static void UpdateTouchList(IObject* pObject);
 	static unsigned int AddNewTriggerEvent(const TTriggerInfo&);
 	static void RecomputeSceneAmbient();
+	static void PreRender();
 	static unsigned int GetSceneVersion();
 	static void ScaleTime(float timeScale, int rampUpTicks, int holdTicks, int rampDownTicks);
 	static void TimeScaleReset();
@@ -302,7 +411,7 @@ public:
 	static IObject* Hier_GetParent(IObject* pObject);
 	static bool RenderEnabled(IObject* pObject);
 	static float InWater(const TVector&, float*, IObject**);
-
+	static TRGBA s_ambientLightAssign[4];
 	static void Collision_SetParams(IObject* pObject, unsigned int mode, unsigned int globalIgnoreClasses);
 	static void Object_UpdateManagerFlags(IObject* pObject);
 	static void Object_SetMovedBy(IObject* pObject, IObject* pMovedBy);

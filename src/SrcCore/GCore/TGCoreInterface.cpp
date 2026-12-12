@@ -33,11 +33,11 @@ TGCoreInterface* TGCoreInterface::sm_pGCoreInterface;
 // flags: -inline noauto,deferred,bottomup
 // Controller destructors stay out of the registration calls, as do the type-info array allocation helpers.
 #include "MeshProperties.h"
-
-
-
-
-
+#include "EGInterface.h"
+#include "StdGlobalParams.h"
+#include "StdMapSequencer.h"
+#include "StdGlobalLocalizedText.hpp"
+#include "EngineMain.h"
 
 
 void TGCoreInterface::SetGCoreInterface(TGCoreInterface* pGCoreInterface) { sm_pGCoreInterface = pGCoreInterface; }
@@ -54,7 +54,7 @@ void TGCoreInterface::Init()
 	ICameraControlManager::SetCameraControlManager(GetGCoreInterface()->CreateCameraManager());
 }
 
-// void TGCoreInterface::InitPropertyFiles() // NONMATCHING: needs TEInterface::pRes in EGInterface.h
+// void TGCoreInterface::InitPropertyFiles() // NONMATCHING: needs TMeshPropertyReader and TWeaponPropertyReader definitions
 // {
 
 
@@ -65,21 +65,21 @@ void TGCoreInterface::Init()
 // 	m_weaponPropertyReader->Init(IStandard->base.pIF->pRes);
 // }
 
-// void TGCoreInterface::DeInitPropertyFiles() // NONMATCHING: needs TEInterface::pRes in EGInterface.h
-// {
-// 	if (m_meshPropertyReader)
-// 	{
-// 		m_meshPropertyReader->Term(g_pGInterface->pRes);
-// 		delete m_meshPropertyReader;
-// 		m_meshPropertyReader = 0;
-// 	}
-// 	if (m_weaponPropertyReader)
-// 	{
-// 		m_weaponPropertyReader->Term(g_pGInterface->pRes);
-// 		delete m_weaponPropertyReader;
-// 		m_weaponPropertyReader = 0;
-// 	}
-// }
+void TGCoreInterface::DeInitPropertyFiles()
+{
+	if (m_meshPropertyReader)
+	{
+		m_meshPropertyReader->Term(g_pGInterface->pRes);
+		delete m_meshPropertyReader;
+		m_meshPropertyReader = 0;
+	}
+	if (m_weaponPropertyReader)
+	{
+		m_weaponPropertyReader->Term(g_pGInterface->pRes);
+		delete m_weaponPropertyReader;
+		m_weaponPropertyReader = 0;
+	}
+}
 
 
 
@@ -134,7 +134,7 @@ void TGCoreInterface::ScriptAllocatorDeinit(TIF_Standard* pStandard)
 
 
 
-// void TGCoreInterface::DisplayDialogText(int, localization::TText, localization::TText, IObject*, float, const char*) { } // NONMATCHING: needs localization::TText in StdGlobalLocalizedText.hpp
+void TGCoreInterface::DisplayDialogText(int, localization::TText, localization::TText, IObject*, float, const char*) { }
 
 
 
@@ -151,38 +151,38 @@ void TGCoreInterface::KillDialogText() { }
 // 	}
 // }
 
-// UNWRITTEN: void TGCoreInterface::GetRelaunchParameters(TArray<TString>& dParam, TArray<TString>& dClearParam, const TString& mapname)
-// {
+void TGCoreInterface::GetRelaunchParameters(TArray<TString>& dParam, TArray<TString>& dClearParam, const TString& mapname)
+{
+	IStandard->base.pIF->pStaticParams->sessionName.ReplaceCharacter(' ', '_');
+
+	dParam.Add(TString("controller:%d", IStandard->base.pIF->pStaticParams->idxController));
+	dParam.Add(TString("memoryunit:%d", IStandard->base.pIF->pStaticParams->idxMemoryUnit));
+	dParam.Add(TString("pack:%d", IStandard->base.pIF->pStaticParams->setPackMode));
+	dParam.Add(TString("session:%s", *IStandard->base.pIF->pStaticParams->sessionName));
+	dParam.Add(TString("sessionload:%d", IStandard->base.pIF->pStaticParams->sessionLoad));
+	dParam.Add(TString("nextmap:%d", IStandard->base.pIF->pStaticParams->nextmap));
+	dParam.Add("preservebackbuffer:0");
+	dParam.Add("useSelectScreen:0");
+	dParam.Add("preservelogfile:1");
+	dParam.Add(TString("spawnindex:%d", IStandard->base.pIF->pStaticParams->spawnIndex));
+	dParam.Add(TString("map:%s", *mapname));
+	dParam.Add("title:0");
+	dParam.Add(TString("previousmap:%s", *IStandard->base.pIF->pStaticParams->levelName));
+	dParam.Add(TString("cheats:%d", IStandard->base.pIF->pStaticParams->cheatsEnabled));
+	dParam.Add(TString("resurrected:%d", IStandard->base.pIF->pStaticParams->resurrected));
+	dParam.Add(TString("checkpoint:%d", IStandard->base.pIF->pStaticParams->checkpoint));
+	dParam.Add(TString("spawnindex:%d", IStandard->base.pIF->pStaticParams->spawnIndex)); // QUIRK: the same option is added twice (LO16 at 004c17a0 and 004c190c).
+	dParam.Add(TString("autosave:%d", IStandard->base.pIF->pStaticParams->autoSave));
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (!mapname.Length())
+	{
+		dClearParam.Add("controller");
+		dClearParam.Add("memoryunit");
+		dClearParam.Add("session");
+		dClearParam.Add("sessionload");
+	}
+}
 
 int TGCoreInterface::ConvertStringToRank(const char* pString)
 {
@@ -202,51 +202,51 @@ const char* TGCoreInterface::ConvertRankToString(int rank)
 	return 0;
 }
 
-// UNWRITTEN: void TGCoreInterface::PrecacheCharacters()
-// {
-//   TArray dList;
-//   int n;
-//   TScriptDef* pDef;
-//   int i;
-//   ICharacter* pObject;
+void TGCoreInterface::PrecacheCharacters()
+{
+	if (bCachedCharacters)
+		return;
+
+	bCachedCharacters = true;
+
+	TArray<TString> dList;
+	TGO::List_GetTypeNames(dList, ICharacter::GetRTTI(), true);
+
+	for (int n = 0; n < dList.Length(); ++n)
+	{
+		TScriptDef* pDef = TInstanceManager::FindScriptDef(*dList[n]);
+
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pDef->CreateInstance());
 
 
 
+		if (pCharacter->pBaseInformation)
+		{
+			for (int i = 0; pCharacter->pBaseInformation->m_dMeshData[i].m_Description; ++i)
+			{
+				ICharacter* pObject = static_cast<ICharacter*>(TGO::Object_SpawnBegin(pDef->GetTypeInfo()));
+
+				pObject->m_MeshIdentifier = i;
 
 
+				if (TGO::Object_SpawnEnd(pObject, 0, TMatrix4(true), true))
+					pObject->Ghost();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+				if (IStandard->base.pIF->pStaticParams->precacheCharacters == 1)
+					break;
+			}
+		}
+	}
+}
 
 
 
 void TGCoreInterface::UncacheCharacters() { bCachedCharacters = false; }
 
-// bool TGCoreInterface::SetSequencerMap(const char* pMap, int spawnIndex) // NONMATCHING: needs TEInterface::pMapSequencer in EGInterface.h
-// {
-// 	return g_pGInterface->pMapSequencer->SetCurrentMap(pMap, spawnIndex);
-// }
+bool TGCoreInterface::SetSequencerMap(const char* pMap, int spawnIndex)
+{
+	return g_pGInterface->pMapSequencer->SetCurrentMap(pMap, spawnIndex);
+}
 
 void TGCoreInterface::Nextmap()
 {
@@ -588,10 +588,10 @@ TAI* TGCoreInterface::CreateAI(ICharacter* pChar)
 
 
 
-// int TGCoreInterface::GetAIDifficulty() // NONMATCHING: needs TEInterface::pDynamicParams in EGInterface.h
-// {
-// 	return IStandard->base.pIF->pDynamicParams->aiDifficultyLevel;
-// }
+int TGCoreInterface::GetAIDifficulty()
+{
+	return IStandard->base.pIF->pDynamicParams->aiDifficultyLevel;
+}
 
 
 

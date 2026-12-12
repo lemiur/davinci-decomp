@@ -1,4 +1,10 @@
 #include "GameConsoleCommands.h"
+#include "EGInterface.h"
+#include "GameAPI.h"
+#include "CommandManager.h"
+#include "input.h"
+#include "StdString.h"
+#include "GameExec.h"
 
 
 
@@ -43,13 +49,7 @@
 
 
 
-
-
-
-
-
-
-// bool TConsoleCommandSetBind::Execute(const TArray<TString>& dArgs) // NONMATCHING: needs TEInterface::lpConsole and pInput in EGInterface.h
+// bool TConsoleCommandSetBind::Execute(const TArray<TString>& dArgs) // NONMATCHING: needs public TIF_Input::GetPortCount in input.h
 // {
 // 	INPUT_STREAM is;
 // 	INPUT_DEVICE id;
@@ -139,7 +139,7 @@
 // 	return true;
 // }
 
-// bool TConsoleCommandAddBind::Execute(const TArray<TString>& dArgs) // NONMATCHING: needs TEInterface::lpConsole and pInput in EGInterface.h
+// bool TConsoleCommandAddBind::Execute(const TArray<TString>& dArgs) // NONMATCHING: needs public TIF_Input::GetPortCount in input.h
 // {
 // 	INPUT_STREAM is;
 // 	INPUT_DEVICE id;
@@ -230,64 +230,64 @@
 // }
 
 
-// bool TConsoleCommandSetConfig::Execute(const TArray<TString>& dArgs) // NONMATCHING: needs TEInterface::lpConsole in EGInterface.h
-// {
-// 	if (dArgs.Length() < 5)
-// 		return false;
+bool TConsoleCommandSetConfig::Execute(const TArray<TString>& dArgs) // NONMATCHING: config argument parsing is one instruction short
+{
+	if (dArgs.Length() < 5)
+		return false;
 
-// 	int deviceUID = AToI(*dArgs[1]);
-// 	int configID = AToI(*dArgs[2]);
+	int deviceUID = AToI(*dArgs[1]);
+	int configID = AToI(*dArgs[2]);
 
-// 	COMMAND cmd;
-// 	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToCommand(&cmd, *dArgs[3]))
-// 	{
-// 		IStandard->base.pIF->lpConsole->printf(TString("[TConsoleCommandSetConfig] Invalid command ID %d", cmd));
-// 		return false;
-// 	}
+	COMMAND cmd;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToCommand(&cmd, *dArgs[3]))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("[TConsoleCommandSetConfig] Invalid command ID %d", cmd));
+		return false;
+	}
 
-// 	INPUT_DEVICE device;
-// 	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToInputDevice(&device, *dArgs[4]))
-// 	{
-// 		device = (INPUT_DEVICE)AToI(*dArgs[4]);
-// 		if (device < 0 || device >= INPUT_DEVICE_COUNT)
-// 		{
-// 			IStandard->base.pIF->lpConsole->printf(TString("[TConsoleCommandSetConfig] Invalid input device %d", device));
-// 			return false;
-// 		}
-// 	}
+	INPUT_DEVICE device;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToInputDevice(&device, *dArgs[4]))
+	{
+		device = (INPUT_DEVICE)AToI(*dArgs[4]);
+		if (device < 0 || device >= INPUT_DEVICE_COUNT)
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("[TConsoleCommandSetConfig] Invalid input device %d", device));
+			return false;
+		}
+	}
 
-// 	unsigned char binding;
-// 	INPUT_OBJECT inputObject;
-// 	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToBindTarget(&binding, &inputObject, device, *dArgs[5]))
-// 	{
-// 		IStandard->base.pIF->lpConsole->printf(TString("Invalid bind target %s", *dArgs[5]));
-// 		return false;
-// 	}
+	unsigned char binding;
+	INPUT_OBJECT inputObject;
+	if (!static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToBindTarget(&binding, &inputObject, device, *dArgs[5]))
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Invalid bind target %s", *dArgs[5]));
+		return false;
+	}
 
-// 	float minRange = -1.0f;
-// 	float maxRange = 1.0f;
-// 	float scalar = 1.0f;
+	float minRange = -1.0f;
+	float maxRange = 1.0f;
+	float scalar = 1.0f;
 
-// 	if (dArgs.Length() > 6)
-// 	{
-// 		minRange = AToF(*dArgs[6]);
-// 		if (dArgs.Length() > 7)
-// 		{
-// 			maxRange = AToF(*dArgs[7]);
-// 			if (dArgs.Length() > 8)
-// 			{
-// 				scalar = AToF(*dArgs[8]);
-// 			}
-// 		}
-// 	}
+	if (dArgs.Length() > 6)
+	{
+		minRange = AToF(*dArgs[6]);
+		if (dArgs.Length() > 7)
+		{
+			maxRange = AToF(*dArgs[7]);
+			if (dArgs.Length() > 8)
+			{
+				scalar = AToF(*dArgs[8]);
+			}
+		}
+	}
 
-// 	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->SetConfigBinding(deviceUID, configID, cmd, device, inputObject, binding, minRange, maxRange, scalar);
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->SetConfigBinding(deviceUID, configID, cmd, device, inputObject, binding, minRange, maxRange, scalar);
 
-// 	return true;
-// }
+	return true;
+}
 
-// bool TConsoleCommandQuit::Execute(const TArray<TString>&) // NONMATCHING: needs TEInterface::pEngine in EGInterface.h
-// {
-// 	g_pGInterface->pEngine->Sys_Quit();
-// 	return true;
-// }
+bool TConsoleCommandQuit::Execute(const TArray<TString>&)
+{
+	g_pGInterface->pEngine->Sys_Quit();
+	return true;
+}

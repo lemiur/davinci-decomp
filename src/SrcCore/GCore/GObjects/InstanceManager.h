@@ -1,6 +1,6 @@
 #ifndef INSTANCEMANAGER_H
 #define INSTANCEMANAGER_H
-
+#include "StdHashString.h"
 #include "IInstance.h"
 #include "StdString.h"
 #include "TPropertySystem.h"
@@ -16,11 +16,15 @@ public:
 	static TScriptDef* FindScriptDef(TTypeInfoPrim id);
 	static IInstance* CreateInstance(TScriptDef* pDef);
 	static IInstance* CreateInstance(const char* pszScript);
+	static TScriptDef* sm_pScriptDefRoot;
+	static TScriptDef* sm_pScriptDefLast;
+	static void AddScriptDef(TScriptDef* pScriptDef);
+	static THashString<TProperty*, 1513>* sm_property;
 };
-
 class TTimeProfile
 {
 public:
+	TTimeProfile() : m_sortOrder(-1), m_drawnLastFrame(false) {}
 	float m_microSeconds;
 	float m_spikeTime;
 	int m_spikeID;
@@ -28,7 +32,6 @@ public:
 	short m_objectCount;
 	bool m_drawnLastFrame;
 };
-
 class TScriptDef : public TInstanceManager
 {
 public:
@@ -44,9 +47,6 @@ public:
 	virtual void ClearProperties(bool bRecursive);
 	virtual void ClearDefaultInstances(bool forceDelete);
 	virtual IInstance* GetDefaultInstance();
-
-
-
 
 
 
@@ -170,7 +170,7 @@ public:
 	bool m_bMayContainPropertyInstances;
 	bool m_disabledByGameMode;
 	TArray<TProperty*> m_aPropertyArray;
-	TArray<TProperty*> m_aPropertyStack;
+	TArray<TPropertyInstanceInfo> m_aPropertyStack;
 	bool m_bIsPersistent;
 	short m_treeDepth;
 	bool m_ignoreControllerAdds;
@@ -179,17 +179,17 @@ public:
 	bool m_ignoreFlagAdds;
 	TProperty* m_flagsQuickProp;
 	int m_flagsQuickIdx;
-
-
-
-
-
-
-
-
-
-
-
+	short Prop_GetOffset(void* aPropertyDataPtr);
+	static TScriptDef* sm_pScriptDefProp;
+	TScriptDef* GetWorkingScriptDef() { return sm_pScriptDefProp ? sm_pScriptDefProp : this; }
+	void __Prop_Group_End();
+	TProperty* Prop_AddInt(const char* pFieldName, int& field, unsigned short flags, int min, int max);
+	TProperty* Prop_AddIDStr(const char* pFieldName, TIDString& field, unsigned short flags);
+	TProperty* Prop_AddBool(const char* pFieldName, bool& field, unsigned short flags);
+	TProperty* Prop_AddStr(const char* pFieldName, TString& field, unsigned short flags);
+	void Prop_Show(void* aPropertyDataPtr, bool bShow);
+	TProperty* _fl_Prop_Controller_Begin(const char* pFieldName, TControllerInterface<int, void>& field, unsigned short flags, const char* pFile, int line);
+	void Prop_Controller_End();
 
 
 
@@ -615,4 +615,13 @@ enum { MANAGER_SINGLETON = 0x40000 };
 		return pReturn && (pReturn->managerFlags & MANAGER_SINGLETON) ? pReturn : 0; \
 	}
 
+#define IMPLEMENT_INSTANCE(Type, ParentName) \
+	TScriptDefTemplate<Type> __s_##Type##ScriptDef(#Type, ParentName); \
+	TScriptDef* Type::GetScriptDef() { return &__s_##Type##ScriptDef; } \
+	unsigned int Type::GetScriptSize() { return sizeof(Type); } \
+	const char* Type::GetScriptName() const { return #Type; }
+
+#define IMPLEMENT_OBJECT(Type, Parent) \
+	IMPLEMENT_INSTANCE(Type, #Parent) \
+	TScriptDef* Type::GetClassScriptDef() { return &__s_##Type##ScriptDef; }
 #endif

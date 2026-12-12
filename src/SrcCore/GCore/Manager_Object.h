@@ -101,6 +101,8 @@ public:
 	virtual ~TManager_Object();
 	virtual void Startup(TStartupParameters&);
 	virtual void Frame_Tick(float elapsed);
+	void TickApply(float elapsed);
+	void CallAllTick(TObjectLinkedList* dListPrioritized, float elapsed, bool fixedTick, bool lastFixedTick, float interpolateElapsed);
 	void CallAllElapse(float t, bool lastElapseInFrame);
 	void ReportInitFail(IObject* pObject);
 	float QueryTimeToTickSynch() const;
@@ -217,4 +219,14 @@ private:
 	TPCollisionSystem* m_physicsSystem;
 };
 
+
+class TGTickParams
+{
+public:
+	TGTickParams() { elapsed = interpolateElapsed = 0; lastFixedTickInFrame = false; }
+	float elapsed;
+	bool fixedTick;
+	bool lastFixedTickInFrame;
+	float interpolateElapsed;
+};
 #endif

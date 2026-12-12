@@ -1,12 +1,12 @@
 #include "Manager_Time.h"
 #include "GameExec.h"
 #include "Manager_Object.h"
-
-
-
-
-
-
+#include "EGInterface.h"
+#include "StdGlobalParams.h"
+#include "StdTimer.h"
+#include "GameAPI.h"
+#include "EngineMain.h"
+#include "Standard.h"
 
 
 
@@ -71,17 +71,15 @@ TManager_Time::~TManager_Time()
 
 
 
-// float TManager_Time::QueryModifyTimescale() // NONMATCHING: needs TEInterface::pDynamicParams in EGInterface.h
-// {
-// 	float timeScale = TGame::QueryTimeScale();
+float TManager_Time::QueryModifyTimescale()
+{
+	float timeScale = TGame::QueryTimeScale();
 
-// 	if (IStandard->base.pIF->pDynamicParams->timeScale_fast < 1.0f) IStandard->base.pIF->pDynamicParams->timeScale_fast = 1.0f;
-// 	if (IStandard->base.pIF->pDynamicParams->timeScale_fast > 10.0f) IStandard->base.pIF->pDynamicParams->timeScale_fast = 10.0f;
+	if (IStandard->base.pIF->pDynamicParams->timeScale_fast < 1.0f) IStandard->base.pIF->pDynamicParams->timeScale_fast = 1.0f;
+	if (IStandard->base.pIF->pDynamicParams->timeScale_fast > 10.0f) IStandard->base.pIF->pDynamicParams->timeScale_fast = 10.0f;
 
-// 	if (IStandard->base.pIF->pDynamicParams->timeScale_slow < 0.0f) IStandard->base.pIF->pDynamicParams->timeScale_slow = 0.0f;
-// 	if (IStandard->base.pIF->pDynamicParams->timeScale_slow > 1.0f) IStandard->base.pIF->pDynamicParams->timeScale_slow = 1.0f;
-
-
+	if (IStandard->base.pIF->pDynamicParams->timeScale_slow < 0.0f) IStandard->base.pIF->pDynamicParams->timeScale_slow = 0.0f;
+	if (IStandard->base.pIF->pDynamicParams->timeScale_slow > 1.0f) IStandard->base.pIF->pDynamicParams->timeScale_slow = 1.0f;
 
 
 
@@ -91,8 +89,10 @@ TManager_Time::~TManager_Time()
 
 
 
-// 	return timeScale;
-// }
+
+
+	return timeScale;
+}
 
 
 
@@ -114,46 +114,130 @@ void TManager_Time::ResetTimeScale()
 	m_rampDownTicks = 0; // QUIRK: Clears ramp-down twice, leaving ramp-up unchanged.
 }
 
-// UNWRITTEN: void TManager_Time::Frame_Enter(float& elapsed)
-// {
-//   float timeScale;
-//   float accumulatedElapse;
-//   float remainingElapse;
-//   float tToTick;
-//   float scaleRcp;
-//   float t;
-//   unsigned char bFirstFrame;
+void TManager_Time::Frame_Enter(float& elapsed) // NONMATCHING: frame timing calculation is one instruction short
+{
+	totalElapsedGameTimeWithPause += elapsed;
+
+	if (m_rampUpTicks > 0)
+	{
+		m_timeScale += (m_targetTimeScale - m_timeScale) / (float)m_rampUpTicks;
+		--m_rampUpTicks;
+	}
+	else if (m_holdTicks > 0)
+	{
+		--m_holdTicks;
+		m_timeScale = m_targetTimeScale;
+	}
+	else if (m_rampDownTicks > 0)
+	{
+		m_timeScale += (1.0f - m_timeScale) / (float)m_rampDownTicks;
+		--m_rampDownTicks;
+	}
+	else
+	{
+		m_timeScale = 1.0f;
+	}
+	float timeScale = QueryModifyTimescale() * m_timeScale;
 
+	if (elapsed > 0.5f)
+		elapsed = 0.5f;
+	if (elapsed < 0.0f)
+		elapsed = 0.0f;
 
 
 
+	trueElapsedTime = elapsed;
 
 
 
 
 
+	if (m_bOneTickSet && !inTimeFreezeMode)
+	{
+		timeScale = m_fOneTickScale;
+		m_bOneTickSet = false;
 
+	}
+	else if (isTimeModified || m_scaleDynamicTicks)
+	{
+		float accumulatedElapse = 0.0f;
 
 
+		float remainingElapse = elapsed;
 
+		if (m_timeToPop > 0.0f)
+		{
+			m_timeToPop -= elapsed;
+			if (m_timeToPop <= 0.0f)
+				ClearTimedTimeScale();
+		}
 
+		float tToTick = gGame->m_pManagerObject->QueryTimeToTickSynch();
+		float scaleRcp = 1.0f;
+		if (m_scaleDynamicCur != 0.0f)
+			scaleRcp /= m_scaleDynamicCur;
+		else
+			scaleRcp = 1e38f;
 
+		while (remainingElapse != 0.0f)
+		{
+			if (remainingElapse >= tToTick * scaleRcp)
+			{
+				accumulatedElapse += tToTick;
+				remainingElapse -= tToTick * scaleRcp;
+			}
+			else
+			{
+				accumulatedElapse += remainingElapse * m_scaleDynamicCur;
+				break;
 
+			}
 
+			if (m_scaleDynamicTicks)
+			{
 
 
+				float t = 1.0f / (float)m_scaleDynamicTicks;
+				m_scaleDynamicCur = m_scaleDynamicCur * (1.0f - t) + m_scaleDynamicTarget * t;
+			}
+			else
+			{
+				m_scaleDynamicCur = m_scaleDynamicTarget;
+			}
 
+			if (m_scaleDynamicTicks > 0)
+				--m_scaleDynamicTicks;
 
+			if (!isTimeModified && !m_scaleDynamicTicks)
+			{
+				accumulatedElapse += remainingElapse;
+				remainingElapse = 0.0f;
+			}
 
+			tToTick = TTickTime::m_tickTime;
+		}
 
+		elapsed = accumulatedElapse;
+	}
 
+	if (elapsed > 0.5f)
+		elapsed = 0.5f;
 
+	elapsed *= timeScale;
 
 
 
+	float freezeElapsed = 0.0f;
 
 
 
+	static bool bFirstFrame = true;
+	if (bFirstFrame)
+	{
+		if (g_pGInterface->pStaticParams->startPaused)
+			inTimeFreezeMode = true;
+		bFirstFrame = false;
+	}
 
 
 
@@ -201,108 +285,24 @@ void TManager_Time::ResetTimeScale()
 
 
 
+	if (inTimeFreezeMode)
+	{
 
 
 
 
 
+		elapsed = freezeElapsed;
+		if (elapsed < 0.0f)
+			elapsed = 0.0f;
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	totalElapsedGameTime += elapsed;
+	modifiedElapsedTime = elapsed;
+}
 
 
 
@@ -357,7 +357,7 @@ void TManager_Time::Frame_Tick(float elapsed)
 
 }
 
-// void TManager_Time::Frame_PostRender() // NONMATCHING: needs TEInterface::pTimer and pEngine in EGInterface.h
+// void TManager_Time::Frame_PostRender() // NONMATCHING: needs TRectangle definition in engine headers
 // {
 // 	if (m_stopwatchRunning || m_stopwatchLast != 0.0f)
 // 	{

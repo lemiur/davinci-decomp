@@ -47,7 +47,7 @@ class TIKManager;
 class TCharacterInventory;
 class TAITrans;
 class THideBound;
-class IPickup;
+class IPickup; class IPointSpawnPlayer;
 
 
 
@@ -428,8 +428,8 @@ public:
 	unsigned short m_floorSurfaceFlags;
 	float m_DistanceToGround;
 	int m_sameSlopedContactPointCount;
-	unsigned char unk63C[0xa50 - 0x63c]; // m_pPointSpawnPlayer, m_minTween and fields below
-	// m_applyAutoMinTween, m_peekingTargets, m_bLoadedDefaultInventory, m_desttorsoIKPosition
+	IPointSpawnPlayer* m_pPointSpawnPlayer;
+	unsigned char unk640[0xa50 - 0x640]; // m_minTween, m_applyAutoMinTween, m_peekingTargets, m_bLoadedDefaultInventory, m_desttorsoIKPosition
 	// m_lastTorsoIKPosition, m_bTorsoIK, m_bTurnIK, m_bFloating, m_dynamicHeightData, m_dItems
 	// m_alwaysOnGroundHack, m_saveHoming, m_antiHoming, m_bWallAnimationsRotated, m_wallDistance
 	// bAddedVerticalVelocityThisTick, m_dDelayedScripts, m_bIgnoreCharacterCollisions

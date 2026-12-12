@@ -66,7 +66,7 @@ public:
 		return pData == str.pData;
 	}
 
-
+	bool IsEmpty() const { return !pData || !Length(); }
 
 
 

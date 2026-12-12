@@ -1,12 +1,18 @@
 #ifndef IPOINT_H
 #define IPOINT_H
-
 #include "IEntity.h"
+#include "Types_Instance.h"
 
 class IPoint : public IEntity
 {
 public:
 
+	IPoint();
+	virtual ~IPoint();
+	virtual void Prop_Serialize();
+	virtual TScriptDef* GetScriptDef();
+	virtual unsigned int GetScriptSize();
+	virtual const char* GetScriptName() const;
 
 
 
@@ -18,13 +24,7 @@ public:
 
 
 
-
-
-
-
-
-
-	PROPERTY_RTTI(IPoint, IEntity)
+	ENTITY_RTTI(IPoint, IEntity)
 	bool m_bShowDirection;
 };
 
@@ -35,19 +35,19 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+class IPointWarp : public IPoint
+{
+public:
+	ENTITY_RTTI(IPointWarp, IPoint)
+	IPointWarp();
+	virtual ~IPointWarp();
+	virtual void Prop_Serialize();
+	virtual TScriptDef* GetScriptDef();
+	virtual unsigned int GetScriptSize();
+	virtual const char* GetScriptName() const;
+	TString m_desc;
+	int m_index;
+};
 
 
 
@@ -74,11 +74,11 @@ public:
 class IPointSpawnPlayer : public IPoint
 {
 public:
-	PROPERTY_RTTI(IPointSpawnPlayer, IPoint)
+	ENTITY_RTTI(IPointSpawnPlayer, IPoint)
 	static TScriptDef* GetClassScriptDef();
-
 	float weight;
-	unsigned char unk1F4[0x18]; // m_dItems, m_dInitialTrigger
+	TArray<TDropItemInfo> m_dItems;
+	TArray<IObject*> m_dInitialTrigger;
 	bool m_execTriggers;
 	int m_spawnIndex;
 	IObject* m_pPlayerDeathTrigger;
@@ -86,14 +86,14 @@ public:
 	ICharacter* m_pPlayer;
 	bool m_bPutItemsAway;
 	unsigned char unk224[0x18]; // m_dCameraComponentsUsingThisPoint, m_dStartingPickups
-
-
-
-
-
-
-
-
+	IPointSpawnPlayer();
+	virtual ~IPointSpawnPlayer();
+	virtual void Prop_Serialize();
+	virtual TScriptDef* GetScriptDef();
+	virtual unsigned int GetScriptSize();
+	virtual const char* GetScriptName() const;
+	virtual bool Init();
+	virtual void PreFirstFrame();
 
 
 

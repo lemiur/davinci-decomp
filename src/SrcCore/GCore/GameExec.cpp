@@ -16,13 +16,13 @@ bool (*TGame::EngineAbort)(const char*);
 // Both input-stream callbacks tail-call their binding functions. GetSecondaryCharacter calls GetPrimaryCharacter.
 // The game destructor clears its manager list once engine shutdown is available.
 template void ClearAndDelete(TArray<TManager_Base*>&);
-
-
-
-
-
-
-
+#include "EGInterface.h"
+#include "StdGlobalParams.h"
+#include "GameAPI.h"
+#include "StdTimer.h"
+#include "EGlobalConsoleInterface.h"
+void (*TGame::EngineWarning)(TWarningCategory, const char*);
+#include "StdGlobalMeshProperties.h"
 
 
 
@@ -333,10 +333,14 @@ bool L_GamepadDebugMode() { return false; }
 
 
 // }
-template <class T> void ResourceFree_MeshProperties(void* data) // NONMATCHING: needs TMeshAttachmentInfo, TMeshBoundInfo and TMeshCapsuleInfo in StdGlobalMeshProperties.h for instantiation
+template <class T> void ResourceFree_MeshProperties(void* data)
 {
 	delete static_cast<T*>(data);
 }
+// Stand in for the resource registrations in TGame's constructor.
+template void ResourceFree_MeshProperties<TMeshAttachmentInfo>(void*);
+template void ResourceFree_MeshProperties<TMeshBoundInfo>(void*); // NONMATCHING: bound array destruction inlines instead of calling its destructor
+template void ResourceFree_MeshProperties<TMeshCapsuleInfo>(void*);
 
 
 
@@ -363,17 +367,13 @@ template <class T> void ResourceFree_MeshProperties(void* data) // NONMATCHING: 
 
 
 
+float TGame::QueryTimeScale()
+{
+	if (gGame->GetGameState() == TGAMESTATE_INVENTORY)
+		return 0.0f;
 
-
-
-
-
-// float TGame::QueryTimeScale() // NONMATCHING: needs TEInterface::pDynamicParams in EGInterface.h
-// {
-// 	return gGame->m_eGameState == TGAMESTATE_INVENTORY ? 0.0f : IStandard->base.pIF->pDynamicParams->timeScale;
-
-
-// }
+	return IStandard->base.pIF->pDynamicParams->timeScale;
+}
 void TGame::TimeScaleChange(void*)
 {
 	gGame->m_pManagerTime->isTimeModified = true;
@@ -2868,12 +2868,11 @@ void TGame::UniversalInput() { }
 
 // }
 
-// UNWRITTEN: void TGame::EndFrame(bool swap, bool)
-// {
-//   int fpsLimit;
-//   float nMiliseconds;
-//   float delta;
-//   unsigned char doneFirstFrame;
+void TGame::EndFrame(bool swap, bool)
+{
+	static bool doneFirstFrame = false;
+	if (!doneFirstFrame)
+	{
 
 
 
@@ -2881,51 +2880,52 @@ void TGame::UniversalInput() { }
 
 
 
+		doneFirstFrame = true;
+	}
+	IStandard->base.pIF->pEngine->Context_FrameEnd(swap, IStandard->base.pIF->pDynamicParams->fixedTick);
+
+	int fpsLimit = IStandard->base.pIF->pDynamicParams->fpsLimit;
+	if (g_pGInterface->lpConsole->GetActive())
+		fpsLimit = 60;
+
+
+	if (fpslimit_start && fpsLimit)
+	{
+		float nMiliseconds = 1000.0f / fpsLimit;
 
 
 
+		for (;;)
+		{
+			float delta = g_pGInterface->pTimer->GetClocksDeltaAndConvertMs(fpslimit_start);
+			if (delta >= nMiliseconds || delta < 0.0f)
+				break;
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-// unsigned int TGame::GetRenderFlags() // NONMATCHING: needs TEInterface::pDynamicParams in EGInterface.h and TConRenderOptions
-// {
-// 	const TDynamicParams* params = IStandard->base.pIF->pDynamicParams;
-// 	const TConRenderOptions& options = params->conRenderOptions;
-// 	unsigned int flags = options.wire;
-// 	if (params->flagDebug) flags |= 0x200;
-// 	if (options.portals) flags |= 0x2000;
-// 	if (options.collision == 1) flags |= 0x1000;
-// 	if (!options.brushes) flags |= 0x800000;
-// 	if (!options.lightmaps) flags |= 0x2;
-// 	if (!options.textures) flags |= 0x20;
-// 	if (!options.fog) flags |= 0x4000;
-// 	if (options.onlyfirstlayer) flags |= 0x40;
-// 	if (options.clipall) flags |= 0x10000;
-// 	if (params->drawDebug.drawBoneData) flags |= 0x40000000;
-// 	if (params->drawDismemberment) flags |= 0x10000000;
-// 	if (params->drawShadowMesh) flags |= 0x20000000;
-// 	if (params->drawNormals) flags |= 0x80000000;
-// 	return flags;
-// }
+	fpslimit_start = g_pGInterface->pTimer->GetClocks();
+}
+unsigned int TGame::GetRenderFlags() // NONMATCHING: render flag assembly and branch order differ
+{
+	const TDynamicParams* params = IStandard->base.pIF->pDynamicParams;
+	const TConRenderOptions& options = params->conRenderOptions;
+	unsigned int flags = options.wire;
+	if (params->flagDebug) flags |= 0x200;
+	if (options.portals) flags |= 0x2000;
+	if (options.collision == 1) flags |= 0x1000;
+	if (!options.brushes) flags |= 0x800000;
+	if (!options.lightmaps) flags |= 0x2;
+	if (!options.textures) flags |= 0x20;
+	if (!options.fog) flags |= 0x4000;
+	if (options.onlyfirstlayer) flags |= 0x40;
+	if (options.clipall) flags |= 0x10000;
+	if (params->drawDebug.drawBoneData) flags |= 0x40000000;
+	if (params->drawDismemberment) flags |= 0x10000000;
+	if (params->drawShadowMesh) flags |= 0x20000000;
+	if (params->drawNormals) flags |= 0x80000000;
+	return flags;
+}
 
 // UNWRITTEN: void TGame::Render(bool drawGame, bool bufferSwap, float elapsed)
 // {
@@ -3693,14 +3693,14 @@ ICharacter* TGame::GetSecondaryCharacter() // NONMATCHING: extra register saves 
 
 
 
-// float TGame::GetGravity() // NONMATCHING: needs TEInterface::pDynamicParams in EGInterface.h
-// {
-// 	if (IStandard->base.pIF->pDynamicParams->gravity)
-// 	{
-// 		return -IStandard->base.pIF->pDynamicParams->magGravity;
-// 	}
-// 	return 0.0f;
-// }
+
+float TGame::GetGravity()
+{
+	if (IStandard->base.pIF->pDynamicParams->gravity)
+		return -IStandard->base.pIF->pDynamicParams->magGravity;
+
+	return 0.0f;
+}
 
 
 
@@ -3995,13 +3995,13 @@ void TGame::OnChangeTargetInputStream(void* lpvData)
 
 
 
-// void TGame::InterceptWarning(TWarningCategory category, const char* pDesc) // NONMATCHING: needs TEInterface::pEngine in EGInterface.h
-// {
-// 	if (!gGame || g_pGInterface->pEngine->SysInfo_IsWindowMode())
-// 		EngineWarning(category, pDesc);
-// }
+void TGame::InterceptWarning(TWarningCategory category, const char* pDesc)
+{
+	if (!gGame || g_pGInterface->pEngine->SysInfo_IsWindowMode())
+		EngineWarning(category, pDesc);
 
 
+}
 
 
 bool TGame::InterceptAbort(const char* pDesc) { return EngineAbort(pDesc); }

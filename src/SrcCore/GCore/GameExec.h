@@ -1,5 +1,8 @@
 #ifndef GAMEEXEC_H
 #define GAMEEXEC_H
+class TEInterface;
+extern TEInterface* g_pGInterface;
+#include "StdSimple.h"
 
 #include "Manager_Base.h"
 #include "StdString.h"
@@ -10,7 +13,7 @@ class TGameInterface;
 class TLightDescriptor;
 class TConRenderOptions;
 class TScriptDef;
-enum TGAMESTATE {};
+enum TGAMESTATE { TGAMESTATE_INVENTORY = 1 };
 class TPCollisionSystem;
 class TGameLaunchScreen;
 class TGameMapManager;
@@ -38,12 +41,17 @@ class TGame
 {
 public:
 	static float GetGravity();
+	static float QueryTimeScale();
+	void EndFrame(bool swap, bool);
+	static unsigned int GetRenderFlags();
+	static void InterceptWarning(TWarningCategory category, const char* pDesc);
 	static void TimeScaleChange(void*);
 	static void LightChange(void*);
 	static void OnChangeInputStream(void* lpvData);
 	static void OnChangeTargetInputStream(void* lpvData);
 	static bool InterceptAbort(const char* pDesc);
 	static bool (*EngineAbort)(const char*);
+	static void (*EngineWarning)(TWarningCategory, const char*);
 	void UniversalInput();
 	ICharacter* GetPrimaryCharacter();
 	ICharacter* GetSecondaryCharacter();
@@ -83,6 +91,7 @@ public:
 	int m_initMesh;
 	bool m_disabledNextmap;
 	TGAMESTATE m_eGameState;
+	TGAMESTATE GetGameState() const { return m_eGameState; }
 	float m_mapElapsed;
 	TGameStatus m_status;
 	void* m_hndCheat;

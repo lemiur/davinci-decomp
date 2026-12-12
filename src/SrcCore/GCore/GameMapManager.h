@@ -27,10 +27,12 @@ public:
 	TArray<TNode> dNode;
 
 	void Frame(float elapsed);
+	TPerformanceTracker();
 	void LogOutput();
 };
 
 class TSurfaceManager;
+class TGame;
 class ILevelProperties;
 
 class ISectorInfo;
@@ -48,6 +50,7 @@ public:
 	TGameMapManager();
 	~TGameMapManager();
 	bool Queue_MainMenu();
+	void Frame_Finalize(TGame*);
 	bool QueryName(TString& dst) const
 	{
 		dst = m_name;

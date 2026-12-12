@@ -4,11 +4,11 @@
 #include "IObject.h"
 #include "input.h"
 #include "stdMemory.h"
-enum INPUT_STREAM { INPUT_STREAM_INVALID = -1, INPUT_STREAM_0, INPUT_STREAM_1, INPUT_STREAM_2, INPUT_STREAM_3, INPUT_STREAM_COUNT };
-enum COMMAND { COMMAND_INVALID = -1, COMMAND_FORWARD, COMMAND_BACKWARD, COMMAND_LEFT, COMMAND_RIGHT, COMMAND_COUNT = 70 };
+#include "bindstrings.h"
+
 
 #include "eetypes.h"
-
+#include "StdMathTrig.h"
 class TBindingInfo
 {
 public:
@@ -75,10 +75,10 @@ public:
 		: m_MinRange(config.m_minRange), m_MaxRange(config.m_maxRange), m_Scaler(config.m_scalar),
 		  m_BindingInfo(config.m_device, bDevID, config.m_inputObj, config.m_binding) {}
 
-
-
-
-
+	bool IsValid(float value) const
+	{
+		return value != 0.0f && MAbs(value) > 0.0001f && value >= m_MinRange && value <= m_MaxRange;
+	}
 
 
 	bool operator==(const TCommandBinding& other) const
@@ -511,6 +511,12 @@ public:
 	void StopAllRumble();
 	bool CommandWasOn(INPUT_STREAM stream, COMMAND Command, bool Buffered, unsigned int BackTicks);
 	PROPERTY_RTTI(TCommandManager, IObject) virtual bool IsEditorType() const { return false; }
+	void Update();
+	void UpdateCommands();
+	bool GenericTrigger(TInputStream* pStream, TCommandBinding& CommandBinding, const TInputFrame& frame, TCommandState* pCommandState);
+	void LockInputStream(INPUT_STREAM stream, bool lock, bool blockUntilRelease, const char*);
+	void UpdateCommandState(TCommandState* pCommandState, bool fOn, unsigned int ClockStamp);
+	void FlushStream(INPUT_STREAM stream, bool fBlock);
 	TCommandManager();
 	virtual ~TCommandManager();
 	virtual TScriptDef* GetScriptDef();

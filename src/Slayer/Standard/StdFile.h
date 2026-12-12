@@ -853,7 +853,7 @@ public:
 class TFileWriteText : public TFileText
 {
 public:
-	TFileWriteText(const TFileName& fileName) : TFileText(fileName) {}
+	TFileWriteText(const TFileName& fileName) : TFileText(fileName) { read = false; }
 
 	virtual bool Open() { return TFile::Open(FILE_WRITE); } // NONMATCHING: missing profiling caller in StdTimer.cpp
 	virtual bool Create() { return TFile::Open(FILE_CREATE); } // NONMATCHING: missing profiling caller in StdTimer.cpp

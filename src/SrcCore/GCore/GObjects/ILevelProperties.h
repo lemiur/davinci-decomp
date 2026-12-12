@@ -3,8 +3,8 @@
 
 #include "IInstance.h"
 #include "StdColor.h"
-
 class TReactionTable;
+class TGTickParams;
 class ILevelProperties : public IInstance
 {
 public:
@@ -41,7 +41,7 @@ public:
 
 
 
-
+	virtual void Tick(const TGTickParams& params);
 
 
 	PROPERTY_RTTI(ILevelProperties, IInstance)

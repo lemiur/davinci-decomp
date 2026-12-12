@@ -155,16 +155,16 @@ void L_ListAdd(IObject* pObject, TDListFields* pObjectDList, TObjectLinkedList& 
 
 
 }
-
-
-
-
-
-
-
-
-
-
+#include "EGInterface.h"
+#include "GameAPIScene.h"
+#include "EGlobalInterfaceTexture.h"
+#include "Manager_Light.h"
+#include "ILevelProperties.h"
+static const TRACKING_STAGE TRACK_BEFORE_INIT = TRACKING_STAGE(1);
+static const TRACKING_STAGE TRACK_AFTER_INIT = TRACKING_STAGE(3);
+static const TRACKING_STAGE TRACK_ABORTED = TRACKING_STAGE(4);
+#include "StdGlobalParams.h"
+#include "StdFuncProfiler.h"
 inline void L_ListRemove(IObject* pObject, TDListFields* pObjectDList, TObjectLinkedList& fullList)
 {
 	int offsetAddress = reinterpret_cast<char*>(pObjectDList) - reinterpret_cast<char*>(pObject);
@@ -216,28 +216,28 @@ template <class T> inline void T_TriSortList<T>::RemoveItem(T* pObject)
 	}
 }
 
-// TDebugRender::TDebugRender(const TString& name) // NONMATCHING: needs TEInterface::pRes and pTexture in EGInterface.h and TTextureInterface::Cache in EGlobalInterfaceTexture.h
-// {
-// 	this->name = name;
+TDebugRender::TDebugRender(const TString& name) // NONMATCHING: debug renderer construction differs
+{
+	this->name = name;
 
-// 	pNext = 0;
+	pNext = 0;
 
-// 	valid = false;
+	valid = false;
 
 
-// 	fullPath.SetFile(TString("CommonAssets\\ToolImages\\%s", *name));
+	fullPath.SetFile(TString("CommonAssets\\ToolImages\\%s", *name));
 
-// 	if (!IStandard->base.pIF->pRes->QueryReadingPackFile())
-// 		handle = g_pGInterface->pTexture->Cache(fullPath, &width, &height, true, true, true);
+	if (!IStandard->base.pIF->pRes->QueryReadingPackFile())
+		handle = g_pGInterface->pTexture->Cache(fullPath, &width, &height, true, true, true);
 
-// 	if (!handle) // QUIRK: the pack-file path reads handle without initializing it.
-// 		return;
+	if (!handle) // QUIRK: the pack-file path reads handle without initializing it.
+		return;
 
-// 	valid = true;
-// 	worldWidth = 0.2f * width;
-// 	worldHeight = 0.2f * height;
-// 	worldRadius = MSqrt(worldWidth * worldWidth + worldHeight * worldHeight);
-// }
+	valid = true;
+	worldWidth = 0.2f * width;
+	worldHeight = 0.2f * height;
+	worldRadius = MSqrt(worldWidth * worldWidth + worldHeight * worldHeight);
+}
 
 
 
@@ -369,45 +369,45 @@ TManager_Object::TManager_Object(TGameStatus* pStatus)
 
 	m_nextUniqueId = 0x40000000; m_nextSingularId = FIRST_PERSISTENT_ID; m_nextPersistentId = FIRST_PERSISTENT_ID + 0x1000;
 }
-// TManager_Object::~TManager_Object() // NONMATCHING: needs TEInterface::pTexture in EGInterface.h for TDebugRender cleanup
-// {
+TManager_Object::~TManager_Object() // NONMATCHING: manager teardown and array destruction differ
+{
 
 
-// 	if (m_pListBySector)
-// 		delete[] (m_pListBySector - 1);
+	if (m_pListBySector)
+		delete[] (m_pListBySector - 1);
 
-// 	if (m_pCheckpoint)
-// 		delete m_pCheckpoint;
+	if (m_pCheckpoint)
+		delete m_pCheckpoint;
 
-// 	for (int i = dObject.dObject.Length() - 1; i >= 0; --i)
-// 	{
-// 		if (dObject.dObject[i]->m_ownership.parent)
+	for (int i = dObject.dObject.Length() - 1; i >= 0; --i)
+	{
+		if (dObject.dObject[i]->m_ownership.parent)
 
-// 			dObject.dObject.Remove(i);
-// 	}
+			dObject.dObject.Remove(i);
+	}
 
-// 	for (int i = dObject.dObject.Length() - 1; i >= 0; --i)
-// 	{
-// 		if (dObject.dObject[i]->managerFlags & MANAGER_SINGLETON)
-// 		{
-// 			dObject.dObject[i]->CleanupSingleton();
-// 			dObject.dObject.Remove(i);
-// 		}
-// 	}
-// 	ClearAndDelete(dObject.dObject);
+	for (int i = dObject.dObject.Length() - 1; i >= 0; --i)
+	{
+		if (dObject.dObject[i]->managerFlags & MANAGER_SINGLETON)
+		{
+			dObject.dObject[i]->CleanupSingleton();
+			dObject.dObject.Remove(i);
+		}
+	}
+	ClearAndDelete(dObject.dObject);
 
 
 
-// 	while (m_pDebugRender)
-// 	{
-// 		TDebugRender* pTemp = m_pDebugRender->pNext;
-// 		if (m_pDebugRender != m_pDefaultDebugRender)
-// 			delete m_pDebugRender;
-// 		m_pDebugRender = pTemp;
-// 	}
+	while (m_pDebugRender)
+	{
+		TDebugRender* pTemp = m_pDebugRender->pNext;
+		if (m_pDebugRender != m_pDefaultDebugRender)
+			delete m_pDebugRender;
+		m_pDebugRender = pTemp;
+	}
 
-// 	delete m_pDefaultDebugRender;
-// }
+	delete m_pDefaultDebugRender;
+}
 
 
 
@@ -899,36 +899,36 @@ void TManager_Object::QueueAddObject(IObject* pObject)
 
 
 
-// bool TManager_Object::Add_Persistent(IObject* pObject, bool deleteOnFail) // NONMATCHING: needs TEInterface::pRes in EGInterface.h and TEResInterface::TrackObject
-// {
-// 	if (pObject->id == -1)
-// 		pObject->id = m_nextPersistentId++;
-// 	m_dAddingObject.Add(pObject);
-// 	pObject->spawnCategory = SPAWNCATEGORY_PERSISTENT;
-// 	pObject->UpdateObjectLinks();
+bool TManager_Object::Add_Persistent(IObject* pObject, bool deleteOnFail) // NONMATCHING: persistent insertion and init failure path differ
+{
+	if (pObject->id == -1)
+		pObject->id = m_nextPersistentId++;
+	m_dAddingObject.Add(pObject);
+	pObject->spawnCategory = SPAWNCATEGORY_PERSISTENT;
+	pObject->UpdateObjectLinks();
 
 
-// 	g_pGInterface->pRes->TrackObject(pObject->GetScriptName(), pObject->id, pObject->m_instanceName, TRACK_BEFORE_INIT);
-// 	Push_Initializing(pObject);
+	g_pGInterface->pRes->TrackObject(pObject->GetScriptName(), pObject->id, pObject->m_instanceName, TRACK_BEFORE_INIT);
+	Push_Initializing(pObject);
 
-// 	bool bInitSuccess = pObject->InitRequest();
+	bool bInitSuccess = pObject->InitRequest();
 
-// 	Pop_Initializing();
-// 	g_pGInterface->pRes->TrackObject(pObject->GetScriptName(), pObject->id, pObject->m_instanceName,
-// 		bInitSuccess && !pObject->m_bDelayedInit ? TRACK_AFTER_INIT : TRACK_ABORTED);
-// 	m_dAddingObject.RemoveItem(pObject);
-// 	if (!bInitSuccess)
-// 	{
-// 		ReportInitFail(pObject);
+	Pop_Initializing();
+	g_pGInterface->pRes->TrackObject(pObject->GetScriptName(), pObject->id, pObject->m_instanceName,
+		bInitSuccess && !pObject->m_bDelayedInit ? TRACK_AFTER_INIT : TRACK_ABORTED);
+	m_dAddingObject.RemoveItem(pObject);
+	if (!bInitSuccess)
+	{
+		ReportInitFail(pObject);
 
-// 		if (deleteOnFail)
-// 			delete pObject;
-// 		return false;
-// 	}
+		if (deleteOnFail)
+			delete pObject;
+		return false;
+	}
 
-// 	QueueAddObject(pObject);
-// 	return true;
-// }
+	QueueAddObject(pObject);
+	return true;
+}
 bool TManager_Object::Add_Static(IObject* pObject)
 {
 
@@ -940,214 +940,214 @@ bool TManager_Object::Add_Static(IObject* pObject)
 	dUncheckedInstanceLinks.Add(pObject);
 	return true;
 }
-// bool TManager_Object::Add_Dynamic(IObject* pObject, bool deleteOnFail, bool allowInitInLevel) // NONMATCHING: needs TEInterface::pRes in EGInterface.h and TEResInterface::TrackObject
-// {
-// 	if (pObject->id == -1)
-// 		pObject->id = m_nextUniqueId++;
+bool TManager_Object::Add_Dynamic(IObject* pObject, bool deleteOnFail, bool allowInitInLevel) // NONMATCHING: dynamic insertion is two instructions short
+{
+	if (pObject->id == -1)
+		pObject->id = m_nextUniqueId++;
 
-// 	m_dAddingObject.Add(pObject);
+	m_dAddingObject.Add(pObject);
 
-// 	pObject->spawnCategory = SPAWNCATEGORY_DYNAMIC;
-// 	pObject->m_fuckingSpawned = true;
-// 	pObject->UpdateObjectLinks();
-// 	if (m_dInitStack.Length())
-// 	{
-// 		pObject->m_pClassSpawnedBy = m_dInitStack[m_dInitStack.Length() - 1]->GetScriptName();
-// 		pObject->m_objectSpawnedBy = m_dInitStack[m_dInitStack.Length() - 1]->GetID();
-// 	}
+	pObject->spawnCategory = SPAWNCATEGORY_DYNAMIC;
+	pObject->m_fuckingSpawned = true;
+	pObject->UpdateObjectLinks();
+	if (m_dInitStack.Length())
+	{
+		pObject->m_pClassSpawnedBy = m_dInitStack[m_dInitStack.Length() - 1]->GetScriptName();
+		pObject->m_objectSpawnedBy = m_dInitStack[m_dInitStack.Length() - 1]->GetID();
+	}
 
-// 	TObjectInitting init;
-// 	init.id = pObject->id;
-// 	init.pObject = pObject;
-// 	int iInitting = m_dInitting.Add(init);
-// 	StrICmp(pObject->GetScriptName(), "IFXGroup"); // QUIRK: the comparison survives without a branch on its result.
+	TObjectInitting init;
+	init.id = pObject->id;
+	init.pObject = pObject;
+	int iInitting = m_dInitting.Add(init);
+	StrICmp(pObject->GetScriptName(), "IFXGroup"); // QUIRK: the comparison survives without a branch on its result.
 
 
 
 
 
-// 	g_pGInterface->pRes->TrackObject(pObject->GetScriptName(), pObject->id, pObject->m_instanceName, TRACK_BEFORE_INIT);
-// 	Push_Initializing(pObject);
+	g_pGInterface->pRes->TrackObject(pObject->GetScriptName(), pObject->id, pObject->m_instanceName, TRACK_BEFORE_INIT);
+	Push_Initializing(pObject);
 
-// 	bool bInitSuccess = pObject->InitRequest();
+	bool bInitSuccess = pObject->InitRequest();
 
-// 	Pop_Initializing();
-// 	g_pGInterface->pRes->TrackObject(pObject->GetScriptName(), pObject->id, pObject->m_instanceName,
-// 		bInitSuccess && !pObject->m_bDelayedInit ? TRACK_AFTER_INIT : TRACK_ABORTED);
-// 	if (!bInitSuccess)
-// 	{
-// 		m_dInitting.Remove(iInitting);
+	Pop_Initializing();
+	g_pGInterface->pRes->TrackObject(pObject->GetScriptName(), pObject->id, pObject->m_instanceName,
+		bInitSuccess && !pObject->m_bDelayedInit ? TRACK_AFTER_INIT : TRACK_ABORTED);
+	if (!bInitSuccess)
+	{
+		m_dInitting.Remove(iInitting);
 
-// 		ReportInitFail(pObject);
-// 		m_dAddingObject.RemoveItem(pObject);
-// 		if (deleteOnFail)
-// 			delete pObject;
-// 		return false;
-// 	}
+		ReportInitFail(pObject);
+		m_dAddingObject.RemoveItem(pObject);
+		if (deleteOnFail)
+			delete pObject;
+		return false;
+	}
 
 
-// 	if (m_allinitCalled && allowInitInLevel)
-// 	{
+	if (m_allinitCalled && allowInitInLevel)
+	{
 
 
-// 		pObject->InitInLevel();
-// 	}
+		pObject->InitInLevel();
+	}
 
 
 
-// 	if ((pObject->managerFlags & MANAGER_LIGHT) && !pObject->Ghosted())
-// 	{
-// 		if (pObject->GetLight(m_dTempLight))
-// 		{
-// 			for (int i = 0; i < m_dTempLight.Length(); ++i)
-// 			{
-// 				TLightDescriptor* pLight = TGOLight::Light_Get(m_dTempLight[i]);
-// 				if (pLight)
-// 					gGame->m_pManagerLight->AddLight(pLight);
-// 			}
-// 			m_dTempLight.Clear();
-// 		}
-// 	}
+	if ((pObject->managerFlags & MANAGER_LIGHT) && !pObject->Ghosted())
+	{
+		if (pObject->GetLight(m_dTempLight))
+		{
+			for (int i = 0; i < m_dTempLight.Length(); ++i)
+			{
+				TLightDescriptor* pLight = TGOLight::Light_Get(m_dTempLight[i]);
+				if (pLight)
+					gGame->m_pManagerLight->AddLight(pLight);
+			}
+			m_dTempLight.Clear();
+		}
+	}
 
 
 
-// 	m_dInitting.Remove(iInitting);
+	m_dInitting.Remove(iInitting);
 
-// 	m_dAddingObject.RemoveItem(pObject);
+	m_dAddingObject.RemoveItem(pObject);
 
-// 	QueueAddObject(pObject);
+	QueueAddObject(pObject);
 
 
 
 
 
-// 	return true;
-// }
+	return true;
+}
 
-// bool TManager_Object::Add_Owned(IObject* pMe, IObject* pOwner) // NONMATCHING: needs TEInterface::pRes in EGInterface.h and TEResInterface::TrackObject
-// {
+bool TManager_Object::Add_Owned(IObject* pMe, IObject* pOwner) // NONMATCHING: owner setup and tracking registers differ
+{
 
-// 	if (pMe->id == -1)
-// 	{
-// 		switch (pOwner->spawnCategory)
-// 		{
-// 		case SPAWNCATEGORY_PERSISTENT:
-// 			pMe->id = m_nextPersistentId++;
-// 			break;
+	if (pMe->id == -1)
+	{
+		switch (pOwner->spawnCategory)
+		{
+		case SPAWNCATEGORY_PERSISTENT:
+			pMe->id = m_nextPersistentId++;
+			break;
 
-// 		case SPAWNCATEGORY_STATIC:
-// 		case SPAWNCATEGORY_DYNAMIC:
-// 			pMe->id = m_nextUniqueId++;
-// 			break;
-// 		}
-// 	}
+		case SPAWNCATEGORY_STATIC:
+		case SPAWNCATEGORY_DYNAMIC:
+			pMe->id = m_nextUniqueId++;
+			break;
+		}
+	}
 
 
 
-// 	pMe->spawnCategory = pOwner->spawnCategory;
-// 	pMe->m_pClassSpawnedBy = pOwner->GetScriptName();
-// 	pMe->m_objectSpawnedBy = pOwner->GetID();
-// 	pMe->m_fuckingSpawned = true;
+	pMe->spawnCategory = pOwner->spawnCategory;
+	pMe->m_pClassSpawnedBy = pOwner->GetScriptName();
+	pMe->m_objectSpawnedBy = pOwner->GetID();
+	pMe->m_fuckingSpawned = true;
 
-// 	m_dAddingObject.Add(pMe);
+	m_dAddingObject.Add(pMe);
 
-// 	TObjectInitting init;
-// 	init.id = pMe->id;
-// 	init.pObject = pMe;
-// 	int iInitting = m_dInitting.Add(init);
+	TObjectInitting init;
+	init.id = pMe->id;
+	init.pObject = pMe;
+	int iInitting = m_dInitting.Add(init);
 
 
-// 	g_pGInterface->pRes->TrackObject(pMe->GetScriptName(), pMe->id, pMe->m_instanceName, TRACK_BEFORE_INIT);
-// 	Push_Initializing(pMe);
+	g_pGInterface->pRes->TrackObject(pMe->GetScriptName(), pMe->id, pMe->m_instanceName, TRACK_BEFORE_INIT);
+	Push_Initializing(pMe);
 
-// 	bool bInitSuccess = pMe->InitRequest();
+	bool bInitSuccess = pMe->InitRequest();
 
-// 	Pop_Initializing();
-// 	g_pGInterface->pRes->TrackObject(pMe->GetScriptName(), pMe->id, pMe->m_instanceName,
-// 		bInitSuccess && !pMe->m_bDelayedInit ? TRACK_AFTER_INIT : TRACK_ABORTED);
-// 	if (!bInitSuccess)
-// 	{
-// 		m_dInitting.Remove(iInitting);
+	Pop_Initializing();
+	g_pGInterface->pRes->TrackObject(pMe->GetScriptName(), pMe->id, pMe->m_instanceName,
+		bInitSuccess && !pMe->m_bDelayedInit ? TRACK_AFTER_INIT : TRACK_ABORTED);
+	if (!bInitSuccess)
+	{
+		m_dInitting.Remove(iInitting);
 
-// 		ReportInitFail(pMe);
-// 		m_dAddingObject.RemoveItem(pMe);
-// 		return false;
-// 	}
+		ReportInitFail(pMe);
+		m_dAddingObject.RemoveItem(pMe);
+		return false;
+	}
 
 
 
-// 	if (m_tickCur >= 0)
-// 		pMe->InitInLevel();
+	if (m_tickCur >= 0)
+		pMe->InitInLevel();
 
 
-// 	m_dInitting.Remove(iInitting);
+	m_dInitting.Remove(iInitting);
 
 
 
 
-// 	if ((pMe->managerFlags & MANAGER_LIGHT) && !pMe->Ghosted())
-// 	{
+	if ((pMe->managerFlags & MANAGER_LIGHT) && !pMe->Ghosted())
+	{
 
 
 
 
 
-// 		if (pMe->GetLight(m_dTempLight))
-// 		{
-// 			for (int i = 0; i < m_dTempLight.Length(); ++i)
-// 			{
-// 				TLightDescriptor* pLight = TGOLight::Light_Get(m_dTempLight[i]);
-// 				if (pLight)
-// 					gGame->m_pManagerLight->AddLight(pLight);
-// 			}
-// 			m_dTempLight.Clear();
-// 		}
-// 	}
+		if (pMe->GetLight(m_dTempLight))
+		{
+			for (int i = 0; i < m_dTempLight.Length(); ++i)
+			{
+				TLightDescriptor* pLight = TGOLight::Light_Get(m_dTempLight[i]);
+				if (pLight)
+					gGame->m_pManagerLight->AddLight(pLight);
+			}
+			m_dTempLight.Clear();
+		}
+	}
 
 
 
 
 
-// 	m_dAddingObject.RemoveItem(pMe);
+	m_dAddingObject.RemoveItem(pMe);
 
-// 	if (!pMe->m_ownership.parent)
-// 	{
+	if (!pMe->m_ownership.parent)
+	{
 
 
 
 
-// 		pMe->UpdateObjectLinks();
+		pMe->UpdateObjectLinks();
 
 
 
 
-// 		switch (pOwner->spawnCategory)
-// 		{
-// 		case SPAWNCATEGORY_PERSISTENT:
-// 			if (pMe->id == -1)
-// 				pMe->id = m_nextPersistentId++;
-// 			break;
-// 		case SPAWNCATEGORY_DYNAMIC:
-// 		case SPAWNCATEGORY_STATIC:
-// 			if (pMe->id == -1)
-// 				pMe->id = m_nextUniqueId++;
-// 			break;
-// 		}
+		switch (pOwner->spawnCategory)
+		{
+		case SPAWNCATEGORY_PERSISTENT:
+			if (pMe->id == -1)
+				pMe->id = m_nextPersistentId++;
+			break;
+		case SPAWNCATEGORY_DYNAMIC:
+		case SPAWNCATEGORY_STATIC:
+			if (pMe->id == -1)
+				pMe->id = m_nextUniqueId++;
+			break;
+		}
 
 
 
 
 
-// 		pMe->m_ownership.parent = pOwner;
+		pMe->m_ownership.parent = pOwner;
 
 
-// 		pMe->m_ownership.sibling = pOwner->m_ownership.child;
-// 		pOwner->m_ownership.child = pMe;
-// 	}
+		pMe->m_ownership.sibling = pOwner->m_ownership.child;
+		pOwner->m_ownership.child = pMe;
+	}
 
-// 	QueueAddObject(pMe);
-// 	return true;
-// }
+	QueueAddObject(pMe);
+	return true;
+}
 void TManager_Object::AddToDirtySectorList(IObject* pObject)
 {
 	if (!m_dDirtySector.Contains(pObject))
@@ -1702,15 +1702,15 @@ bool TManager_Object::Delete(IObject* pObject)
 
 
 
-
-
-
-
-
-
-
-
-
+// The engine's inline SetCrashInfo updates both the live and saved contexts.
+static inline void L_SetCrashInfo(TCrashArea area, const char* data, int id)
+{
+	TEInterface* pIF = IStandard->base.pIF;
+	pIF->context.m_crashArea = area;
+	pIF->context.m_crashId = id;
+	pIF->context.m_pCrashData = data;
+	pIF->saveContext = pIF->context;
+}
 
 
 
@@ -1787,65 +1787,65 @@ bool TManager_Object::Delete(IObject* pObject)
 
 // }
 
-// UNWRITTEN: void TManager_Object::AdditionalGameObjectTick(float deltaTime)
-// {
-//   TArray& dObject;
-//   float time;
-//   TGTickParams tickParams;
-//   int i;
-//   IObject* pObject;
-//   int nSlots;
-//   int i;
-//   TGTickParams tickParams;
-//   int j;
-//   IObject* pObject;
+void TManager_Object::AdditionalGameObjectTick(float deltaTime)
+{
+	if (!deltaTime)
+		return;
+
+	TArray<IObject*>& dObject = dGroupByManagerFlag[L_GetLowestBitIndex(0x400, 0)].dObject;
 
 
 
+	float time = deltaTime;
+	while (time)
+	{
+		float elapsed = time > 0.2f ? 0.2f : time;
+
+		TGTickParams tickParams;
+
+		tickParams.elapsed = elapsed;
+		tickParams.fixedTick = true;
+
+		for (int i = 0; i < dObject.Length(); i++)
+		{
+			IObject* pObject = dObject[i];
+
+			if ((pObject->managerFlags & 8) && !pObject->Ghosted())
+			{
+				L_SetCrashInfo(TCrashArea(1), pObject->GetScriptName(), pObject->id);
+				pObject->GetScriptName(); // QUIRK: another virtual name query immediately precedes Tick at 0046a8a4.
+				pObject->Tick(tickParams);
+			}
+
+		}
+
+		L_SetCrashInfo(TCrashArea(0), "", 0);
+
+		time -= elapsed;
+	}
+
+	int nSlots = (int)(deltaTime * TTickTime::m_tps);
+	if (nSlots <= 0) nSlots = 1;
+	for (int i = 0; i < nSlots; i++)
+	{
+		TGTickParams tickParams;
 
 
+		tickParams.elapsed = TTickTime::m_tickTime;
+		tickParams.fixedTick = true;
 
+		for (int j = 0; j < dObject.Length(); j++)
+		{
+			IObject* pObject = dObject[j];
+			if ((pObject->managerFlags & 4) && !pObject->Ghosted())
+			{
 
+				pObject->FixedTick(tickParams);
+			}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		}
+	}
+}
 
 TArray<IObject*>& TManager_Object::QueryGroup(unsigned int managerFlag)
 {
@@ -2016,40 +2016,90 @@ float TManager_Object::QueryTimeToTickSynch() const
 	return TTickTime::m_tickTime - m_timeIntoTick;
 }
 
-// UNWRITTEN: void TManager_Object::TickApply(float elapsed)
-// {
-//   int i;
-//   float secondsPerTick;
-//   TGTickParams params;
-//   float workingElapse;
-//   float toNextTick;
-//   unsigned char lastFixedTick;
+void TManager_Object::TickApply(float elapsed)
+{
 
+	int i;
 
+	if (!IStandard->base.pIF->pDynamicParams->conRenderOptions.collision)
+	{
+		for (i = 0; i < m_nSector; ++i)
+		{
+			m_dSleepInfoPerSector[i].m_timeSincePinged += elapsed;
+			if (m_dSleepInfoPerSector[i].m_timeSincePinged > 5.0f)
+			{
 
+				Sleep_SectorSleep(m_pListBySector[i]);
 
+				m_dSleepInfoPerSector[i].m_timeSincePinged = 0.0f;
+				m_dSleepInfoPerSector[i].m_hasBeenSleeped = true;
+			}
+		}
+	}
 
+	m_objectsSortedIntoSectors = 0;
 
+	m_timeSinceLastRender = elapsed;
 
+	float secondsPerTick = TTickTime::m_tickTime;
 
 
+	TGTickParams params;
+	params.elapsed = elapsed;
+	params.fixedTick = false;
+	ILevelProperties::s_globalInstance->Tick(params);
 
 
+	if (m_tickCur < 0)
+	{
 
+		CallAllTick(m_pListPrioritized_FixedTick, 0.0f, true, false, 0.0f);
+		CallAllTick(m_pListPrioritized_Tick, 0.0f, false, false, 0.0f);
+		CallAllElapse(0.0f, false);
+		m_tickCur = 0;
+		m_timeIntoTick = 0.0f;
+	}
 
 
+	float workingElapse = elapsed;
+	float toNextTick = secondsPerTick - m_timeIntoTick;
 
+	if (workingElapse < toNextTick)
+	{
+		CallAllElapse(workingElapse, false);
+		m_timeIntoTick += workingElapse;
+	}
+	else
+	{
+		CallAllElapse(toNextTick, false);
+		workingElapse -= toNextTick;
 
+		for (;;)
+		{
+			bool lastFixedTick = workingElapse < secondsPerTick;
 
+			CallAllTick(m_pListPrioritized_FixedTick, TTickTime::m_tickTime, true, lastFixedTick, lastFixedTick ? workingElapse : secondsPerTick);
+			++m_tickCur;
 
+			if (lastFixedTick)
 
+			{
 
 
+				m_timeIntoTick = workingElapse;
 
+				CallAllElapse(workingElapse, true);
 
+				break;
 
+			}
+			CallAllElapse(secondsPerTick, false);
+			workingElapse -= secondsPerTick;
+		}
 
+	}
 
+	CallAllTick(m_pListPrioritized_Tick, elapsed, false, false, 0.0f);
 
 
 
@@ -2059,105 +2109,55 @@ float TManager_Object::QueryTimeToTickSynch() const
 
 
 
+}
+void TManager_Object::Frame_Tick(float elapsed)
+{
+	L_SetCrashInfo(TCrashArea(5), "TManager_Object::Frame_Tick", -1);
 
+	if (elapsed > 0.0f)
+	{
+		static int count = 0;
+		count++;
+		if (count > 1 && IStandard->base.pIF->pFunctionProfilers)
+			IStandard->base.pIF->pFunctionProfilers->AdvanceFrame();
+	}
 
+	bool bLogTimers = false;
+	unsigned int nMark = 0;
+	do
+	{
+		if (!bLogTimers && TGO::Cine_IsCutsceneFastForwarding())
+		{
 
+			nMark = g_pGInterface->pTimer->GetClocks();
+			bLogTimers = true;
+		}
 
+		float incomingElapsed = TGO::Cine_IsCutsceneFastForwarding() ? 0.1f : elapsed;
+		float fMaxUpdateTime = TGO::Cine_IsCutsceneFastForwarding() ? 0.1f : 0.2f;
 
 
+		while (incomingElapsed)
+		{
+			elapsed = incomingElapsed <= fMaxUpdateTime ? incomingElapsed : fMaxUpdateTime;
+			TickApply(elapsed);
+			incomingElapsed -= elapsed;
+		}
+	} while (TGO::Cine_IsCutsceneFastForwarding());
 
 
+	UpdateTickOrder();
 
+	if (bLogTimers)
+	{
+		TGO::DumpTimerHierarchy();
 
+		g_pGInterface->pTimer->GetClocksDeltaAndConvertMs(nMark);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-// UNWRITTEN: void TManager_Object::Frame_Tick(float elapsed)
-// {
-//   unsigned char bLogTimers;
-//   unsigned int nMark;
-//   float incomingElapsed;
-//   float fMaxUpdateTime;
-//   int count;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	L_SetCrashInfo(TCrashArea(5), "Exit TManager_Object::Frame_Tick", -1);
+}
 void TManager_Object::QueryAllLights(TArray<TLightDescriptor*>& dOutput)
 {
 	TArray<IObject*>& dList = dGroupByManagerFlag[L_GetLowestBitIndex(MANAGER_LIGHT, 0)].dObject;
@@ -2512,7 +2512,7 @@ void TManager_Object::Physics_InitObject(IObject* pObject)
 // };
 
 
-// static void ForEachTexture(const TResourceDesc& desc, void* pAppData) // NONMATCHING: needs TResourceDesc in the resource API, TSurfaceManager in EGlobalSurface.h and TTextureInterface::GetMaterialType in EGlobalInterfaceTexture.h
+// static void ForEachTexture(const TResourceDesc& desc, void* pAppData) // NONMATCHING: needs TResourceDesc fields in eglobalresourcetypes.h and TSurfaceManager in EGlobalSurface.h
 // {
 // 	if (!desc.pResPointer)
 // 		return;
@@ -2529,7 +2529,7 @@ void TManager_Object::Physics_InitObject(IObject* pObject)
 // }
 
 
-// void TManager_Object::Surface_SetManager(TSurfaceManager* pSurfaceManager) // NONMATCHING: needs TEInterface::pTexture and pRes in EGInterface.h and TEResInterface::ForEachResourceOfType
+// void TManager_Object::Surface_SetManager(TSurfaceManager* pSurfaceManager) // NONMATCHING: needs ForEachTexture and TSurfaceManager in EGlobalSurface.h
 // {
 // 	m_pSurfaceManager = pSurfaceManager;
 // 	if (m_pSurfaceManager)
@@ -2551,7 +2551,7 @@ void TManager_Object::Physics_InitObject(IObject* pObject)
 // 		g_pGInterface->pRes->ForEachResourceOfType(0, ForEachTexture, &data);
 // 	}
 // }
-// TTextureProperties* TManager_Object::Surface_GetMini(TSurfaceMini& dst, int id) // NONMATCHING: needs EGlobalSurface.h and EGlobalTextureProperties.h
+// TTextureProperties* TManager_Object::Surface_GetMini(TSurfaceMini& dst, int id) // NONMATCHING: needs TSurfaceManager::dSurface, dTextureTable and dTextureTypeOverride in EGlobalSurface.h
 // {
 // 	MemSet(&dst, 0, sizeof(dst));
 // 	dst.textureIndex = -1;

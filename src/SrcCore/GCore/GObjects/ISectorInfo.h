@@ -54,7 +54,7 @@
 class ISectorInfo : public IEntity
 {
 public:
-	PROPERTY_RTTI(ISectorInfo, IEntity)
+	ENTITY_RTTI(ISectorInfo, IEntity)
 	TString descOfSkybox;
 	float scrollSpeedU;
 	float scrollSpeedV;
@@ -63,7 +63,7 @@ public:
 	unsigned char unk1EE[0x22]; // m_sectorFog, m_aEnvAttack
 	unsigned int sound_typeRoom;
 	float sound_effectFactor;
-	unsigned char unk218[12]; // m_dTriggerWhenPlayerEnters
+	TArray<IObject*> m_dTriggerWhenPlayerEnters;
 	bool m_triggerOnceOnly;
 	bool m_alreadyTriggered;
 	int indexSector;
@@ -72,15 +72,15 @@ public:
 	bool m_EnableBloom;
 	unsigned char unk235[0x1b]; // m_bloomProps
 
-
-
-
-
-
-
-
-
-
+	ISectorInfo();
+	virtual ~ISectorInfo();
+	virtual void Prop_Serialize();
+	virtual TScriptDef* GetScriptDef();
+	virtual unsigned int GetScriptSize();
+	virtual const char* GetScriptName() const;
+	virtual bool Init();
+	virtual void Trigger();
+	virtual bool QueryReactionClassify(TArray<TString>& dList) const;
 
 
 
@@ -102,4 +102,22 @@ public:
 	virtual void Event_ObjectExited(IObject*, const ISectorInfo*) { }
 };
 
+class ISectorSkybox : public ISectorInfo
+{
+public:
+	ENTITY_RTTI(ISectorSkybox, ISectorInfo)
+	ISectorSkybox();
+	virtual ~ISectorSkybox();
+	virtual void Prop_Serialize();
+	virtual TScriptDef* GetScriptDef();
+	virtual unsigned int GetScriptSize();
+	virtual const char* GetScriptName() const;
+	virtual bool Init();
+	virtual void Tick(const TGTickParams& params);
+	void HandleObjectRotation();
+	TString desc;
+	bool applyRenderRotation;
+	ISectorInfo* m_pSubstituteRender;
+	TRotVelocity m_RotationVelocity;
+};
 #endif

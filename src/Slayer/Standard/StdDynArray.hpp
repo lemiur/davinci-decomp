@@ -940,10 +940,10 @@ namespace detail
 		TArrayImplPOD(const TArrayImplPOD& other) : Base(other) { }
 		TArrayImplPOD& operator=(const TArrayImplPOD& other) { Base::operator=(other); return *this; }
 
-
-
-
-
+		void Sort(int (*proc)(const T*, const T*))
+		{
+			Base::Sort(reinterpret_cast<int (*)(const Storage*, const Storage*)>(proc));
+		}
 
 
 		void SetLength(int nElement, const T& value = T()) { Base::SetLength(nElement, reinterpret_cast<const Storage&>(value)); }

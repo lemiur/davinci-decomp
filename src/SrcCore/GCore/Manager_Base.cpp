@@ -10,18 +10,18 @@ TManager_Base* TManager_Base::s_pManager;
 TStandardPersistent* TManager_Base::s_pPersistent;
 
 static const unsigned int OBJECT_GROUP_PLAYER = 2;
+#include "EGInterface.h"
+#include "StdGlobalParams.h"
+#include "TSaxParser.h"
+#include "GameAPIScene.h"
+#include "StdFileName.h"
 
+static const unsigned int RESOURCETYPE_SLAYEDSCENE = 32;
 
-
-
-
-
-
-
-
-
-
-
+static inline TEInterface* IEngine()
+{
+	return g_pGInterface;
+}
 
 
 
@@ -97,30 +97,30 @@ void TStandardPersistent::AddAndInit()
 		pCharacter->m_bIsPlayer = true;
 	}
 }
-// void TStandardPersistent::FinishLoad() // NONMATCHING: needs TEInterface::pDynamicParams in EGInterface.h
-// {
-// 	gGame->BindPlayerToInputStream(IStandard->base.pIF->pDynamicParams->inputstream);
-// }
+void TStandardPersistent::FinishLoad()
+{
+	gGame->BindPlayerToInputStream(IStandard->base.pIF->pDynamicParams->inputstream);
+}
 
 
 
 
 
-// TManager_Base::TManager_Base(TGameStatus* pStatus) // NONMATCHING: needs TEInterface::pSaxParser in EGInterface.h
-// {
-// 	m_pGameStatus = pStatus;
+TManager_Base::TManager_Base(TGameStatus* pStatus)
+{
+	m_pGameStatus = pStatus;
 
-// 	if (gGame)
-// 		gGame->m_dManager.Add(this);
+	if (gGame)
+		gGame->m_dManager.Add(this);
 
-// 	g_pGInterface->pSaxParser = TSaxParser::CreateParser(SAX_PARSIFAL);
+	IEngine()->pSaxParser = TSaxParser::CreateParser(SAX_PARSIFAL);
 
-// }
-// TManager_Base::~TManager_Base() // NONMATCHING: needs TEInterface::pSaxParser in EGInterface.h
-// {
-// 	TSaxParser::DestroyParser(g_pGInterface->pSaxParser);
-// 	g_pGInterface->pSaxParser = 0;
-// }
+}
+TManager_Base::~TManager_Base()
+{
+	TSaxParser::DestroyParser(g_pGInterface->pSaxParser);
+	g_pGInterface->pSaxParser = 0;
+}
 
 void TManager_Base::CreatePersistent(const TString& playerName, int playerMesh)
 {
@@ -145,50 +145,50 @@ void TManager_Base::RemovePersistent()
 
 
 
-// UNWRITTEN: /* static */ unsigned char TManager_Base::ConvertMapName(const TString& inputName, TFileName& outputName)
-// {
-//   TArray foundMatches;
-//   TFileName fileName;
-//   TFileName search;
+bool TManager_Base::ConvertMapName(const TString& inputName, TFileName& outputName)
+{
+	TArray<TFileName> foundMatches;
+	TFileName fileName(inputName);
+
+	if (g_pGInterface->pRes->QueryResourceLocations(fileName, RESOURCETYPE_SLAYEDSCENE, foundMatches))
+	{
 
 
 
 
+		if (foundMatches.Length() >= 2)
+		{
+			TFileName search(TString("levels\\%s", *inputName));
+			if (IStandard->base.pIF->pRes->QueryResourceExists(search, RESOURCETYPE_SLAYEDSCENE))
+			{
+
+				outputName = search;
+			}
+			else
+			{
+				IStandard->base.pAbort(*TString("You have more than one match for mission name '%s' in your \\levels folder - please delete all but one or else be specific as to the location of the one you want", *inputName));
+				outputName = foundMatches[0];
+			}
+		}
+		else
+			outputName = foundMatches[0];
+
+		return true;
+	}
+
+	if (g_pGInterface->pRes->QueryReadingPackFile())
+	{
+		outputName.SetPath("Levels");
+		outputName.SetFile(inputName);
+
+		outputName.SetExt(g_pGInterface->pRes->GetResourceTypeExtension(RESOURCETYPE_SLAYEDSCENE));
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		return true;
+	}
+	return false;
+}
 
 
 
