@@ -247,6 +247,19 @@ Target *target_load(void)
 	for (i = 0; i < n; i++)
 		if (t->funcs[i].name == t->funcs[i].demangled)
 			t->names[t->nnames++] = (NameRef){t->funcs[i].name, i};
+	/* The map cuts demangled names off at 127 characters: decode those from the mangled symbol. The map's own
+	 * demangler leaves a function template's arguments mangled and spaces function-pointer parameters, so the two
+	 * spellings agree only up to the first '<' or '('; require that much. */
+	for (i = 0; i < n; i++) {
+		Func *g = &t->funcs[i];
+		size_t len = g->demangled ? strlen(g->demangled) : 0, lead = len ? strcspn(g->demangled, "<(") : 0;
+		Str full = {0};
+		if (len >= 127 && g->name != g->demangled && cw_demangle(g, &full) && full.len > lead &&
+		    !strncmp(full.s, g->demangled, lead))
+			g->demangled = full.s;
+		else
+			sb_free(&full);
+	}
 
 	t->rels = elf_rels(&t->elf, sec, &t->nrels);
 	n = 0;

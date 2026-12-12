@@ -6,29 +6,38 @@ int vtable_read(const Target *t, const char *key, VTable *vt)
 {
 	const Sym *sym = NULL;
 	const u8 *bytes;
-	int i, by_addr = !_strnicmp(key, "0x", 2);
+	int i, pass, by_addr = !_strnicmp(key, "0x", 2);
 	size_t len = strlen(key);
 	char *end;
 	u32 addr = strtoul(key, &end, 16);
 	memset(vt, 0, sizeof *vt);
 	if (by_addr && (*end || !addr))
 		return 0;
-	for (i = 0; i < t->elf.nsym; i++) {
-		const Sym *s = &t->elf.sym[i];
-		if (strncmp(s->name, "__vt__", 6) || s->size < 8 || s->size % 4)
-			continue;
-		if (by_addr) {
-			if (s->value != addr)
+	/* A class name names its table exactly first; failing that, inside any namespace, anonymous ones included
+	   ("@unnamed@StdGlobalIDStringTable_cpp@::TStringTable_Implementation"). */
+	for (pass = 0; pass < 2 && !sym; pass++)
+		for (i = 0; i < t->elf.nsym; i++) {
+			const Sym *s = &t->elf.sym[i];
+			if (strncmp(s->name, "__vt__", 6) || s->size < 8 || s->size % 4)
 				continue;
-		} else if (strcmp(s->name, key)) {
-			const DataEnt *m = target_map_at(t, s->value);
-			if (!m || strncmp(m->name, key, len) || strcmp(m->name + len, "::__vt"))
+			if (by_addr) {
+				if (pass || s->value != addr)
+					continue;
+			} else if (strcmp(s->name, key)) {
+				const DataEnt *m = target_map_at(t, s->value);
+				size_t ml = m ? strlen(m->name) : 0;
+				if (!m)
+					continue;
+				if (!pass ? strncmp(m->name, key, len) || strcmp(m->name + len, "::__vt") :
+				            ml < len + 8 || strcmp(m->name + ml - 6, "::__vt") ||
+				                strncmp(m->name + ml - 6 - len, key, len) || strncmp(m->name + ml - 8 - len, "::", 2))
+					continue;
+			} else if (pass)
 				continue;
+			if (sym && sym->value != s->value)
+				die("ambiguous vtable %s at 0x%x and 0x%x, use an address", key, sym->value, s->value);
+			sym = s;
 		}
-		if (sym && sym->value != s->value)
-			die("ambiguous vtable %s at 0x%x and 0x%x, use an address", key, sym->value, s->value);
-		sym = s;
-	}
 	if (!sym || !(bytes = target_bytes(t, sym->value, sym->size)))
 		return 0;
 	vt->sym = sym;

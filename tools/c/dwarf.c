@@ -533,6 +533,29 @@ static const char *cw_type(const char *p, const char *end, Str *out, int depth)
 	c = *p++;
 	switch (c) {
 	case 'P': case 'R':
+		if (p < end && *p == 'F') {
+			/* A pointer to a function, F<parameters>_<return type>, spelled as the map does: "ret (*)(args)". */
+			Str args = {0}, rt = {0};
+			int first = 1;
+			p++;
+			if (p + 1 < end && p[0] == 'v' && p[1] == '_')
+				p++;
+			while (p && p < end && *p != '_') {
+				if (!first)
+					sb_putc(&args, ',');
+				first = 0;
+				p = cw_type(p, end, &args, depth + 1);
+			}
+			if (p && p < end)
+				p = cw_type(p + 1, end, &rt, depth + 1);
+			else
+				p = NULL;
+			if (p)
+				sb_printf(out, "%s (%c)(%s)", rt.s ? rt.s : "", c == 'P' ? '*' : '&', args.s ? args.s : "");
+			sb_free(&args);
+			sb_free(&rt);
+			return p;
+		}
 		p = cw_type(p, end, out, depth + 1);
 		sb_putc(out, c == 'P' ? '*' : '&');
 		return p;
@@ -658,8 +681,11 @@ static int compatible(const char *arg, const char *end, const char *type)
 	if (!strcmp(plain.s, "bool"))
 		same = !strcmp(type, "unsigned char") || !strcmp(type, "bool");
 	else {
-		const char *p = plain.s;
-		while (*type && *p) {
+		/* The debug info records a class passed by value as a reference to it. */
+		const char *p = plain.s, *tend = type + strlen(type);
+		if (tend > type && tend[-1] == '&' && plain.s[plain.len - 1] != '&')
+			tend--;
+		while (type < tend && *p) {
 			if (*type == ' ')
 				type++;
 			else if (*type == *p)
@@ -667,7 +693,7 @@ static int compatible(const char *arg, const char *end, const char *type)
 			else
 				break;
 		}
-		same = !*type && !*p;
+		same = type == tend && !*p;
 	}
 	sb_free(&plain);
 	return same;
@@ -694,6 +720,34 @@ void dwarf_signature(const Dwarf *dw, u32 off, const Func *f, const char *owner,
 	while (open && open > name && depth) {
 		open--;
 		depth += (*open == ')') - (*open == '(');
+	}
+	if (!close && off && dwarf_die(dw, off, &fd)) {
+		/* A C function has no mangled signature: its debug entry alone gives the return and parameter types. */
+		int first = 1;
+		dwarf_type_name(dw, &fd, out, 0);
+		sb_printf(out, " %s(", name);
+		for (pos = off + fd.len; pos < dwarf_next(&fd) && dwarf_die(dw, pos, &d); pos = dwarf_next(&d)) {
+			Str t = {0};
+			const char *fp;
+			if (d.tag != 5)
+				continue;
+			dwarf_type_name(dw, &d, &t, 0);
+			if (!first)
+				sb_puts(out, ", ");
+			first = 0;
+			fp = t.s ? strstr(t.s, "(*)") : NULL;
+			if (fp) {
+				sb_putn(out, t.s, fp + 2 - t.s);
+				sb_puts(out, die_name(&d));
+				sb_puts(out, fp + 2);
+			} else
+				sb_printf(out, "%s %s", t.s ? t.s : "int", die_name(&d));
+			sb_free(&t);
+		}
+		sb_puts(out, first ? "void)" : ")");
+		sb_free(&decoded);
+		sb_free(&ret);
+		return;
 	}
 	if (depth || !off || !dwarf_die(dw, off, &fd)) {
 		sb_printf(out, "%s%s", !strncmp(f->name, "__dt__", 6) || !strncmp(f->name, "__ct__", 6) ?
@@ -770,4 +824,12 @@ void dwarf_signature(const Dwarf *dw, u32 off, const Func *f, const char *owner,
 	free(params);
 	sb_free(&decoded);
 	sb_free(&ret);
+}
+
+int cw_demangle(const Func *f, Str *out)
+{
+	Str ret = {0};
+	int ok = cw_signature(f, out, &ret);
+	sb_free(&ret);
+	return ok;
 }

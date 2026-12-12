@@ -206,14 +206,20 @@ static const char *unit_local_class(const char *name, const char *unit_path, con
 	}
 	return name;
 }
+void object_retail_names(Elf *e, const char *unit_path, const Target *t)
+{
+	int i;
+	for (i = 0; i < e->nsym; i++)
+		e->sym[i].name = unit_local_class(unit_unnamed(e->sym[i].name, unit_path), unit_path, t);
+}
+
 static int obj_load(Obj *o, Blob b, const char *what, const Target *t)
 {
 	int i;
 	memset(o, 0, sizeof *o);
 	if (elf_parse(&o->elf, b, what))
 		return -1;
-	for (i = 0; i < o->elf.nsym; i++)
-		o->elf.sym[i].name = unit_local_class(unit_unnamed(o->elf.sym[i].name, what), what, t);
+	object_retail_names(&o->elf, what, t);
 	o->f = xcalloc(o->elf.nsym, sizeof *o->f);
 	for (i = 0; i < o->elf.nsym; i++) {
 		const Sym *y = &o->elf.sym[i];

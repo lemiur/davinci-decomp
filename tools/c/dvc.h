@@ -224,6 +224,9 @@ int input_expected_sha256(const char *file, char hex[65]); /* from config/inputs
 
 /* ---- match.c ---- */
 int cmd_match(int argc, char **argv);
+/* Our object's symbols in retail's spelling: anonymous namespaces and local classes are named after the file the
+   compile service compiles ("code.cpp"), not the unit. */
+void object_retail_names(Elf *e, const char *unit_path, const Target *t);
 int cmd_report(int argc, char **argv); /* also 'rebuild' */
 int cmd_unit(int argc, char **argv);
 
@@ -244,6 +247,8 @@ FunctionDie *dwarf_functions(const Target *t, const Dwarf *dw); /* indexed like 
 u32 dwarf_next(const Die *d);
 u32 dwarf_field(const Dwarf *dw, const Die *d, Str *type, Str *suffix);
 void dwarf_signature(const Dwarf *dw, u32 off, const Func *f, const char *owner, Str *out);
+/* The demangled name decoded from f->name, for names the map cuts off at its fixed width. */
+int cw_demangle(const Func *f, Str *out);
 typedef struct {
 	u32 word;
 	const char *symbol, *name;

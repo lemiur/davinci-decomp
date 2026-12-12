@@ -123,6 +123,7 @@ int cmd_vtables(int argc, char **argv)
 		die("usage: dvc vtables <src/...cpp> [--class <Name>]");
 	load_object(argv[2], &e);
 	t = target_load();
+	object_retail_names(&e, argv[2], t);
 	for (i = 0; i < e.nsym; i++) {
 		const Sym *s = &e.sym[i];
 		VTable vt;
