@@ -1,13 +1,13 @@
 #include "input.h"
 
-/* TIF_Input::TIF_Input() // NONMATCHING: needs TIF_Standard(int, const char*, unsigned int, int) in StdFileName.h
+TIF_Input::TIF_Input()
 	: TIF_Standard(0x10000, "Input interface", 0, sizeof(TIF_Input)),
 	  m_lFrames(0), m_lQueued(0), m_pCallback(0)
 
 {
 
 	MemSet(m_rgFrames, 0, sizeof(m_rgFrames));
-} */
+}
 
 TIF_Input::~TIF_Input()
 {
@@ -16,15 +16,15 @@ TIF_Input::~TIF_Input()
 		ClearAndDelete(m_rgdlpDevices[i]);
 	}
 }
-/*
-bool TIF_Input::Init(void*) // NONMATCHING: needs SetLength in StdDynArray.hpp
+
+bool TIF_Input::Init(void*)
 {
 
 
 
 	for (int i = 0; i < INPUT_DEVICE_COUNT; ++i)
 	{
-		unsigned char count = GetDeviceSlots(i);
+		unsigned char count = GetPortCount(static_cast<INPUT_DEVICE>(i));
 
 		if (count)
 		{
@@ -34,7 +34,7 @@ bool TIF_Input::Init(void*) // NONMATCHING: needs SetLength in StdDynArray.hpp
 	}
 	return true;
 }
-*/
+
 void TIF_Input::BlockAllDevicesUntilRelease(INPUT_DEVICE)
 {
 	for (int i = 0; i < INPUT_DEVICE_COUNT; ++i)
@@ -58,7 +58,7 @@ void TIF_Input::BlockAllDevicesUntilRelease(INPUT_DEVICE)
 			}
 			else
 			{
-				MemSet(m_rgFrames[q].m_rgdEvents[r].pData, 0, m_rgFrames[q].m_rgdEvents[r].Length() * sizeof(TInputData));
+				MemSet(m_rgFrames[q].m_rgdEvents[r].Data(), 0, m_rgFrames[q].m_rgdEvents[r].Length() * sizeof(TInputData));
 			}
 		}
 	}

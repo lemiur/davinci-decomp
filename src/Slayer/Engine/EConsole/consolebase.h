@@ -1,25 +1,25 @@
 #ifndef CONSOLEBASE_H
 #define CONSOLEBASE_H
-
+#include "StdHashString.h"
 #include "consolecommands.h"
-
+#include "consolevariables.h"
 class TConsoleBase : public TConsoleInterface
 {
 public:
 	TConsoleBase();
-	void Init()
-	{
-		TCommandContainer& commands = Commands();
-		commands.AddCommand("help", new TConsoleCommandHelp);
-		commands.AddCommand("listvars", new TConsoleCommandListVars);
-		commands.AddCommand("set", new TConsoleCommandSet);
-		commands.AddCommand("move_window", new TConsoleCommandMoveWindow);
-		commands.AddCommand("size_window", new TConsoleCommandSizeWindow);
-		commands.AddCommand("save_prefs", new TConsoleCommandSavePrefs);
-		commands.AddCommand("save_vars", new TConsoleCommandSaveVars);
-		Variables().AddVariable("stepping", &static_cast<TConsoleBase*>(g_lpConsole)->m_iStepping,
-			0, 0, false, -2147483646, 2147483647);
-	}
+	void Init();
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -84,9 +84,9 @@ public:
 		virtual void GetByPattern(const char*, TArray<TString>&) {}
 		virtual bool SetOrPrint(const char*, const char*) { return false; }
 		virtual void GetSortedList(TArray<TString>*) const {}
-
 	private:
-		unsigned char unk4[0x148]; // m_Variables, m_Unprocessed (StdHashString.h)
+		THashString<cvar*> m_Variables;
+		THashString<TString> m_Unprocessed;
 	};
 
 	class ConstantFinalImpl : public TConstantContainer
@@ -100,15 +100,15 @@ public:
 		void Add(const char*, const char*);
 		void SetDelayed(const char*, cvar*);
 		void ReportUnprocessed();
-		/* void SetValue(const char* name, const char* value) // NONMATCHING: needs THashString in StdHashString.h
+		void SetValue(const char* name, const char* value)
 		{
 			if (cvar* constant = m_Constants.Find(name))
 				constant->setstring(TString(value));
-		} */
+		}
 	private:
-		unsigned char unk4[0x148]; // m_Constants, m_Unprocessed (StdHashString.h)
+		THashString<cvar*> m_Constants;
+		THashString<TString> m_Unprocessed;
 	};
-
 
 
 
@@ -148,7 +148,7 @@ public:
 		virtual void GetCommandStrings(TArray<TString>&) const {}
 
 	private:
-		unsigned char unk4[0xa4]; // m_Commands (StdHashString.h)
+		THashString<TConsoleCommand*> m_Commands;
 	};
 
 

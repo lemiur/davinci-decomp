@@ -86,8 +86,8 @@ TIF_Input_Implement::~TIF_Input_Implement()
 
 
 
-/*
-bool TIF_Input_Implement::Init(void* lpvWindowHandle) // NONMATCHING: needs pointer array SetLength in StdDynArray.h
+
+bool TIF_Input_Implement::Init(void* lpvWindowHandle)
 {
 
 
@@ -156,7 +156,7 @@ bool TIF_Input_Implement::Init(void* lpvWindowHandle) // NONMATCHING: needs poin
 
 	return TIF_Input::Init(lpvWindowHandle);
 }
-*/
+
 void TIF_Input_Implement::HandleDeviceChanges()
 {
 
@@ -369,8 +369,8 @@ void TIF_Input_Implement::Update(int lMinFrames)
 
 
 
-/*
-TInputDeviceController::TInputDeviceController(unsigned char bDevID, unsigned int ulPort, TIF_Input_Implement* lpInput) // NONMATCHING: needs SetLength in StdDynArray.hpp
+
+TInputDeviceController::TInputDeviceController(unsigned char bDevID, unsigned int ulPort, TIF_Input_Implement* lpInput)
 	: TInputDevice(INPUT_CONTROLLER, bDevID, lpInput)
 {
 	m_fDeadZone = 0.2f;
@@ -402,7 +402,7 @@ TInputDeviceController::TInputDeviceController(unsigned char bDevID, unsigned in
 	m_isPressureSupported = 0;
 
 }
-*/
+
 void TInputDeviceController::UpdateState(TInputFrame* lpFrame)
 {
 	TInputData& ie = lpFrame->m_rgdEvents[m_device][m_bDevID];

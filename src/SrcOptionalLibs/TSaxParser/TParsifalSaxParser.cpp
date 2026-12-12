@@ -4,7 +4,7 @@
 #include "StdString.h"
 
 
-void MemCpy(void*, const void*, unsigned int);
+#include "stdMemory.h"
 
 class TCharBuffer
 {
@@ -155,8 +155,8 @@ int TParsifalSaxParser::Parsifal_EndDocument(void* pUserData)
 
 
 
-/*
-int TParsifalSaxParser::Parsifal_StartElementHandler(void* pUserData, const char* pUri, const char* pLocalName, const char* pQName, tagXMLVECTOR* atts) // NONMATCHING: needs Clear and SetAllocLength in StdDynArray.hpp
+
+int TParsifalSaxParser::Parsifal_StartElementHandler(void* pUserData, const char* pUri, const char* pLocalName, const char* pQName, tagXMLVECTOR* atts)
 {
 	TParsifalSaxParser* pParser = static_cast<TParsifalSaxParser*>(pUserData);
 
@@ -175,7 +175,7 @@ int TParsifalSaxParser::Parsifal_StartElementHandler(void* pUserData, const char
 
 		static TArray<TXMLAttribute> attrList;
 		attrList.Clear();
-		attrList.SetAllocLength(atts->length);
+		attrList.Reserve(atts->length);
 
 
 		for (int i = 0; i < atts->length; ++i)
@@ -204,12 +204,12 @@ int TParsifalSaxParser::Parsifal_StartElementHandler(void* pUserData, const char
 
 	return !bCallBackSuccess;
 }
-*/
 
 
 
-/*
-int TParsifalSaxParser::Parsifal_EndElementHandler(void* pUserData, const char* pQName, const char*, const char*) // NONMATCHING: needs TString constructors and destructor in StdString.h
+
+
+int TParsifalSaxParser::Parsifal_EndElementHandler(void* pUserData, const char*, const char*, const char* pQName)
 {
 
 
@@ -217,12 +217,12 @@ int TParsifalSaxParser::Parsifal_EndElementHandler(void* pUserData, const char* 
 	TString strQName(pQName);
 	return !static_cast<TParsifalSaxParser*>(pUserData)->Send_EndElementEvent(strQName);
 }
-*/
 
 
 
-/*
-int TParsifalSaxParser::Parsifal_CharactersHandler(void* pUserData, const char* pChars, int cbSize) // NONMATCHING: needs TString constructors and destructor in StdString.h
+
+
+int TParsifalSaxParser::Parsifal_CharactersHandler(void* pUserData, const char* pChars, int cbSize)
 {
 
 	TParsifalSaxParser* pParser = static_cast<TParsifalSaxParser*>(pUserData);
@@ -234,12 +234,12 @@ int TParsifalSaxParser::Parsifal_CharactersHandler(void* pUserData, const char* 
 	}
 	return 0;
 }
-*/
 
 
 
-/*
-void TParsifalSaxParser::Parsifal_ErrorHandler(tagXMLPARSER* parser) // NONMATCHING: needs TString constructors and destructor in StdString.h
+
+
+void TParsifalSaxParser::Parsifal_ErrorHandler(tagXMLPARSER* parser)
 {
 	TParsifalSaxParser* pParser = static_cast<TParsifalSaxParser*>(parser->UserData);
 
@@ -248,7 +248,7 @@ void TParsifalSaxParser::Parsifal_ErrorHandler(tagXMLPARSER* parser) // NONMATCH
 	pParser->Send_ErrorEvent(TSaxXMLHandlerInterface::XML_ERROR, strErrorString);
 	pParser->m_bParserRequiresReset = true;
 }
-*/
+
 
 
 

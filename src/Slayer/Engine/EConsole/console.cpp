@@ -1,7 +1,7 @@
 // console.cpp -- command, variable and constant registration
 #include "consolebase.h"
-#include "consolevariables.h"
-
+#include "StdFile.h"
+#include <string.h>
 TConsoleInterface* g_lpConsole = 0;
 
 #include "StdTextReader.h"
@@ -33,6 +33,19 @@ TConsoleInterface* g_lpConsole = 0;
 
 
 
+void TConsoleBase::Init()
+{
+	TCommandContainer& commands = Commands();
+	commands.AddCommand("help", new TConsoleCommandHelp);
+	commands.AddCommand("listvars", new TConsoleCommandListVars);
+	commands.AddCommand("set", new TConsoleCommandSet);
+	commands.AddCommand("move_window", new TConsoleCommandMoveWindow);
+	commands.AddCommand("size_window", new TConsoleCommandSizeWindow);
+	commands.AddCommand("save_prefs", new TConsoleCommandSavePrefs);
+	commands.AddCommand("save_vars", new TConsoleCommandSaveVars);
+	Variables().AddVariable("stepping", &static_cast<TConsoleBase*>(g_lpConsole)->m_iStepping,
+		0, 0, false, -2147483646, 2147483647);
+}
 
 
 
@@ -49,20 +62,7 @@ TConsoleInterface* g_lpConsole = 0;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-TConsoleInterface* CreateConsole() // NONMATCHING: needs THashString and TString constructors in Standard
+TConsoleInterface* CreateConsole()
 {
 
 
@@ -100,22 +100,22 @@ int AlphaAscendingSortProc(const TString* lpString1, const TString* lpString2)
 
 
 
-/* TConsoleBase::CommandFinalImpl::~CommandFinalImpl() // NONMATCHING: needs THashString in StdHashString.h
+TConsoleBase::CommandFinalImpl::~CommandFinalImpl()
 {
 	m_Commands.ClearAndDelete();
-} */
+}
 
-/* void TConsoleBase::CommandFinalImpl::AddCommand(const char* lpszName, TConsoleCommand* lpCommand) // NONMATCHING: needs THashString in StdHashString.h
+void TConsoleBase::CommandFinalImpl::AddCommand(const char* lpszName, TConsoleCommand* lpCommand)
 {
 
 	if (!m_Commands.Find(lpszName))
 	{
 		m_Commands.Insert(lpszName, lpCommand);
 	}
-} */
+}
 
 
-/* void TConsoleBase::CommandFinalImpl::AddCommand(const char* lpszName, TConsoleCommand* lpCommand, bool Overwrite, bool DeleteOld) // NONMATCHING: needs THashString in StdHashString.h
+void TConsoleBase::CommandFinalImpl::AddCommand(const char* lpszName, TConsoleCommand* lpCommand, bool Overwrite, bool DeleteOld)
 {
 	if (Overwrite)
 	{
@@ -144,12 +144,12 @@ int AlphaAscendingSortProc(const TString* lpString1, const TString* lpString2)
 			m_Commands.Insert(lpszName, lpCommand);
 		}
 	}
-} */
+}
 
-/* TConsoleCommand* TConsoleBase::CommandFinalImpl::Get(const char* lpszName) // NONMATCHING: needs THashString in StdHashString.h
+TConsoleCommand* TConsoleBase::CommandFinalImpl::Get(const char* lpszName)
 {
 	return m_Commands.Find(lpszName);
-} */
+}
 
 
 
@@ -165,7 +165,7 @@ int AlphaAscendingSortProc(const TString* lpString1, const TString* lpString2)
 
 
 
-/* unsigned int TConsoleBase::CommandFinalImpl::Count() const { return m_Commands.Size(); } */ // NONMATCHING: needs THashString in StdHashString.h
+unsigned int TConsoleBase::CommandFinalImpl::Count() const { return m_Commands.m_iSize; }
 
 
 
@@ -176,71 +176,71 @@ int AlphaAscendingSortProc(const TString* lpString1, const TString* lpString2)
 
 
 
-/* TConsoleBase::VariableFinalImpl::~VariableFinalImpl() // NONMATCHING: needs THashString in StdHashString.h
+TConsoleBase::VariableFinalImpl::~VariableFinalImpl()
 {
 	m_Variables.ClearAndDelete();
-} */
+}
 
 
 
 
 
-/* unsigned int TConsoleBase::VariableFinalImpl::Count() const { return m_Variables.Size(); } */ // NONMATCHING: needs THashString in StdHashString.h
+unsigned int TConsoleBase::VariableFinalImpl::Count() const { return m_Variables.m_iSize; }
 
-/* cvar* TConsoleBase::VariableFinalImpl::Get(const char* name) const // NONMATCHING: needs THashString in StdHashString.h
+cvar* TConsoleBase::VariableFinalImpl::Get(const char* name) const
 {
 	return m_Variables.Find(name);
-} */
+}
 
-/* bool TConsoleBase::VariableFinalImpl::GetValue(const TString& name, TString* outValue) const // NONMATCHING: needs THashString in StdHashString.h
+bool TConsoleBase::VariableFinalImpl::GetValue(const TString& name, TString* outValue) const
 {
 	cvar* variable = m_Variables.Find(name.pData);
+	
 	if (variable)
 	{
 		variable->getstring(outValue);
 		return true;
 	}
-
 	return false;
-} */
+}
 
-/* void TConsoleBase::VariableFinalImpl::SetDelayed(const char* name, const char* value, bool) // NONMATCHING: needs THashString in StdHashString.h
+void TConsoleBase::VariableFinalImpl::SetDelayed(const char* name, const char* value, bool)
 {
 	cvar* variable = m_Variables.Find(name);
 	if (variable)
 		variable->setstring(TString(value));
 	else
 		m_Unprocessed.Insert(name, TString(value));
-} */
+}
 
-/* void TConsoleBase::VariableFinalImpl::Insert(const char* name, cvar* value) // NONMATCHING: needs THashString in StdHashString.h
+void TConsoleBase::VariableFinalImpl::Insert(const char* name, cvar* value)
 {
 	m_Variables.Insert(name, value);
-} */
+}
 
 
 
 
 
 
-/* void TConsoleBase::VariableFinalImpl::LateUpdate(const char* name, cvar* variable) // NONMATCHING: needs THashString in StdHashString.h
+void TConsoleBase::VariableFinalImpl::LateUpdate(const char* name, cvar* variable)
 {
-	TString* initializer = 0;
+	TString* initializer;
 	if (m_Unprocessed.Find(initializer, name))
 	{
 		variable->setstring(*initializer);
 		m_Unprocessed.Remove(name);
 	}
-} */
+}
 
-/* void TConsoleBase::VariableFinalImpl::ReportUnprocessed() // NONMATCHING: needs THashString in StdHashString.h
+void TConsoleBase::VariableFinalImpl::ReportUnprocessed()
 {
 	TArray<const char*> names;
-	m_Unprocessed.GetKeys(names);
+	m_Unprocessed.AccumulateNames(names);
 	if (names.Length() > 0)
 	{
 		TArray<TString> values;
-		m_Unprocessed.GetValues(values);
+		m_Unprocessed.AccumulateData(values);
 
 
 
@@ -250,23 +250,23 @@ int AlphaAscendingSortProc(const TString* lpString1, const TString* lpString2)
 
 		m_Unprocessed.Clear();
 	}
-} */
+}
 
-/* bool TConsoleBase::VariableFinalImpl::AddVariable(const char* name, bool* varRef, const char* description, void (*onchange)(void*), bool pack) // NONMATCHING: needs THashString in StdHashString.h
+bool TConsoleBase::VariableFinalImpl::AddVariable(const char* name, bool* varRef, const char* description, void (*onchange)(void*), bool pack)
 {
 	if (m_Variables.Find(name)) return false;
 	cvbool* variable = new cvbool(varRef);
 	InitCvar(variable, name, description, onchange, pack);
 	return true;
-} */
-/* bool TConsoleBase::VariableFinalImpl::AddVariable(const char* name, TString* varRef, const char* description, void (*onchange)(void*), bool pack) // NONMATCHING: needs THashString in StdHashString.h
+}
+bool TConsoleBase::VariableFinalImpl::AddVariable(const char* name, TString* varRef, const char* description, void (*onchange)(void*), bool pack)
 {
 	if (m_Variables.Find(name)) return false;
 	cvstring* variable = new cvstring(varRef);
 	InitCvar(variable, name, description, onchange, pack);
 	return true;
-} */
-/* bool TConsoleBase::VariableFinalImpl::AddVariable(const char* name, float* varRef, const char* description, void (*onchange)(void*), bool pack, float low, float high) // NONMATCHING: needs THashString in StdHashString.h
+}
+bool TConsoleBase::VariableFinalImpl::AddVariable(const char* name, float* varRef, const char* description, void (*onchange)(void*), bool pack, float low, float high)
 {
 	if (m_Variables.Find(name)) return false;
 	cvfloat* variable = new cvfloat(varRef);
@@ -274,8 +274,8 @@ int AlphaAscendingSortProc(const TString* lpString1, const TString* lpString2)
 	variable->m_rMin = low;
 	variable->m_rMax = high;
 	return true;
-} */
-/* bool TConsoleBase::VariableFinalImpl::AddVariable(const char* name, int* varRef, const char* description, void (*onchange)(void*), bool pack, int low, int high) // NONMATCHING: needs THashString in StdHashString.h
+}
+bool TConsoleBase::VariableFinalImpl::AddVariable(const char* name, int* varRef, const char* description, void (*onchange)(void*), bool pack, int low, int high)
 {
 	if (m_Variables.Find(name)) return false;
 	cvint* variable = new cvint(varRef);
@@ -283,14 +283,14 @@ int AlphaAscendingSortProc(const TString* lpString1, const TString* lpString2)
 	variable->m_iMin = low;
 	variable->m_iMax = high;
 	return true;
-} */
-/* bool TConsoleBase::VariableFinalImpl::AddVariable(const char* name, TColor* varRef, const char* description, void (*onchange)(void*), bool pack) // NONMATCHING: needs THashString in StdHashString.h
+}
+bool TConsoleBase::VariableFinalImpl::AddVariable(const char* name, TColor* varRef, const char* description, void (*onchange)(void*), bool pack)
 {
 	if (m_Variables.Find(name)) return false;
 	cvcolor* variable = new cvcolor(varRef);
 	InitCvar(variable, name, description, onchange, pack);
 	return true;
-} */
+}
 
 void TConsoleBase::VariableFinalImpl::InitCvar(cvar* variable, const char* name, const char*, void (*onchange)(void*), bool pack)
 {
@@ -315,22 +315,22 @@ void TConsoleBase::VariableFinalImpl::InitCvar(cvar* variable, const char* name,
 
 
 
-/* TConsoleBase::ConstantFinalImpl::~ConstantFinalImpl() // NONMATCHING: needs THashString in StdHashString.h
+TConsoleBase::ConstantFinalImpl::~ConstantFinalImpl()
 {
 	m_Constants.ClearAndDelete();
-} */
+}
 
-/* void TConsoleBase::ConstantFinalImpl::Add(const char* name, const char* value) // NONMATCHING: needs THashString in StdHashString.h
+void TConsoleBase::ConstantFinalImpl::Add(const char* name, const char* value)
 {
 	cvar* variable = m_Constants.Find(name);
+	
 	if (variable)
 		variable->setstring(TString(value));
 	else
 		m_Unprocessed.Insert(name, TString(value));
+}
 
-} */
-
-/* bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, bool* varRef) // NONMATCHING: needs THashString in StdHashString.h
+bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, bool* varRef)
 {
 
 
@@ -343,9 +343,9 @@ void TConsoleBase::VariableFinalImpl::InitCvar(cvar* variable, const char* name,
 	SetDelayed(name, constant);
 	m_Constants.Insert(name, constant);
 	return true;
-} */
+}
 
-/* bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, TString* varRef) // NONMATCHING: needs THashString in StdHashString.h
+bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, TString* varRef)
 {
 
 
@@ -358,9 +358,9 @@ void TConsoleBase::VariableFinalImpl::InitCvar(cvar* variable, const char* name,
 	SetDelayed(name, constant);
 	m_Constants.Insert(name, constant);
 	return true;
-} */
+}
 
-/* bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, float* varRef, float low, float high) // NONMATCHING: needs THashString in StdHashString.h
+bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, float* varRef, float low, float high)
 {
 
 
@@ -376,9 +376,9 @@ void TConsoleBase::VariableFinalImpl::InitCvar(cvar* variable, const char* name,
 	SetDelayed(name, constant);
 	m_Constants.Insert(name, constant);
 	return true;
-} */
+}
 
-/* bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, int* varRef, int low, int high) // NONMATCHING: needs THashString in StdHashString.h
+bool TConsoleBase::ConstantFinalImpl::AddConstant(const char* name, int* varRef, int low, int high)
 {
 
 
@@ -394,28 +394,28 @@ void TConsoleBase::VariableFinalImpl::InitCvar(cvar* variable, const char* name,
 	SetDelayed(name, constant);
 	m_Constants.Insert(name, constant);
 	return true;
-} */
+}
 
 
-/* void TConsoleBase::ConstantFinalImpl::SetDelayed(const char* name, cvar* constant) // NONMATCHING: needs THashString in StdHashString.h
+void TConsoleBase::ConstantFinalImpl::SetDelayed(const char* name, cvar* constant)
 {
-	TString* initializer = 0;
+	TString* initializer;
 	if (m_Unprocessed.Find(initializer, name))
 	{
 		constant->setstring(*initializer);
 		m_Unprocessed.Remove(name);
 	}
-} */
+}
 
 
-/* void TConsoleBase::ConstantFinalImpl::ReportUnprocessed() // NONMATCHING: needs THashString in StdHashString.h
+void TConsoleBase::ConstantFinalImpl::ReportUnprocessed()
 {
 	TArray<const char*> names;
-	m_Unprocessed.GetKeys(names);
+	m_Unprocessed.AccumulateNames(names);
 	if (names.Length() > 0)
 	{
 		TArray<TString> values;
-		m_Unprocessed.GetValues(values);
+		m_Unprocessed.AccumulateData(values);
 
 
 
@@ -425,7 +425,7 @@ void TConsoleBase::VariableFinalImpl::InitCvar(cvar* variable, const char* name,
 
 		m_Unprocessed.Clear();
 	}
-} */
+}
 
 
 
@@ -447,13 +447,13 @@ void TConsoleBase::VariableFinalImpl::InitCvar(cvar* variable, const char* name,
 
 
 
-TConsoleBase::TConsoleBase() // NONMATCHING: needs THashString and TString constructors in Standard
+TConsoleBase::TConsoleBase()
 	: m_iStepping(1), m_fInFile(false)
 {
 
 }
 
-TConsoleBase::~TConsoleBase() // NONMATCHING: needs TString destruction in StdString.h
+TConsoleBase::~TConsoleBase()
 {
 }
 
@@ -468,47 +468,47 @@ TConsoleBase::~TConsoleBase() // NONMATCHING: needs TString destruction in StdSt
 
 void TConsoleBase::Shutdown() {  }
 
-/* void TConsoleBase::ExecLine(const char* lpszLine, bool fEcho) // NONMATCHING: needs Set and GetMultiDelimited in StdString.h
+void TConsoleBase::ExecLine(const char* lpszLine, bool fEcho)
 {
 	TString strCmd;
 	TArray<TString> dArgs;
 
 
-	if (!lpszLine) return;
+	if (!lpszLine)
+
+		return;
+
 
 	strCmd.Set(lpszLine);
-
-
 	strCmd.GetMultiDelimited(dArgs, 2, " \t", false);
+
 	if (!dArgs.Length())
 	{
+
 		TArray<TString> dList;
-
-
 		strCmd.GetMultiDelimited(dList, 2, ":=", false);
+
 		if (dList.Length())
 		{
 			strCmd.Set("set %s", lpszLine);
-
-			ExecLine(strCmd.pData, true);
+			ExecLine(*strCmd, true);
 		}
+
 		return;
 	}
+
 	if (fEcho)
 	{
 
 		printf(TString("%s%s", "> ", lpszLine));
 	}
 
-	TConsoleCommand* lpCommand = Commands().Get(dArgs[0].pData);
 
-
+	TConsoleCommand* lpCommand = Commands().Get(*dArgs[0]);
 
 	if (!lpCommand)
 	{
 		char buffer[2048];
-
-
 
 		StrCpy(buffer, dArgs[0].pData);
 		StrCat(buffer, ": invalid command");
@@ -518,9 +518,9 @@ void TConsoleBase::Shutdown() {  }
 
 
 	lpCommand->Execute(dArgs);
-} */
+}
 
-/* bool TConsoleBase::ExecFile(const char* lpszFile, bool) // NONMATCHING: needs TString constructors and destruction in StdString.h
+bool TConsoleBase::ExecFile(const char* lpszFile, bool)
 {
 	TString file("%s.cfg", lpszFile);
 
@@ -554,11 +554,11 @@ void TConsoleBase::Shutdown() {  }
 		}
 
 		ExecLine(buffer, false);
+	
 	}
 	m_fInFile = false;
-
 	return true;
-} */
+}
 
 void TConsoleBase::ScriptShutdown()
 {
@@ -774,13 +774,12 @@ void TConsoleBase::OnVariableChange(cvar* lpcv)
 	}
 }
 
-/* void TConsoleBase::LoadVariables() // NONMATCHING: needs TFileReadStream in Standard and formatted TString in StdString.h
+void TConsoleBase::LoadVariables()
 {
 	TTextReaderParams params(" :=", "", " \t", "#");
 	params.bReturnSeparators = false;
 
 	TFileName fileName(TString("%s%s", m_relativeVarsPath.pData, "vars_ps2.cfg"), CASE_LOWER);
-
 
 
 
@@ -842,9 +841,10 @@ void TConsoleBase::OnVariableChange(cvar* lpcv)
 	{
 		TFileReadStream file(fileName, -1);
 		if (!file.Open())
-		{
+
 			return;
-		}
+
+
 
 		len = file.Length();
 		if (!len)
@@ -883,9 +883,9 @@ void TConsoleBase::OnVariableChange(cvar* lpcv)
 		const char* lpszValue = reader.GetString(i + 1);
 		Variables().SetDelayed(szBuf, lpszValue, true);
 	}
-} */
+}
 
-void TConsoleBase::ReloadVariables() // NONMATCHING: needs inline TTextReaderParams and TString destruction in Standard
+void TConsoleBase::ReloadVariables()
 {
 
 
@@ -914,11 +914,11 @@ void TConsoleBase::ReloadVariables() // NONMATCHING: needs inline TTextReaderPar
 			for (int j = 0; j < (int)reader.nStrings - 1; j += 2)
 			{
 				const char* IOPVarString = reader.GetString(j);
-				if (!StrCmp(dVars[i].pData, IOPVarString))
+				if (!StrCmp(*dVars[i], IOPVarString))
 				{
 
 					const char* IOPVarValue = reader.GetString(j + 1);
-					Variables().SetDelayed(dVars[i].pData, IOPVarValue, false);
+					Variables().SetDelayed(*dVars[i], IOPVarValue, false);
 				}
 			}
 		}
@@ -926,7 +926,7 @@ void TConsoleBase::ReloadVariables() // NONMATCHING: needs inline TTextReaderPar
 
 }
 
-/* void TConsoleBase::ParseParams(const TArray<TString>& dArg) // NONMATCHING: needs const indexing in StdDynArray.hpp and THashString in StdHashString.h
+void TConsoleBase::ParseParams(const TArray<TString>& dArg)
 {
 	char c;
 	char* lpc;
@@ -934,31 +934,31 @@ void TConsoleBase::ReloadVariables() // NONMATCHING: needs inline TTextReaderPar
 
 	for (int i = 0; i < dArg.Length(); ++i)
 	{
+		const TString& arg = dArg[i];
 		bool skip = false;
-		lpc = 0;
-		for (int j = 0; dArg[i].pData[j]; ++j)
+		for (int j = 0; *(*arg + j); ++j)
 		{
-			if (!StrNICmp(dArg[i].pData + j, ".exe", 4))
+			if (!StrNICmp(*arg + j, ".exe", 4))
 			{
-
 				skip = true;
-
 				break;
 			}
 		}
-
-
 		if (skip) continue;
 
-		char str[256];
-		StrCpy(str, dArg[i].pData);
-		lpc = strchr(str, ':');
 
+		char str[256];
+		StrCpy(str, *arg);
+
+
+		lpc = strchr(str, ':');
 		lpe = strchr(str, '=');
+
 		if (lpe && (!lpc || lpe < lpc))
 			lpc = lpe;
-
 		if (!lpc) continue;
+
+
 		c = *lpc;
 		*lpc = 0;
 
@@ -968,9 +968,9 @@ void TConsoleBase::ReloadVariables() // NONMATCHING: needs inline TTextReaderPar
 
 		static_cast<ConstantFinalImpl&>(Constants()).SetValue(str, lpc + 1);
 	}
-} */
+}
 
-/* void TConsoleBase::LoadConstants(const char* lpszFile) // NONMATCHING: needs TFileReadStream in Standard and formatted TString in StdString.h
+void TConsoleBase::LoadConstants(const char* lpszFile)
 {
 	char* pBuffer;
 	unsigned int bytes;
@@ -978,9 +978,10 @@ void TConsoleBase::ReloadVariables() // NONMATCHING: needs inline TTextReaderPar
 
 	TFileReadStream file(TFileName(lpszFile, CASE_LOWER), -1);
 	if (!file.Open())
-	{
+
 		return;
-	}
+
+
 
 	bytes = file.Length();
 	if (!bytes)
@@ -993,7 +994,6 @@ void TConsoleBase::ReloadVariables() // NONMATCHING: needs inline TTextReaderPar
 
 	file.Read(pBuffer, bytes);
 	file.Close();
-
 
 
 
@@ -1026,7 +1026,7 @@ void TConsoleBase::ReloadVariables() // NONMATCHING: needs inline TTextReaderPar
 		if (!StrNCmp(reader.GetString(reader.dLine[i].indexFirstString), "[", 1))
 		{
 			TString str("%s", reader.GetLineString(i, 0));
-			for (int j = 1; j < (int)reader.dLine[i].indexStringCount; ++j)
+			for (int j = 1; j < reader.dLine[i].indexStringCount; ++j)
 			{
 				str.Append(TString(" %s", reader.GetLineString(i, j)));
 			}
@@ -1043,7 +1043,7 @@ void TConsoleBase::ReloadVariables() // NONMATCHING: needs inline TTextReaderPar
 		}
 	}
 
-} */
+}
 
 
 

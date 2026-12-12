@@ -13,9 +13,9 @@ class cvar;
 struct __sFILE;
 enum DBGALIGN { DBG_LEFT, DBG_RIGHT, DBG_CENTER };
 
-int StrICmp(const char*, const char*);
-int AToI(const char*);
-float AToF(const char*);
+#include "stdMemory.h"
+#include "StdSimple.h"
+
 int AlphaAscendingSortProc(const TString*, const TString*);
 
 class TConsoleCommand

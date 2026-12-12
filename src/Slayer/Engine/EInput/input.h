@@ -1,14 +1,14 @@
 #ifndef INPUT_H
 #define INPUT_H
 
-#include "StdFileName.h"
+#include "StdSimple.h"
 #include "StdDynArray.h"
 #include <eetypes.h>
 
-void MemSet(void*, int, unsigned int);
+#include "stdMemory.h"
 
 // Device and object names inferred from their event layouts.
-enum INPUT_DEVICE { INPUT_KEYBOARD, INPUT_MOUSE, INPUT_CONTROLLER, INPUT_DEVICE_COUNT };
+enum INPUT_DEVICE { INPUT_DEVICE_INVALID = -1, INPUT_KEYBOARD, INPUT_MOUSE, INPUT_CONTROLLER, INPUT_DEVICE_COUNT };
 enum INPUT_OBJECT { INPUT_INVALID = -1, INPUT_BUTTON, INPUT_AXIS, INPUT_POV, INPUT_KEY, INPUT_OBJECT_COUNT };
 enum { MAX_INPUT_FRAMES = 60, INPUT_AXES = 6, INPUT_BUTTONS = 26, JOY_CENTER = 127 };
 
@@ -78,7 +78,7 @@ public:
 	int m_lOn;
 	int m_lOff;
 	float m_rValue;
-
+	TObjectState() : m_lOn(0), m_lOff(0), m_rValue(0.0f) {}
 	void Update(float value)
 	{
 		if (value != 0.0f)
@@ -97,7 +97,7 @@ public:
 
 class TIF_Input;
 
-template<class T> void ClearAndDelete(T&);
+
 
 
 
@@ -397,11 +397,11 @@ protected:
 	void (*m_pCallback)(INPUT_DEVICE, unsigned char, bool);
 	float m_motorScale;
 
-	unsigned char GetDeviceSlots(int device) const
+	unsigned char GetPortCount(INPUT_DEVICE device) const
 	{
-		return device < 0 || device >= INPUT_DEVICE_COUNT ? 0 : m_rgdlpDevices[device].Length();
+		if (device <= INPUT_DEVICE_INVALID || device >= INPUT_DEVICE_COUNT) return 0;
+		return m_rgdlpDevices[device].Length();
 	}
-
 public:
 	TIF_Input();
 	virtual ~TIF_Input();

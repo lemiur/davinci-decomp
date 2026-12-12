@@ -2,7 +2,7 @@
 #define CONSOLEVARIABLES_H
 
 #include "EGlobalConsoleInterface.h"
-
+#include "StdMathTrig.h"
 class cvar
 {
 public:
@@ -59,32 +59,32 @@ public:
 	float m_rMin;
 	float m_rMax;
 	cvfloat(float* link) : cvar_type<float>(link), m_rMin(-1.0e38f), m_rMax(1.0e38f) {}
-	virtual void setstring(const TString&);
-	virtual void getstring(TString*) const;
 
 
 
 
 
-	/* virtual void setstring(const TString& strValue) // NONMATCHING: needs formatted TString in StdString.h
+
+
+	virtual void setstring(const TString& strValue)
 	{
+
 		*m_lpLink = AToF(strValue.pData);
+
+
 		float value = *m_lpLink;
-
-
 		if (MAbs(value) > 1.0e12f)
 		{
 			IStandard->base.pAbort(TString("You have a vars.cfg console value of '%s', which is beyond reasonability!  It is likely corrupted, please delete.", strValue.pData).pData);
 		}
-
 		cvar_type<float>::setstring(strValue);
 	}
 
-	virtual void getstring(TString* lpstrValue) const // NONMATCHING: needs Set in StdString.h
+	virtual void getstring(TString* lpstrValue) const
 	{
 
 		lpstrValue->Set("%f", *m_lpLink);
-	} */
+	}
 	virtual const char* GetType() const { return "number"; }
 };
 
@@ -108,11 +108,11 @@ public:
 		cvar_type<int>::setstring(strValue);
 	}
 
-	virtual void getstring(TString*) const;
-	/* virtual void getstring(TString* lpstrValue) const // NONMATCHING: needs Set in StdString.h
+
+	virtual void getstring(TString* lpstrValue) const
 	{
 		lpstrValue->Set("%d", *m_lpLink);
-	} */
+	}
 	virtual const char* GetType() const { return "number"; }
 };
 
@@ -138,16 +138,16 @@ public:
 		}
 		else
 		{
-			*m_lpLink = AToI(strValue.pData) > 0;
+			*m_lpLink = AToI(*strValue) > 0 ? 1 : 0;
 		}
 		cvar_type<bool>::setstring(strValue);
 	}
 
-	virtual void getstring(TString*) const;
-	/* virtual void getstring(TString* lpstrValue) const // NONMATCHING: needs Set in StdString.h
+
+	virtual void getstring(TString* lpstrValue) const
 	{
 		lpstrValue->Set("%s", *m_lpLink ? "true" : "false");
-	} */
+	}
 	virtual const char* GetType() const { return "boolean"; }
 };
 
@@ -159,14 +159,14 @@ public:
 
 
 
-	virtual void setstring(const TString& strValue) // NONMATCHING: needs TString assignment in StdString.h
+	virtual void setstring(const TString& strValue)
 	{
 
 		*m_lpLink = strValue;
 		cvar_type<TString>::setstring(strValue);
 	}
 
-	virtual void getstring(TString* lpstrValue) const // NONMATCHING: needs TString assignment in StdString.h
+	virtual void getstring(TString* lpstrValue) const
 	{
 
 		*lpstrValue = *m_lpLink;

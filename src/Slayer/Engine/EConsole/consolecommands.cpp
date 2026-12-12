@@ -23,7 +23,7 @@ int L_StringSort(const TString* p1, const TString* p2)
 	return StrICmp(p1->pData, p2->pData);
 }
 
-/* bool TConsoleCommandHelp::Execute(const TArray<TString>&) // NONMATCHING: needs Sort in StdDynArray.hpp and TString destruction in StdString.h
+bool TConsoleCommandHelp::Execute(const TArray<TString>&)
 {
 	g_lpConsole->printf("");
 	g_lpConsole->printf("Available commands:");
@@ -34,7 +34,7 @@ int L_StringSort(const TString* p1, const TString* p2)
 	g_lpConsole->Commands().GetCommandStrings(helpList);
 
 	helpList.Sort(L_StringSort);
-	for (int i = 0; i < helpList.Length(); ++i)
+	for (int i = 0, len = helpList.Length(); i < len; ++i)
 	{
 
 		g_lpConsole->printf(helpList[i].pData);
@@ -43,15 +43,15 @@ int L_StringSort(const TString* p1, const TString* p2)
 	g_lpConsole->printf("");
 
 	return true;
-} */
+}
 
-/* bool TConsoleCommandListVars::Execute(const TArray<TString>&) // NONMATCHING: needs Sort in StdDynArray.hpp and TString destruction in StdString.h
+bool TConsoleCommandListVars::Execute(const TArray<TString>&)
 {
 	TArray<TString> varList;
 	g_lpConsole->Variables().GetList(varList);
 
 	varList.Sort(L_StringSort);
-	for (int i = 0; i < varList.Length(); ++i)
+	for (int i = 0, len = varList.Length(); i < len; ++i)
 	{
 
 		g_lpConsole->printf(varList[i].pData);
@@ -59,7 +59,7 @@ int L_StringSort(const TString* p1, const TString* p2)
 	g_lpConsole->printf("");
 
 	return true;
-} */
+}
 
 
 
@@ -67,35 +67,35 @@ int L_StringSort(const TString* p1, const TString* p2)
 
 
 
-/* TConsoleCommandSet::TConsoleCommandSet() // NONMATCHING: needs TString construction, Set and destruction in StdString.h
+TConsoleCommandSet::TConsoleCommandSet()
 {
 	m_strUsage.Set("set <variable> <value>");
-} */
+}
 
-/* bool TConsoleCommandSet::Execute(const TArray<TString>& dArgs) // NONMATCHING: needs GetMultiDelimited in StdString.h and const indexing in StdDynArray.hpp
+bool TConsoleCommandSet::Execute(const TArray<TString>& dArgs)
 {
-	if (dArgs.Length() >= 2)
+	if (dArgs.Length() > 1)
 	{
-
+		const char* lpszVar;
 		TArray<TString> dList;
 
-		const char* lpszVar = dArgs[1].pData;
 		const char* lpszVal = 0;
+		lpszVar = *dArgs[1];
 
-		if (dArgs.Length() >= 3)
-			lpszVal = dArgs[2].pData;
+		if (dArgs.Length() > 2)
+		{
+			lpszVal = *dArgs[2];
+		}
 		else
 		{
-
 			dArgs[1].GetMultiDelimited(dList, 2, ":=", false);
 
 			if (dList.Length() == 2)
 			{
-				lpszVar = dList[0].pData;
-				lpszVal = dList[1].pData;
+				lpszVar = *dList[0];
+				lpszVal = *dList[1];
 			}
 		}
-
 
 		g_lpConsole->Variables().SetOrPrint(lpszVar, lpszVal);
 	}
@@ -113,14 +113,14 @@ int L_StringSort(const TString* p1, const TString* p2)
 		{
 			g_lpConsole->Variables().GetValue(dVariables[i], &strValue);
 			g_lpConsole->printf(TString("%s = %s", dVariables[i].pData, strValue.pData));
+	
 		}
 	}
 
-
 	return true;
-} */
+}
 
-/* void TConsoleCommandSet::GetCompletions(char* lpszCmd, TArray<TString>* lpdMatches) // NONMATCHING: needs Sort in StdDynArray.hpp and TString destruction in StdString.h
+void TConsoleCommandSet::GetCompletions(char* lpszCmd, TArray<TString>* lpdMatches)
 {
 	lpdMatches->Clear();
 	g_lpConsole->Variables().GetByPattern(lpszCmd, *lpdMatches);
@@ -129,14 +129,14 @@ int L_StringSort(const TString* p1, const TString* p2)
 
 		lpdMatches->Sort(AlphaAscendingSortProc);
 
-} */
+}
 
-/* TConsoleCommandMoveWindow::TConsoleCommandMoveWindow() // NONMATCHING: needs TString construction, Set and destruction in StdString.h
+TConsoleCommandMoveWindow::TConsoleCommandMoveWindow()
 {
 	m_strUsage.Set("move_window <window name> <x> <y>");
-} */
+}
 
-/* bool TConsoleCommandMoveWindow::Execute(const TArray<TString>& dArgs) // NONMATCHING: needs TString construction, Set and destruction in StdString.h
+bool TConsoleCommandMoveWindow::Execute(const TArray<TString>& dArgs)
 {
 
 
@@ -175,14 +175,14 @@ int L_StringSort(const TString* p1, const TString* p2)
 
 
 	return true;
-} */
+}
 
-/* TConsoleCommandSizeWindow::TConsoleCommandSizeWindow() // NONMATCHING: needs TString construction, Set and destruction in StdString.h
+TConsoleCommandSizeWindow::TConsoleCommandSizeWindow()
 {
 	m_strUsage.Set("size_window <window name> <x> <y>");
-} */
+}
 
-/* bool TConsoleCommandSizeWindow::Execute(const TArray<TString>& dArgs) // NONMATCHING: needs TString construction, Set and destruction in StdString.h
+bool TConsoleCommandSizeWindow::Execute(const TArray<TString>& dArgs)
 {
 
 
@@ -228,7 +228,7 @@ int L_StringSort(const TString* p1, const TString* p2)
 
 
 	return true;
-} */
+}
 
 bool TConsoleCommandSavePrefs::Execute(const TArray<TString>&)
 {
