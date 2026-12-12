@@ -71,13 +71,16 @@ one-off check while investigating is fine, but nothing that others depend on.
     `TXMLPropertyTextStreamReader::XML_ElementList<TBumpCollection>`; retail and builds 50 and 52 recompute it
     in the loop. That function matches on 50 and 52 under every flag set tried, and never on 38.
   - Builds 50 and 52 differ only in a counter inside local-class names (`TInline$1453` against `$1445`).
-- **Flags** (`cflags`): `-O4 -char unsigned -inline auto,level=8 -Cpp_exceptions off -g -lang=c++`.
+- **Flags** (`cflags`): `-O4 -char unsigned -inline auto,level=8 -Cpp_exceptions off -RTTI off -g -lang=c++`.
   - `-g`: retail was compiled with debug info (its DWARF names `C:\Slayer\DVC\...` sources). It leaves the code
     of every matched function unchanged and gives each function a line table to compare. It also makes the
     compiler emit unreferenced inline functions; retail's linker dead-strips those (`mwldps2 -deadstrip` is its
     default), so `match` lists them as not in the target.
   - `-Cpp_exceptions off`: with exceptions on, no build emits `j` tail calls; retail has 3,416 of them
     (`TFile::SeekStart`).
+  - `-RTTI off`: retail has 1,474 vtables (`__vt__`) and no `__RTTI__` symbol or `__dynamic_cast`, and its vtables'
+    first head word is 0. With RTTI on, every emitted vtable points its head at a `__RTTI__` record (`dvc vtables`).
+    The engine has its own RTTI (`rtti_cast`, `StdRtti.h`).
   - `-char unsigned`: `RemoveCharacter` and `IsSeparator` compare chars as unsigned.
   - `-inline auto,level=8`: small functions are inlined without the keyword (`Normal` expands `Normalize`), and
     `XML_ElementList<TBumpCollection>` needs the destroy loop inlined 5 levels down. Levels 5 to 8 give the same
