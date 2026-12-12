@@ -120,7 +120,9 @@ static int by_name(const Target *t, const Elf *oe, const Sym *ys, const char *un
 	if (picks == 1 || (!picks && nonlocals == 1)) {
 		const Sym *r = &t->elf.sym[t->symidx[first + (picks == 1 ? pick : nonlocal)]];
 		*addr = r->value;
-		if (same_data(t, oe, ys, r->value, r->size, how))
+		/* a unit's string pool is checked per string, by pooled_string_retail and pooled_string: its order
+		   matches retail's only once the whole unit is written */
+		if (strcmp(name, "@stringBase0") && same_data(t, oe, ys, r->value, r->size, how))
 			return -2;
 		sb_puts(how, picks == 1 ? "by name, this unit's copy" : "by name");
 		return 0;
@@ -332,21 +334,25 @@ static int pooled_string(const Target *t, const Elf *oe, u32 symi, u32 addend, u
 }
 
 /* The full addend of a HI16 (its own field and its LO16's) or of a LO16 (its field and its HI16's), pairing by
-   the lui's register as case 5 below does. */
-static u32 hilo_addend(const u8 *code, const Rel *rels, int nrels, const Rel *r, u32 value, u32 size)
+   the lui's register as case 5 below does. *partner becomes the paired instruction's object offset, 0 if none. */
+static u32 hilo_addend(const u8 *code, const Rel *rels, int nrels, const Rel *r, u32 value, u32 size, u32 *partner)
 {
 	const Rel *q;
 	u32 w = rd32(code + (r->offset - value));
+	*partner = 0;
 	if (r->type == 5) {
 		u32 rt = (w >> 16) & 31;
 		int lo = 0, found = 0;
 		for (q = r + 1; q < rels + nrels; q++)
 			if (q->type == 6 && q->sym == r->sym && q->offset >= value && q->offset < value + size) {
 				u32 iw = rd32(code + (q->offset - value));
-				if (!found)
+				if (!found) {
 					lo = (int16_t)(iw & 0xffff);
+					*partner = q->offset;
+				}
 				if (((iw >> 21) & 31) == rt) {
 					lo = (int16_t)(iw & 0xffff);
+					*partner = q->offset;
 					break;
 				}
 				found = 1;
@@ -358,12 +364,77 @@ static u32 hilo_addend(const u8 *code, const Rel *rels, int nrels, const Rel *r,
 		for (q = r; q-- > rels;)
 			if (q->type == 5 && q->sym == r->sym && q->offset >= value) {
 				u32 hw = rd32(code + (q->offset - value));
-				if (((hw >> 16) & 31) == rs)
+				if (((hw >> 16) & 31) == rs) {
+					*partner = q->offset;
 					return ((hw & 0xffff) << 16) + (u32)(int16_t)(w & 0xffff);
+				}
 			}
 		return (u32)(int16_t)(w & 0xffff);
 	}
 	return 0;
+}
+
+/* The retail function an object function is spliced over: the same name, unit and size. */
+static const Func *retail_twin(const Target *t, const Elf *oe, int sec, u32 value, const char *unit)
+{
+	for (int i = 0; i < oe->nsym; i++) {
+		const Sym *fn = oe->sym + i;
+		int first, n;
+		if (fn->shndx != sec || fn->value != value || (fn->info & 15) != STT_FUNC)
+			continue;
+		n = target_lookup(t, fn->name, &first);
+		for (int j = 0; j < n; j++) {
+			const Func *f = &t->funcs[t->names[first + j].func];
+			if (!_stricmp(f->unit, unit) && f->size == fn->size)
+				return f;
+		}
+	}
+	return NULL;
+}
+
+/* A reference into the unit's string pool, resolved to the address retail's own instruction (or instruction pair)
+ * at the same offset encodes, provided retail holds our string there. This is exact where a string occurs more than
+ * once, and holds while the pool's order still differs from retail's. 1 when resolved, 0 when it doesn't apply (no
+ * retail twin, no partner), -2 with how set when retail's instruction reaches a different string. */
+static int pooled_string_retail(const Target *t, const Elf *oe, int sec, u32 value, const char *unit, const Rel *r,
+                                u32 partner, u32 addend, u32 *s, Str *how)
+{
+	const Sym *y = r->sym < (u32)oe->nsym ? oe->sym + r->sym : NULL;
+	const Shdr *os;
+	const Func *f;
+	const u8 *ours, *theirs, *a, *b;
+	u32 ysize, len, full;
+	if (!y || (strcmp(y->name, "@stringBase0") && strncmp(y->name, "@STRING@", 8)) || !y->shndx ||
+	    y->shndx >= oe->nsec)
+		return 0;
+	os = &oe->sec[y->shndx];
+	ysize = y->size ? y->size : y->name[1] == 's' && os->size > y->value ? os->size - y->value : 0;
+	if (os->type == 8 || !ysize || (u64)os->offset + y->value + ysize > oe->b.size || addend >= ysize)
+		return 0;
+	if (!(f = retail_twin(t, oe, sec, value, unit)))
+		return 0;
+	if (r->type == 2) {
+		if (!(a = target_code(t, f->addr + (r->offset - value), 4)))
+			return 0;
+		full = rd32(a);
+	} else {
+		u32 hi_off = r->type == 5 ? r->offset : partner, lo_off = r->type == 5 ? partner : r->offset;
+		if (!partner || !(a = target_code(t, f->addr + (hi_off - value), 4)) ||
+		    !(b = target_code(t, f->addr + (lo_off - value), 4)))
+			return 0;
+		full = ((rd32(a) & 0xffff) << 16) + (u32)(int16_t)(rd32(b) & 0xffff);
+	}
+	ours = oe->b.data + os->offset + y->value + addend;
+	len = (u32)strnlen((const char *)ours, ysize - addend) + 1;
+	theirs = target_bytes(t, full, len);
+	if (!theirs || memcmp(theirs, ours, len)) {
+		sb_printf(how, "%s: retail's instruction reaches 0x%08x, which doesn't hold \"%.40s\"", y->name, full,
+		          (const char *)ours);
+		return -2;
+	}
+	*s = full - addend;
+	sb_printf(how, "string \"%.24s\" at retail's 0x%08x", (const char *)ours, full);
+	return 1;
 }
 
 /* Pooled literals have zero ELF values and no map entries. Even within one
@@ -420,13 +491,20 @@ int relocate_function(const Target *t, const Elf *oe, int sec, const Rel *rels, 
 		off = r->offset - value;
 		w = rd32(code + off);
 		const Sym *y = r->sym < (u32)oe->nsym ? oe->sym + r->sym : NULL;
-		int rc = -1;
+		int rc = -1, str = 0;
+		u32 partner = 0, addend = 0;
+		if (r->type == 2 || r->type == 5 || r->type == 6) {
+			/* a string literal: at the address retail's own instruction reaches, if retail holds it there */
+			addend = r->type == 2 ? w : hilo_addend(code, rels, nrels, r, value, size, &partner);
+			str = pooled_string_retail(t, oe, sec, value, unit, r, partner, addend, &s, &how);
+			if (str)
+				rc = str < 0 ? str : 0;
+		}
 		if (r->type == 8 && y && y->name[0] == '@' && !(w & 0xffff))
 			rc = pooled_literal(t, oe, sec, value, unit, y, off, &s, &how);
-		if (rc == -1)
+		if (rc == -1 && !str)
 			rc = resolve(t, oe, r->sym, unit, &s, &how);
-		if (!rc && (r->type == 2 || r->type == 5 || r->type == 6)) {
-			u32 addend = r->type == 2 ? w : hilo_addend(code, rels, nrels, r, value, size);
+		if (!rc && !str && (r->type == 2 || r->type == 5 || r->type == 6)) {
 			if (how.len)
 				sb_puts(&how, "; ");
 			rc = pooled_string(t, oe, r->sym, addend, &s, &how);
