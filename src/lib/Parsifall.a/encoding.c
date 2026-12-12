@@ -25,7 +25,7 @@ static inline unsigned char* ResizeOutput(BUFFEREDISTREAM* r, int size)
 }
 
 #define GROW_OUTPUT(r, dest, used, n) \
-	if (READER_DATA(r)->utf8Capacity < (used) + (n)) \
+	if ((used) + (n) > READER_DATA(r)->utf8Capacity) \
 	{ \
 		(dest) = ResizeOutput(r, READER_DATA(r)->utf8Capacity + UTF8_BLOCK); \
 		if (!(dest)) \
@@ -69,7 +69,7 @@ int Latin1ToUtf8(BUFFEREDISTREAM* r, unsigned char* src, int* count) // NONMATCH
 	return converted ? len : 0;
 }
 
-int Utf8Validator(BUFFEREDISTREAM* r, unsigned char* src, int* count) // NONMATCHING: continuation loop and short input refill branches differ
+int Utf8Validator(BUFFEREDISTREAM* r, unsigned char* src, int* count)
 {
 	int ch, extra, minimum, j;
 	int i = 0;
@@ -124,13 +124,13 @@ int Utf8Validator(BUFFEREDISTREAM* r, unsigned char* src, int* count) // NONMATC
 			r->eof = r->inputsrc(r->buf + r->bytesavail + *count, missing, &read, r->inputData);
 			if (read != missing)
 				return BIS_ENCODING;
-			*count += read;
 			src = r->buf + r->bytesavail + i;
+			*count += read;
 			read = 1;
 		}
 		src++;
 		i++;
-		for (j = 0; j < extra; j++, i++, src++)
+		for (j = 0; j < extra; j++, src++, i++)
 		{
 			if ((*src & UTF8_LEAD) != UTF8_CONTINUATION)
 				return BIS_ENCODING;
@@ -138,7 +138,7 @@ int Utf8Validator(BUFFEREDISTREAM* r, unsigned char* src, int* count) // NONMATC
 		}
 		if (ch < minimum)
 			return BIS_ENCODING;
-		if (extra == 2 && ((ch >= 0xd800 && ch < 0xe000) || ch == 0xfffe || ch == 0xffff))
+		if (extra == 2 && ((ch > 0xd7ff && ch < 0xe000) || ch == 0xfffe || ch == 0xffff))
 			ILLEGAL_CHARACTER(r, ch);
 		if (read)
 			return 0;

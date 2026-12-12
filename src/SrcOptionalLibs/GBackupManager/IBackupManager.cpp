@@ -1,7 +1,7 @@
 #include "IBackupManager.h"
-
-// Stand in for the property list's AddItem and the manager's backup array.
-template class TArray<TBackupCharacter>;
+#include "InstanceManager.h"
+#include <algorithm>
+// Stand in for the property list's AddItem.
 template void detail::TArrayImpl<TBackupCharacter>::Add<const TBackupCharacter*>(const TBackupCharacter*, const TBackupCharacter*);
 
 
@@ -17,16 +17,15 @@ template void detail::TArrayImpl<TBackupCharacter>::Add<const TBackupCharacter*>
 
 
 
+#define IMPLEMENT_SCRIPT(Type, Parent) \
+	TScriptDefTemplate<Type> __s_##Type##ScriptDef(#Type, #Parent); \
+	TScriptDef* Type::GetScriptDef() { return &__s_##Type##ScriptDef; } \
+	unsigned int Type::GetScriptSize() { return sizeof(Type); } \
+	const char* Type::GetScriptName() const { return #Type; }
 
 
 
-
-
-
-
-
-// UNWRITTEN: char* IBackupManager::GetScriptName() const { } // NONMATCHING: needs IEntity in IEntity.h
-
+IMPLEMENT_SCRIPT(IBackupManager, IEntity)
 
 
 
@@ -45,6 +44,7 @@ template void detail::TArrayImpl<TBackupCharacter>::Add<const TBackupCharacter*>
 class TBackupManagerInit
 {
 public:
+	TBackupManagerInit(IBackupManager* manager, TArray<TBackupCharacter>& list) : m_pBackupManager(manager), m_dBackupList(list) {}
 	IBackupManager* m_pBackupManager;
 	TArray<TBackupCharacter>& m_dBackupList;
 	bool operator()(TBackupCharacter& BackupInfo);
@@ -87,6 +87,42 @@ bool TBackupManagerInit::operator()(TBackupCharacter& BackupInfo)
 }
 
 
+template<class T, class Predicate>
+static inline void RemoveIf(TArray<T>& list, Predicate pred)
+{
+	list.Erase(std::remove_if(list.Begin(), list.End(), pred), list.End());
+}
+
+
+
+
+
+
+IBackupManager::IBackupManager() // NONMATCHING: needs out-of-line IEntity constructor in IEntity.h
+	: m_OnlyOnce(true),
+	  m_BackupWasCalled(false),
+	  m_PlayersPositionIsKnown(false),
+	  m_DeleteAll(false),
+	  m_TimeToSearch(60.0f),
+	  m_Timer(0.0f),
+	  m_DelayBeforeBackup(0.0f),
+	  m_DelayTimer(0.0f),
+	  m_NumberOfSearchingCharacters(0),
+	  m_NumberOfLivingCharacters(0),
+	  m_BackupManagerState(1),
+	  m_bForceCallForBackup(false),
+	  m_TotalBackupCharsPerCall(0)
+{
+
+}
+
+
+
+
+
+IBackupManager::~IBackupManager() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h and backup array cleanup inlining
+{
+}
 
 
 
@@ -98,8 +134,76 @@ bool TBackupManagerInit::operator()(TBackupCharacter& BackupInfo)
 
 
 
-// UNWRITTEN: IBackupManager::IBackupManager() // NONMATCHING: needs IEntity in IEntity.h
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void IBackupManager::Prop_Serialize() // NONMATCHING: needs TScriptDef property registration in InstanceManager.h
 // {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -120,143 +224,39 @@ bool TBackupManagerInit::operator()(TBackupCharacter& BackupInfo)
 
 
 
-// UNWRITTEN: IBackupManager::~IBackupManager() // NONMATCHING: needs IEntity in IEntity.h
-// {
-// }
+void IBackupManager::SerializeProperties(TArchive& aArchive)
+{
+	IEntity::SerializeProperties(aArchive);
 
+	for (int i = 0, Count = m_dBackupList.Length(); i < Count; ++i)
+		m_dBackupList[i].SerializeProperties(aArchive);
+}
 
 
 
 
 
+bool IBackupManager::Init()
+{
+	if (!IEntity::Init())
+		return false;
 
 
+	RemoveIf(m_dBackupList, TBackupManagerInit(this, m_dBackupList));
 
+	return true;
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: void IBackupManager::Prop_Serialize() // NONMATCHING: needs IEntity in IEntity.h
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-
-
-// UNWRITTEN: void IBackupManager::SerializeProperties(TArchive& aArchive) // NONMATCHING: needs IEntity in IEntity.h
+// UNWRITTEN: void IBackupManager::Tick(const TGTickParams& params) // NONMATCHING: needs TGTickParams definition and IObject::SendTrigger in game core
 // {
 //   int i;
 //   int Count;
 
 
-// }
-
-
-
-
-
-// UNWRITTEN: unsigned char IBackupManager::Init() // NONMATCHING: needs IEntity in IEntity.h
-// {
-
-
-
-
-
-
-
-// }
-
-
-
-
-
-// UNWRITTEN: void IBackupManager::Tick(const TGTickParams& params) // NONMATCHING: needs IEntity in IEntity.h
-// {
-//   int i;
-//   int Count;
-
-
 
 
 
@@ -309,35 +309,35 @@ bool TBackupManagerInit::operator()(TBackupCharacter& BackupInfo)
 
 
 
-// UNWRITTEN: void IBackupManager::Trigger() // NONMATCHING: needs IEntity in IEntity.h
-// {
+void IBackupManager::Trigger() // NONMATCHING: inlined CallForBackup needs IObject::SetManagerFlags in IObject.h
+{
+	if (!CanCallForBackup())
+		return;
+
+	m_DeleteAll = false;
+	m_bForceCallForBackup = true;
+	CallForBackup(0);
+}
+
+
+
+
+
+void IBackupManager::UnTrigger()
+{
+	m_dCallForBackupCharacterList.Clear();
+
+	m_DeleteAll = true;
+	RecallBackup();
+}
 
 
 
 
 
 
-// }
 
-
-
-
-
-// UNWRITTEN: void IBackupManager::UnTrigger() // NONMATCHING: needs IEntity in IEntity.h
-// {
-
-
-
-
-// }
-
-
-
-
-
-
-
-// UNWRITTEN: void IBackupManager::RunDelayedCallForBackup() // NONMATCHING: needs IEntity in IEntity.h
+// UNWRITTEN: void IBackupManager::RunDelayedCallForBackup() // NONMATCHING: needs TAI::Enemy and ITrigger::RemoveFromTriggeredByList in game core
 // {
 //   ICharacter* pCaller;
 //   TEventParams_BackupCalled params;
@@ -494,7 +494,7 @@ bool TBackupManagerInit::operator()(TBackupCharacter& BackupInfo)
 
 
 
-// UNWRITTEN: void IBackupManager::CallForBackup(ICharacter* pCaller) // NONMATCHING: needs IEntity in IEntity.h
+// UNWRITTEN: void IBackupManager::CallForBackup(ICharacter* pCaller) // NONMATCHING: needs IObject::SetManagerFlags in IObject.h
 // {
 
 
@@ -514,7 +514,7 @@ bool TBackupManagerInit::operator()(TBackupCharacter& BackupInfo)
 
 
 
-// UNWRITTEN: void IBackupManager::RecallBackup() // NONMATCHING: needs IEntity in IEntity.h
+// UNWRITTEN: void IBackupManager::RecallBackup() // NONMATCHING: needs ITrigger::RemoveFromTriggeredByList and IObject::SendTrigger in game core
 // {
 //   int id;
 //   ICharacter* pCaller;
@@ -587,7 +587,7 @@ bool TBackupManagerInit::operator()(TBackupCharacter& BackupInfo)
 
 
 
-// UNWRITTEN: void IBackupManager::TickActive() // NONMATCHING: needs IEntity in IEntity.h
+// UNWRITTEN: void IBackupManager::TickActive() // NONMATCHING: needs ITrigger::RemoveFromTriggeredByList and TAI::Enemy in game core
 // {
 //   TEventParams_HearNoise params;
 //   TBackupCharacter* ArrayIndex;
@@ -678,7 +678,7 @@ bool TBackupManagerInit::operator()(TBackupCharacter& BackupInfo)
 
 
 
-// UNWRITTEN: void IBackupManager::TickRecallBackup() // NONMATCHING: needs IEntity in IEntity.h
+// UNWRITTEN: void IBackupManager::TickRecallBackup() // NONMATCHING: needs ITrigger::RemoveFromTriggeredByList and ICharacter::GetPrimaryBoundHeight in game core
 // {
 //   TBackupCharacter* ArrayIndex;
 //   TBackupCharacter* ArrayEnd;
@@ -784,7 +784,7 @@ bool TBackupManagerInit::operator()(TBackupCharacter& BackupInfo)
 
 
 
-// UNWRITTEN: void IBackupManager::Deactivate() // NONMATCHING: needs IEntity in IEntity.h
+// UNWRITTEN: void IBackupManager::Deactivate() // NONMATCHING: needs ITrigger::RemoveFromTriggeredByList and IObject::SetManagerFlags in game core
 // {
 //   TBackupCharacter* ArrayIndex;
 //   TBackupCharacter* ArrayEnd;
@@ -832,23 +832,23 @@ bool TBackupManagerInit::operator()(TBackupCharacter& BackupInfo)
 
 
 
-// UNWRITTEN: unsigned char IBackupManager::CanCallForBackup() // NONMATCHING: needs IEntity in IEntity.h
-// {
-//   IBackupManager** ArrayIndex;
-//   IBackupManager** ArrayEnd;
+bool IBackupManager::CanCallForBackup()
+{
+	if (m_OnlyOnce && m_BackupWasCalled)
+		return false;
 
 
+	IBackupManager** ArrayIndex = m_dBUMList.Begin(), **ArrayEnd = m_dBUMList.End();
 
+	for (; ArrayIndex != ArrayEnd; ++ArrayIndex)
+	{
 
+		if ((*ArrayIndex)->IsActive())
+			return false;
+	}
 
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 
 
@@ -1012,7 +1012,7 @@ TBackupCharacter::TBackupCharacter()
 
 
 
-// UNWRITTEN: void TBackupCharacter::Init() // NONMATCHING: needs ICharacter in ICharacter.h and TGO spawn interfaces in game core
+// UNWRITTEN: void TBackupCharacter::Init() // NONMATCHING: needs IBackupPoint and ICharacter members in game core
 // {
 //   int i;
 
@@ -1042,7 +1042,7 @@ TBackupCharacter::TBackupCharacter()
 
 
 
-// UNWRITTEN: void TBackupCharacter::Spawn() // NONMATCHING: needs ICharacter in ICharacter.h and TGO spawn interfaces in game core
+// UNWRITTEN: void TBackupCharacter::Spawn() // NONMATCHING: needs ITrigger::AddToTriggeredByList and TGO spawn interfaces in game core
 // {
 //   IObject* pObject;
 

@@ -1442,7 +1442,7 @@ inline void iter_swap(Iterator1 a, Iterator2 b)
 
 
 
-
+template<class ForwardIterator, class Predicate> ForwardIterator remove_if(ForwardIterator first, ForwardIterator last, Predicate pred);
 
 
 

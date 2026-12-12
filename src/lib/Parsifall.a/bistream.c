@@ -69,7 +69,7 @@ int BufferedIStream_Peek(BUFFEREDISTREAM* r, const unsigned char* text, int len,
 	return text ? ((len == 1 ? r->buf[pos] != *text : memcmp(r->buf + pos, text, len)) ? -1 : 0) : 0;
 }
 
-int BufferedIStream_ResetBuf(BUFFEREDISTREAM* r, int count) // NONMATCHING: resize failure branch and return blocks differ
+int BufferedIStream_ResetBuf(BUFFEREDISTREAM* r, int count)
 {
 	int capacity;
 	if (!count)

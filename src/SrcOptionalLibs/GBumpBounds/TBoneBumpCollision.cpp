@@ -154,7 +154,7 @@ TBoneBumpCollision::~TBoneBumpCollision()
 
 
 
-// UNWRITTEN: unsigned char TBoneBumpCollision::ShouldCharacterBeBlockedByObject(IObject* pObjectCollided) const // NONMATCHING: needs IObject in IObject.h and TAI::Floating in game core
+// UNWRITTEN: unsigned char TBoneBumpCollision::ShouldCharacterBeBlockedByObject(IObject* pObjectCollided) const // NONMATCHING: needs TAI::Floating in AI.h and IBrushPersistent RTTI
 // {
 //   TEventParams_Bump bump;
 

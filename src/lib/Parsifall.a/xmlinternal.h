@@ -102,23 +102,24 @@ enum
 	if (!(r)->buf) \
 	{ \
 		(r)->bytesavail = 0; \
-		if (!((r)->buf = StdMalloc((r)->blocksize))) \
+		if (((r)->buf = StdMalloc((r)->blocksize)) != 0) \
+			(r)->bufsize = (r)->blocksize; \
+		else \
 			return BIS_MEMORY; \
-		(r)->bufsize = (r)->blocksize; \
 	} \
 	else \
 	{ \
-		(capacity) = ROUND_CAPACITY(n, (r)->blocksize); \
-		if ((r)->bufsize != (capacity)) \
+		if ((r)->bufsize != ((capacity) = ROUND_CAPACITY(n, (r)->blocksize))) \
 		{ \
 			if ((capacity) > (r)->maxbufsize) \
 				return BIS_LIMIT; \
-			if (!((r)->buf = StdRealloc((r)->buf, (capacity)))) \
+			if (((r)->buf = StdRealloc((r)->buf, (capacity))) != 0) \
+				(r)->bufsize = (capacity); \
+			else \
 			{ \
 				(r)->bytesavail = 0; \
 				return BIS_MEMORY; \
 			} \
-			(r)->bufsize = (capacity); \
 		} \
 	}
 

@@ -391,7 +391,7 @@ bool TBoneBumpCollection::AddCollisionSphere(float radius, short idx, bool isAct
 
 
 
-// UNWRITTEN: unsigned char TBoneBumpCollection::Tick(const TGTickParams& params) // NONMATCHING: needs THash in StdHash.h and ICharacter in ICharacter.h
+// UNWRITTEN: unsigned char TBoneBumpCollection::Tick(const TGTickParams& params) // NONMATCHING: needs THash in StdHash.h and character bound access in ICharacter.h
 // {
 //   int numToCheck;
 //   int numCollisionPoints;

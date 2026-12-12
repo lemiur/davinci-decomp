@@ -54,10 +54,13 @@ enum
 	if (!POSITION(p)->suppressPosition) \
 		POSITION(p)->column -= (n)
 
-#define UNREAD(p, n) \
+#define REWIND_CHAR(p, n) \
 	(p)->reader->pos -= (n); \
 	if (!POSITION(p)->suppressPosition) \
-		POSITION(p)->column -= (n); \
+		POSITION(p)->column -= (n)
+
+#define UNREAD(p, n) \
+	REWIND_CHAR(p, n); \
 	if (POSITION(p)->column < 0) \
 		POSITION(p)->column = 0
 
@@ -248,7 +251,7 @@ static int ParseCharRef(XMLPARSER* p, char* dest) // NONMATCHING: digit accumula
 		base = 16;
 	else
 	{
-		BACKUP(p, len);
+		REWIND_CHAR(p, len);
 		base = 10;
 	}
 	while ((ch = ReadCh(p, &len)) != 0)
@@ -351,7 +354,7 @@ static int ParseEntityRef(XMLPARSER* p, XMLSTRINGBUF* buf, XMLRUNTIMEATT* attrib
 		return p->ErrorCode == 0;
 	}
 	count = 1;
-	BACKUP(p, len);
+	REWIND_CHAR(p, len);
 	start = ParseNameTok(p, &length, 0, ";", &count);
 	if (start == -1)
 		return 0;
@@ -473,13 +476,17 @@ static inline int SkipSpace(XMLPARSER* p, const char* expected)
 		if (len != 1 || !SPACE(*ch))
 		{
 			BACKUP(p, len);
-			return spaces;
+			break;
 		}
 		spaces++;
 	}
-	if (expected && !p->ErrorCode)
-		Err(p, XML_EXPECTED, expected);
-	return -1;
+	if (!ch)
+	{
+		if (expected && !p->ErrorCode)
+			Err(p, XML_EXPECTED, expected);
+		return -1;
+	}
+	return spaces;
 }
 
 static char* ParseString(XMLPARSER* p, XMLSTRINGBUF* buf, XMLRUNTIMEATT* attribute, int normalize, int mode) // NONMATCHING: entity expansion and normalization branches differ
@@ -503,17 +510,22 @@ static char* ParseString(XMLPARSER* p, XMLSTRINGBUF* buf, XMLRUNTIMEATT* attribu
 					if (buf->len == start)
 						continue;
 					if (!XMLStringbuf_AppendCh(buf, ' '))
-						goto memory;
-					do
-					{
+						{
+							Err(p, XML_MEMORY);
+							return 0;
+						}
+					ch = ReadCh(p, &len);
+					while (ch && len == 1 && SPACE(*ch))
 						ch = ReadCh(p, &len);
-					} while (ch && len == 1 && SPACE(*ch));
 					if (!ch)
 						break;
 					if (len != 1)
 					{
 						if (!XMLStringbuf_Append(buf, ch, len))
-							goto memory;
+							{
+								Err(p, XML_MEMORY);
+								return 0;
+							}
 						continue;
 					}
 				}
@@ -522,7 +534,10 @@ static char* ParseString(XMLPARSER* p, XMLSTRINGBUF* buf, XMLRUNTIMEATT* attribu
 					if (normalize && buf->len && buf->str[buf->len - 1] == ' ')
 						buf->len--;
 					if (!XMLStringbuf_ToString(buf))
-						goto memory;
+						{
+							Err(p, XML_MEMORY);
+							return 0;
+						}
 					return buf->str;
 				}
 				if (mode && *ch == '&')
@@ -539,19 +554,18 @@ static char* ParseString(XMLPARSER* p, XMLSTRINGBUF* buf, XMLRUNTIMEATT* attribu
 				}
 			}
 			if (!XMLStringbuf_Append(buf, ch, len))
-				goto memory;
+				{
+					Err(p, XML_MEMORY);
+					return 0;
+				}
 		}
 	}
 	if (!p->ErrorCode)
 		Err(p, XML_EXPECTED, "String");
 	return 0;
-
-memory:
-	Err(p, XML_MEMORY);
-	return 0;
 }
 
-static char* ReadCh(XMLPARSER* p, int* len) // NONMATCHING: refill paths and position updates differ
+static char* ReadCh(XMLPARSER* p, int* len)
 {
 	char* ch;
 	int result;
@@ -566,8 +580,18 @@ static char* ReadCh(XMLPARSER* p, int* len) // NONMATCHING: refill paths and pos
 	}
 	ch = CURRENT(p);
 	// BUG: signed input bytes compare as unsigned, so high bytes select length six.
-	*len = !(*ch & 0x80) ? 1 : *ch < 0xe0U ? 2 : *ch < 0xf0U ? 3 :
-		*ch < 0xf8U ? 4 : *ch < 0xfcU ? 5 : 6;
+	if (!(*ch & 0x80))
+		*len = 1;
+	else if (*ch <= 0xdfU)
+		*len = 2;
+	else if (*ch <= 0xefU)
+		*len = 3;
+	else if (*ch <= 0xf7U)
+		*len = 4;
+	else if (*ch <= 0xfbU)
+		*len = 5;
+	else
+		*len = 6;
 	if (*len == 1)
 	{
 		p->reader->pos++;
@@ -578,7 +602,7 @@ static char* ReadCh(XMLPARSER* p, int* len) // NONMATCHING: refill paths and pos
 				POSITION(p)->line++;
 				POSITION(p)->column = 0;
 			}
-			CURRENT(p)[-1] = '\n';
+			*(p->reader->buf + p->reader->pos - 1) = '\n';
 			if (p->reader->pos >= p->reader->bytesavail)
 			{
 				result = BufferedIStream_Peek(p->reader, 0, 1, 0);
@@ -587,7 +611,7 @@ static char* ReadCh(XMLPARSER* p, int* len) // NONMATCHING: refill paths and pos
 					*len = 0;
 					return 0;
 				}
-				ch = CURRENT(p) - 1;
+				ch = INPUT(p) + (p->reader->pos - 1);
 				if (result)
 					return ch;
 			}
@@ -638,17 +662,15 @@ static int RequireCh(XMLPARSER* p, char expected, int allowSpace)
 	return 0;
 }
 
-static inline void FindTerminator(char ch, const char* choices, int* count)
-{
-	while (*count)
-	{
-		if (ch == choices[--*count])
-		{
-			(*count)++;
-			break;
-		}
+#define FIND_TERMINATOR(ch, choices, count) \
+	while (*(count)) \
+	{ \
+		if ((ch) == (choices)[--*(count)]) \
+		{ \
+			(*(count))++; \
+			break; \
+		} \
 	}
-}
 
 #define NAME_BIT(page, mid, last) \
 	(namingBitmap[((page) << 3) + (((mid) & 3) << 1) + (((last) >> 5) & 1)] & (1 << ((last) & 31)))
@@ -695,7 +717,7 @@ static int ParseNameTok(XMLPARSER* p, int* length, int* prefix, const char* ends
 		}
 		return -1;
 	}
-	FindTerminator(*ch, ends, count);
+	FIND_TERMINATOR(*ch, ends, count);
 	if (*count && !*length)
 	{
 		Err(p, XML_EXPECTED, "Name");
@@ -712,26 +734,34 @@ static int ParseNameTok(XMLPARSER* p, int* length, int* prefix, const char* ends
 	return start;
 }
 
-static int Require(XMLPARSER* p, const char* text, const char* ends, int* count) // NONMATCHING: token comparison and error return blocks differ
+static int Require(XMLPARSER* p, const char* text, const char* ends, int* count) // NONMATCHING: first token byte load scheduled at +0x04 instead of +0x34
 {
-	const char* start = text;
 	int consumed = 0;
+	const char* start;
 	int len;
 	char* ch;
-	while (*text && (ch = ReadCh(p, &len)) != 0 && len < 2)
+	for (start = text; *text; text++)
 	{
+		ch = ReadCh(p, &len);
+		if (!ch)
+			goto failed;
 		consumed += len;
+		if (len > 1)
+			goto failed;
 		if (*ch != *text)
 			break;
-		text++;
 	}
-	if (!*text && (ch = ReadCh(p, &len)) != 0 && len < 2)
+	if (!*text && (ch = ReadCh(p, &len)) != 0)
 	{
 		consumed += len;
-		FindTerminator(*ch, ends, count);
-		if (*count || SPACE(*ch))
-			return 1;
+		if (len > 1)
+			goto failed;
+		FIND_TERMINATOR(*ch, ends, count);
+		if (!*count && !SPACE(*ch))
+			goto failed;
+		return 1;
 	}
+failed:
 	BACKUP(p, consumed);
 	if (!p->ErrorCode)
 		Err(p, XML_EXPECTED, start);
@@ -940,12 +970,16 @@ static int CopyUriTableProc(char* key, void* value, void* userdata);
 static inline char* CopyUri(const char* uri, char declared)
 {
 	int len = strlen(uri);
-	char* copy = StdMalloc(len + 2);
-	if (copy)
+	char* storage = StdMalloc(len + 2);
+	char* copy;
+	if (storage)
 	{
-		*copy++ = declared;
+		*storage = declared;
+		copy = storage + 1;
 		memcpy(copy, uri, len + 1);
 	}
+	else
+		copy = 0;
 	return copy;
 }
 
@@ -969,6 +1003,12 @@ static inline int CreateScope(XMLPARSER* p, XMLTag* tag)
 	return 1;
 }
 
+static inline void FreeUri(char* uri)
+{
+	if (uri)
+		StdFree(uri - 1);
+}
+
 static inline int StoreUri(XMLPARSER* p, XMLRUNTIMEATT* att, char* key, int checkDuplicate)
 {
 	char* old;
@@ -982,10 +1022,10 @@ static inline int StoreUri(XMLPARSER* p, XMLRUNTIMEATT* att, char* key, int chec
 	{
 		if (checkDuplicate && old[-1])
 		{
-			StdFree(old - 1);
+			FreeUri(old);
 			return Err(p, XML_DUPLICATE, att->qname);
 		}
-		StdFree(old - 1);
+		FreeUri(old);
 	}
 	return 1;
 }
@@ -1123,7 +1163,7 @@ static int ParseAttributes(XMLPARSER* p, XMLTag* tag, int* empty) // NONMATCHING
 				{
 					char* old = XMLHTable_Remove(p->prt->nsScope, "xmlns");
 					if (old)
-						StdFree(old - 1);
+						FreeUri(old);
 				}
 				if (!report)
 				{
@@ -1155,12 +1195,13 @@ static int ParseAttributes(XMLPARSER* p, XMLTag* tag, int* empty) // NONMATCHING
 	return 1;
 }
 
-static int ParseComment(XMLPARSER* p, int skip) // NONMATCHING: comment terminator loop and skip path differ
+static int ParseComment(XMLPARSER* p, int skip)
 {
+	int enabled = !skip;
 	int report = 0;
 	int len, start;
 	char* ch;
-	if (!skip && p->commentHandler)
+	if (enabled && p->commentHandler)
 		report = 1;
 	ADVANCE(p, 3);
 	start = p->reader->pos + 1;
@@ -1227,14 +1268,16 @@ static int ParseCData(XMLPARSER* p)
 static int ParsePI(XMLPARSER* p, int skip) // NONMATCHING: instruction scanning and callback exit blocks differ
 {
 	int count = 1;
+	int enabled = !skip;
 	int report = 0;
 	int length, start, spaces, len;
 	char* target;
-	char* data = EmptyStr;
+	char* data;
 	char* ch;
-	if (!skip && p->processingInstructionHandler)
+	if (enabled && p->processingInstructionHandler)
 		report = 1;
 	ADVANCE(p, 1);
+	data = EmptyStr;
 	spaces = SkipSpace(p, "?>");
 	if (spaces == -1)
 		return 0;
@@ -1434,12 +1477,11 @@ static int DestroyUriTableProc(char* key, void* value, void* userdata) // NONMAT
 {
 	char* uri = value;
 	XMLHTable_Remove(userdata, key);
-	if (uri)
-		StdFree(uri - 1);
+	FreeUri(uri);
 	return 0;
 }
 
-static int CopyUriTableProc(char* key, void* value, void* userdata) // NONMATCHING: inlined URI allocation retains a separate saved pointer
+static int CopyUriTableProc(char* key, void* value, void* userdata)
 {
 	char* copy = CopyUri(value, 0);
 	if (!copy)
