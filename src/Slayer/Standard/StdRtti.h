@@ -8,9 +8,11 @@ class TTypeInfoPrim
 public:
 	TTypeInfoPrim();
 	TTypeInfoPrim(unsigned int nID);
-	TTypeInfoPrim(const TTypeInfoPrim& other);
+	TTypeInfoPrim(const TTypeInfoPrim& aTypeInfo);
 
 	unsigned int m_nID;
+	bool operator==(const TTypeInfoPrim& aTypeInfo) const;
+	bool operator!=(const TTypeInfoPrim& aTypeInfo) const;
 };
 
 
@@ -250,10 +252,8 @@ public:
 
 
 
+// The four virtual slots are recorded in the TRTTI table.
 
-
-// IsTypeOf's slot (+0xc) is checked against the bytes; the order of the others follows the engine's later
-// version.
 class TRTTI
 {
 public:
@@ -265,7 +265,7 @@ public:
 	virtual bool IsTypeOf(TTypeInfoPrim typeInfo) const;
 	virtual TTypeInfoPrim GetParentTypeInfo() const;
 	virtual const char* GetTypeName();
-	virtual ~TRTTI();
+
 };
 
 // A checked downcast: null unless pData is a T.

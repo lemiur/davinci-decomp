@@ -2,15 +2,22 @@
 #define STDSEQUENCEOPTIMIZERS_HPP
 
 #include "IsPOD.h"
+#include "stdMemory.h"
+#include "StdPlacementNew.h"
 
 namespace opt
 {
 	namespace detail
 	{
-		// The element type behind a sequence position. Its name is not recorded; ValueOf is invented.
+		// ValueOf is an inferred name for the element type trait.
 		template <class Iter> struct ValueOf;
 		template <class T> struct ValueOf<T*> { typedef T Type; };
 
+		template <class In, class Out>
+		inline void MoveOpt(In first, In last, Out where, IsPODTag<true>)
+		{
+			MemCpy(where, first, (last - first) * sizeof(*first));
+		}
 
 
 
@@ -32,8 +39,25 @@ namespace opt
 
 
 
+		template <class In, class Out>
+		inline void MoveOpt(In first, In last, Out where, IsPODTag<false>)
+		{
+			typedef typename ValueOf<In>::Type T;
 
+			for (; first != last; ++first, ++where)
+			{
+				placement_new<T>(where, *first);
+				first->~T();
+			}
+		}
 
+		template <class In, class Out>
+		inline void MoveBackwardsOpt(In first, In last, Out newLast, IsPODTag<true>)
+		{
+			int count = last - first;
+			if (count)
+				MemMove(newLast - count, first, count * sizeof(*first));
+		}
 
 
 
@@ -48,43 +72,19 @@ namespace opt
 
 
 
+		template <class In, class Out>
+		inline void MoveBackwardsOpt(In first, In last, Out newLast, IsPODTag<false>)
+		{
+			typedef typename ValueOf<In>::Type T;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			while (first != last)
+			{
+				--newLast;
+				--last;
+				placement_new<T>(newLast, *last);
+				last->~T();
+			}
+		}
 
 
 
