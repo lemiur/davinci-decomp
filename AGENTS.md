@@ -292,6 +292,11 @@ Use them for names and shapes only; the bytes here decide. SHH's own source is C
 shows it): about 6,900 DVC functions have an SHH-matched namesake, but two years of changes mean most need reshaping,
 and its names, layouts and lines are 2008's, not this build's. Its vendored third-party code keeps its own licence.
 
+A CodeWarrior install on this machine (`C:\Program Files (x86)\Metrowerks\CodeWarrior`) holds Metrowerks' MSL and
+runtime sources. They are proprietary: never open, copy or paraphrase them into the repo. MSL code linked into the
+binary (`std::sort`, `__sort132` and the like, in include/`algorithm`, `functional`) is reconstructed from the
+bytes and the debug info, like every other function.
+
 ## Repository hygiene
 
 - Inputs never enter git (`.gitignore`). Generated output goes in `build/`.
