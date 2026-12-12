@@ -92,13 +92,13 @@ void _PhysicalMem_Free(void* pData);
 
 
 
-void TMemState::Reset() // NONMATCHING: short string literals use GP-relative addressing
+void TMemState::Reset()
 {
 	refinement = 0;
 	TMemoryCategory& mem_default = dMemCategory_Buffer[0];
 	nMemCategory_Buffer = 1;
 	mem_default.group = MEMORY_GROUP_DEFAULT;
-	mem_default.current = mem_default.mark = mem_default.countAllocs = 0;
+	mem_default.current = mem_default.countAllocs = mem_default.mark = 0;
 	mem_default.pNext = 0;
 	mem_default.index = 0;
 	currentCategoryLocked = 0;
@@ -141,7 +141,7 @@ void TMemState::Reset() // NONMATCHING: short string literals use GP-relative ad
 
 
 
-void _Cat_SetStrings(bool status) // NONMATCHING: Strings literal uses GP-relative addressing
+void _Cat_SetStrings(bool status)
 {
 
 
@@ -408,7 +408,7 @@ void _Mem_FreeTemp()
 
 
 
-void _SetArtificialCategory(const char* pBuffer, const char* pDisplayMessage, TMemoryGroup group, unsigned int currentByteTotal, int allocCount) // NONMATCHING: existing category return and new entry scheduling differ
+void _SetArtificialCategory(const char* pBuffer, const char* pDisplayMessage, TMemoryGroup group, unsigned int currentByteTotal, int allocCount)
 {
 	TMemoryCategory* pScan;
 	for (pScan = s_state.pMemCategoryList; pScan; pScan = pScan->pNext)
@@ -420,11 +420,11 @@ void _SetArtificialCategory(const char* pBuffer, const char* pDisplayMessage, TM
 	if (pScan)
 	{
 
-
-		StrCpy(pScan->pDisplayName, pDisplayMessage);
 		pScan->current = currentByteTotal;
+		StrCpy(pScan->pDisplayName, pDisplayMessage);
 		return;
 	}
+
 	pScan = &s_state.dMemCategory_Buffer[s_state.nMemCategory_Buffer];
 	pScan->group = group;
 	pScan->current = currentByteTotal;
@@ -445,7 +445,7 @@ void _SetArtificialCategory(const char* pBuffer, const char* pDisplayMessage, TM
 }
 
 
-void _PushCategory(const char* pBuffer, TMemoryGroup group) // NONMATCHING: dvc rebuild pairs interleaved s_state HI16 incorrectly at +0xb8
+void _PushCategory(const char* pBuffer, TMemoryGroup group)
 {
 	if (s_state.nMemCategoryStack >= 64)
 		return;
@@ -460,9 +460,9 @@ void _PushCategory(const char* pBuffer, TMemoryGroup group) // NONMATCHING: dvc 
 
 	s_state.pMemCategoryStack[s_state.nMemCategoryStack++] = s_state.pMemCategoryCur;
 
-
-	TMemoryCategory* pScan = s_state.pMemCategoryList;
-	while (pScan) {
+	TMemoryCategory* pScan;
+	for (pScan = s_state.pMemCategoryList; pScan; )
+	{
 		if (group == pScan->group && !StrCmp(pScan->pName, pBuffer))
 			break;
 		pScan = pScan->pNext;
@@ -547,7 +547,7 @@ void _PopCategory(const char* pBuffer)
 
 
 
-void _BeginHiddenCategory(const char* pBuffer) // NONMATCHING: dvc rebuild pairs interleaved s_state HI16 incorrectly at +0x48
+void _BeginHiddenCategory(const char* pBuffer)
 {
 	TMemoryCategory* pScan;
 

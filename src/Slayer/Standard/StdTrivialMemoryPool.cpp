@@ -650,10 +650,10 @@ void TTrivialMemoryPool::InitializeMemory(void* pData, int size, int sizeIncludi
 
 
 
-TArchiveMemoryPoolTrailingBlock::TArchiveMemoryPoolTrailingBlock() // NONMATCHING: needs TArchive constructor and virtual slots in StdArchive.h
+TArchiveMemoryPoolTrailingBlock::TArchiveMemoryPoolTrailingBlock()
 {
 }
-TArchiveMemoryPoolTrailingBlock::~TArchiveMemoryPoolTrailingBlock() // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
+TArchiveMemoryPoolTrailingBlock::~TArchiveMemoryPoolTrailingBlock()
 {
 }
 void TArchiveMemoryPoolTrailingBlock::Init(TTrivialMemoryPool* pPool, int bytes)
@@ -675,7 +675,7 @@ void TArchiveMemoryPoolTrailingBlock::Done()
 	m_pPool->ClearTrailingBuffer();
 	m_pSource = 0;
 }
-TArchive& TArchiveMemoryPoolTrailingBlock::operator<<(bool& b) // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
+TArchive& TArchiveMemoryPoolTrailingBlock::operator<<(bool& b)
 {
 	unsigned int v;
 	MemCpy(&v, m_pSource, sizeof(v));
@@ -685,7 +685,7 @@ TArchive& TArchiveMemoryPoolTrailingBlock::operator<<(bool& b) // MATCH-PENDING:
 	b = v != 0;
 	return *this;
 }
-void TArchiveMemoryPoolTrailingBlock::Serialize(void* pBuffer, int len) // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
+void TArchiveMemoryPoolTrailingBlock::Serialize(void* pBuffer, int len)
 {
 	MemCpy(pBuffer, m_pSource, len);
 	m_pSource += len;
@@ -693,7 +693,7 @@ void TArchiveMemoryPoolTrailingBlock::Serialize(void* pBuffer, int len) // MATCH
 	m_pPool->AdvanceTrailingBuffer(len);
 }
 
-bool TArchiveMemoryPoolTrailingBlock::SeekPosition(int offset) // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
+bool TArchiveMemoryPoolTrailingBlock::SeekPosition(int offset)
 {
 	int ahead = offset - m_pos;
 

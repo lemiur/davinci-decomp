@@ -202,25 +202,25 @@ public:
 	void Done();
 
 
-	virtual bool IsReading() { return true; } // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
+	virtual bool IsReading() { return true; }
 	virtual TArchive& operator<<(bool& b);
-	virtual TArchive& operator<<(int& v) { Read(v); return *this; } // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
-	virtual TArchive& operator<<(unsigned int& v) { Read(v); return *this; } // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
-	virtual TArchive& operator<<(char& v) { Read(v); return *this; } // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
-	virtual TArchive& operator<<(unsigned char& v) { Read(v); return *this; } // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
-	virtual TArchive& operator<<(short& v) { Read(v); return *this; } // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
-	virtual TArchive& operator<<(unsigned short& v) { Read(v); return *this; } // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
-	virtual TArchive& operator<<(float& v) { Read(v); return *this; } // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
-	virtual TArchive& operator<<(double&) { return *this; } // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
-	virtual TArchive& operator<<(char*&) { return *this; } // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
+	virtual TArchive& operator<<(int& v) { Read(v); return *this; }
+	virtual TArchive& operator<<(unsigned int& v) { Read(v); return *this; }
+	virtual TArchive& operator<<(char& v) { Read(v); return *this; }
+	virtual TArchive& operator<<(unsigned char& v) { Read(v); return *this; }
+	virtual TArchive& operator<<(short& v) { Read(v); return *this; }
+	virtual TArchive& operator<<(unsigned short& v) { Read(v); return *this; }
+	virtual TArchive& operator<<(float& v) { Read(v); return *this; }
+	virtual TArchive& operator<<(double&) { return *this; }
+	virtual TArchive& operator<<(char*&) { return *this; }
 	virtual void Serialize(void* pBuffer, int len);
 
-	virtual bool Tag(const char*) { return true; } // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
-	virtual void LabelBegin(const char*) {} // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
-	virtual void LabelEnd() {} // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
-	virtual void Flush() {} // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
-	virtual unsigned int Pos() { return m_pos; } // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
-	virtual unsigned int Length() { return m_size; } // MATCH-PENDING: R13, needs TArchive virtual order in StdArchive.h
+	virtual bool Tag(const char*) { return true; }
+	virtual void LabelBegin(const char*) {}
+	virtual void LabelEnd() {}
+	virtual void Flush() {}
+	virtual unsigned int Pos() { return m_pos; }
+	virtual unsigned int Length() { return m_size; }
 	virtual bool SeekPosition(int offset);
 	virtual const char* GetName() { return "<memory pool streaming>"; }
 	virtual int SizePush() { return 0; }

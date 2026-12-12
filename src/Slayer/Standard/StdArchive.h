@@ -60,7 +60,7 @@ public:
 	virtual unsigned int Pos() = 0;
 	virtual unsigned int Length() = 0;
 	virtual bool SeekPosition(int offset) = 0;
-	virtual char* GetName() = 0;
+	virtual const char* GetName() = 0;
 	virtual int SizePush() = 0;
 	virtual int SizePop() = 0;
 	virtual void MarkPushLocation() = 0;

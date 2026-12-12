@@ -2,33 +2,33 @@
 #include "StdFile.h"
 
 #include <string.h>
-#include <stdio.h>
 
-void MemCpy(void*, const void*, unsigned int);
-char* StrChr(const char*, int);
-static bool Contains(const TString& set, char c) { return c && StrChr(set.pData, c); }
-inline void TTextReader::Reset()
+
+#include "stdMemory.h"
+
+static bool Contains(const TString& set, char c) { return c && StrChr(*set, c); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TTextReader::AddError(const TString& message)
 {
-	nLines = 0;
-	dLine = 0;
-	nStrings = 0;
-	dIndexArray = 0;
-	nBuffer = 0;
-	pBuffer = 0;
-	m_bInitialized = false;
-	m_dErrors.nItem = 0;
-	m_pTempBuffer = 0;
-	m_pTempAddPoint = 0;
-	m_pParams = 0;
-	m_pIndexArray = 0;
-	m_pTextLineArray = 0;
+	TString error("TTextReader : ");
+	error += message;
+	m_dErrors.Add(error);
 }
-
-
-
-
-
-
 TTextReader::TTextLine::TTextLine()
 {
 	indexFirstString = 0;
@@ -37,7 +37,7 @@ TTextReader::TTextLine::TTextLine()
 
 
 
-TTextReader::TTextReader(const TFileName& strFilename, const TTextReaderParams& aParams) // NONMATCHING: needs TString construction and destruction in StdString.h
+TTextReader::TTextReader(const TFileName& strFilename, const TTextReaderParams& aParams)
 {
 	Reset();
 	m_pParams = &aParams;
@@ -53,7 +53,7 @@ TTextReader::TTextReader(const TFileName& strFilename, const TTextReaderParams& 
 		char* pszFileBuffer = new char[nFileLength + 1];
 
 
-		if (!nFileLength || file.Read(pszFileBuffer, nFileLength))
+		if (nFileLength && file.Read(pszFileBuffer, nFileLength))
 		{
 
 			pszFileBuffer[nFileLength] = 0;
@@ -63,26 +63,26 @@ TTextReader::TTextReader(const TFileName& strFilename, const TTextReaderParams& 
 		}
 		else
 		{
-			char message[384];
-			sprintf(message, "File '%s' is empty or cannot be read.", strFilename.ErrorPath());
-			AddError(message);
+			AddError(TString("File '%s' is empty or cannot be read.", strFilename.ErrorPath()));
 			return; // BUG: original exits before freeing the file buffer.
 		}
 
+
 		delete[] pszFileBuffer;
+
 
 
 		file.Close();
 	}
 	else
 	{
-		char message[384];
-		sprintf(message, "File '%s' could not be opened.", strFilename.ErrorPath());
-		AddError(message);
+		AddError(TString("File '%s' could not be opened.", strFilename.ErrorPath()));
 	}
+
+	m_pParams = 0;
 }
 
-TTextReader::TTextReader(TArchive& archive, unsigned int length, const TTextReaderParams& aParams) // NONMATCHING: needs TString construction and destruction in StdString.h
+TTextReader::TTextReader(TArchive& archive, unsigned int length, const TTextReaderParams& aParams)
 {
 	Reset();
 	m_pParams = &aParams;
@@ -111,7 +111,7 @@ TTextReader::TTextReader(TArchive& archive, unsigned int length, const TTextRead
 	m_pParams = 0;
 }
 
-TTextReader::TTextReader(const char* pszBuffer, unsigned int nBytes, const TTextReaderParams& aParams) // NONMATCHING: needs TString construction and destruction in StdString.h
+TTextReader::TTextReader(const char* pszBuffer, unsigned int nBytes, const TTextReaderParams& aParams)
 {
 	pBuffer = 0;
 
@@ -124,30 +124,30 @@ TTextReader::TTextReader(const char* pszBuffer, unsigned int nBytes, const TText
 	m_pParams = 0;
 }
 
-TTextReader::~TTextReader() // NONMATCHING: needs TString construction and destruction in StdString.h
+TTextReader::~TTextReader()
 {
 	Clear();
 }
 
-inline void TTextReader::Clear()
-{
-	if (dLine)
-		delete[] dLine;
-	if (dIndexArray)
-		delete[] dIndexArray;
-	if (pBuffer)
-		delete[] pBuffer;
-	for (int i = 0; i < m_dErrors.Length(); i++)
-		delete[] m_dErrors[i].pData;
-	Reset();
-}
-void TTextReader::AddError(const char* message) // NONMATCHING: needs TString formatting and operator+= in StdString.h
-{
-	TString error;
-	error.pData = new char[strlen(message) + sizeof("TTextReader : ")];
-	sprintf(error.pData, "TTextReader : %s", message);
-	m_dErrors.Add(error);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static inline const char* FindSeparator(const char* text, const char* set)
 {
 	unsigned int count = strlen(set) + 1;
@@ -161,7 +161,7 @@ static inline const char* FindSeparator(const char* text, const char* set)
 	}
 }
 
-bool TTextReader::Init(const char* pszBuffer, unsigned int nBytes) // NONMATCHING: needs TTextLine array cleanup in StdDynArray.hpp
+bool TTextReader::Init(const char* pszBuffer, unsigned int nBytes) // NONMATCHING: line filtering loop uses different rows
 {
 	delete pBuffer; // QUIRK: scalar delete here, array delete in Clear.
 	pBuffer = 0;
@@ -227,7 +227,7 @@ bool TTextReader::Init(const char* pszBuffer, unsigned int nBytes) // NONMATCHIN
 	unsigned int nActualLine = 0;
 	for (unsigned int nLine = 0; nLine < nLines; nLine++)
 	{
-		TTextLine& line = (*m_pTextLineArray)[nLine];
+		const TTextLine& line = (*m_pTextLineArray)[nLine];
 
 		if (!m_pParams->bIgnoreEmptyLines || line.indexStringCount)
 		{
@@ -251,7 +251,7 @@ bool TTextReader::Init(const char* pszBuffer, unsigned int nBytes) // NONMATCHIN
 
 	m_bInitialized = true;
 
-	return !m_dErrors.Length();
+	return m_dErrors.IsEmpty();
 }
 
 
@@ -339,7 +339,7 @@ bool TTextReader::MainSearch(const char*& pszCurrentPos) // NONMATCHING: separat
 
 
 
-		const char* pszNextSeparator = FindSeparator(pszCurrentPos, m_pParams->strFullSet.pData);
+		const char* pszNextSeparator = FindSeparator(pszCurrentPos, *m_pParams->strFullSet);
 
 
 		if (m_pParams->bLeaveNewLinesInBuffer)
@@ -365,7 +365,7 @@ bool TTextReader::MainSearch(const char*& pszCurrentPos) // NONMATCHING: separat
 	return bReturn;
 }
 
-void TTextReader::DelimiterSearch(char cDelimiter, const char*& pszCurrentPos) // NONMATCHING: needs TString formatting in StdString.h
+void TTextReader::DelimiterSearch(char cDelimiter, const char*& pszCurrentPos)
 {
 
 	char searchStr[4] = " \n\r";
@@ -374,9 +374,9 @@ void TTextReader::DelimiterSearch(char cDelimiter, const char*& pszCurrentPos) /
 
 	if (*pszNextSeparator == '\n' || *pszNextSeparator == '\r' || !*pszNextSeparator)
 	{
-		char message[128];
-		sprintf(message, "Line %d : Delimiter '%c' does not have closing delimiter.", m_pTextLineArray->Length() - 1, cDelimiter);
-		AddError(message);
+
+		AddError(TString("Line %d : Delimiter '%c' does not have closing delimiter.", m_pTextLineArray->Length() - 1, cDelimiter));
+
 
 		AddString(pszCurrentPos, pszNextSeparator - pszCurrentPos);
 		pszCurrentPos = pszNextSeparator;
@@ -408,7 +408,7 @@ void TTextReader::DelimiterSearch(char cDelimiter, const char*& pszCurrentPos) /
 
 
 
-void TTextReader::AddString(const char* pszNewString, unsigned int nBytes) // NONMATCHING: lowercase copy and index array Add differ
+void TTextReader::AddString(const char* pszNewString, unsigned int nBytes) // NONMATCHING: last line access row begins four bytes late
 {
 	if (m_pParams->bConvertToLowerCase)
 	{

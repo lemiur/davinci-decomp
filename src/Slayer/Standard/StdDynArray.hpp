@@ -5,7 +5,7 @@
 
 #include <stdlib.h>
 
-class TArchive;
+#include "StdArchive.h"
 template <class T> class TArray;
 
 namespace detail
@@ -25,7 +25,7 @@ namespace detail
 		int AllocLength() const { return maxItem; }
 		void SetLength(int nElement, const T& value = T());
 		void Reserve(int lengthToReserve);
-
+		void Compact();
 		T* Begin();
 		const T* Begin() const { return pData; }
 		T* End();
@@ -49,7 +49,7 @@ namespace detail
 		bool FindItem(const T& value, int& index) const;
 		void Sort(int (*proc)(const T*, const T*));
 		void SetAllocLength(int nElement);
-
+		T Pop();
 	private:
 		void Expand(int newCount = -1);
 		static T* Allocate(int numElements);
@@ -59,12 +59,12 @@ namespace detail
 		T* pData;
 	};
 
-
-
-
-
-
-
+	template <class T> T TArrayImpl<T>::Pop()
+	{
+		T value = *(End() - 1);
+		Erase(End() - 1, End());
+		return value;
+	}
 
 
 
@@ -281,9 +281,9 @@ namespace detail
 
 	template <class T> inline void TArrayImpl<T>::Clear()
 	{
-		Erase(Begin(), End());
+		opt::Destroy(Begin(), End());
+		nItem = 0;
 	}
-
 
 
 
@@ -596,7 +596,7 @@ namespace detail
 
 
 
-	template <class T> void TArrayImpl<T>::Erase(T* first, T* last) // NONMATCHING: TStrEntry and bump instances differ in pointer registers
+	template <class T> void TArrayImpl<T>::Erase(T* first, T* last) // NONMATCHING: pointer registers differ for TStrEntry, TTextLine, pak entries and bump elements
 	{
 		if (first != last)
 		{
@@ -611,7 +611,7 @@ namespace detail
 
 
 
-	template <class T> void TArrayImpl<T>::Expand(int newCount) // NONMATCHING: TBumpSphere expands SetAllocLength inline
+	template <class T> void TArrayImpl<T>::Expand(int newCount) // NONMATCHING: SetAllocLength inlines for TPS2PakFileEntryInfo and TBumpSphere
 	{
 		if (newCount == -1)
 			maxItem = int(maxItem ? 1.0f + 1.5f * maxItem : 4.0f);
@@ -765,10 +765,10 @@ namespace detail
 	}
 
 
-
-
-
-
+	template <class T> inline void TArrayImpl<T>::Compact()
+	{
+		SetAllocLength(Length());
+	}
 
 
 
@@ -955,11 +955,11 @@ namespace detail
 		T& Front() { return *Begin(); }
 
 
-
-
-
-
-
+		T Pop()
+		{
+			Storage value = Base::Pop();
+			return reinterpret_cast<const T&>(value);
+		}
 		const T& operator[](int i) const { return reinterpret_cast<const T&>(Base::operator[](i)); }
 		T& operator[](int i) { return reinterpret_cast<T&>(Base::operator[](i)); }
 
@@ -991,7 +991,7 @@ namespace detail
 
 	template <class T> struct ArrayBase<T, true> { typedef TArrayImplPOD<T> Type; };
 
-	int ReadArrayHeader(TArchive& archive);
+	inline int ReadArrayHeader(TArchive& archive);
 	template <class T> void WriteArrayHeader(TArchive& archive, const TArray<T>& array);
 }
 
@@ -1162,7 +1162,7 @@ namespace detail
 
 
 
-template <class T> void TrivialSerialize(TArchive& archive, TArray<T>& array) // NONMATCHING: needs serialization virtuals in StdArchive.h
+template <class T> void TrivialSerialize(TArchive& archive, TArray<T>& array)
 {
 	if (archive.IsReading())
 	{
@@ -1187,24 +1187,24 @@ template <class T> void TrivialSerialize(TArchive& archive, TArray<T>& array) //
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+namespace detail
+{
+	inline int ReadArrayHeader(TArchive& archive)
+	{
+		archive.LabelBegin("TArray");
+		int maxItem, nItem;
+		archive << maxItem;
+		archive << nItem;
+		return nItem;
+	}
+}
 
 
 
 
 namespace detail
 {
-	template <class T> void WriteArrayHeader(TArchive& archive, const TArray<T>& array) // NONMATCHING: needs serialization virtuals in StdArchive.h
+	template <class T> void WriteArrayHeader(TArchive& archive, const TArray<T>& array)
 	{
 
 		archive.LabelBegin("TArray");

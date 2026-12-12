@@ -19,6 +19,13 @@ struct TPS2PakFileEntryInfo
 	int lsn;
 	TIDString name;
 	unsigned char pakFileNum;
+
+	TPS2PakFileEntryInfo() {}
+	explicit TPS2PakFileEntryInfo(const TIDString& id) : name(id) {}
+	TPS2PakFileEntryInfo(unsigned int size, unsigned int offset, int lsn, const TIDString& id, unsigned char pakFileNum)
+		: size(size), offset(offset), lsn(lsn), name(id), pakFileNum(pakFileNum) {}
+
+	bool operator<(const TPS2PakFileEntryInfo& other) const { return name.m_CRC < other.name.m_CRC; }
 };
 
 class FILEHANDLE
@@ -27,13 +34,6 @@ public:
 	int handle;
 	TPS2PakFileEntryInfo m_fileInfo;
 };
-
-
-
-
-
-
-
 
 
 

@@ -2,12 +2,12 @@
 #include "StdString.h"
 #include "StdArchive.h"
 #include "stdMemory.h"
-unsigned int StrLen(const char*);
-void StrCpy(char*, const char*);
-void StrNCpy(char*, const char*, unsigned int);
-void StrCat(char*, const char*);
-char* StrChr(const char*, int);
-char* StrRChr(const char*, int);
+#include "StdCrcPathList.h"
+
+
+
+
+
 static char fullPathName[288];
 enum CompareFields { COMPARE_EXT = 1, COMPARE_FILE = 2, COMPARE_PATH = 4 };
 static inline void LowerCase(char* text, CaseType useCase)
@@ -140,7 +140,7 @@ void TFileName::InitRoot(const TString& root, bool ignoreCase)
 
 
 	char temp[256];
-	StrCpy(temp, root.pData);
+	StrCpy(temp, *root);
 
 	if (ignoreCase)
 		CorrectPath(temp, CASE_LOWER);
@@ -177,7 +177,7 @@ void TFileName::InitRoot(const TString& root, bool ignoreCase)
 
 
 
-char* TFileName::GetRoot() { return IStandard->base.GetRoot(); }
+const char* TFileName::GetRoot() { return IStandard->base.GetRoot(); }
 
 
 
@@ -396,17 +396,17 @@ void TFileName::SetExt(const char* ext)
 
 void TFileName::Set(const TString& path) // NONMATCHING: Set and path helpers inline differently
 {
-	Set(path.pData);
+	Set(*path);
 }
 
 void TFileName::SetPath(const TString& path) // NONMATCHING: inlined SetPath normalization differs
 {
-	SetPath(path.pData);
+	SetPath(*path);
 }
 
 void TFileName::SetFile(const TString& file) // NONMATCHING: SetFile and ChildPath inline differently
 {
-	SetFile(file.pData);
+	SetFile(*file);
 }
 
 
@@ -416,7 +416,7 @@ void TFileName::SetFile(const TString& file) // NONMATCHING: SetFile and ChildPa
 
 void TFileName::SetExt(const TString& ext)
 {
-	SetExt(ext.pData);
+	SetExt(*ext);
 }
 
 
@@ -472,7 +472,7 @@ char* TFileName::GetFullFilePath() const
 
 
 
-void TFileName::_GetFullFilePath_OptionalErrors(char* fullPathName, bool bLogErrors) const // NONMATCHING: needs canonical TIF_Standard error handling in StdMem_System.h
+void TFileName::_GetFullFilePath_OptionalErrors(char* fullPathName, bool bLogErrors) const // NONMATCHING: empty root branch and separator check differ
 {
 	if (bAbsolutePath)
 	{
@@ -737,7 +737,7 @@ bool TFileName::ChildPath(const char* child)
 
 bool TFileName::ChildPath(const TString& child)
 {
-	return ChildPath(child.pData);
+	return ChildPath(*child);
 }
 
 

@@ -9,7 +9,7 @@ public:
 	~TCrc32()
 	{
 		if (crcTable)
-			{
+		{
 			delete[] crcTable;
 			crcTable = 0;
 		}
@@ -33,8 +33,8 @@ public:
 	int pathMemSaved;
 	char nullString[1];
 	void CleanUp();
-
-
+	short AddString(char* string);
+	char* GetString(short index);
 
 
 

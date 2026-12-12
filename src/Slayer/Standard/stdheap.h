@@ -88,7 +88,7 @@ class TPoolList
 public:
 	TPool* m_freeList;
 	unsigned short m_allocSize;
-	unsigned short pad; // RULE-EXCEPTION: R17, DWARF records pad at +0x6 in the 8-byte TPoolList.
+	unsigned short pad; // DWARF: unsigned short pad at +0x6 in TPoolList.
 	void RemovePool(TPool* pool);
 	bool Free(TPool* pool, void* p);
 	void* Alloc(TPool* pool);
@@ -104,7 +104,7 @@ public:
 	unsigned short m_allocSizeNum;
 	unsigned short m_largestAllocSize;
 	unsigned short m_poolSize;
-	unsigned short pad; // RULE-EXCEPTION: R17, DWARF records pad at +0x16 in the 24-byte TPoolManager.
+	unsigned short pad; // DWARF: unsigned short pad at +0x16 in TPoolManager.
 	void Init(unsigned int base, unsigned int poolSize, unsigned short* allocSizeList, TLargeManager& large);
 	void AddPoolToFreeList(TPool* pool);
 	TPoolList* GetPoolListFromSize(unsigned int size);

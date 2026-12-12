@@ -3,20 +3,20 @@
 #include "ps2StdFile.h"
 #include <libcdvd.h>
 #include <sifdev.h>
-
+#include "stdheap.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <crc32.h>
-unsigned int StrLen(const char*);
-void StrCpy(char*, const char*);
-char* StrChr(const char*, int);
-int StrNCmp(const char*, const char*, unsigned int);
-int StrNICmp(const char*, const char*, unsigned int);
-int StrICmp(const char*, const char*);
-int AToI(const char*);
-void MemCpy(void*, const void*, unsigned int);
-void MemSet(void*, int, unsigned int);
+
+#include "stdMemory.h"
+
+
+
+
+
+
+
+
 
 enum
 {
@@ -288,19 +288,19 @@ bool TFileInterface::PreSeek_Status(int, bool) { return true; }
 
 
 
-bool Dir_SetRoot(const char* optionalName) // NONMATCHING: needs TString formatting in StdString.h
+bool Dir_SetRoot(const char* optionalName)
 {
 	if (!optionalName || !*optionalName)
 	{
-		TString root = { "cdrom0:\\ENGINE\\" };
-		TFileName::InitRoot(root, false);
+
+		TFileName::InitRoot(TString("cdrom0:\\%sENGINE\\", ""), false);
+
+
+
+
 	}
 	else
-	{
-		TString root = { const_cast<char*>(optionalName) };
-		TFileName::InitRoot(root, true);
-	}
-
+		TFileName::InitRoot(optionalName, true);
 
 	return true;
 }
@@ -407,13 +407,13 @@ DirSystem::DirSystem() : maxDirsAvail(MAX_DIRECTORIES)
 
 
 
-void DirSystem::AddDirectory(int index, int numSubDir, int numFile, const char* dirName) // NONMATCHING: needs TString formatting in StdString.h
+inline void DirSystem::AddDirectory(int index, int numSubDir, int numFile, const char* dirName) // NONMATCHING: inlined into LoadDirectory, standalone copy missing
 {
 	if (index > maxDirsAvail)
 	{
-		char message[80];
-		sprintf(message, "Out of max dirs! (max = %d)", MAX_DIRECTORIES);
-		IStandard->base.pAbort(message);
+		IStandard->base.pAbort(*TString("Out of max dirs! (max = %d)", MAX_DIRECTORIES));
+
+
 	}
 	directories[index].maxFiles = numFile;
 	directories[index].fileList = new _dirEntry[numFile];
@@ -695,7 +695,7 @@ void Dir_CleanUp() // NONMATCHING: directory destructor remains out of line
 
 
 
-bool Dir_Find(TArray<TRefFile*>& dDstList, const TFileName& filespec, bool getFiles, bool getDirs, bool) // NONMATCHING: needs TString assignment and TArray pointer specialization in StdString.h and StdDynArray.h
+bool Dir_Find(TArray<TRefFile*>& dDstList, const TFileName& filespec, bool getFiles, bool getDirs, bool) // NONMATCHING: directory loading and wildcard tests inline differently
 {
 
 
@@ -748,7 +748,7 @@ bool Dir_Find(TArray<TRefFile*>& dDstList, const TFileName& filespec, bool getFi
 			if (match)
 			{
 				TRefFile* pRef = new TRefFile;
-				pRef->name.pData = dir->fileList[a].fileName;
+				pRef->name = dir->fileList[a].fileName;
 				pRef->attr = 0;
 				pRef->size = dir->fileList[a].fileSize;
 
@@ -768,7 +768,7 @@ bool Dir_Find(TArray<TRefFile*>& dDstList, const TFileName& filespec, bool getFi
 			if (match)
 			{
 				TRefFile* pRef = new TRefFile;
-				pRef->name.pData = name;
+				pRef->name = name;
 				pRef->attr = 0;
 				pRef->size = 0;
 
@@ -1019,58 +1019,58 @@ namespace std
 	template<class Iterator, class T> Iterator lower_bound(Iterator first, Iterator last, const T& value);
 }
 
-static TIDString PakFileId(const char* name)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ConstructPS2FilePakHashTable(const char* lpszName)
 {
-	TIDString id;
-	id.m_CRC = stricrc32(name);
-	return id;
-}
-
-static TPS2PakFileEntryInfo* FindPakEntry(const TIDString& name)
-{
-	TPS2PakFileEntryInfo key;
-	key.name = name;
-	TPS2PakFileEntryInfo* first = pPS2PakFileDirectory->pData;
-	return std::lower_bound(first, first + pPS2PakFileDirectory->Length(), key);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void ConstructPS2FilePakHashTable(const char* lpszName) // NONMATCHING: needs TIDString(const char*), TArrayImpl::SetAllocLength and MSL sort
-{
-
-
-
+	char* pRawBuffer;
+	char* pHashFileBuffer;
+	int fileSize;
 
 	int ps2DiskHashFile = sceOpen(lpszName, SCE_RDONLY, 0777);
 
 	if (ps2DiskHashFile < 0)
 	{
-		char message[384];
-		sprintf(message, "Error Opening Disk Pak Hash File %s!\n", lpszName);
-		IStandard->base.pAbort(message);
+
+		IStandard->base.pAbort(*TString("Error Opening Disk Pak Hash File %s!\n", lpszName));
 	}
 
-	int fileSize = sceLseek(ps2DiskHashFile, 0, SCE_SEEK_END);
+	fileSize = sceLseek(ps2DiskHashFile, 0, SCE_SEEK_END);
 
 
 	sceLseek(ps2DiskHashFile, 0, SCE_SEEK_SET);
 
 
-	char* pRawBuffer = new char[fileSize];
-	char* pHashFileBuffer = pRawBuffer;
+	pRawBuffer = new char[fileSize];
+	pHashFileBuffer = pRawBuffer;
+
 
 
 
@@ -1082,6 +1082,7 @@ void ConstructPS2FilePakHashTable(const char* lpszName) // NONMATCHING: needs TI
 	PS2Read(cdFileInfo.lsn, pHashFileBuffer, fileSize, bytesRead, 0);
 
 
+
 	sceClose(ps2DiskHashFile);
 
 
@@ -1089,14 +1090,12 @@ void ConstructPS2FilePakHashTable(const char* lpszName) // NONMATCHING: needs TI
 
 
 
-
-
+	char* lineSpaces[3];
 	char* currChar = pHashFileBuffer;
 	while (currChar - pHashFileBuffer < fileSize)
 	{
 		char* filename = currChar;
 		unsigned char currBreak = 0;
-		char* lineSpaces[3];
 		while (*currChar != '\r')
 		{
 			if (*currChar == ' ')
@@ -1124,22 +1123,23 @@ void ConstructPS2FilePakHashTable(const char* lpszName) // NONMATCHING: needs TI
 
 
 
+
 		char filenameinpak[256];
 		sprintf(filenameinpak, "%s%s", "", filename);
-		TPS2PakFileEntryInfo entry = { size, offset, lsn, PakFileId(filenameinpak), pakFileNum };
-		pPS2PakFileDirectory->Add(entry);
+
+		pPS2PakFileDirectory->Add(TPS2PakFileEntryInfo(size, offset, lsn, TIDString(filenameinpak), pakFileNum));
 	}
 
-	TPS2PakFileEntryInfo* first = pPS2PakFileDirectory->pData;
+	pPS2PakFileDirectory->Compact();
 
-	std::sort(first, first + pPS2PakFileDirectory->Length());
+	std::sort(pPS2PakFileDirectory->Begin(), pPS2PakFileDirectory->End());
 
 	delete[] pRawBuffer;
 }
 
 
 
-bool PakFileFind(const char* file, TPS2PakFileEntryInfo& node) // NONMATCHING: needs TString::FindNext, Remove and Insert, TIDString(const char*) and MSL lower_bound
+bool PakFileFind(const char* file, TPS2PakFileEntryInfo& node) // NONMATCHING: separator indexing and lower_bound scan registers differ
 {
 
 	char localName[256];
@@ -1149,54 +1149,54 @@ bool PakFileFind(const char* file, TPS2PakFileEntryInfo& node) // NONMATCHING: n
 	char* hashFileName = StrChr(localName, ':');
 	if (!hashFileName)
 	{
-		const char* root = TFileName::GetRoot();
-		unsigned int rootLength = StrLen(root);
-		const char* relative = file;
-		while (rootLength && !StrNICmp(relative, root, rootLength))
-			relative += rootLength;
-		while (*relative == '\\')
-			++relative;
-		sprintf(localName, "%s%s", root, relative);
+
+
+
+
+
+		TString hackString(file);
+		int pos = hackString.FindNext(TFileName::GetRoot(), 0, false);
+		while (pos != -1)
+		{
+			hackString.Remove(0, StrLen(TFileName::GetRoot()));
+
+
+
+			hackString.Insert(0, "\\");
+
+			pos = hackString.FindNext(TFileName::GetRoot(), 0, false);
+		}
+
+		for (unsigned int i = 0; i < hackString.Length(); ++i)
+		{
+			if ((*hackString)[i] == '\\')
+				hackString.Remove(0, 1); // QUIRK: the index advances even after removing the first character.
+
+			else
+				break;
+		}
+		hackString.Insert(0, TFileName::GetRoot());
+		StrCpy(localName, *hackString);
+
+
 		hashFileName = localName;
 	}
 	else
 	{
 		++hashFileName;
-		while (*hashFileName == '\\' || *hashFileName == '/')
-			++hashFileName;
 	}
 
 
+	while (*hashFileName == '\\' || *hashFileName == '/')
+		++hashFileName;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	TIDString idFile = PakFileId(hashFileName);
-	TPS2PakFileEntryInfo* itr = FindPakEntry(idFile);
+	TIDString idFile(hashFileName);
+	TPS2PakFileEntryInfo* itr = std::lower_bound(pPS2PakFileDirectory->Begin(), pPS2PakFileDirectory->End(), TPS2PakFileEntryInfo(idFile));
 	TPS2PakFileEntryInfo* closestEntryItr = 0;
 	int shortestDistance = 0x7fffffff;
-	TPS2PakFileEntryInfo* end = pPS2PakFileDirectory->pData + pPS2PakFileDirectory->Length();
+	TPS2PakFileEntryInfo* end = pPS2PakFileDirectory->End();
 	for (; itr != end && itr->name.m_CRC == idFile.m_CRC; ++itr)
 	{
 		int distance = abs(itr->lsn - gPS2CurrHeadPos);
@@ -1220,11 +1220,11 @@ bool PakFileFind(const char* file, TPS2PakFileEntryInfo& node) // NONMATCHING: n
 			*c = TFileName::WrongSeparator();
 	}
 
-	idFile = PakFileId(hashFileName);
-	itr = FindPakEntry(idFile);
+	idFile = TIDString(hashFileName);
+	itr = std::lower_bound(pPS2PakFileDirectory->Begin(), pPS2PakFileDirectory->End(), TPS2PakFileEntryInfo(idFile));
 	closestEntryItr = 0;
 	shortestDistance = 0x7fffffff;
-	end = pPS2PakFileDirectory->pData + pPS2PakFileDirectory->Length();
+	end = pPS2PakFileDirectory->End();
 	for (; itr != end && itr->name.m_CRC == idFile.m_CRC; ++itr)
 	{
 		int distance = abs(itr->lsn - gPS2CurrHeadPos);
@@ -1253,7 +1253,7 @@ bool PakFileFind(const char* file, TPS2PakFileEntryInfo& node) // NONMATCHING: n
 
 
 
-TFileName MakePakFilename(const TPS2PakFileEntryInfo& entryInfo) // NONMATCHING: pak name format string relocation differs
+TFileName MakePakFilename(const TPS2PakFileEntryInfo& entryInfo)
 {
 	char buffer[16];
 	sprintf(buffer, "%s_%d.%s", pPS2DiskPakFile->pData, entryInfo.pakFileNum, "PK2");

@@ -9,8 +9,8 @@
 static char vsBuffer[4096];
 const int TEMP_LENGTH = 256;
 #include <string.h>
-
-
+#include "StdArchive.h"
+#include "StdFileName.h"
 
 
 
@@ -296,7 +296,7 @@ int AToI(const char* data)
 
 
 
-TString::TString() // NONMATCHING: empty string uses GP-relative addressing
+TString::TString()
 {
 	pData = IStandard->base.RegisterString("");
 }
@@ -605,7 +605,7 @@ TString& TString::Set(const char* fmt, ...) // NONMATCHING: needs CodeWarrior PS
 
 
 
-void TString::GetDelimited(TArray<TString>& dList, char delimiter, bool keepEmptyStrings) const // NONMATCHING: delimiter scan and format literal relocation differ
+void TString::GetDelimited(TArray<TString>& dList, char delimiter, bool keepEmptyStrings) const // NONMATCHING: delimiter scan differs
 {
 	char* pBuffer = new char[GetLength() + 1];
 
@@ -651,7 +651,7 @@ void TString::GetDelimited(TArray<TString>& dList, char delimiter, bool keepEmpt
 }
 
 
-void TString::GetMultiDelimited(TArray<TString>& dList, int nDelimiters, char* delimiters, bool keepEmptyStrings) const // NONMATCHING: quoted delimiter loop and format literal relocation differ
+void TString::GetMultiDelimited(TArray<TString>& dList, int nDelimiters, char* delimiters, bool keepEmptyStrings) const // NONMATCHING: quoted delimiter loop differs
 {
 	char* pBuffer = new char[GetLength() + 1];
 
@@ -930,38 +930,38 @@ TString& TString::Append(char ch)
 
 
 
+static inline int Min(int a, int b)
+{
+	return a < b ? a : b;
+}
 
 
-
-
-
-
-void TString::Empty() // NONMATCHING: empty string uses GP-relative addressing
+void TString::Empty()
 {
 	SetSimple("");
 }
 
 TString TString::Left(int count) const // NONMATCHING: substring bounds and temporary construction differ
 {
-	return TString(GetLength() < count ? GetLength() : count, pData);
+	return TString(Min(GetLength(), count), pData);
 }
 
 TString TString::Mid(int index, int count) const // NONMATCHING: starting offset and clamping code differ
 {
-	int startValue = GetLength() - index;
-	if (startValue < 0)
-		startValue = 0;
 
-	return TString(startValue < count ? startValue : count, pData + (GetLength() < index ? GetLength() : index));
+	int startValue = GetLength() - index;
+	if (startValue < 0) startValue = 0;
+
+	return TString(Min(startValue, count), pData + Min(GetLength(), index));
 }
 
 TString TString::Right(int count) const // NONMATCHING: suffix offset and length clamping differ
 {
-	int remaining = GetLength() - count;
-	if (remaining < 0)
-		remaining = 0;
 
-	return TString(GetLength() < count ? GetLength() : count, pData + remaining);
+	int remaining = GetLength() - count;
+	if (remaining < 0) remaining = 0;
+
+	return TString(Min(GetLength(), count), pData + remaining);
 }
 
 TString TString::Caps() const
@@ -1184,7 +1184,7 @@ void TString::Path_GetName()
 
 
 
-void TString::Path_GetPath() // NONMATCHING: path format literal uses GP-relative addressing
+void TString::Path_GetPath()
 {
 	char b1[TEMP_LENGTH], b2[TEMP_LENGTH];
 	_splitpath(pData, b1, b2, 0, 0);
@@ -1198,7 +1198,7 @@ void TString::Path_GetPath() // NONMATCHING: path format literal uses GP-relativ
 
 
 
-void TString::Path_Split(TString* pDstPath, TString* pDstName, TString* pDstExt) // NONMATCHING: path buffer setup and format literal relocation differ
+void TString::Path_Split(TString* pDstPath, TString* pDstName, TString* pDstExt) // NONMATCHING: path buffer setup differs
 {
 	char b1[TEMP_LENGTH], b2[TEMP_LENGTH], b3[TEMP_LENGTH], b4[TEMP_LENGTH];
 	_splitpath(pData, b1, b2, b3, b4);
@@ -1395,8 +1395,8 @@ void TString::ToBuffer(char* pDst, int) const
 {
 	StrCpy(pDst, pData);
 }
-/* Waiting for the archive interface in Lane C.
-TArchive& operator<<(TArchive& archive, TString& string) // NONMATCHING: needs serialization methods and stream operators in StdArchive.h
+
+TArchive& operator<<(TArchive& archive, TString& string)
 {
 	int len = string.GetLength();
 
@@ -1431,7 +1431,6 @@ TArchive& operator<<(TArchive& archive, TString& string) // NONMATCHING: needs s
 
 	return archive;
 }
-*/
 
 
 
@@ -1474,7 +1473,8 @@ TArchive& operator<<(TArchive& archive, TString& string) // NONMATCHING: needs s
 
 
 
-void _splitpath(const char* path, char* drv, char* dir, char* fn, char* ext) // NONMATCHING: needs TFileName::CorrectSeparator and WrongSeparator in StdFileName.h
+
+void _splitpath(const char* path, char* drv, char* dir, char* fn, char* ext)
 {
 	const char* drvSep;
 	const char* dirSep;
@@ -1486,66 +1486,66 @@ void _splitpath(const char* path, char* drv, char* dir, char* fn, char* ext) // 
 	if (ext) *ext = 0;
 
 
-	if (*path)
+	if (!*path) return;
+
+
+	drvSep = strchr(path, ':');
+	dirSep = strrchr(path, TFileName::CorrectSeparator());
+	extSep = strrchr(path, '.');
+
+
+	if (!dirSep)
 	{
-
-		drvSep = strchr(path, ':');
-		dirSep = strrchr(path, '\\');
-		extSep = strrchr(path, '.');
-
-
-		if (!dirSep)
-		{
-			dirSep = strrchr(path, '/');
-		}
-
-
-		if (drv && drvSep)
-		{
-			int size = drvSep - path;
-
-			strncpy(drv, path, size);
-			drv[size] = 0;
-		}
-
-
-		if (!drvSep) drvSep = path;
-		else ++drvSep;
-
-
-		if (dir && dirSep)
-		{
-
-			int size = dirSep - drvSep + 1;
-			strncpy(dir, drvSep, size);
-			dir[size] = 0;
-		}
-
-
-		if (!dirSep) dirSep = drvSep;
-		else ++dirSep;
-
-
-		if (fn)
-		{
-			if (extSep && extSep - dirSep <= 0) extSep = 0;
-
-			if (!extSep) strcpy(fn, dirSep);
-			else
-			{
-				int size = extSep - dirSep;
-				strncpy(fn, dirSep, size);
-				fn[size] = 0;
-			}
-		}
-
-		if (ext && extSep)
-			strcpy(ext, extSep + 1);
+		dirSep = strrchr(path, TFileName::WrongSeparator());
 	}
 
 
+	if (drv && drvSep)
+	{
+		int size = drvSep - path;
+
+		strncpy(drv, path, size);
+		drv[size] = 0;
+	}
 
 
+	if (!drvSep) drvSep = path;
+	else ++drvSep;
+
+
+	if (dir && dirSep)
+	{
+
+		int size = dirSep - drvSep + 1;
+		strncpy(dir, drvSep, size);
+		dir[size] = 0;
+	}
+
+
+	if (!dirSep) dirSep = drvSep;
+	else ++dirSep;
+
+
+	if (fn)
+	{
+		if (extSep)
+		{
+			if (extSep - dirSep <= 0) extSep = 0;
+		}
+
+
+		if (!extSep) strcpy(fn, dirSep);
+		else
+		{
+			int size = extSep - dirSep;
+
+			strncpy(fn, dirSep, size);
+			fn[size] = 0;
+		}
+	}
+
+
+	if (ext && extSep) strcpy(ext, extSep + 1);
 }
 
 
@@ -1684,7 +1684,7 @@ int TOpCharArray::RemoveCharacter(char* buffer, char characterToRemove)
 
 
 
-int TOpCharArray::GetCommaDelimitedNumberArray(const char* pInput, int* dDst, int maxDst) // NONMATCHING: delimiter literal and token loop code differ
+int TOpCharArray::GetCommaDelimitedNumberArray(const char* pInput, int* dDst, int maxDst)
 {
 	char buffer[512];
 	StrCpy(buffer, pInput);

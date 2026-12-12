@@ -2,8 +2,8 @@
 #include "StdFile.h"
 #include "stdMemory.h"
 
-void StrCpy(char*, const char*);
-template<class Array> void ClearAndDelete(Array& list);
+#include "StdString.h"
+
 
 static TTimerManager* s_pManager;
 static const int EE_CLOCK_RATE = 294912000;
@@ -106,7 +106,7 @@ void TTimerInfo::Reset()
 
 
 
-TTimer::TTimer() // NONMATCHING: description literal relocation and reset scheduling differ
+TTimer::TTimer()
 {
 	pChild = pSibling = 0;
 	StrCpy(desc, "?");
@@ -252,13 +252,13 @@ TTimerManager::TTimerManager() // NONMATCHING: timer group initialization and li
 
 }
 
-TTimerManager::~TTimerManager() // NONMATCHING: needs ClearAndDelete and array destruction in StdDynArray.h
+TTimerManager::~TTimerManager()
 {
 	s_pManager = 0;
 	ClearAndDelete(dAllocatedList);
 }
 
-const char* TTimerManager::CategoryEnumName(ETimerGroup group) // NONMATCHING: needs TString temporary for pAbort in StdString.h
+const char* TTimerManager::CategoryEnumName(ETimerGroup group) // NONMATCHING: REFERENT, switch table offsets compared with linked addresses
 {
 	switch (group)
 	{
@@ -284,7 +284,7 @@ const char* TTimerManager::CategoryEnumName(ETimerGroup group) // NONMATCHING: n
 		return "AnimEngine";
 
 	default:
-		IStandard->base.pAbort("Name not defined!!!");
+		IStandard->base.pAbort(*TString("Name not defined!!!"));
 		return "";
 	}
 }

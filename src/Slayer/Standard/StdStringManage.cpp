@@ -98,7 +98,7 @@ namespace
 
 
 	template <int Size>
-	TStrHashTable<Size>::TStrHashTable() // NONMATCHING: anonymous scope compiled as code.cpp
+	TStrHashTable<Size>::TStrHashTable()
 		: m_AllocCounter(0), m_EmptyString(0)
 	{
 
@@ -132,7 +132,7 @@ namespace
 
 
 	template <int Size>
-	char* TStrHashTable<Size>::Insert(const char* str) // NONMATCHING: anonymous scope compiled as code.cpp
+	char* TStrHashTable<Size>::Insert(const char* str)
 	{
 		unsigned int length;
 
@@ -152,13 +152,13 @@ namespace
 			CreateStrHashNode(p, str, length);
 		}
 		TStrHashNode& n = **p;
-		++n.m_RefCount;
+		n.AddRef();
 
 		return n.m_Value;
 	}
 
 	template <int Size>
-	void TStrHashTable<Size>::Erase(TStrHashNode* n) // NONMATCHING: anonymous scope compiled as code.cpp, also four bytes short
+	void TStrHashTable<Size>::Erase(TStrHashNode* n)
 	{
 		unsigned int length;
 		TStrHashNode** p = Find(n->m_Value, length, true);
@@ -169,16 +169,16 @@ namespace
 			DestroyStrHashNode(p);
 	}
 
-
 	template <int Size>
-	void TStrHashTable<Size>::ClearStringUseCounts() // NONMATCHING: anonymous scope compiled as code.cpp
+	void TStrHashTable<Size>::ClearStringUseCounts()
 	{
 		for (int i = 0; i < Size; ++i)
-			for (TStrHashNode* n = m_Nodes[i]; n; n = n->m_Next) ; // QUIRK: traversal survives with use tracking disabled.
+			for (TStrHashNode* n = m_Nodes[i]; n; n = n->m_Next) {
+			} // QUIRK: traversal survives with use tracking disabled.
 	}
 
 	template <int Size>
-	void TStrHashTable<Size>::AccumulateNames(TArray<const char*>& dName) // NONMATCHING: anonymous scope compiled as code.cpp
+	void TStrHashTable<Size>::AccumulateNames(TArray<const char*>& dName)
 	{
 		for (int i = 0; i < Size; ++i)
 			for (TStrHashNode* n = m_Nodes[i]; n; n = n->m_Next)
@@ -186,7 +186,7 @@ namespace
 	}
 
 	template <int Size>
-	void TStrHashTable<Size>::AccumulateRefCounts(TArray<int>& dCounter) // NONMATCHING: anonymous scope compiled as code.cpp
+	void TStrHashTable<Size>::AccumulateRefCounts(TArray<int>& dCounter)
 	{
 		for (int i = 0; i < Size; ++i)
 			for (TStrHashNode* n = m_Nodes[i]; n; n = n->m_Next)
@@ -194,15 +194,15 @@ namespace
 	}
 
 	template <int Size>
-	void TStrHashTable<Size>::AccumulateUseCounts(TArray<int>& dCounter) // NONMATCHING: anonymous scope compiled as code.cpp, also four bytes short
+	void TStrHashTable<Size>::AccumulateUseCounts(TArray<int>& dCounter)
 	{
 		for (int i = 0; i < Size; ++i)
 			for (TStrHashNode* n = m_Nodes[i]; n; n = n->m_Next)
-				dCounter.Add(-1);
+				dCounter.Add(n->GetUseCount());
 	}
 
 	template <int Size>
-	void TStrHashTable<Size>::ComputeHashDistribution(TArray<int>& dHashDistribution) // NONMATCHING: anonymous scope compiled as code.cpp
+	void TStrHashTable<Size>::ComputeHashDistribution(TArray<int>& dHashDistribution)
 	{
 		for (int i = 0; i < Size; ++i)
 		{
@@ -240,11 +240,11 @@ namespace
 
 
 
-
 	template <int Size>
-	unsigned int TStrHashTable<Size>::ComputeHash(const char* str, unsigned int& length) const // NONMATCHING: anonymous scope compiled as code.cpp
+	unsigned int TStrHashTable<Size>::ComputeHash(const char* str, unsigned int& length) const
 	{
 		length = 1;
+
 		unsigned int hash = *str ^ 0x24955664;
 
 		while (*++str)
@@ -256,7 +256,7 @@ namespace
 	}
 
 	template <int Size>
-	TStrHashNode** TStrHashTable<Size>::Find(const char* str, unsigned int& length, bool requiredToBeInList) const // NONMATCHING: anonymous scope compiled as code.cpp
+	TStrHashNode** TStrHashTable<Size>::Find(const char* str, unsigned int& length, bool requiredToBeInList) const
 	{
 		if (!*str)
 		{
@@ -269,16 +269,16 @@ namespace
 			strNode = TStrHashNode::FromString(const_cast<char*>(str));
 
 		unsigned int hash = ComputeHash(str, length);
-
-		TStrHashNode** p = &m_Nodes[hash % Size];
-
-
-		while (*p)
+		TStrHashNode** p;
+		for (p = &m_Nodes[hash % Size]; *p; p = &(*p)->m_Next)
 		{
+
 			if (requiredToBeInList)
 			{
 				if (strNode == *p)
+
 					return p;
+
 			}
 			else
 			{
@@ -289,14 +289,14 @@ namespace
 				if (length == (*p)->m_Length && !StrCmp((*p)->m_Value, str))
 					return p;
 			}
-			p = &(*p)->m_Next;
+
+
+
+
+
+
 		}
-
-
-
-
 		return p;
-
 	}
 
 	typedef TStrHashTable<7001> TStringTable;
@@ -322,7 +322,7 @@ namespace
 
 
 
-void QueryStringAllocs(int& output, bool clear) // NONMATCHING: anonymous hash table guard uses code.cpp scope
+void QueryStringAllocs(int& output, bool clear)
 {
 	TStringTable& table = TheHashTable();
 	output = table.m_AllocCounter;
@@ -331,7 +331,7 @@ void QueryStringAllocs(int& output, bool clear) // NONMATCHING: anonymous hash t
 }
 
 
-char* RegisterString(const char* str) // NONMATCHING: anonymous Insert scope and empty string relocation differ
+char* RegisterString(const char* str)
 {
 	char* result = TheHashTable().Insert(str ? str : "");
 
@@ -352,25 +352,25 @@ char* RegisterString(const char* str) // NONMATCHING: anonymous Insert scope and
 
 
 
-void AddStringRef(char* str) // NONMATCHING: refcount load reused across guard
+void AddStringRef(char* str) // NONMATCHING: reference count reload across guard
 {
 	if (TStrHashNode::FromString(str)->m_RefCount)
-		++TStrHashNode::FromString(str)->m_RefCount;
+		TStrHashNode::FromString(str)->AddRef();
 }
 
 
 
-void UnregisterString(char* str) // NONMATCHING: anonymous Erase and guard scope differ
+void UnregisterString(char* str)
 {
 
-
-	if (TStrHashNode::FromString(str)->m_RefCount)
-		TheHashTable().Erase(TStrHashNode::FromString(str));
+	TStrHashNode* n = TStrHashNode::FromString(str);
+	if (n->m_RefCount)
+		TheHashTable().Erase(n);
 }
 
 
 
-void ClearStringUseCounts() // NONMATCHING: anonymous hash table and guard scope differ
+void ClearStringUseCounts()
 {
 	TheHashTable().ClearStringUseCounts();
 }
@@ -403,7 +403,7 @@ static int L_CompareEntry(const TStrEntry* p1, const TStrEntry* p2)
 	return StrICmp(p1->pString, p2->pString);
 }
 
-void LogStrings() // NONMATCHING: anonymous hash methods and logging loop rows differ
+void LogStrings()
 {
 	TStringTable& table = TheHashTable();
 
@@ -422,34 +422,34 @@ void LogStrings() // NONMATCHING: anonymous hash methods and logging loop rows d
 	TArray<TStrEntry> dEntry;
 	for (int i = 0, end = dString.Length(); i != end; ++i)
 		dEntry.Add(TStrEntry(dCount[i], dUseCount[i], dString[i]));
-
-
-
-
-
 	dEntry.Sort(L_CompareEntry);
+
 
 
 
 	for (int i = 0, end = dEntry.Length(); i != end; ++i)
 	{
+
+
 		int len = StrLen(dEntry[i].pString);
 
 		TStrHashNode::ComputeRawMemorySize(len);
+
+	}
+	dEntry.Sort(L_CompareEntry); // QUIRK: both sorts and the empty logging loops survive in this build.
+
+
+
+
+
+
+
+
+
+	for (int i = 0; i != dEntry.Length(); ++i) {
 	}
 
-
-
-
-
-
-
-
-
-	dEntry.Sort(L_CompareEntry); // QUIRK: both sorts and the empty logging loops survive in this build.
-	for (int i = 0; i != dEntry.Length(); ++i) ;
-
-	for (int i = 0; i != dHashDistribution.Length(); ++i) ;
-
+	for (int i = 0; i != dHashDistribution.Length(); ++i) {
+	}
 }
 }

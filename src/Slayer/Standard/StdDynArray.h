@@ -67,8 +67,8 @@ public:
 
 
 
-	int Add(const T& value) { return Base::Add(value); }
-	void Add(const TArray& other) { Base::Add(other); }
+	using Base::Add;
+
 
 	template <class In> void Add(In first, In last)
 	{
@@ -98,13 +98,13 @@ inline bool operator==(const TArray<T>& left, const TArray<T>& right) { if (left
 
 
 template <class Container>
-inline void ClearAndDelete(Container& c) { for (int i = 0; i < c.Length(); ++i) delete c[i]; c.Clear(); }
+void ClearAndDelete(Container& c) { for (int i = 0; i < c.Length(); ++i) delete c[i]; c.Clear(); }
 
 
 
 
 template <class T>
-inline TArchive& operator<<(TArchive& archive, TArray<T>& array) // NONMATCHING: needs StdArchive.h serialization slots
+inline TArchive& operator<<(TArchive& archive, TArray<T>& array)
 {
 	if (archive.IsReading())
 	{

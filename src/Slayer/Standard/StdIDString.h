@@ -5,7 +5,7 @@ class TIDString
 {
 public:
 	TIDString();
-
+	TIDString(const char* name);
 	unsigned int m_CRC;
 };
 

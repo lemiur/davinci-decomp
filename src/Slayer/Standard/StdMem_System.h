@@ -21,7 +21,7 @@
 
 
 
-void* _Allocate(unsigned int size) // NONMATCHING: graceful allocation failure branch has extra jump
+void* _Allocate(unsigned int size)
 {
 
 
@@ -59,37 +59,37 @@ void* _Allocate(unsigned int size) // NONMATCHING: graceful allocation failure b
 
 
 	void* pData = Heap_Alloc(size);
-	if (!pData && s_state.gracefulOutOfMemory) return 0;
-
-
-
-
-	if (!pData)
+	if (pData || !s_state.gracefulOutOfMemory)
 	{
-		char buf[128];
-		int allocated, remaining;
-
-
-		GlobalMemory(&allocated, &remaining);
-		sprintf(buf, "Out of memory attempting to alloc %d bytes (%.2f avail, %.2f alloc) (file %s, line %d)",
-			size, remaining / 1048576.0f, allocated / 1048576.0f, __allocFile, __allocLine);
 
 
 
+		if (!pData)
+		{
+			char buf[128];
+			int allocated, remaining;
+
+
+			GlobalMemory(&allocated, &remaining);
+			sprintf(buf, "Out of memory attempting to alloc %d bytes (%.2f avail, %.2f alloc) (file %s, line %d)",
+				size, remaining / 1048576.0f, allocated / 1048576.0f, __allocFile, __allocLine);
 
 
 
-		IStandard->base.pAbort(buf);
+
+
+
+			IStandard->base.pAbort(buf);
+		}
+
+		int alloc, remaining;
+
+
+		GlobalMemory(&alloc, &remaining);
+		if (alloc > g_memoryPeakAllocation)
+			g_memoryPeakAllocation = alloc;
+
 	}
-
-	int alloc, remaining;
-
-
-	GlobalMemory(&alloc, &remaining);
-	if (alloc > g_memoryPeakAllocation)
-		g_memoryPeakAllocation = alloc;
-
-
 
 
 

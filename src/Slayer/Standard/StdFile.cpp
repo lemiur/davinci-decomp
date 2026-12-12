@@ -2,8 +2,8 @@
 #include <sifdev.h>
 #include "StdString.h"
 
-unsigned int StrLen(const char* text);
-void MemCpy(void* dst, const void* src, unsigned int size);
+#include "stdMemory.h"
+
 
 static const unsigned int INITIAL_FILE_SIZE = 1024;
 
@@ -293,7 +293,7 @@ bool TFileText::Open(const TFileName& tfnFileName, unsigned int nMode)
 
 
 
-bool TFileText::Write(const char* pData) // NONMATCHING: CRLF literal relocation and scheduling differ
+bool TFileText::Write(const char* pData)
 {
 
 
@@ -326,7 +326,7 @@ bool TFileText::WriteExact(const char* pData)
 	return status == FILE_OK;
 }
 
-bool TFileText::Write(const TString& data) // NONMATCHING: needs TString::Length in StdString.h
+bool TFileText::Write(const TString& data)
 {
 
 
@@ -334,9 +334,9 @@ bool TFileText::Write(const TString& data) // NONMATCHING: needs TString::Length
 
 
 
-	unsigned int len = StrLen(data.pData);
+	unsigned int len = data.Length();
 
-	if (len != sceWrite(fp.handle, data.pData, len)) status = FILE_ERROR;
+	if (len != sceWrite(fp.handle, *data, len)) status = FILE_ERROR;
 	else if (sceWrite(fp.handle, "\r\n", 2) != 1) status = FILE_ERROR; // QUIRK: expects one byte for CRLF.
 
 
@@ -352,10 +352,10 @@ TFileText& TFileText::operator<<(const char* pData)
 	return *this;
 }
 
-TFileText& TFileText::operator<<(const TString& data) // NONMATCHING: needs TString::Length in StdString.h
+TFileText& TFileText::operator<<(const TString& data) // NONMATCHING: buffer load precedes Length call
 {
 
-	sceWrite(fp.handle, data.pData, StrLen(data.pData));
+	sceWrite(fp.handle, *data, data.Length());
 	return *this;
 }
 
@@ -1117,11 +1117,11 @@ bool TFileMemory::Read(void* pDst, unsigned int pLen)
 
 
 
-int StrCmp(const char*, const char*);
-int StrNCmp(const char*, const char*, unsigned int);
+
+
 TArchive& operator<<(TArchive& archive, TString& str);
 
-static const unsigned int RAW_TAG_VERSION = 0x2004b;
+enum { RAW_TAG_VERSION = 0x2004b };
 static const int MAX_TAG_LENGTH = 128;
 
 
@@ -1214,7 +1214,7 @@ TArchiveReadFile::TArchiveReadFile(TFileInterface& _file, bool bReset)
 		file->SeekStart(0);
 	}
 }
-TArchiveReadFile::~TArchiveReadFile() // NONMATCHING: needs TArray<int> destruction in StdDynArray.h
+TArchiveReadFile::~TArchiveReadFile()
 {
 	if (aPosList.Length())
 	{
@@ -1294,7 +1294,7 @@ TArchive& TArchiveReadFile::operator<<(char*& v)
 
 void TArchiveReadFile::Serialize(void* pBuffer, int len) { file->Read(pBuffer, len); }
 
-bool TArchiveReadFile::Tag(const char* value) // NONMATCHING: needs TString constructors and destructor in StdString.h
+bool TArchiveReadFile::Tag(const char* value) // NONMATCHING: raw tag version comparison uses a different register
 {
 	bool bReturn = false;
 	unsigned int nPos = Pos();
@@ -1325,11 +1325,11 @@ bool TArchiveReadFile::Tag(const char* value) // NONMATCHING: needs TString cons
 		}
 		else
 		{
-			TString str = { 0 };
+			TString str;
 
 			*this << str;
 
-			if (!StrCmp(value, str.pData))
+			if (!StrCmp(value, *str))
 			{
 				bReturn = true;
 			}
@@ -1374,7 +1374,7 @@ int TArchiveReadFile::SizePush()
 	return nPos + nSize;
 }
 
-int TArchiveReadFile::SizePop() // NONMATCHING: needs TArrayImpl::Remove in StdDynArray.hpp
+int TArchiveReadFile::SizePop()
 {
 
 
@@ -1384,7 +1384,7 @@ int TArchiveReadFile::SizePop() // NONMATCHING: needs TArrayImpl::Remove in StdD
 
 	if (current != shouldBe)
 		file->SeekStart(shouldBe);
-	--aPosList.nItem;
+	aPosList.Remove(nLast);
 
 	return current - shouldBe;
 }
@@ -1402,7 +1402,7 @@ TArchiveWriteFile::TArchiveWriteFile(TFileInterface& _file, bool bReset)
 		file->SeekStart(0);
 	}
 }
-TArchiveWriteFile::~TArchiveWriteFile() // NONMATCHING: needs TArray<int> destruction in StdDynArray.h
+TArchiveWriteFile::~TArchiveWriteFile()
 {
 	if (aPosList.Length())
 	{
@@ -1479,7 +1479,7 @@ TArchive& TArchiveWriteFile::operator<<(const char* v)
 
 void TArchiveWriteFile::Serialize(void* pBuffer, int len) { file->Write(pBuffer, len); }
 
-bool TArchiveWriteFile::Tag(const char* value) // NONMATCHING: needs TString constructors and destructor in StdString.h
+bool TArchiveWriteFile::Tag(const char* value) // NONMATCHING: raw tag version comparison uses a different register
 {
 	if (version != -1 && version >= RAW_TAG_VERSION)
 	{
@@ -1494,7 +1494,7 @@ bool TArchiveWriteFile::Tag(const char* value) // NONMATCHING: needs TString con
 	}
 	else
 	{
-		TString str = { const_cast<char*>(value) };
+		TString str(value);
 		*this << str;
 	}
 	return true;
@@ -1532,7 +1532,7 @@ int TArchiveWriteFile::SizePush() // NONMATCHING: position stack Add and tempora
 	return nPos;
 }
 
-int TArchiveWriteFile::SizePop() // NONMATCHING: needs TArrayImpl::Remove in StdDynArray.hpp
+int TArchiveWriteFile::SizePop()
 {
 
 
@@ -1547,9 +1547,9 @@ int TArchiveWriteFile::SizePop() // NONMATCHING: needs TArrayImpl::Remove in Std
 	*this << nPos;
 
 	file->SeekStart(nNewPos);
-	--aPosList.nItem;
+	aPosList.Remove(nLast);
 
-	return nNewPos - nOldPos - sizeof(nPos);
+	return nNewPos - (nOldPos + sizeof(nPos));
 }
 
 
@@ -1580,10 +1580,10 @@ void TArchiveWriteFile::MarkPushLocation()
 	m_markStack.Add(currentFilePos);
 }
 
-void TArchiveWriteFile::MarkPopLocation() // NONMATCHING: needs TArrayImpl::Pop in StdDynArray.hpp
+void TArchiveWriteFile::MarkPopLocation() // NONMATCHING: Pop call remains out of line
 {
 
-	int nPos = m_markStack[--m_markStack.nItem];
+	int nPos = m_markStack.Pop();
 	unsigned int currentFilePos = file->Pos();
 
 
