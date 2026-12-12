@@ -87,12 +87,50 @@ static int cmp_objfunc(const void *a, const void *b)
 	return x->value < y->value ? -1 : x->value > y->value;
 }
 
+/* CodeWarrior names an anonymous namespace after the file it compiles ("@unnamed@StdStringManage_cpp@"), and the
+   compile service always compiles "code.cpp": rename the object's "@unnamed@code_cpp@" (and its length prefix in a
+   mangled name) after the unit, as the original build named it. Like the "$N" counters, this is the compile
+   driver's artifact, not the source's. */
+static const char *unit_unnamed(const char *name, const char *unit_path)
+{
+	static const char *ours[] = {"@unnamed@code_cpp@", "@unnamed@code_c@"};
+	char tag[160], *dot;
+	const char *hit = NULL, *pat = NULL, *p;
+	Str out = {0};
+	size_t k, ol;
+	for (k = 0; k < sizeof ours / sizeof *ours && !pat; k++)
+		if (strstr(name, ours[k]))
+			pat = ours[k];
+	if (!pat)
+		return name;
+	ol = strlen(pat);
+	snprintf(tag, sizeof tag, "@unnamed@%s@", path_base(unit_path));
+	if ((dot = strrchr(tag + 9, '.')) != NULL)
+		*dot = '_';
+	for (p = name; (hit = strstr(p, pat)) != NULL;) {
+		char len[16];
+		size_t ll = (size_t)snprintf(len, sizeof len, "%u", (unsigned)ol);
+		/* the length prefix is the trailing digits that spell the pattern's length (a preceding name may end in digits) */
+		if ((size_t)(hit - p) >= ll && !memcmp(hit - ll, len, ll)) {
+			sb_putn(&out, p, (size_t)(hit - ll - p));
+			sb_printf(&out, "%u", (unsigned)strlen(tag));
+		} else
+			sb_putn(&out, p, (size_t)(hit - p));
+		sb_puts(&out, tag);
+		p = hit + ol;
+	}
+	sb_puts(&out, p);
+	return out.s;
+}
+
 static int obj_load(Obj *o, Blob b, const char *what)
 {
 	int i;
 	memset(o, 0, sizeof *o);
 	if (elf_parse(&o->elf, b, what))
 		return -1;
+	for (i = 0; i < o->elf.nsym; i++)
+		o->elf.sym[i].name = unit_unnamed(o->elf.sym[i].name, what);
 	o->f = xcalloc(o->elf.nsym, sizeof *o->f);
 	for (i = 0; i < o->elf.nsym; i++) {
 		const Sym *y = &o->elf.sym[i];
