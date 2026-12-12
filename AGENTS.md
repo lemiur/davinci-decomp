@@ -26,6 +26,10 @@ one-off check while investigating is fine, but nothing that others depend on.
 | `disasm` and function evidence | `dvc func <mangled name, demangled substring or 0xaddress>`: unit, defining file, parameters and locals with their registers or stack slots, line table, disassembly with relocations |
 | `class` | `dvc type <Class> [--all]` (members, offsets, bases; `--all` lists every distinct definition) |
 | unit evidence | `dvc unit <File.cpp>`: the unit's source path and every function with its defining file, first line and match status |
+| lane planning | `dvc units [text] [--sort size\|funcs\|matched\|path] [--todo] [--headers]` lists C/C++ units, source presence, byte matches from the last report and optional line-table headers |
+| data | `dvc data <symbol \| 0xaddress> [bytes]` shows annotated words and strings. `dvc global <name>` shows located DWARF globals and statics with initial contents |
+| references | `dvc refs <function>` shows relocations with inline data. `dvc xref <function \| global \| 0xaddress>` lists referring overlay functions by unit |
+| R13 | `dvc vtables <src/...cpp> [--class <Name>]` compares emitted tables with retail (two head words, then four-byte slots). Differences exit 1 |
 | file layout | `dvc defs <File.h \| File.cpp>`: every function the debug info defines in that file, with its recorded first and last line |
 | lookup | `dvc find <text>`, `dvc files [text]` |
 | machine check | `dvc doctor` |
@@ -46,9 +50,10 @@ one-off check while investigating is fine, but nothing that others depend on.
   (`(StdString.cpp)`). That source file is the **unit**.
 - 25,009 functions are in the overlay; 24,959 of them come from C/C++ units, which are the targets. The rest
   come from assembler files (`ps2shaders.dsm`).
-- The overlay holds only the units' `.text` (and their `.bss`, which the file doesn't store). Their vtables,
-  strings and other data are linked into the main segment (`0x00100000`-`0x001d4b00`) of `SLUS_200.01`
-  (`TFile::__vt` at `0x00190280`).
+- COREC holds the units' `.text`. The main segment of `SLUS_200.01` holds vtables (`TFile::__vt` at
+  `0x00190280`), small data and literals. BSS has no file contents.
+- `inputs/CORED.BIN` loads at `0x0078db00` and ends before `0x007e9c80`. After its MWo3 header and padding,
+  unit data starts at `0x0078dc00`, including `.data`, `.rodata` (strings and tables), `.init` and `.ctor`.
 
 ## Toolchain
 
@@ -170,8 +175,8 @@ matched function's code at its address, with every relocation resolved against r
   for the unit, by section, size and contents.
 
 Data the unit defines (constants, tables) is also compared with retail's bytes where both sides have them, the
-sizes are equal and the data holds no relocations. Such data lives in the main segment of `SLUS_200.01`, so the
-overlay's hash can't see it.
+sizes are equal and the data holds no relocations. This check reads main-segment data from `SLUS_200.01`.
+The COREC hash covers neither main-segment data nor CORED.
 
 - A function whose relocated code, or whose data, differs from retail's is **not a match**: `report` prints it as
   `REFERENT`, marks it `referent` in `build/report.tsv`, and exits with 1. A wrong constant (`Add(0)` where retail

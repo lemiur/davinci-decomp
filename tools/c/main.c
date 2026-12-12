@@ -5,6 +5,12 @@ static const char *usage =
 	"usage: dvc <command> [arguments]\n"
 	"\n"
 	"  doctor                          check the inputs, their hashes and the compile service\n"
+	"  data <symbol | 0xaddress> [bytes]  annotated words and strings in main, COREC or CORED\n"
+	"  refs <function>                 relocations and referenced contents\n"
+	"  xref <function | global | 0xaddress>  overlay functions referencing a target\n"
+	"  global <name>                   debug type, location, unit and initial contents\n"
+	"  vtables <src/...cpp> [--class <Name>]  compare emitted vtables with retail\n"
+	"  units [text] [--sort size|funcs|matched|path] [--todo] [--headers]  overlay C/C++ units\n"
 	"  find <text>                     functions whose mangled or demangled name or unit contains <text>\n"
 	"  func <name | 0xaddress>         one target function: unit, debug info (parameters, locals, lines), disassembly\n"
 	"  type <Class> [--all]            a class, struct or union layout from the debug info\n"
@@ -284,6 +290,12 @@ int main(int argc, char **argv)
 	setvbuf(stdout, NULL, _IOFBF, 1 << 16);
 	if (!strcmp(c, "doctor"))
 		return cmd_doctor();
+	if (!strcmp(c, "data") || !strcmp(c, "refs") || !strcmp(c, "xref") || !strcmp(c, "global"))
+		return cmd_evidence(argc, argv);
+	if (!strcmp(c, "vtables"))
+		return cmd_vtables(argc, argv);
+	if (!strcmp(c, "units"))
+		return cmd_units(argc, argv);
 	if (!strcmp(c, "find"))
 		return cmd_find(argc, argv);
 	if (!strcmp(c, "func"))

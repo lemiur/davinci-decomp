@@ -228,4 +228,9 @@ int cmd_unit(int argc, char **argv);
 int cmd_rules(int argc, char **argv);
 const char **rules_scan(const Target *t); /* by target function index: ok, pending:R..., asm */
 
+/* ---- data.c, vtcheck.c, units.c ---- */
+int cmd_evidence(int argc, char **argv);
+int cmd_vtables(int argc, char **argv);
+int cmd_units(int argc, char **argv);
+
 #endif
