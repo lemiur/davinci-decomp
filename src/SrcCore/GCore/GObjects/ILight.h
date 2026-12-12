@@ -5,7 +5,7 @@
 #include "InstanceManager.h"
 #include "GameAPIScene.h"
 #include "LightTypesDef.h"
-
+#include "TLensEffectTraitController.h"
 enum FadeTriggerState { FADE_ON, FADE_OUT, FADE_OFF, FADE_IN };
 
 
@@ -74,7 +74,7 @@ public:
 	FadeTriggerState m_State;
 	bool m_dirty;
 	TMatrix4 m_oldMatrix;
-	unsigned char unk340[8]; // m_aGlowController needs TLensEffectTraitController in TLensEffectTraitController.h
+	TLensEffectTraitController m_aGlowController;
 	ILight();
 
 

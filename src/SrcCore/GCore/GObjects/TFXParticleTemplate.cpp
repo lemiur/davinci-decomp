@@ -1,6 +1,6 @@
-// Line table: TFXParticleTemplate.h, TProperty.h, TParticleCollisionSim.h, Properties.h, TParticleSynthSim.h, StdGlobalMaterial.hpp
-
-
+#include "TFXParticleTemplate.h"
+// ResourceSerialize and ResourceFree call the template constructor and destructor out of line.
+// flags: -inline noauto
 
 
 
@@ -325,30 +325,16 @@
 
 
 
-// UNWRITTEN: /* static */ void TFXParticleTemplateProfile::TrackAll(bool) { }
+void TFXParticleTemplateProfile::TrackAll(bool) {}
 
 
 
 
 
 
-// UNWRITTEN: TFXParticleTemplate::TFXParticleTemplate()
-// {
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: TFXParticleTemplate::~TFXParticleTemplate()
-// {
+TFXParticleTemplate::TFXParticleTemplate() // NONMATCHING: needs m_Emitter in TParticleSynthEmitterObject.h
+	: m_hndTexture(0)
+{
 
 
 
@@ -357,9 +343,23 @@
 
 
 
+	m_Simulation = 0;
+	m_bEnableLightBlooming = false;
+}
+
+TFXParticleTemplate::~TFXParticleTemplate() // NONMATCHING: needs m_Emitter in TParticleSynthEmitterObject.h
+{
 
 
-// }
+
+
+
+
+
+
+
+
+}
 
 // UNWRITTEN: unsigned char TFXParticleTemplate::PreCache()
 // {
@@ -545,8 +545,11 @@
 
 // }
 
-// UNWRITTEN: /* static */ void* TFXParticleTemplate::ResourceSerialize(TArchive& aArchive, int archiveLength, const TFileName&)
-// {
+void* TFXParticleTemplate::ResourceSerialize(TArchive& aArchive, int archiveLength, const TFileName&)
+{
+	TFXParticleTemplate* pTemplate = new TFXParticleTemplate;
+	if (archiveLength < 2500)
+	{
 
 
 
@@ -561,19 +564,16 @@
 
 
 
+		pTemplate->Serialize(aArchive);
+	}
 
+	pTemplate->m_Description.Empty();
+	pTemplate->m_TextureName.ReplaceCharacter(':', '\\');
 
+	return pTemplate;
+}
 
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: /* static */ void TFXParticleTemplate::ResourceFree(void* pData)
-// {
-
-// }
+void TFXParticleTemplate::ResourceFree(void* pData)
+{
+	delete static_cast<TFXParticleTemplate*>(pData);
+}

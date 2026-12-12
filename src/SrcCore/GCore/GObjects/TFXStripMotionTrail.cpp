@@ -1,4 +1,4 @@
-// Line table: TFXStripMotionTrail.h
+#include "TFXStripMotionTrail.h"
 
 
 
@@ -13,11 +13,11 @@
 
 
 
-// UNWRITTEN: TFXStripMotionTrailTemplate::TFXStripMotionTrailTemplate()
-// {
+TFXStripMotionTrailTemplate::TFXStripMotionTrailTemplate() // NONMATCHING: needs TModVectorAttribute in TModAttribute.h
+	: m_subsPerFrame(4)
 
-
-// }
+{
+}
 
 
 
@@ -57,10 +57,11 @@
 
 
 
-// UNWRITTEN: TFXStripInstance* TFXStripMotionTrailTemplate::CreateInstance() const
-// {
+TFXStripInstance* TFXStripMotionTrailTemplate::CreateInstance() const
+{
+	return new TFXStripMotionTrail((TFXStripMotionTrailTemplate*)this);
+}
 
-// }
 
 
 
@@ -85,51 +86,78 @@
 
 
 
+const char* TFXStripMotionTrailTemplate::GetBindingName(int index) const
+{
+	switch (index)
+	{
+	case 1: return "Tip";
+	case 0: return "Base";
+	}
+	return 0;
+}
 
-// UNWRITTEN: char* TFXStripMotionTrailTemplate::GetBindingName(int index) const
-// {
 
 
+bool TFXStripMotionTrailTemplate::SetDefaultBinding(int nIndex, const TVector& vPosition)
+{
+	bool bReturn = false;
+	if (nIndex >= 0 && nIndex < 2)
+	{
+		m_vDefaultBindOffsets[nIndex] = vPosition;
+		bReturn = true;
+	}
+	return bReturn;
+}
 
 
 
+bool TFXStripMotionTrailTemplate::GetDefaultBinding(int nIndex, TVector& vPosition) const
+{
+	bool bReturn = false;
+	if (nIndex >= 0 && nIndex < 2)
+	{
+		vPosition = m_vDefaultBindOffsets[nIndex];
+		bReturn = true;
+	}
+	return bReturn;
+}
 
-// }
 
 
 
 
-// UNWRITTEN: unsigned char TFXStripMotionTrailTemplate::SetDefaultBinding(int nIndex, const TVector& vPosition)
-// {
-//   unsigned char bReturn;
 
 
 
 
 
-// }
 
 
 
 
-// UNWRITTEN: unsigned char TFXStripMotionTrailTemplate::GetDefaultBinding(int nIndex, TVector& vPosition) const
-// {
-//   unsigned char bReturn;
 
 
 
 
 
-// }
 
 
 
+bool TFXStripMotionTrail::Init(TFXTemplate* pTemplate)
+{
+	return TFXStripInstance::Init(pTemplate);
+}
 
 
 
 
 
+int TFXStripMotionTrail::Tick(float elapsed, IGroupEntity* pParent)
+{
+	TFXStripInstance::Tick(elapsed, pParent);
 
+	if (IsActive())
+	{
 
 
 
@@ -143,119 +171,91 @@
 
 
 
-// UNWRITTEN: unsigned char TFXStripMotionTrail::Init(TFXTemplate* pTemplate)
-// {
 
-// }
 
+		for (int i = 0; i < m_numPrevSegs; ++i)
+		{
+			m_prevSegs[i].m_lifetime -= elapsed;
+		}
+	}
 
+	UpdateTrail();
+	return 1;
+}
 
 
 
-// UNWRITTEN: int TFXStripMotionTrail::Tick(float elapsed, IGroupEntity* pParent)
-// {
-//   int i;
+int TFXStripMotionTrail::Render(const TMatrix4& cameraPos, const TMatrix4& objectPos, float fade, const TGRenderParams& params)
+{
+	UpdateTrail();
+	UpdateStrip(0.0f);
+	return TFXStripInstance::Render(cameraPos, objectPos, fade, params);
+}
 
 
 
+void TFXStripMotionTrail::Trigger()
+{
+	if (m_aCurrentState == 5)
+		return;
 
+	TFXInstance::ChangeState(2, 0.0f);
+	Reset();
+}
 
 
 
+void TFXStripMotionTrail::UnTrigger()
+{
+	TFXInstance::ChangeState(3, 0.0f);
+}
 
 
 
+void TFXStripMotionTrail::Reset()
+{
+	TFXStripInstance::Reset();
+	m_timeElapsed = 0.0f;
+	m_insertDegenerate = true;
+	m_numPrevSegs = 0;
+}
 
 
 
+bool TFXStripMotionTrail::GetBinding(int index, TGObjectBind& binding) const
+{
+	switch (index)
+	{
+	case 0: binding = m_srcBind; return true;
+	case 1: binding = m_dstBind; return true;
+	}
+	return false;
+}
 
 
 
+bool TFXStripMotionTrail::GetBinding(int index, TGObjectBind** pBinding)
+{
+	switch (index)
+	{
+	case 0: *pBinding = &m_srcBind; return true;
+	case 1: *pBinding = &m_dstBind; return true;
+	}
+	return false;
+}
 
 
 
 
-
-
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: int TFXStripMotionTrail::Render(const TMatrix4& cameraPos, const TMatrix4& objectPos, float fade, const TGRenderParams& params)
-// {
-
-
-
-// }
-
-
-
-// UNWRITTEN: void TFXStripMotionTrail::Trigger()
-// {
-
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: void TFXStripMotionTrail::UnTrigger()
-// {
-
-// }
-
-
-
-// UNWRITTEN: void TFXStripMotionTrail::Reset()
-// {
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: unsigned char TFXStripMotionTrail::GetBinding(int index, TGObjectBind& binding) const
-// {
-
-
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: unsigned char TFXStripMotionTrail::GetBinding(int index, TGObjectBind** pBinding)
-// {
-
-
-
-
-
-
-// }
-
-
-
-
-// UNWRITTEN: unsigned char TFXStripMotionTrail::SetBinding(int index, const TGObjectBind& binding)
-// {
-
-
-
-
-
-
-// }
+bool TFXStripMotionTrail::SetBinding(int index, const TGObjectBind& binding)
+{
+	switch (index)
+	{
+	case 0: m_srcBind = binding; return true;
+	case 1: m_dstBind = binding; return true;
+	}
+	return false;
+}
 
 
 

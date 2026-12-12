@@ -55,15 +55,15 @@ void IStripFX::Object_Remove()
 
 
 
-// UNWRITTEN: void IStripFX::DumpData()
-// {
-
-
-
-
-
-
-// }
+void IStripFX::DumpData() // NONMATCHING: needs TModAttribute in TModAttribute.h for strip template destruction
+{
+	if (m_pInstance)
+		delete m_pInstance;
+	m_pInstance = 0;
+	if (m_pTemplate)
+		delete m_pTemplate;
+	m_pTemplate = 0;
+}
 
 
 
@@ -101,14 +101,14 @@ void IStripFX::Object_Remove()
 
 
 
-// UNWRITTEN: void IStripFX::Render(const TGRenderParams& params)
-// {
+void IStripFX::Render(const TGRenderParams& params)
+{
+	if (m_waitingForDeletion || m_isDeathInitiated || !m_pInstance)
+		return;
 
 
-
-
-
-// }
+	m_pInstance->Render(m4Identity, m4Identity, 0.0f, params);
+}
 
 
 
@@ -130,19 +130,19 @@ bool IStripFX::Render_Init(TRenderGameData* pData)
 
 
 
-// UNWRITTEN: void IStripFX::Trigger()
-// {
+void IStripFX::Trigger()
+{
+	if (m_pInstance)
+		m_pInstance->Trigger();
+}
 
 
-// }
 
-
-
-// UNWRITTEN: void IStripFX::UnTrigger()
-// {
-
-
-// }
+void IStripFX::UnTrigger()
+{
+	if (m_pInstance)
+		m_pInstance->UnTrigger();
+}
 
 
 

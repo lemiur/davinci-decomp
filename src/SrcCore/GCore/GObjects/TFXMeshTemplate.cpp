@@ -1,10 +1,10 @@
-// Line table: TFXMeshTemplate.h, InstanceManager.h
+#include "TFXMeshTemplate.h"
 
-
-
-
-
-
+#define FX_IMPLEMENT_SCRIPT(Type, Parent) \
+	TScriptDefTemplate<Type> __s_##Type##ScriptDef(#Type, #Parent); \
+	TScriptDef* Type::GetScriptDef() { return &__s_##Type##ScriptDef; } \
+	unsigned int Type::GetScriptSize() { return sizeof(Type); } \
+	const char* Type::GetScriptName() const { return #Type; }
 
 
 
@@ -167,10 +167,10 @@
 
 // }
 
-// UNWRITTEN: TString TFXMeshTemplate::toString() const
-// {
-
-// }
+TString TFXMeshTemplate::toString() const
+{
+	return TString("TFXMeshTemplate = %s\nMesh = %s\nLifetime = %0.3f\n", *m_strMeshName, *m_strMeshFilename, m_fLifetime) + TFXTemplate::toString();
+}
 
 // UNWRITTEN: /* static */ void* TFXMeshTemplate::ResourceSerialize(TArchive& aArchive, int, const TFileName&)
 // {
@@ -187,22 +187,22 @@
 
 // }
 
-// UNWRITTEN: /* static */ void TFXMeshTemplate::ResourceFree(void* pData)
-// {
-
-// }
-
-
-
-// UNWRITTEN: char* IFXMeshTemplate::GetScriptName() const { }
-
-// UNWRITTEN: IFXMeshTemplate::IFXMeshTemplate()
-// {
+void TFXMeshTemplate::ResourceFree(void* pData)
+{
+	delete static_cast<TFXMeshTemplate*>(pData);
+}
 
 
 
+FX_IMPLEMENT_SCRIPT(IFXMeshTemplate, IGroupEntity)
 
-// }
+IFXMeshTemplate::IFXMeshTemplate()
+{
+	m_pInstance = 0;
+	GetScriptDef()->SetPersistent(true);
+	managerFlags |= 0x400001;
+
+}
 
 // UNWRITTEN: IFXMeshTemplate::~IFXMeshTemplate()
 // {

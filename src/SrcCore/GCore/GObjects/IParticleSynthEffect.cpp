@@ -1,9 +1,9 @@
 #include "IParticleSynthEffect.h"
-
-
-
-
-
+#define FX_IMPLEMENT_SCRIPT(Type, Parent) \
+	TScriptDefTemplate<Type> __s_##Type##ScriptDef(#Type, #Parent); \
+	TScriptDef* Type::GetScriptDef() { return &__s_##Type##ScriptDef; } \
+	unsigned int Type::GetScriptSize() { return sizeof(Type); } \
+	const char* Type::GetScriptName() const { return #Type; }
 
 
 
@@ -94,36 +94,36 @@ void TFXDataController::SetTrait(unsigned int trait)
 
 
 
-// UNWRITTEN: char* IParticleSynthEffect::GetScriptName() const { }
-// UNWRITTEN: IParticleSynthEffect::IParticleSynthEffect()
-// {
+FX_IMPLEMENT_SCRIPT(IParticleSynthEffect, IFXGroup)
+IParticleSynthEffect::IParticleSynthEffect() // NONMATCHING: needs TAudioObject in NewAudio.h
+	: m_ghostWhenInactive(true),
+	  m_glowEffect(false),
+	  m_pChildOf(0),
+	  m_localParentOffset(0, 0, 0),
+	  m_triggered(false),
+	  m_pFX(0),
+	  m_pAttachment(0),
+	  m_selected(false),
+	  m_loaded(false),
+	  m_triggerOnlyEffect(false),
+	  m_hasLocalParentOffset(false),
+	  m_effectActiveCheckDelay(0.5f)
+{
+
+
+	managerFlags |= 0x400081;
 
 
 
 
+}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: IParticleSynthEffect::~IParticleSynthEffect()
-// {
-
-// }
+IParticleSynthEffect::~IParticleSynthEffect() // NONMATCHING: needs TAudioObject in NewAudio.h
+{
+	IFXHandleManager::ReleaseHandle(m_pFX, false);
+}
 
 
 
@@ -260,7 +260,7 @@ void TFXDataController::SetTrait(unsigned int trait)
 
 
 
-// UNWRITTEN: void IParticleSynthEffect::PostRender(const TGRenderParams&) { }
+void IParticleSynthEffect::PostRender(const TGRenderParams&) {}
 
 
 
@@ -460,16 +460,16 @@ void TFXDataController::SetTrait(unsigned int trait)
 
 
 
-// UNWRITTEN: void IParticleSynthEffect::Mtx_SetWorld(const TMatrix4& input)
-// {
+void IParticleSynthEffect::Mtx_SetWorld(const TMatrix4& input)
+{
 
 
 
-
-
-
-
-
-
-
-// }
+	IFXGroup::Mtx_SetWorld(input);
+	m_bPositionDirty = true;
+	if (!m_bPlaced)
+	{
+		UpdateLastPosition();
+		m_bPlaced = true;
+	}
+}

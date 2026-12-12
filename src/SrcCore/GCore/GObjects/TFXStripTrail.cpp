@@ -1,4 +1,4 @@
-// Line table: TFXStripTrail.h
+#include "TFXStripTrail.h"
 
 
 
@@ -13,18 +13,18 @@
 
 
 
-// UNWRITTEN: TFXStripTrailTemplate::TFXStripTrailTemplate()
-// {
+TFXStripTrailTemplate::TFXStripTrailTemplate() // NONMATCHING: needs TModAttribute in TModAttribute.h
+	: m_maxSegLength(12.0f)
+
+{
+}
 
 
-// }
 
-
-
-// UNWRITTEN: TFXStripInstance* TFXStripTrailTemplate::CreateInstance() const
-// {
-
-// }
+TFXStripInstance* TFXStripTrailTemplate::CreateInstance() const
+{
+	return new TFXStripTrail((TFXStripTrailTemplate*)this);
+}
 
 
 
@@ -67,56 +67,37 @@
 
 
 
-// UNWRITTEN: char* TFXStripTrailTemplate::GetBindingName(int index) const
-// {
+const char* TFXStripTrailTemplate::GetBindingName(int index) const
+{
+	return index == 0 ? "Leading Tip" : 0;
 
-
-// }
-
-
-
-
-// UNWRITTEN: unsigned char TFXStripTrailTemplate::SetDefaultBinding(int nIndex, const TVector& vPosition)
-// {
-//   unsigned char bReturn;
+}
 
 
 
-
-
-// }
-
-
-
-
-// UNWRITTEN: unsigned char TFXStripTrailTemplate::GetDefaultBinding(int nIndex, TVector& vPosition) const
-// {
-//   unsigned char bReturn;
-
-
-
-
-
-// }
+bool TFXStripTrailTemplate::SetDefaultBinding(int nIndex, const TVector& vPosition)
+{
+	bool bReturn = false;
+	if (nIndex >= 0 && nIndex < 1)
+	{
+		m_vDefaultBindOffsets[nIndex] = vPosition;
+		bReturn = true;
+	}
+	return bReturn;
+}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: unsigned char TFXStripTrail::Init(TFXTemplate* pTemplate)
-// {
-//   TVector vBindPos;
+bool TFXStripTrailTemplate::GetDefaultBinding(int nIndex, TVector& vPosition) const
+{
+	bool bReturn = false;
+	if (nIndex >= 0 && nIndex < 1)
+	{
+		vPosition = m_vDefaultBindOffsets[nIndex];
+		bReturn = true;
+	}
+	return bReturn;
+}
 
 
 
@@ -131,7 +112,26 @@
 
 
 
-// }
+
+
+bool TFXStripTrail::Init(TFXTemplate* pTemplate)
+{
+	if (!TFXStripInstance::Init(pTemplate))
+		return false;
+
+
+	if (m_props)
+	{
+		TVector vBindPos;
+		m_props->GetDefaultBinding(0, vBindPos);
+		m_binding = TGObjectBind(vBindPos);
+	}
+
+
+	m_bindingValid = true;
+
+	return true;
+}
 
 
 
@@ -206,61 +206,82 @@
 
 
 
-// UNWRITTEN: unsigned char TFXStripTrail::GetBinding(int index, TGObjectBind& binding) const
-// {
+bool TFXStripTrail::GetBinding(int index, TGObjectBind& binding) const
+{
+	if (index == 0)
+	{
+		binding = m_binding;
+		return true;
+	}
+	return false;
+}
 
 
 
 
+bool TFXStripTrail::GetBinding(int index, TGObjectBind** pBinding)
+{
+	if (index == 0)
+	{
+		*pBinding = &m_binding;
+		return true;
+	}
+	return false;
+}
 
 
-// }
 
+bool TFXStripTrail::SetBinding(int index, const TGObjectBind& binding)
+{
+	if (index == 0)
+	{
+		m_binding = binding;
+		return true;
+	}
+	return false;
+}
 
 
 
-// UNWRITTEN: unsigned char TFXStripTrail::GetBinding(int index, TGObjectBind** pBinding)
-// {
+TFXStripInstance* TFXStripTrailPersistentTemplate::CreateInstance() const
+{
+	return new TFXStripTrail_Persistent((TFXStripTrailPersistentTemplate*)this);
+}
 
 
 
+void TFXStripTrailPersistentTemplate::Prop_Serialize(TScriptDef* pDef)
+{
+	TFXStripTrailTemplate::Prop_Serialize(pDef);
+}
 
 
 
-// }
+void TFXStripTrailPersistentTemplate::Serialize(TArchive& archive) // NONMATCHING: needs TModAttribute in TModAttribute.h
+{
+	TFXStripTrailTemplate::Serialize(archive);
+}
 
 
 
-// UNWRITTEN: unsigned char TFXStripTrail::SetBinding(int index, const TGObjectBind& binding)
-// {
 
 
 
 
 
 
-// }
 
 
 
-// UNWRITTEN: TFXStripInstance* TFXStripTrailPersistentTemplate::CreateInstance() const
-// {
 
-// }
 
 
 
-// UNWRITTEN: void TFXStripTrailPersistentTemplate::Prop_Serialize(TScriptDef* pDef)
-// {
 
-// }
 
 
 
-// UNWRITTEN: void TFXStripTrailPersistentTemplate::Serialize(TArchive& archive)
-// {
 
-// }
 
 
 
@@ -275,38 +296,17 @@
 
 
 
+bool TFXStripTrail_Persistent::Init(TFXTemplate* pTemplate)
+{
+	m_persistent = true;
+	Reset();
 
+	m_firstTrace = true;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: unsigned char TFXStripTrail_Persistent::Init(TFXTemplate* pTemplate)
-// {
-
-
-
-
-
-
-
-
-// }
+	return TFXStripTrail::Init(pTemplate);
+}
 
 
 

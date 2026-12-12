@@ -40,6 +40,7 @@ class TFXHandle
 public:
 	TFXHandle();
 	~TFXHandle();
+	void Reset();
 	bool Init(const TIDString& fxID, const char* groupFile, IObject* pOwner, bool persistent);
 	void SetGhosted(bool ghosted);
 	void ProcEvent(const TFXEvent& event);
@@ -75,7 +76,6 @@ public:
 			m_freeList[i] = &m_pool[i];
 	}
 };
-
 
 
 

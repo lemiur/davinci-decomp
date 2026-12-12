@@ -132,33 +132,33 @@ void ILight::UnTrigger()
 	}
 }
 
-// UNWRITTEN: ILight::ILight()
-// {
+ILight::ILight() // NONMATCHING: needs out-of-line IEntity constructor in IEntity.h and TLightHandle constructor in GameAPIScene.h
+{
+	managerFlags |= 0x10;
+	managerFlags |= 0x80;
+
+	m_dirty = true;
+
+	m_colormodHandle = -1;
+
+	m_defaultRenderSortGroup = 3;
+	bUpdateInTheEditor = true;
+
+	m_oldMatrix.Identity();
+	m_oldMatrix.rl.Set(1.0e38f, 1.0e38f, 1.0e38f);
+
+	m_bToggleGlowOnTrigger = false;
+
+	m_bNormalTriggerOperation = false;
 
 
+	m_bFade = false;
+	m_FadeDuration = 1.0f;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: ILight::~ILight()
-// {
-// }
+ILight::~ILight() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h
+{
+}
 
 // UNWRITTEN: unsigned char ILight::Init()
 // {
@@ -422,9 +422,9 @@ ILightStatic::ILightStatic()
 {
 }
 
-// UNWRITTEN: ILightStatic::~ILightStatic()
-// {
-// }
+ILightStatic::~ILightStatic() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h
+{
+}
 
 
 
@@ -443,6 +443,6 @@ ISunlight::ISunlight()
 
 	static_cast<TLightDefParallel*>(def.m_pData)->planarRadius = 100000;
 }
-// UNWRITTEN: ISunlight::~ISunlight()
-// {
-// }
+ISunlight::~ISunlight() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h
+{
+}

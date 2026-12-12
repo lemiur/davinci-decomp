@@ -1,4 +1,4 @@
-// Line table: TFXParticleInstance.h, TFXInstance.h
+#include "TFXParticleInstance.h"
 
 
 
@@ -93,8 +93,20 @@ void FindColorPos(float fScalar, int nCount, int& nIndex, float& fPortion)
 
 
 
-// UNWRITTEN: TFXParticleInstance::TFXParticleInstance()
-// {
+TFXParticleInstance::TFXParticleInstance()
+{
+
+	m_nBoneIndex = -1;
+
+	m_pParticleList = 0;
+
+	m_pNormalList = 0;
+
+	m_nTickIter = 1;
+	m_pEmitter = 0;
+
+	DefaultInstance();
+}
 
 
 
@@ -102,39 +114,27 @@ void FindColorPos(float fScalar, int nCount, int& nIndex, float& fPortion)
 
 
 
+TFXParticleInstance::~TFXParticleInstance()
+{
+	FreeParticles();
+	m_Age = 0.0f;
+	Cleanup();
+}
+
+void TFXParticleInstance::DefaultInstance()
+{
+	FreeParticles();
+	m_fScale = 1.0f;
+
+	m_ptmOffset = 0;
 
 
 
+	m_EmissionRemainder = 0.0f;
 
-// }
-
-
-
-
-
-
-
-// UNWRITTEN: TFXParticleInstance::~TFXParticleInstance()
-// {
-
-
-
-// }
-
-// UNWRITTEN: void TFXParticleInstance::DefaultInstance()
-// {
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_colorMod.data = 0xffffffff;
+	Reset();
+}
 
 // UNWRITTEN: void TFXParticleInstance::FreeParticles()
 // {
@@ -208,7 +208,7 @@ void FindColorPos(float fScalar, int nCount, int& nIndex, float& fPortion)
 
 
 
-// UNWRITTEN: unsigned char TFXParticleInstance::Init(TFXTemplate* pTemplate) { }
+bool TFXParticleInstance::Init(TFXTemplate* pTemplate) { return SetTemplate(pTemplate); }
 
 
 
@@ -1158,32 +1158,32 @@ void FindColorPos(float fScalar, int nCount, int& nIndex, float& fPortion)
 
 
 
-// UNWRITTEN: unsigned char TFXParticleInstance::IsFinished() const
-// {
+bool TFXParticleInstance::IsFinished() const // NONMATCHING: final bool conversion differs
+{
+	return TFXInstance::IsFinished() && m_nLivingParticleCount + m_nNormalLiving == 0;
+}
 
-// }
-
-// UNWRITTEN: void TFXParticleInstance::Finish(float fTimeToFinish)
-// {
-
-// }
-
-
+void TFXParticleInstance::Finish(float fTimeToFinish)
+{
+	TFXInstance::Finish(fTimeToFinish);
+}
 
 
 
 
 
 
-// UNWRITTEN: unsigned char TFXParticleInstance::IsActive() const
-// {
 
-// }
 
-// UNWRITTEN: void TFXParticleInstance::FreeDependents()
-// {
+bool TFXParticleInstance::IsActive() const
+{
+	return m_aCurrentState == 5 || m_aNextState == 2 || m_nLivingParticleCount + m_nNormalLiving > 0;
+}
 
-// }
+void TFXParticleInstance::FreeDependents()
+{
+	FreeParticles();
+}
 
 
 

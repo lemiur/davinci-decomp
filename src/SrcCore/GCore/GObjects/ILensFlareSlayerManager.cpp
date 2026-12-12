@@ -1,5 +1,5 @@
 #include "ILensFlareSlayerManager.h"
-
+#include "TFXParticleTemplate.h"
 #define FX_IMPLEMENT_SCRIPT(Type, Parent) \
 	TScriptDefTemplate<Type> __s_##Type##ScriptDef(#Type, #Parent); \
 	TScriptDef* Type::GetScriptDef() { return &__s_##Type##ScriptDef; } \
@@ -382,16 +382,16 @@ FX_IMPLEMENT_SCRIPT(ILensFlareSlayerManager, IObject)
 
 // }
 
-// UNWRITTEN: ILensFlareSlayerManager::~ILensFlareSlayerManager()
-// {
-//   int ii;
+ILensFlareSlayerManager::~ILensFlareSlayerManager()
+{
+	for (int ii = 0; ii < m_dLensFlareInitData.Length(); ++ii)
+	{
+		m_dLensFlareInitData[ii].Cleanup();
+	}
 
-
-
-
-
-
-// }
+	if (m_pLensFlareSectors) delete[] m_pLensFlareSectors;
+	m_pLensFlareSectors = 0;
+}
 
 
 

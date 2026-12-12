@@ -1,5 +1,12 @@
-// Line table: TFXStripInstance.h, ps2_immediaterender.h, StdMathVector.h, StdColor.h, ps2StdMathVector.h, StdList.h, StripFXSupport.h, ps2_vu0.h
+#include "TFXStripInstance.h"
+#include "gamePolyRender.h"
+// TickInterpolators calls GetInterpolant and the TRGBA operators out of line.
+// flags: -inline auto,deferred,level=8,bottomup
 
+#include "GO.h"
+#include "IMasterCamera.h"
+#include "StdSimple.h"
+#include "EGInterface.h"
 
 
 
@@ -26,43 +33,61 @@
 
 
 
+TFXStripInstance::TFXStripInstance(TFXStripTemplate* pTemplate) // NONMATCHING: needs TCircularArray in StdList.h
+	: m_persistent(false),
+	  m_props(pTemplate),
+	  m_active(false),
+	  m_cameraFacing(true),
+	  m_alphaMul(1.0f),
+	  m_timeElapsed(0.0f),
+	  m_texFrameElapsed(0.0f),
+	  m_currentTextureFrame(0),
+	  m_pOverrideMatrix(0),
+	  m_draw(0),
+	  m_totalSegsCreated(0)
 
 
 
+{
+}
 
 
 
+TFXStripInstance::~TFXStripInstance() // NONMATCHING: needs TCircularArray in StdList.h
+{
+	delete m_draw;
+	m_draw = 0;
+}
 
-// UNWRITTEN: TFXStripInstance::TFXStripInstance(TFXStripTemplate* pTemplate)
-// {
 
 
+bool TFXStripInstance::Init(TFXTemplate* pTemplate)
+{
 
 
 
+	SetTemplate(pTemplate);
 
+	Reset();
 
+	m_props->PreCache();
 
 
 
 
+	return true;
+}
 
 
 
-// }
 
 
 
-// UNWRITTEN: TFXStripInstance::~TFXStripInstance()
-// {
 
 
-// }
 
 
 
-// UNWRITTEN: unsigned char TFXStripInstance::Init(TFXTemplate* pTemplate)
-// {
 
 
 
@@ -75,36 +100,11 @@
 
 
 
+bool TFXStripInstance::IsActive() const
+{
+	return m_active || m_aCurrentState == 5;
 
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: unsigned char TFXStripInstance::IsActive() const
-// {
-
-
-// }
+}
 
 
 
@@ -196,45 +196,45 @@
 
 
 
-// UNWRITTEN: void TFXStripInstance::TickInterpolators(float elapsed)
-// {
+void TFXStripInstance::TickInterpolators(float elapsed) // NONMATCHING: active checks and clamp scheduling differ
+{
+	if (m_fadeInSlider.m_active)
+	{
+		m_fadeInSlider.Tick(elapsed);
+		m_alphaMul = 1.0f - m_fadeInSlider.GetInterpolant();
+	}
+	if (m_fadeOutSlider.m_active)
+	{
+		m_fadeOutSlider.Tick(elapsed);
+		m_alphaMul = m_fadeOutSlider.GetInterpolant();
+	}
+	if (m_colorShifter.m_active)
+	{
+		m_colorShifter.Tick(elapsed);
+		m_stripColor = m_colorShifter.GetValue();
+	}
+}
 
 
 
+int TFXStripInstance::Render(const TMatrix4& cameraPos, const TMatrix4&, float, const TGRenderParams& params)
+{
+	if (IsActive())
+	{
+		if (IStandard->base.pIF->pStaticParams)
+		{
+			IMasterCamera* pCamera = TGO::Interface_MasterCamera();
 
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: int TFXStripInstance::Render(const TMatrix4& cameraPos, const TMatrix4&, float, const TGRenderParams& params)
-// {
-//   IMasterCamera* pCamera;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+			if (pCamera)
+				RenderStrip(params, pCamera->Mtx_GetPosition());
+		}
+		else
+		{
+			RenderStrip(params, cameraPos.rl);
+		}
+	}
+	return 1;
+}
 
 
 
@@ -318,9 +318,23 @@
 
 
 
-// UNWRITTEN: void TFXStripInstance::InsertDegenerate(const TVector& start, const TVector& end)
-// {
-//   TStripSegment degSeg;
+void TFXStripInstance::InsertDegenerate(const TVector& start, const TVector& end)
+{
+	TStripSegment degSeg;
+
+
+	degSeg.m_color.Set(0.0f, 0.0f, 0.0f, 0.0f);
+	degSeg.m_width = 0.0f;
+	degSeg.m_lifetime = m_props->m_segLifetime;
+
+
+	degSeg.m_tip = degSeg.m_base = start;
+	PushNewSegment(degSeg);
+
+
+	degSeg.m_tip = degSeg.m_base = end;
+	PushNewSegment(degSeg);
+}
 
 
 
@@ -334,7 +348,6 @@
 
 
 
-// }
 
 
 
@@ -347,29 +360,16 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: float L_CalcAlphaFade(const TStripSegment& firstSeg, const TStripSegment& thisSeg, const TVector& dir, float len, float fadeInRatio, float fadeOutRatio)
-// {
-//   float alpha;
-//   float t;
-
-
-
-
-
-// }
+static float L_CalcAlphaFade(const TStripSegment& firstSeg, const TStripSegment& thisSeg, const TVector& dir, float len, float fadeInRatio, float fadeOutRatio) // NONMATCHING: clamp constants reused across branches
+{
+	float alpha = 1.0f;
+	float t = MClamp(Dot(dir, thisSeg.m_tip - firstSeg.m_tip) / len, 0.0f, 1.0f);
+	if (t < fadeInRatio)
+		alpha = MClamp(t / fadeInRatio, 0.0f, 1.0f);
+	else if (t > 1.0f - fadeOutRatio)
+		alpha = (1.0f - t) / fadeOutRatio;
+	return alpha;
+}
 
 
 

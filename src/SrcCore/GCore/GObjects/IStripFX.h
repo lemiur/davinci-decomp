@@ -4,8 +4,8 @@
 #include "IEntity.h"
 #include "InstanceManager.h"
 
-class TFXStripInstance;
-class TFXStripTemplate;
+#include "TFXStripInstance.h"
+
 
 
 

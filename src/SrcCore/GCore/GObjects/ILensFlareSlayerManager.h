@@ -3,7 +3,7 @@
 
 #include "ILensFlare.h"
 
-class TGlow;
+#include "ILensGlow.h"
 class TLensSectorData;
 class TMaterial;
 
@@ -100,7 +100,7 @@ public:
 	TArray<TLensFlare> m_dLensFlareInitData;
 	TLensFlareSectorRange* m_pLensFlareSectors;
 	int m_nLensFlareSectorCount;
-	unsigned char unk1E4[12]; // m_dLensGlowInitData needs TGlow in ILensGlow.h
+	TArray<TGlow> m_dLensGlowInitData;
 	int m_nLensGlowSectorCount;
 	TLensSectorData* m_pSectorList;
 	int m_nSectorCount;
