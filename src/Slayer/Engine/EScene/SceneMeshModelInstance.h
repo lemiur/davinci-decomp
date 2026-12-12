@@ -1,0 +1,286 @@
+#ifndef SCENEMESHMODELINSTANCE_H
+#define SCENEMESHMODELINSTANCE_H
+
+#include "GameAPIRender.h"
+#include "StdRtti.h"
+#include "StdFileName.h"
+#include "StdIDString.h"
+
+class TEMMeshInst;
+class TMMesh;
+class TTrivialMeshRenderList;
+class TMeshModel;
+class TLightDescriptor;
+class TCMeshStats;
+class TFileName;
+class TRLight;
+class TBoundBox;
+class TSkinnedData;
+
+class TMeshModelInstance : public TRTTI
+{
+public:
+	typedef void (*TDebugRender)(const TMatrix4*, int, TMeshModel*);
+	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim((unsigned int)GetRTTI); }
+	virtual TTypeInfoPrim GetTypeInfo() const;
+	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const;
+	virtual TTypeInfoPrim GetParentTypeInfo() const;
+	virtual const char* GetTypeName();
+	virtual void UpdateMesh(const TMatrix4& model2World, float);
+	virtual bool Material_SetVis(const char*, bool);
+	virtual void LightMesh(signed char mesh, int nLights, TLightDescriptor** dLights);
+	virtual bool RenderMesh(signed char, const TMatrix4&, const TRGBA&, unsigned int, TDebugRender);
+	virtual void RenderAsShadow(signed char, const TVector&, const TVector&, bool, bool, const TMatrix4&);
+	virtual void RenderAsSimpleShadow(signed char, const TMatrix4&);
+	virtual void RenderAsShadowGPU(signed char, const TVector&, const TVector&);
+	virtual bool RenderTrivialMesh(signed char, const TMatrix4&, const TRGBA&, unsigned int, const TTrivialMeshRenderList*, TDebugRender);
+	virtual bool IsAnimated();
+	virtual TArray<TMatrix4>* GetTransformRender();
+	virtual void SetScaleFactor(float);
+	virtual float GetScaleFactor();
+	virtual void GetStats(signed char mesh, TCMeshStats& stats);
+	virtual void TexturesConstruct(bool (*)(const TString&, TString&, const char*), TETexture* (*)(const TFileName&), TETexture* (*)(), bool (*)(TETexture*));
+	virtual ~TMeshModelInstance();
+	virtual void SetBaseMesh(signed char mesh);
+	virtual int QueryNumberOfMeshTemplate();
+	virtual TMMesh* QueryMeshTemplate(int idx) const;
+	virtual void UpdateCapeMesh();
+
+	TMeshModelInstance* m_pNext;
+	TMeshModelInstance* m_pPrev;
+	short m_nMeshes;
+	TEMMeshInst* m_pMeshes;
+	TMeshModel* pTemplate;
+	signed char m_baseMesh;
+	TRGBA m_lightAmbient;
+	TMatrix4 m_model2World;
+};
+
+class TMeshModelFullInstance : public TMeshModelInstance
+{
+public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim((unsigned int)GetRTTI); }
+	static void LightMeshComputation(const TVector&, TRGBA&, short&, TRLight*, int, TLightDescriptor**);
+	TRLight m_dLights[4];
+	short m_nLights;
+	float m_scaleFactor;
+	float m_updatedScale;
+	int m_boundLightingHandle;
+};
+
+class TStreamingStub_Mesh
+{
+public:
+	TMatrix4* m_pModelTransform;
+	bool m_modelTransformIsIdentity;
+	short m_associatedSegment;
+	bool m_hasAlphaChannel;
+	bool m_hasAlphaDescriptors;
+	unsigned char m_nMesh;
+	unsigned char m_nBone;
+	bool m_rebindedMaterials;
+	unsigned char unkD[0x2b]; // m_stringTable, m_dMesh
+
+	TIDString Mesh_Name(int iMesh) const;
+	void Mesh_BoundSphere(int i, TVector& center, float& radius) const;
+	int Mesh_MatCount(int iMesh) const;
+	bool Mesh_IsShadow(int iMesh) const;
+	bool Mesh_Distortion(int iMesh) const;
+};
+
+class TMeshModel
+{
+public:
+	TStreamingStub_Mesh m_basis;
+	TFileName* m_pFileName;
+	char* m_pNameOnly;
+	bool m_loaded;
+	bool m_hasBoneAnimBindings;
+	void* m_hAppData;
+	int m_nMeshes;
+	TMMesh** m_pMeshes;
+	TSkinnedData* m_pSkinned;
+
+	const char* Name() const { return m_pFileName ? m_pFileName->GetFilePath() : (m_pNameOnly ? m_pNameOnly : "?"); }
+	TMMesh* QueryMesh(int iMesh) const;
+	int QueryMeshCount() const;
+	TMeshModelInstance* CreateRenderableData(unsigned int key, bool IsSimpleMesh) const;
+	bool Loaded() const;
+	bool UsesBones() const;
+	bool QueryLocalBoundingBox(int iMesh, TBoundBox& box) const;
+	bool QueryLocalBoundingSphere(int iMesh, TVector& center, float& radius) const;
+};
+class TEMMeshInst
+{
+public:
+	TVectorP m_boundSphereCenter;
+	float m_boundSphereRadius;
+	TMeshModel* m_pTemplate;
+	struct TCustomized
+	{
+		TEMMeshInst* m_pLinkRenderNext;
+		unsigned int materialVisibility;
+		TArray<TMaterial*> m_dModifiedMaterial;
+		TETexture** m_dModifiedTexture;
+
+		TCustomized()
+		{
+			materialVisibility = ~0u;
+			m_dModifiedTexture = 0;
+			m_pLinkRenderNext = 0;
+		}
+	};
+
+	TCustomized* m_pCustomized;
+	short m_indexMesh;
+	bool m_hasModifiedTexture;
+
+	TCustomized* GetCustomized()
+	{
+		if (!m_pCustomized)
+			m_pCustomized = new TCustomized;
+		return m_pCustomized;
+	}
+
+	TEMMeshInst* GetLinkRenderNext()
+	{
+		return m_pCustomized ? GetCustomized()->m_pLinkRenderNext : 0;
+	}
+
+	TMMesh* Template();
+	TMaterial* GetCustomizedMaterial(int index);
+	bool IsThereACustomizedMaterial(int index);
+};
+
+
+
+#include "StdMathQuat.h"
+
+template<class T>
+class THierarchy
+{
+public:
+	T* pParent;
+	T* pChild;
+	T* pSibling;
+};
+
+class TCBone : public THierarchy<TCBone>
+{
+public:
+	TMatrix4* pBaseTMInverse;
+	TVector baseRelPosition;
+	TQuat baseRelRotation;
+	TIDString pNodeName;
+	short id;
+	short nMeshes;
+	TMeshModel* pOwner;
+};
+
+class TCIBone : public THierarchy<TCIBone>
+{
+public:
+	TQuat rotSrc;
+	TQuat rotCur;
+	TQuat rotDst;
+	TVector transSrc;
+	TVector transCur;
+	TVector transDst;
+	unsigned char unk70[0xc0]; // m_rotSearch, m_tranSearch
+	class TCAnimElapsedState* pTimeState;
+	TCBone* pTemplateBone;
+	unsigned int m_LastUpdate;
+	float tweenVal;
+	TCBoneRotType rotationType;
+	TMatrix4* rotationTM;
+	bool m_bCurrentChanged;
+	bool m_interpLocked;
+
+};
+
+class TRTKey
+{
+public:
+	TQuat rotation;
+	TVector translation;
+};
+
+class TCIBoneTreeAnimKeys
+{
+public:
+	TRTKey cur;
+	TRTKey curKey;
+	TRTKey nextKey;
+};
+
+class TCIBoneRootAnim
+{
+public:
+	TCIBoneTreeAnimKeys m_originKeys;
+	TCIBoneTreeAnimKeys m_rootKeys;
+	// Remaining animation search members not yet reconstructed.
+};
+
+class TBoneSnapshot
+{
+public:
+	TVector transCur;
+	TQuat rotCur;
+};
+
+#include "ESMModelAnimInst.h"
+
+class TBoneAnimInterface
+{
+public:
+	virtual void System_GetAnims(const TArray<const char*>&, const TArray<const char*>&, const TArray<bool>*, TArray<const void*>&, TArray<const char*>&, bool) = 0;
+	// Remaining virtual methods not yet reconstructed.
+};
+
+class TSceneBoneAnimImp : public TBoneAnimInterface
+{
+public:
+	void RemoveModel(unsigned int key);
+	void UpdateModel(unsigned int key, TMeshModel* pTemplateModel, TMeshAnimModelInstance* pModel);
+	void* GetModel(unsigned int key);
+	// Package and model tables not yet reconstructed.
+};
+
+#endif
