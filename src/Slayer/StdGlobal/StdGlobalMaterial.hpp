@@ -32,7 +32,6 @@ class TFixedPointUV
 public:
 	short u;
 	short v;
-	TFixedPointUV() : u(0), v(0) {}
 	TFixedPointUV& operator=(const TVector2& uv)
 	{
 		u = (unsigned short)(uv.x * 4096.0f);
@@ -60,7 +59,11 @@ public:
 		unsigned char m_alphaScalar;
 		short m_textureIndex;
 
-		TLayer() : m_alphaScalar(255) {}
+		TLayer() : m_alphaScalar(255)
+		{
+			m_uvBias = TVector2(0.0f, 0.0f);
+			m_uvVelocity = TVector2(0.0f, 0.0f);
+		}
 	};
 
 	void* m_descriptor;
@@ -68,7 +71,12 @@ public:
 	unsigned short m_numTextures;
 	unsigned short m_indexDescriptor;
 
-	TMaterialRenderLayer() : m_descriptor(0), m_numTextures(0), m_indexDescriptor(0) {}
+	TMaterialRenderLayer()
+	{
+		m_descriptor = 0;
+		m_numTextures = 0;
+		m_indexDescriptor = 0;
+	}
 };
 
 class TArchive;
@@ -82,7 +90,7 @@ public:
 	static void (*s_Serialize)(TArchive&, void*&);
 	void* m_renderData;
 	TMaterialRenderLayer m_renderLayer;
-	unsigned char m_materialSortInfo[20];
+	void* m_materialSortInfo[5];
 	short m_tableAnimated;
 	unsigned char m_category;
 	unsigned char m_pad; // DWARF: m_pad at +0x73
@@ -96,58 +104,11 @@ public:
 		MemSet(this, 0, sizeof(*this));
 		m_bIsVisible = true;
 		m_tableAnimated = -1;
-		m_ambient.Set(1, 0, 0, 0);
+		m_ambient.a = 1;
 		m_specularScale = 0.5f;
 		m_flags = 0;
 	}
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

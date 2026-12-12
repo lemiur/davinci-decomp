@@ -1,12 +1,12 @@
 #include "stdGlobalProjectorLight.h"
 #include "GameAPIScene.h"
 
-inline float Vu0Tangent(float angle)
-{
-	static float r[4] __attribute__((aligned(16)));
-	Vu0CalSinCos(r, angle);
-	return r[0] / r[1];
-}
+
+
+
+
+
+
 
 static void SetClipPlane(TPlane& plane, const TVectorP& normal, float distance)
 {

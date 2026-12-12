@@ -4,7 +4,7 @@
 class TMatrix4;
 class TMaterial;
 class TMeshAttributes;
-class qwd128;
+#include "ps2_vu0.h"
 
 class PS2RAWVertex
 {
@@ -20,13 +20,52 @@ public:
 	short m_numVertices;
 	unsigned char m_vtxStripBreakCount;
 	unsigned char m_numBlocks;
-	unsigned char unk14[0x3c]; // m_headerData and alignment
+	qwd128 m_headerData[3];
 	unsigned char* m_pBaseAddress;
 	unsigned char* m_pCurrentAddress;
 	short m_numQWordsToTransfer;
 	unsigned char m_numLastPacketQWordsToTransfer;
 	unsigned char m_stride;
 
+	void NextBlock();
+	qwd128* BuildBlock(qwd128* data, int index, const qwd128* tail, int stride, unsigned int primType, unsigned int colStreamFlag)
+	{
+		qwd128* last;
+		if (m_numBlocks && index == m_numBlocks)
+		{
+			m_headerData[2].ui32[3] = (m_headerData[2].ui32[3] & 0xff00ffff) | (m_vertsLastPacket * stride << 16);
+			last = data + m_numLastPacketQWordsToTransfer - 1;
+		}
+		else
+			last = data + m_numQWordsToTransfer - 1;
+
+		last[0].ul128 = 0;
+		last[1].ul128 = 0;
+		data[0] = m_headerData[0];
+		data[1] = m_headerData[1];
+		data[2] = m_headerData[2];
+		if (!m_pBaseAddress)
+		{
+			m_pBaseAddress = (unsigned char*)(data + 3);
+			m_pCurrentAddress = m_pBaseAddress;
+		}
+
+		data = last + 1;
+		unsigned int count = index == m_numBlocks ? m_vertsLastPacket : m_vertsPerPacket;
+		data[0] = tail[0];
+		data[1] = tail[1];
+		if (primType != 4)
+		{
+			data[0].ui32[3] |= count;
+			data[1].ui32[1] = (count << 4) | stride;
+			data[1].ui32[2] = colStreamFlag;
+			return data + 2;
+		}
+		data[2] = tail[2];
+		data[0].ui32[3] = (count << 2) | 0x8000;
+		data[1].ui32[0] = count;
+		return data + 3;
+	}
 	void Advance()
 	{
 		--m_numTotalVertsToGo;
@@ -49,7 +88,10 @@ namespace TPS2IMMRenderManager
 
 namespace TImmediate3DRenderer
 {
-	void AssignMaterial(TMaterial* pMaterial, unsigned int flags);
+	void AssignMaterial(TMaterial* pMaterial, unsigned int category);
+	void* GetTextureSurface(void* texture, int frameNum);
+	void SetMaterial(void* texture, int renderFlags, unsigned int category);
+	TMaterial* CreateMaterial(void* texture, int renderFlags);
 	bool BeginRender(TMatrix4* matrix, int numVertices, int primType, bool, float frameAlpha, TMeshAttributes* attr);
 	void EndRender();
 }
@@ -68,6 +110,8 @@ public:
 class PS2IMM2DVertex
 {
 public:
+	static float m_pixelOffsetU, m_pixelOffsetV;
+	static int m_pixelOffsetX, m_pixelOffsetY;
 	int m_vertsPerPacket;
 	int m_numVertsToGoThisBlock;
 	int m_numVertsThisBlock;
@@ -89,6 +133,7 @@ namespace TPS2IMMRenderManager
 
 namespace TImmediate2DRenderer
 {
+	void SetMaterial(void* texture, int renderFlags, unsigned int category);
 	using TPS2IMMRenderManager::m_immVertex;
 	using TPS2IMMRenderManager::m_noKickCount;
 	bool BeginRender(int numVertices, int primType, bool);
@@ -121,4 +166,26 @@ namespace TImmediate2DRenderer
 		m_immVertex.NextVertex();
 	}
 }
+namespace TPlatformPolyRender
+{
+	qwd128* Build2DPackets(PS2IMM2DVertex* curVertex, unsigned int totalVerts, unsigned int primType);
+}
+
+namespace TPlatformRawRender
+{
+	void Init();
+	qwd128* BuildPackets(PS2RAWVertex* curVertex, unsigned int totalVerts, unsigned int primType, bool isTextured, bool bIsVtxLit);
+}
+
+namespace TIMMRenderManager
+{
+	extern unsigned int m_numImmVertsCount;
+}
+
+static inline unsigned int PacketVertexCount(unsigned int capacity, unsigned int minimum, unsigned int multiple)
+{
+	int primitives = (capacity - minimum) / multiple + 1;
+	return minimum + (primitives - 1) * multiple;
+}
+
 #endif

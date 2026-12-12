@@ -24,13 +24,13 @@ inline void Vu0SinCos(float a, float* s, float* c)
 	*s = r[0];
 	*c = r[1];
 }
-
-
-
-
-
-
-
+// The projection setup uses the tangent of each field of view.
+inline float Vu0Tangent(float a)
+{
+	static float r[4] __attribute__((aligned(16)));
+	Vu0CalSinCos(r, a);
+	return r[0] / r[1];
+}
 
 
 

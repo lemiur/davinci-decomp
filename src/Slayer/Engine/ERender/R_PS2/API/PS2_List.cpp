@@ -1,0 +1,51 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void* TIF_Render_Implement::Preprocess_Cache_Material(TMaterial&) { }
+
+
+
+
+
+// UNWRITTEN: void* TIF_Render_Implement::Preprocess_ResetList() { }
+
+
+
+
+// UNWRITTEN: unsigned char TIF_Render_Implement::RenderList(void*, unsigned int) { }
+
+
+
+
+// UNWRITTEN: unsigned char TIF_Render_Implement::Preprocess_DestroyList(void*) { }
