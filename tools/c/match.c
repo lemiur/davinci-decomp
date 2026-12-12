@@ -656,23 +656,78 @@ static int cmp_u32(const void *a, const void *b)
 	return x < y ? -1 : x > y;
 }
 
-/* In a linked worktree: the functions main's last report matched that this tree doesn't. Informational only: main
-   may be ahead of the branch, so a rebase compares like with like. */
+/* A commit id from "git -C dir <args>" (rev-parse, merge-base), or NULL. */
+static char *git_commit(const char *dir, const char *args)
+{
+	Str cmd = {0};
+	char buf[128], *out = NULL;
+	FILE *p;
+	sb_printf(&cmd, "git -C \"%s\" %s 2>nul", dir, args);
+	p = _popen(cmd.s, "r");
+	if (p) {
+		if (fgets(buf, sizeof buf, p)) {
+			buf[strcspn(buf, "\r\n")] = 0;
+			if (strlen(buf) == 40 && strspn(buf, "0123456789abcdef") == 40)
+				out = xstrdup(buf);
+		}
+		_pclose(p);
+	}
+	sb_free(&cmd);
+	return out;
+}
+
+/* The main checkout keeps each report under the commit it describes (build/reports/<commit>.tsv), so a worktree can
+   compare against main as it was where the branch left it. */
+static void report_snapshot(const Str *tsv)
+{
+	char *sha, *dir, *path;
+	if (main_checkout_dir() || !(sha = git_commit(repo_root(), "rev-parse HEAD")))
+		return;
+	dir = path_join(repo_root(), "build/reports");
+	path = path_join(dir, sha);
+	{
+		Str p = {0};
+		sb_printf(&p, "%s.tsv", path);
+		if (write_file(p.s, tsv->s, tsv->len))
+			printf("cannot write %s\n", p.s);
+		sb_free(&p);
+	}
+	free(path);
+	free(dir);
+	free(sha);
+}
+
+/* In a linked worktree: the functions main matched where this branch left it (its saved report at the merge base)
+   that this tree doesn't. Without that report, main's last one, which may be ahead of the branch. */
 static void report_lost_against_main(const char *ours)
 {
-	char *main = main_checkout_dir(), *mp, *line, *next;
+	char *main = main_checkout_dir(), *mp = NULL, *line, *next, *base;
 	u32 *have = NULL, n = 0, cap = 0, lost = 0;
 	const char *p;
-	Blob b;
+	Blob b = {0};
 	Str list = {0};
+	int at_base = 0;
 	if (!main)
 		return;
-	mp = path_join(main, "build/report.tsv");
-	free(main);
-	if (read_file(mp, &b)) {
-		free(mp);
-		return;
+	if ((base = git_commit(repo_root(), "merge-base HEAD refs/heads/main")) != NULL) {
+		Str s = {0};
+		sb_printf(&s, "%s/build/reports/%s.tsv", main, base);
+		if (!read_file(s.s, &b)) {
+			mp = s.s;
+			at_base = 1;
+		} else
+			sb_free(&s);
 	}
+	if (!mp) {
+		mp = path_join(main, "build/report.tsv");
+		if (read_file(mp, &b)) {
+			free(mp);
+			free(main);
+			free(base);
+			return;
+		}
+	}
+	free(main);
 	for (p = ours; *p; p = strchr(p, '\n') ? strchr(p, '\n') + 1 : p + strlen(p)) {
 		const char *tab = strchr(p, '\t'), *st = tab ? strchr(tab + 1, '\t') : NULL;
 		if (*p == '#' || !st || strncmp(st + 1, "match\t", 6))
@@ -702,11 +757,15 @@ static void report_lost_against_main(const char *ours)
 			sb_printf(&list, "  LOST %08x  %.*s\n", a, name ? (int)strcspn(name, "\t\r") : 1, name ? name : "?");
 		}
 	}
-	if (lost)
-		printf("against main's last report (%s): %u function%s matched there and not here (main may be ahead of "
-		       "this branch; rebase to compare like with like)\n%s%s",
+	if (lost && at_base)
+		printf("against main where this branch left it (%.12s, %s): %u function%s matched there and not here\n%s%s",
+		       base, mp, lost, lost == 1 ? "" : "s", list.s, lost > 20 ? "  ...\n" : "");
+	else if (lost)
+		printf("against main's last report (%s; none saved for this branch's base): %u function%s matched there and "
+		       "not here (main may be ahead of this branch; rebase to compare like with like)\n%s%s",
 		       mp, lost, lost == 1 ? "" : "s", list.s, lost > 20 ? "  ...\n" : "");
 	free(mp);
+	free(base);
 	free(have);
 	free(b.data);
 	sb_free(&list);
@@ -907,6 +966,7 @@ int cmd_report(int argc, char **argv)
 		free(binpath);
 		free(images[i]);
 	}
+	report_snapshot(&tsv);
 	report_lost_against_main(tsv.s);
 	printf("per function: build/report.tsv\n");
 	free(tsvpath);
