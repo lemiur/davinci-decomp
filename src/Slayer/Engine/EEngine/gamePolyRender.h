@@ -4,19 +4,8 @@
 #include "EGlobalPolyRenderer.h"
 #include "StdGlobalMaterial.hpp"
 #include "GameAPIRender.h"
+#include "ps2_vu0.h"
 
-class qwd128
-{
-public:
-	union
-	{
-		u_long128 ul128;
-		unsigned long ul64[2];
-		unsigned int ui32[4];
-		float fl32[4];
-		unsigned short ui16[8];
-	};
-};
 class CurrentIMMVertex;
 
 class PS2IMMVertex

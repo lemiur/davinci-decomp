@@ -76,7 +76,7 @@ class TGInterpolateParams;
 class TSequenceUsageTracker;
 class TPathNodeConnection;
 enum TTargetAttackType {};
-enum TTextureMaterialType {};
+#include "EGlobalTextureProperties.h"
 namespace ChunkSystem
 {
 	class TPhysicsBody;

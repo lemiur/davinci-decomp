@@ -5,6 +5,7 @@
 #include "StdTimer.h"
 #include "StdString.h"
 #include "StdMathVector.h"
+#include "GameAPIScene.h"
 
 class TPerformanceTracker
 {
@@ -32,17 +33,6 @@ public:
 class TSurfaceManager;
 class ILevelProperties;
 
-class TGameSceneInfo
-{
-public:
-	bool containsBSP;
-	int nSector;
-	int nPoly;
-	int nVector;
-	TVector boundBoxMin;
-	TVector boundBoxMax;
-	TSurfaceManager* pSurfaceManager;
-};
 class ISectorInfo;
 class TGameMapManager
 {
