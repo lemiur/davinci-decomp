@@ -1,79 +1,79 @@
 #include "StdFileIOPS2.h"
 #include <kernel.h>
+#include <string.h>
+#include <sound.h>
+#include <rad_iop.h>
 
-struct SOUND_FILE_INFO
-{
-	unsigned int LSN;
-	unsigned int Size;
-	unsigned int Source;
-	unsigned int Counter;
-	int ATOpenFlag;
-	int ATOpenID;
-};
 
-struct SOUND_FASTLOAD_INFO
-{
-	unsigned int StreamChannel;
-	unsigned int TotalSize;
-	unsigned int LoadSize;
-	unsigned int Status;
-	unsigned int AllowLoad;
-	unsigned int EEStatus;
-	unsigned int IOPStatus;
-	unsigned int LoadStatus;
-	unsigned int EEAddress;
-	unsigned int Counter;
-	unsigned int FileID;
-};
 
-struct RAD_IOP_ASYNC_OPEN_DATA
-{
-	volatile int status; // volatile: the IOP completion handler updates this during polling.
-	int file_handle;
-	unsigned int size;
-	char* name;
-	unsigned int group;
-	void (*callback)(RAD_IOP_ASYNC_OPEN_DATA*);
-	RAD_IOP_ASYNC_OPEN_DATA* prev;
-	RAD_IOP_ASYNC_OPEN_DATA* next;
-};
 
-struct RAD_IOP_ASYNC_READ_DATA
-{
-	volatile int status; // volatile: the IOP completion handler updates this during polling.
-	unsigned int bytes_read;
-	unsigned int offset;
-	unsigned int bytes_to_read;
-	void* dest;
-	unsigned int group;
-	int file_handle;
-	void (*callback)(RAD_IOP_ASYNC_READ_DATA*);
-	RAD_IOP_ASYNC_READ_DATA* prev;
-	RAD_IOP_ASYNC_READ_DATA* next;
-};
 
-extern "C"
-{
-	unsigned int strlen(const char*);
-	char* strcpy(char*, const char*);
-	void SOUND_GetFastLoadInfo(SOUND_FASTLOAD_INFO*);
-	void SOUND_SetFastLoadCallback(int (*)());
-	void SOUND_InitWaitUpdate();
-	void SOUND_SetWaitUpdate();
-	int SOUND_CheckForUpdate();
-	void SOUND_CloseWaitUpdate();
-	int SOUND_FlushIOPCommand(int);
-	unsigned char SOUND_GetFileInfo(const char*);
-	unsigned char SOUND_ReturnFileInfo(SOUND_FILE_INFO*);
-	unsigned int SOUND_SetFileInfo(int, unsigned int, unsigned int, int, unsigned int);
-	void SOUND_StoreHOST0FileName(int, const char*);
-	void SOUND_FreeFileID(int);
-	void SOUND_SetFileOffsetAndPlaySize(int, unsigned int, unsigned int);
-	unsigned int SOUND_LoadFile(int, unsigned int, int, void*);
-	int RAD_IOPQueueAsyncOpenFile(RAD_IOP_ASYNC_OPEN_DATA*);
-	void RAD_IOPCloseFile(int);
-	int RAD_IOPQueueAsyncReadAtTop(RAD_IOP_ASYNC_READ_DATA*);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void MemSet(void*, int, unsigned int);
 
@@ -170,7 +170,7 @@ namespace StdFileIO
 		int file = SASS::GetFirstDataFile() + index;
 		unsigned int stream = SASS::GetFirstDataStream() + index;
 		SOUND_SetFileOffsetAndPlaySize(file, pData->offset, pData->size);
-		if (SOUND_LoadFile(126, stream, file, pData->pDest) != stream)
+		if (SOUND_LoadFile(126, stream, file, (unsigned int)pData->pDest) != stream)
 			return IO_ERROR;
 		pData->flags |= BUSY;
 		if (!FlushCommands())

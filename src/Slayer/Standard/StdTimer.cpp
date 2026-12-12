@@ -599,7 +599,7 @@ float TTimerManager::ConvertClocksToMs(unsigned int clocks)
 	return clocks / cpuClocksPerMillisecond;
 }
 
-static inline unsigned int ReadCount() // MATCH-PENDING: R18, EE Count register helper needs config/rules.tsv evidence
+static inline unsigned int ReadCount()
 {
 	unsigned int clocks;
 	asm { mfc0 clocks, $9 }
@@ -642,7 +642,7 @@ float TTimerManager::ConvertDeltaClocksToSec(unsigned int endTime, unsigned int 
 	return ConvertClocksToSec(endTime - startTime);
 }
 
-unsigned long TTimerManager::GetClocks() // MATCH-PENDING: R18, ReadCount needs config/rules.tsv evidence
+unsigned long TTimerManager::GetClocks()
 {
 	return ReadCount();
 }

@@ -1,9 +1,9 @@
 #include "StdTextReader.h"
 #include "StdFile.h"
 
-extern "C" char* strcpy(char*, const char*);
-extern "C" unsigned int strlen(const char*);
-extern "C" int sprintf(char*, const char*, ...);
+#include <string.h>
+#include <stdio.h>
+
 void MemCpy(void*, const void*, unsigned int);
 char* StrChr(const char*, int);
 static bool Contains(const TString& set, char c) { return c && StrChr(set.pData, c); }

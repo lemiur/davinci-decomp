@@ -4,10 +4,10 @@
 #include <libcdvd.h>
 #include <sifdev.h>
 
-extern "C" unsigned int strlen(const char*);
-extern "C" char* strcpy(char*, const char*);
-extern "C" int sprintf(char*, const char*, ...);
-extern "C" int abs(int);
+#include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <crc32.h>
 unsigned int StrLen(const char*);
 void StrCpy(char*, const char*);
 char* StrChr(const char*, int);
@@ -1011,7 +1011,7 @@ bool File_Exists(const TFileName& filename)
 
 }
 
-extern "C" unsigned int stricrc32(const char* text);
+
 
 namespace std
 {
