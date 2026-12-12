@@ -453,6 +453,20 @@ static int operand(Token *p)
 	       DIGIT(p) || IS(p, ")") || IS(p, "]");
 }
 
+/* For a '{': 1 when it opens a named struct, union, class or enum body ("struct TInline {"), 2 when an anonymous
+ * one ("union {", whose members belong to the enclosing scope), 0 for a block or a function body. */
+static int aggregate_body(Token *open)
+{
+	Token *p = open - 1;
+	int k;
+	if (IS(p, "struct") || IS(p, "union") || IS(p, "class") || IS(p, "enum"))
+		return 2;
+	for (k = 0; k < 16 && (ID(p) || IS(p, "::") || IS(p, ":") || IS(p, ",")); k++, p--)
+		if (IS(p, "struct") || IS(p, "union") || IS(p, "class") || IS(p, "enum"))
+			return 1;
+	return 0;
+}
+
 static int statement_start(Token *p)
 {
 	if (IS(p - 1, ")") && p[-1].pair)
@@ -537,7 +551,7 @@ static void statements(Check *c, File *f)
 			if (IS(t, "else") && IS(next, "{") && IS(next + 1, "}"))
 				HIT(t, 17, "empty else block");
 			if (IS(t, ";") && !parens && statement_start(t) && !IS(prev, ":") && !IS(prev, "do") &&
-			    !(IS(prev, "}") && prev->pair && IS(prev->pair - 1, "=")) &&
+			    !(IS(prev, "}") && prev->pair && (IS(prev->pair - 1, "=") || aggregate_body(prev->pair))) &&
 			    !(IS(prev, ")") && prev->pair && (IS(prev->pair - 1, "for") || IS(prev->pair - 1, "while"))))
 				HIT(t, 17, "bare semicolon");
 			if (IS(t, "do") && IS(next, "{") && next->pair) {
@@ -554,7 +568,12 @@ static void statements(Check *c, File *f)
 		if (ID(t) && ((!parens && statement_start(t)) || (IS(prev, "(") && IS(t - 2, "for")))) {
 			Token *e = t;
 			while (e < limit && !IS(e, ";") && !IS(e, "{") && !IS(e, "}")) e++;
-			if (IS(e, ";")) object(c, f, t, e, "", NULL, t->block && t->block->pair ? t->block->pair : limit);
+			/* a local class's members are not locals; an anonymous union's are, of the enclosing block */
+			Token *scope = t->block;
+			while (scope && aggregate_body(scope) == 2)
+				scope = scope->block;
+			if (IS(e, ";") && !(scope && aggregate_body(scope) == 1))
+				object(c, f, t, e, "", NULL, scope && scope->pair ? scope->pair : limit);
 		}
 	}
 }

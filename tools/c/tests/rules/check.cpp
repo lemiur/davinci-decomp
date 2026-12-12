@@ -11,6 +11,28 @@ volatile int gInterrupt; // volatile: interrupt handler
 #define REAL_MACRO(x) do { \
 	x++; } while (0)
 
+int Pack(unsigned char a, unsigned char b)
+{
+	union
+	{
+		unsigned char bytes[2];
+		unsigned short word;
+	};
+	bytes[0] = a;
+	bytes[1] = b;
+	return word;
+}
+
+int Local(int x)
+{
+	struct TInline
+	{
+		int scale;
+		static int Twice(int v) { return v * 2; }
+	};
+	return TInline::Twice(x);
+}
+
 void Check(int x, void *p)
 {
 	extern int gLocal; // expect: R2
