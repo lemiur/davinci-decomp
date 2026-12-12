@@ -153,7 +153,7 @@ Target *target_load(void)
 	Target *t;
 	Blob elfb, mapb;
 	char *p;
-	int sec, i, n;
+	int sec, dsec, i, n;
 	if (cached)
 		return cached;
 	t = xcalloc(1, sizeof *t);
@@ -172,6 +172,16 @@ Target *target_load(void)
 		die("SLUS_200.01 has no corec.bin section");
 	t->corec_base = t->elf.sec[sec].addr;
 	t->corec_end = t->corec_base + (u32)t->corec.size;
+
+	/* the data overlay: the units' .data, .rodata, .init and .ctor (file offset = address - its base) */
+	p = input_path("CORED.BIN");
+	if (read_file(p, &t->cored))
+		die("cannot read %s (see inputs/README.md)", p);
+	free(p);
+	dsec = elf_section(&t->elf, "cored.bin");
+	if (dsec < 0)
+		die("SLUS_200.01 has no cored.bin section");
+	t->cored_base = t->elf.sec[dsec].addr;
 
 	p = input_path("XMAP.TXT");
 	if (read_file(p, &mapb))
@@ -324,6 +334,8 @@ const u8 *target_bytes(const Target *t, u32 addr, u32 size)
 		if (addr >= s->addr && (u64)addr + size <= (u64)s->addr + s->size)
 			p = t->elf.b.data + s->offset + (addr - s->addr);
 	}
+	if (!p && addr >= t->cored_base && (u64)(addr - t->cored_base) + size <= t->cored.size)
+		p = t->cored.data + (addr - t->cored_base);
 	return p;
 }
 

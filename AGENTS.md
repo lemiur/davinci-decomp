@@ -175,8 +175,8 @@ matched function's code at its address, with every relocation resolved against r
   for the unit, by section, size and contents.
 
 Data the unit defines (constants, tables) is also compared with retail's bytes where both sides have them, the
-sizes are equal and the data holds no relocations. This check reads main-segment data from `SLUS_200.01`.
-The COREC hash covers neither main-segment data nor CORED.
+sizes are equal and the data holds no relocations. This check reads the main segment of `SLUS_200.01` and
+`CORED.BIN`; the COREC hash covers neither.
 
 - A function whose relocated code, or whose data, differs from retail's is **not a match**: `report` prints it as
   `REFERENT`, marks it `referent` in `build/report.tsv`, and exits with 1. A wrong constant (`Add(0)` where retail

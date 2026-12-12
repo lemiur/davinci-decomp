@@ -119,6 +119,8 @@ typedef struct {
 	Elf elf;
 	Blob corec;
 	u32 corec_base, corec_end;
+	Blob cored; /* the data overlay CORED.BIN, loaded at cored_base */
+	u32 cored_base;
 	Func *funcs;
 	int nfuncs;
 	NameRef *names;
@@ -141,7 +143,7 @@ const Func *target_func_containing(const Target *t, u32 addr);
 int target_lookup(const Target *t, const char *name, int *first); /* count of functions with this name */
 const Rel *target_rel_at(const Target *t, u32 addr);
 const u8 *target_code(const Target *t, u32 addr, u32 size);
-const u8 *target_bytes(const Target *t, u32 addr, u32 size); /* overlay or main-segment contents, or NULL */
+const u8 *target_bytes(const Target *t, u32 addr, u32 size); /* COREC, main-segment or CORED contents, or NULL */
 const DataEnt *target_map_at(const Target *t, u32 addr);   /* a map entry at addr that names its unit */
 int target_unit_entries(const Target *t, const char *unit, int *first); /* t->dmap[t->dmap_by_unit[first + i]] */
 int target_syms_named(const Target *t, const char *name, int *first); /* t->elf.sym[t->symidx[first + i]] */
