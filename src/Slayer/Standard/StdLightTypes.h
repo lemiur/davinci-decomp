@@ -196,4 +196,22 @@ public:
 	void* pAssociatedData;
 };
 
+// Recorded in no header: the debug info places it in the units that use it.
+class TLightFader
+{
+public:
+	unsigned int handle;
+	TColor color;
+	float percentage;
+	unsigned char occluded;
+	TLightDescriptor* pTemp;
+};
+
+class TLightingDesc
+{
+public:
+	int m_nLights;
+	TLightDescriptor* m_pLights[16];
+};
+
 #endif

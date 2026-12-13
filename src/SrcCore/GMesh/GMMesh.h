@@ -4,9 +4,11 @@
 #include "GMMeshSpec.h"
 #include "ILensFlare.h" // TRenderDataBoundSphere
 #include "GMAttachment.h"
+#include "StdLightTypes.h" // TLightFader
 class TMeshModelInterface; class TMeshProperties; class TMeshAttachmentInfo; class TGAAnimState; class TLightDescriptor;
 class TBoundBox;
 class TLightingDesc;
+class TMeshPrecache;
 #include "StdGlobalMeshProperties.h" // TMeshBoundInfo
 class TGMMesh : public TRTTI
 {
@@ -30,8 +32,8 @@ public:
 	unsigned char m_useFixedDirectionLight; // +0x49
 	unsigned char m_IsHoloGraph; // +0x4a
 	unsigned char m_meshGlow; // +0x4b
-	int m_dFader[20]; // +0x4c <array@2379e>, 0x50 bytes
-	int m_dFaderVolatile[4]; // +0x9c <array@23cda>, 0x10 bytes
+	TLightFader m_dFader[4]; // +0x4c <array@2379e>, 0x50 bytes
+	TLightDescriptor* m_dFaderVolatile[4]; // +0x9c <array@23cda>, 0x10 bytes
 	short m_nFader; // +0xac
 	short m_nMaxApplyLight; // +0xae
 	float m_dynamicLightIntensityFactor; // +0xb0
@@ -46,7 +48,7 @@ public:
 	TArray<int> m_meshCapsules; // +0xe8 DWARF: element type not recorded
 	TArray<const TMeshBoundInfo::TBound*> m_meshBounds; // +0xf4 evidence: IMesh::GetMeshBound binds this as TArray<const TMeshBoundInfo::TBound*>&
 	static TRGB m_meshGlowColor;
-	static unsigned char s_holoGraphColor[3];
+	static TColor s_holoGraphColor;
 	static void SetGlowParams(const TRGB& color);
 	static void SetHoloGraphColor(unsigned char r, unsigned char g, unsigned char b);
 	//
@@ -73,9 +75,13 @@ public:
 	static TLightDescriptor* (*s_verifyLight)(unsigned int);
 	static bool (*s_collisionTrace)(const TVector&, const TVector&);
 	static float s_collisionTraceDelay;
+	static TVector m_fixedLight_localSpaceDirection;
+	static TRGB m_fixedLight_color;
 	static void SetLightVerificationRoutine(TLightDescriptor* (*verify)(unsigned int));
 	static void SetCollisionTraceRoutine(bool (*trace)(const TVector&, const TVector&));
 	static void SetCollisionTraceDelay(float delayBetweenTraces);
+	static TMeshPrecache Precache(const TFileName& fileName, bool (*callback)(const TString&, TString&, const char*));
+	static void Uncache(TMeshPrecache& data);
 	PROPERTY_RTTI(TGMMesh, TRTTI)
 	virtual ~TGMMesh();
 	virtual void CoreLight(signed char mesh, int nLight, const unsigned int* dLight);

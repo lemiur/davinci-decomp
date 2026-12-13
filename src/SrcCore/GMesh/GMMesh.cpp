@@ -1,12 +1,12 @@
 // Line table: EGlobalMeshRenderTypes.h, StdDynArray.hpp, StdDynArray.h, StdHashString.h
 #include "GMMesh.h"
 #include "EGlobalMeshRenderTypes.h"
-
-
-
-
-
-
+#include "projectilemacro.h" // TMeshPrecache
+#include "EGInterface.h" // TEInterface
+#include "GameAPI.h" // TIF_EngineAPI
+#include "GameAPIScene.h" // TEResInterface
+#include "GO.h" // TGORender
+#include "ps2_materialsort.h" // TMaterialSortManager
 
 
 
@@ -341,15 +341,15 @@ TVector TGMMesh::GetMeshOrigin()
 	return m_IF->Mesh_GetModel2World().rl;
 }
 
-// UNWRITTEN: unsigned char TGMMesh::GetLightList(TArray<unsigned int>& dList)
-// {
-//   int i;
+bool TGMMesh::GetLightList(TArray<unsigned int>& dList)
+{
+	dList.Clear();
+	VerifyFaders();
+	for (int i = 0; i < m_nFader; i++)
+		dList.Add(m_dFader[i].handle);
 
-
-
-
-
-// }
+	return 1;
+}
 
 
 
@@ -364,18 +364,18 @@ void TGMMesh::SetCollisionTraceRoutine(bool (*trace)(const TVector&, const TVect
 
 void TGMMesh::SetCollisionTraceDelay(float delayBetweenTraces) { s_collisionTraceDelay = delayBetweenTraces; }
 
-// UNWRITTEN: void TGMMesh::VerifyFaders()
-// {
-//   int i;
-//   int j;
-
-
-
-
-
-
-
-// }
+void TGMMesh::VerifyFaders()
+{
+	for (int i = m_nFader - 1; i >= 0; i--)
+	{
+		if (!(m_dFader[i].pTemp = s_verifyLight(m_dFader[i].handle)))
+		{
+			m_nFader--;
+			for (int j = i; j < m_nFader; j++)
+				m_dFader[j] = m_dFader[j + 1];
+		}
+	}
+}
 // UNWRITTEN: unsigned char TGMMesh::Unload()
 // {
 //   int i;
@@ -423,47 +423,47 @@ void TGMMesh::SetCollisionTraceDelay(float delayBetweenTraces) { s_collisionTrac
 
 // }
 
-// UNWRITTEN: void TGMMesh::CoreLight(signed char mesh, int nLight, const unsigned int* dLight)
-// {
-//   TLightDescriptor* pArray[16];
-//   int count;
-//   int i;
-//   TLightDescriptor* pDesc;
+void TGMMesh::CoreLight(signed char mesh, int nLight, const unsigned int* dLight)
+{
+	TLightDescriptor* pArray[16];
+	int count = 0;
+	for (int i = 0; i < nLight; i++)
+	{
+		TLightDescriptor* pDesc = s_verifyLight(dLight[i]);
+		if (pDesc)
+			pArray[count++] = pDesc;
 
+		if (count == 16)
+			break;
+	}
+	m_IF->LightMesh(mesh, count, pArray);
+	if (m_useFixedDirectionLight)
+		m_IF->LightMesh_ApplyFixedDirectionLight(m_fixedLight_localSpaceDirection, m_fixedLight_color);
+}
+void TGMMesh::CoreLight(signed char mesh, TArray<unsigned int>& dLight, bool removeDeleted)
+{
+	TLightDescriptor* pArray[16];
+	int count = 0;
+	for (int i = dLight.Length() - 1; i >= 0; i--)
+	{
+		TLightDescriptor* pDesc = s_verifyLight(dLight[i]);
+		if (pDesc)
+		{
+			pArray[count++] = pDesc;
 
-
-
-
-
-
-
-
-
-// }
-// UNWRITTEN: void TGMMesh::CoreLight(signed char mesh, TArray<unsigned int>& dLight, bool removeDeleted)
-// {
-//   TLightDescriptor* pArray[16];
-//   int count;
-//   int i;
-//   TLightDescriptor* pDesc;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+			if (count == 16)
+				break;
+		}
+		else
+		{
+			if (removeDeleted)
+				dLight.Remove(i);
+		}
+	}
+	m_IF->LightMesh(mesh, count, pArray);
+	if (m_useFixedDirectionLight)
+		m_IF->LightMesh_ApplyFixedDirectionLight(m_fixedLight_localSpaceDirection, m_fixedLight_color);
+}
 
 
 // UNWRITTEN: void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale)
@@ -853,21 +853,21 @@ void TGMMesh::SetCollisionTraceDelay(float delayBetweenTraces) { s_collisionTrac
 
 // }
 
-// UNWRITTEN: void TGMMesh::ApplyFaders(bool fApply)
-// {
-//   int i;
-//   TLightDescriptor* pDesc;
-
-
-
-
-
-
-
-
-
-
-// }
+void TGMMesh::ApplyFaders(bool fApply) // NONMATCHING: needs the vectorized TColor-to-TRGBA conversion (TRGBA::Set(const TColor&) in StdColor.h emits scalar code)
+{
+	for (int i = 0; i < m_nFader; i++)
+	{
+		TLightDescriptor* pDesc = m_dFaderVolatile[i];
+		if (fApply)
+		{
+			m_dFader[i].color = pDesc->color;
+			if (!pDesc->bMoveable)
+				pDesc->color = pDesc->color * (m_dFader[i].percentage * m_dynamicLightIntensityFactor);
+		}
+		else
+			pDesc->color = m_dFader[i].color;
+	}
+}
 
 // UNWRITTEN: void TGMMesh::Light_Base(int nLights, unsigned int* pLights, float rElapsed)
 // {
@@ -893,59 +893,59 @@ void TGMMesh::SetCollisionTraceDelay(float delayBetweenTraces) { s_collisionTrac
 
 // }
 
-// UNWRITTEN: void TGMMesh::Light_FromDesc(TLightingDesc* pDesc, float rElapsed, bool bRenderedLastFrame)
-// {
-//   unsigned int dHandle[16];
-//   int i;
+void TGMMesh::Light_FromDesc(TLightingDesc* pDesc, float rElapsed, bool bRenderedLastFrame)
+{
+	unsigned int dHandle[16];
+	int i;
+
+
+	if (!bRenderedLastFrame)
+		LightingFlush();
+
+
+
+	for (i = 0; i < pDesc->m_nLights; i++)
+		dHandle[i] = pDesc->m_pLights[i]->handle;
+
+	Light_Base(pDesc->m_nLights, dHandle, rElapsed);
 
 
 
 
+}
+
+void TGMMesh::Render_Base(unsigned int flags, const TRGBA& ambient, bool applyTwoPassAlpha, float scale)
+{
+
+	if (ambient.a <= 0.01f)
+		return;
+	if (m_meshGlow)
+	{
+		TGORender::SetObjectGlowEnable(true); TGORender::SetObjectGlowState(true); TGORender::SetObjectGlowParams(m_meshGlowColor.r, m_meshGlowColor.g, m_meshGlowColor.b);
+	}
 
 
+	if (scale != 1.0f)
+	{
+		m_IF->Bone_SetScaleFactor(scale);
+	}
 
+	if (!(flags & 0x400000) && !m_IsHoloGraph) // 0x400000: render-pass flag
+		RenderPass(flags, ambient, applyTwoPassAlpha);
+	else
+		RenderPassAdditive(flags, ambient);
 
+	if (scale != 1.0f)
+	{
+		m_IF->Bone_SetScaleFactor(1.0f);
+	}
 
+	if (m_meshGlow)
+	{
+		TGORender::SetObjectGlowState(false);
+	}
 
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TGMMesh::Render_Base(unsigned int flags, const TRGBA& ambient, bool applyTwoPassAlpha, float scale)
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
@@ -964,9 +964,14 @@ void TGMMesh::ChangeMesh(const TIDString& name) { m_IF->GetMesh(name, m_baseMesh
 
 
 
-// UNWRITTEN: void TGMMesh::RenderPass(unsigned int flags, const TRGBA& ambient, bool applyTwoPassAlpha)
-// {
-//   unsigned char saveData[256];
+void TGMMesh::RenderPass(unsigned int flags, const TRGBA& ambient, bool applyTwoPassAlpha)
+{
+	m_IF->UpdateCapeMesh();
+	unsigned char saveData[256];
+	if (ambient.a == 1.0f)
+		m_IF->Render(m_baseMesh, ambient, flags, 0);
+	else
+	{
 
 
 
@@ -976,61 +981,56 @@ void TGMMesh::ChangeMesh(const TIDString& name) { m_IF->GetMesh(name, m_baseMesh
 
 
 
+		m_IF->Material_SaveAllDescriptor(-1, saveData, 256);
 
 
 
 
 
+		if (applyTwoPassAlpha)
+		{
+
+			TMaterialSortManager::s_forceCategory = 11; // material category forced for the additive pass
 
 
 
 
+			m_IF->Material_SetAllToDescriptor_ZClear(-1);
+			m_IF->Render(m_baseMesh, TRGBA(1.0f, 1.0f, 1.0f, 1.0f), flags | 4, 0);
+
+
+
+		}
+		m_IF->Material_SetAllToDescriptor_Blendable(-1, false);
+		m_IF->Render(m_baseMesh, ambient, flags | 4, 0);
+		m_IF->Material_RestoreAllDescriptor(-1, saveData);
+
+
+		TMaterialSortManager::s_forceCategory = -1;
+
+	}
+}
+
+
+void TGMMesh::RenderPassAdditive(unsigned int flags, const TRGBA& ambient)
+{
+	unsigned char saveData[256];
+
+
+	m_IF->Material_SaveAllDescriptor(-1, saveData, 256);
 
 
 
 
+	m_IF->Material_SetAllToDescriptor_ZClear(-1);
+	m_IF->Render(m_baseMesh, TRGBA(1.0f, 1.0f, 1.0f, 1.0f), flags | 4, 0); // 4: additive render flag
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-// UNWRITTEN: void TGMMesh::RenderPassAdditive(unsigned int flags, const TRGBA& ambient)
-// {
-//   unsigned char saveData[256];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_IF->Material_SetAllToDescriptor(-1, R_MATERIAL_ADD_SINGLETEXTURE);
+	m_IF->Render(m_baseMesh, ambient, flags | 4, &s_holoGraphColor); // 4: additive render flag
+	m_IF->Material_RestoreAllDescriptor(-1, saveData);
+}
 
 
 
@@ -1043,27 +1043,27 @@ void TGMMesh::GetLocalBounds(signed char mesh, TBoundBox& bbLocal) { m_IF->GetLo
 void TGMMesh::ResetIntoNewLevel() { m_nFader = 0; }
 
 
-// UNWRITTEN: /* static */ TMeshPrecache TGMMesh::Precache(const TFileName& fileName, bool (*callback)(const TString&,TString&,const char*))
-// {
+TMeshPrecache TGMMesh::Precache(const TFileName& fileName, bool (*callback)(const TString&, TString&, const char*)) // NONMATCHING: the returned struct is copied through a stack temporary instead of being built in the return slot
+{
+	TMeshPrecache data;
 
-
-
-
-
-// }
-// UNWRITTEN: /* static */ void TGMMesh::Uncache(TMeshPrecache& data)
-// {
-
-
-
-
-
-
-
-
-
-
-// }
+	data.resource = IStandard->base.pIF->pRes->Lock(fileName, 4, 0); // 4: mesh resource type
+	data.pInterface = data.resource ? IStandard->base.pIF->pEngine->MeshModel_Instance(data.resource, callback, false) : 0;
+	return data;
+}
+void TGMMesh::Uncache(TMeshPrecache& data)
+{
+	if (data.pInterface)
+	{
+		delete data.pInterface;
+		data.pInterface = 0;
+	}
+	if (data.resource)
+	{
+		IStandard->base.pIF->pRes->Unlock(data.resource);
+		data.resource = 0;
+	}
+}
 
 
 
@@ -1082,10 +1082,10 @@ void TGMMesh::LightingFlush()
 
 void TGMMesh::SetHoloGraphColor(unsigned char r, unsigned char g, unsigned char b)
 {
-	s_holoGraphColor[2] = r;
-	s_holoGraphColor[1] = g;
+	s_holoGraphColor.r = r;
+	s_holoGraphColor.g = g;
 
-	s_holoGraphColor[0] = b; }
+	s_holoGraphColor.b = b; }
 
 
 
