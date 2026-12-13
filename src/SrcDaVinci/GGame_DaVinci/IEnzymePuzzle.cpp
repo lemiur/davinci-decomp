@@ -50,7 +50,7 @@ IEnzymePuzzle::IEnzymePuzzle()
 	m_elapsed = 0.0f;
 }
 
-// void IEnzymePuzzle::Prop_Serialize() // NONMATCHING: needs TScriptDef::__Prop_AddInst declaration in InstanceManager.h
+// void IEnzymePuzzle::Prop_Serialize() // NONMATCHING: 28-entry property list not reconstructed (InstanceManager.h now declares __Prop_AddInst)
 // {
 //     IObject::Prop_Serialize();
 //     TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI());

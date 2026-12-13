@@ -6,8 +6,8 @@
 #include "INewGuiManager.h"
 #include "GMMesh.h"
 #include "ShellCommonScreenItems.h"
-
-
+#define PROP_ADD_INST(DEF, NAME, MEMBER, TYPE) \
+	{ TArray<TTypeInfoPrim> aTypes; aTypes.Add(TYPE::GetRTTI()); (DEF).__Prop_AddInst(NAME, *(int*)&(MEMBER), false, 0, aTypes); } // macro name invented: the recorded home of this property macro is not reconstructed
 
 
 GUI_IMPLEMENT_SCRIPT(IClockPuzzle, IEntity)
@@ -63,19 +63,20 @@ bool IClockPuzzle::Init()
 	return IObject::Init();
 }
 
-// void IClockPuzzle::Prop_Serialize() // NONMATCHING: needs TScriptDef::__Prop_AddInst declaration in InstanceManager.h
-// {
-//     IObject::Prop_Serialize();
-//     TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI());
-//     __s_IClockPuzzleScriptDef.__Prop_AddInst("Puzzle camera", *(int*)&m_camera, false, 0, aTypes);
-//     TArray<TTypeInfoPrim> aHintTypes; aHintTypes.Add(IPuzzleHint::GetRTTI());
-//     __s_IClockPuzzleScriptDef.__Prop_AddInst("Puzzle Hint Object", *(int*)&m_pPuzzleHint, false, 0, aHintTypes);
-//     __s_IClockPuzzleScriptDef.__Prop_AddInst("Hour hand", *(int*)&m_hourHand, false, 0, aTypes);
-//     __s_IClockPuzzleScriptDef.__Prop_AddInst("Minute hand", *(int*)&m_minuteHand, false, 0, aTypes);
-//     __s_IClockPuzzleScriptDef.Prop_AddInt("Solution hour", m_solutionHours, 0, INT_MIN, INT_MAX);
-//     __s_IClockPuzzleScriptDef.Prop_AddInt("Solution minutes", m_solutionMinutes, 0, INT_MIN, INT_MAX);
-//     __s_IClockPuzzleScriptDef.__Prop_AddInst("Solve trigger", *(int*)&m_solveTrigger, false, 0, aTypes);
-// }
+void IClockPuzzle::Prop_Serialize() // NONMATCHING: temp-array stack slots differ; 170/206 words aligned, same size, lines ok
+{
+	IObject::Prop_Serialize();
+
+	PROP_ADD_INST(__s_IClockPuzzleScriptDef, "Puzzle camera", m_camera, IObject)
+	PROP_ADD_INST(__s_IClockPuzzleScriptDef, "Puzzle Hint Object", m_pPuzzleHint, IPuzzleHint)
+
+	PROP_ADD_INST(__s_IClockPuzzleScriptDef, "Hour hand", m_hourHand, IObject)
+	PROP_ADD_INST(__s_IClockPuzzleScriptDef, "Minute hand", m_minuteHand, IObject)
+
+	__s_IClockPuzzleScriptDef.Prop_AddInt("Solution hour", m_solutionHours, 0, (-2147483647 - 1), 2147483647); // INT_MIN, INT_MAX (no limits.h stand-in)
+	__s_IClockPuzzleScriptDef.Prop_AddInt("Solution minutes", m_solutionMinutes, 0, (-2147483647 - 1), 2147483647);
+	PROP_ADD_INST(__s_IClockPuzzleScriptDef, "Solve trigger", m_solveTrigger, IObject)
+}
 
 
 void IClockPuzzle::Trigger() // NONMATCHING: needs TGMMesh::SetGlowParams and TGMMesh::m_meshGlow in GMMesh.h

@@ -36,12 +36,10 @@ public:
 	{
 	public:
 		int m_state; // +0x00 (name invented: 0 idle, 1 playing)
-		unsigned char unk04[12]; // +0x04..+0x10: unknown members
 		TAudioItemManaged m_sound; // +0x10 (name invented)
 		IObject* m_trigger; // +0xe0 (name invented)
 		TMatrix4 m_matrix; // +0xf0 (name invented)
 		float m_timer; // +0x130 (name invented)
-		unsigned char unk134[12]; // +0x134..+0x140: unknown members
 	};
 
 	IObject* m_completedTrigger;
@@ -49,7 +47,6 @@ public:
 	IObject* m_camera;
 	IPuzzleHint* m_pPuzzleHint;
 	TString m_musicSheet;
-	unsigned char unk1F4[12]; // +0x1f4..+0x200: unknown members
 	TNote m_note[8];
 	unsigned char m_readyToCheckNotes;
 	unsigned char m_playedRightNotes;
