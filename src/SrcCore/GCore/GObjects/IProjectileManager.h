@@ -28,7 +28,7 @@ public:
 class TEventParams_ProjImpact
 {
 public:
-	TEventParams_ProjImpact() : impactMaterialType((TTextureMaterialType)-1) { } // MATERIAL_IGNORE: EGlobalTextureProperties.h still declares the enum empty
+	TEventParams_ProjImpact() : impactMaterialType(MATERIAL_IGNORE) { }
 	unsigned int typeId; // +0x0
 	TTextureMaterialType impactMaterialType; // +0x4
 	TVector impactLocation; // +0x10

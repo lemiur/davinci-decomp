@@ -729,7 +729,7 @@ public:
 	void HitWall(const TVector& hitPoint, const TVector& hitNormal, const TVector& hitVelocity, TTextureMaterialType materialType);
 	void SetBounds(bool bFirst);
 	void HitTarget(const TMatrix4& collMat, const TVector& collNormal, IObject* pobjTarget, TRegisterCapsule* pCapsule, TTextureMaterialType materialType, int SubIndex);
-	static unsigned char GetBonePosition(IObject* pObject, const TIDString& boneName, TVector& position);
+	unsigned char GetBonePosition(IObject* pObject, const TIDString& boneName, TVector& position);
 	void Orientate(const TVector& path, bool bFirst);
 	TVector GetTargetPosition();
 	TVector GetSourcePosition();

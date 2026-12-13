@@ -2274,40 +2274,40 @@ void IScriptProjectile::AttachMesh(IObject* pMesh) // NONMATCHING: the compiler 
 
 
 
-// UNWRITTEN: void IScriptProjectile::Orientate(const TVector& path, bool bFirst)
-// {
-//   TMatrix4 pos;
+void IScriptProjectile::Orientate(const TVector& path, bool bFirst) // NONMATCHING: stack frame 128 against 192 — retail keeps the three TVector arm temporaries in separate slots (sp+64/80/96) with pos at sp+128; here one slot is reused and pos sits at sp+64 (22/124 words)
+{
+	if (m_data.bLockOrientation && !bFirst)
+		return;
 
 
+	if (path.LengthSquared() < 1.0f)
+		return;
 
 
+	TMatrix4 pos;
+	pos.rl = m_matrix.rl;
 
+	pos.rz = path.Normal();
 
+	if (pos.rz.y > 0.9f)
+		pos.ry = TVector(1.0f, 0.0f, 0.0f);
+	else if (pos.rz.y < -0.9f)
+		pos.ry = TVector(-1.0f, 0.0f, 0.0f);
+	else
+		pos.ry = TVector(0.0f, 1.0f, 0.0f);
 
+	pos.rx = Cross(pos.ry, pos.rz);
+	pos.ry = Cross(pos.rz, pos.rx);
+	pos.rz = Cross(pos.rx, pos.ry);
 
+	pos.rx.Normalize();
+	pos.ry.Normalize();
+	pos.rz.Normalize();
 
+	Mtx_SetWorld(pos);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: /* static */ unsigned char IScriptProjectile::GetBonePosition(IObject* pObject, const TIDString& boneName, TVector& position)
+// UNWRITTEN: unsigned char IScriptProjectile::GetBonePosition(IObject* pObject, const TIDString& boneName, TVector& position)
 // {
 //   ICharacter* pCharacter;
 //   ICharacterCapsules* pCapsules;
