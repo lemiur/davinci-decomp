@@ -6,9 +6,9 @@
 #include "INewGuiManager.h"
 #include "GMMesh.h"
 #include "ShellCommonScreenItems.h"
+#include <limits.h>
 #define PROP_ADD_INST(DEF, NAME, MEMBER, TYPE) \
 	{ TArray<TTypeInfoPrim> aTypes; aTypes.Add(TYPE::GetRTTI()); (DEF).__Prop_AddInst(NAME, *(int*)&(MEMBER), false, 0, aTypes); } // macro name invented: the recorded home of this property macro is not reconstructed
-
 
 GUI_IMPLEMENT_SCRIPT(IClockPuzzle, IEntity)
 
@@ -73,8 +73,8 @@ void IClockPuzzle::Prop_Serialize() // NONMATCHING: temp-array stack slots diffe
 	PROP_ADD_INST(__s_IClockPuzzleScriptDef, "Hour hand", m_hourHand, IObject)
 	PROP_ADD_INST(__s_IClockPuzzleScriptDef, "Minute hand", m_minuteHand, IObject)
 
-	__s_IClockPuzzleScriptDef.Prop_AddInt("Solution hour", m_solutionHours, 0, (-2147483647 - 1), 2147483647); // INT_MIN, INT_MAX (no limits.h stand-in)
-	__s_IClockPuzzleScriptDef.Prop_AddInt("Solution minutes", m_solutionMinutes, 0, (-2147483647 - 1), 2147483647);
+	__s_IClockPuzzleScriptDef.Prop_AddInt("Solution hour", m_solutionHours, 0, INT_MIN, INT_MAX);
+	__s_IClockPuzzleScriptDef.Prop_AddInt("Solution minutes", m_solutionMinutes, 0, INT_MIN, INT_MAX);
 	PROP_ADD_INST(__s_IClockPuzzleScriptDef, "Solve trigger", m_solveTrigger, IObject)
 }
 

@@ -26,10 +26,10 @@ public:
 
 	struct TSheetNote
 	{
-		int m_keyMask; // +0x00 (name invented: 1 << key index)
-		float m_time; // +0x04 (name invented)
-		TColoredTexture* m_texture; // +0x08 (name invented)
-		TSheetNote(int keyMask, float time, TColoredTexture* texture) : m_keyMask(keyMask), m_time(time), m_texture(texture) { }
+		unsigned int m_notes; // +0x00
+		float m_time; // +0x04
+		TColoredTexture* m_screenItem; // +0x08
+		TSheetNote() { } TSheetNote(int notes, float time, TColoredTexture* screenItem) : m_notes(notes), m_time(time), m_screenItem(screenItem) { }
 	};
 
 	class TNote

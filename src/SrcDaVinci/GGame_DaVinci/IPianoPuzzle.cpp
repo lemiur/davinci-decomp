@@ -8,24 +8,23 @@
 #include "StdMathTrig.h"
 #include "GMMesh.h"
 #define PROP_ADD_INST(DEF, NAME, MEMBER, TYPE) { TArray<TTypeInfoPrim> aTypes; aTypes.Add(TYPE::GetRTTI()); (DEF).__Prop_AddInst(NAME, *(int*)&(MEMBER), false, 0, aTypes)->nSlayEdPropType = 2; } // macro name invented: the recorded home of this property macro is not reconstructed
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "bindstrings.h"
+struct TNoteBinding
+{
+	char* m_note;
+	COMMAND m_cmd;
+};
+TNoteBinding noteCommands[8] =
+{
+	{ "C", COMMAND_UI_LEFT },
+	{ "D", COMMAND_UI_DOWN },
+	{ "E", COMMAND_UI_RIGHT },
+	{ "F", COMMAND_UI_UP },
+	{ "G", COMMAND_PUNCH },
+	{ "A", COMMAND_USE },
+	{ "B", COMMAND_KICK },
+	{ "C+", COMMAND_JUMP },
+};
 
 
 
@@ -49,6 +48,7 @@ IPianoPuzzle::IPianoPuzzle()
 		m_note[i].m_state = 0;
 	}
 }
+
 void IPianoPuzzle::Prop_Serialize() // NONMATCHING: property-macro scheduling/line attribution differs; 46/225 words aligned
 {
 	int i; IObject::Prop_Serialize();
@@ -75,10 +75,22 @@ void IPianoPuzzle::Prop_Serialize() // NONMATCHING: property-macro scheduling/li
 	}
 }
 
-// UNWRITTEN: unsigned char IPianoPuzzle::Init()
-// {
-//   int i;
-//   char* soundFX[8];
+bool IPianoPuzzle::Init()
+{
+	if (!IObject::Init())
+		return false;
+
+	if (IDaVinciGameShell::m_instance->LoadXMLFile("interfc\\front_end\\xml\\pause\\piano_greensleeves.xml", true) == false)
+	{
+
+		return false;
+	}
+
+	Ghost();
+
+	static char* soundFX[8] = { "piano_c", "piano_d", "piano_e", "piano_f", "piano_g", "piano_a2", "piano_b2", "piano_c2" }; for (int i = 0; i < 8; i++)
+	{
+		m_note[i].m_state = 0;
 
 
 
@@ -90,67 +102,55 @@ void IPianoPuzzle::Prop_Serialize() // NONMATCHING: property-macro scheduling/li
 
 
 
+		m_note[i].m_sound.m_params.m_b3D = false;
+		m_note[i].m_sound.Init(soundFX[i], 0);
+		m_note[i].m_sound.m_fadeOutTime = 0.25f;
+	}
+
+	return true;
+}
+
+void IPianoPuzzle::InitInLevel()
+{
+	TNewGui* gui = IDaVinciGameShell::GetInstance()->GetGui(TIDStringLiteral("piano_greensleeves")); if (gui)
+	{
+		TNewScreenItem* pianoNotes = gui->FindItem(TIDStringLiteral("Notes"));
+
+		TArray<TNewScreenItem*> notes;
+		notes.Add(pianoNotes->m_dChildList);
+
+		int i = 0; while (i < notes.Length())
+		{
+			TIDString name = notes[i]->m_name;
+			TSheetNote note; unsigned char found; int j;
+
+			found = false;
+			note.m_screenItem = (TColoredTexture*)notes[i]; for (j = 0; j < 8; j++)
+			{
+				if (name == TIDStringLiteral(noteCommands[j].m_note))
+				{
+					found = true;
+					note.m_notes = 1 << j;
+					note.m_time = 1.0f;
+					break;
+				}
+			}
+
+			if (found)
+				m_sheetNotes.Add(note);
 
 
 
 
+			i++; }
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void IPianoPuzzle::InitInLevel()
-// {
-//   TNewGui* gui;
-//   TNewScreenItem* pianoNotes;
-//   TArray notes;
-//   int i;
-//   TSheetNote note;
-//   unsigned char found;
-//   int j;
-//   int i;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	for (int i = 0; i < 8; i++)
+	{
+		if (m_note[i].m_trigger)
+			m_note[i].m_matrix = m_note[i].m_trigger->Mtx_GetWorld();
+	}
+}
 
 // UNWRITTEN: void IPianoPuzzle::Tick(const TGTickParams& params)
 // {
@@ -352,7 +352,7 @@ void IPianoPuzzle::ResetPiano()
 	m_score = 0;
 
 	for (int i = 0; i < m_sheetNotes.Length(); i++)
-		m_sheetNotes[i].m_texture->m_color.m_trgba = TRGBA(1.0f, 0.0f, 0.0f, 0.0f);
+		m_sheetNotes[i].m_screenItem->m_color.m_trgba = TRGBA(1.0f, 0.0f, 0.0f, 0.0f);
 	if (m_currentNote < m_sheetNotes.Length())
 		m_timer = m_sheetNotes[m_currentNote].m_time;
 	m_failed = 0;
@@ -371,29 +371,29 @@ void IPianoPuzzle::ResetPiano()
 	}
 }
 
-// UNWRITTEN: void IPianoPuzzle::Trigger()
-// {
-//   unsigned char valid;
+void IPianoPuzzle::Trigger() // NONMATCHING: FindItem receiver not held in a callee-saved register (72/79 words, 312 vs 316 bytes)
+{
+	IDaVinciGameShell::GetInstance()->ShowForegroundGui(TIDStringLiteral(*m_musicSheet));
+	TPuzzleHUDManager::GetHUD()->Show("PianoPuzzle", true, false, false, false);
 
+	unsigned char valid = 0;
+	if (m_pPuzzleHint)
+	{
+		valid = m_pPuzzleHint->IsHintValid();
+	}
 
+	if (!valid)
+	{
+		TButtonPrompt* prompt = rtti_cast<TButtonPrompt>(TPuzzleHUDManager::m_instance->m_gui->FindItem(TIDStringLiteral("ppHint")));
+		if (prompt)
+			prompt->SetHierarchyVisible(false);
+	}
 
+	ResetPiano();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	UnGhost();
+	SendTrigger(m_camera, false);
+}
 
 void IPianoPuzzle::UnTrigger()
 {
