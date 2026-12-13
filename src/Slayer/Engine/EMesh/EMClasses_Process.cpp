@@ -157,36 +157,36 @@
 
 
 
-// UNWRITTEN: unsigned char TMMesh::RequiresPolygonEmissionData(TMModel* pFullModel)
-// {
-//   int i;
+unsigned char TMMesh::RequiresPolygonEmissionData(TMModel* pFullModel)
+{
+	if (bParticleChannel)
+		return 1;
+
+	if (!bShadowMesh)
+		return 0;
+
+
+	for (int i = 0; i < pFullModel->dMeshes.Length(); i++)
+		if (pFullModel->dMeshes[i]->bParticleChannel && pFullModel->dMeshes[i] != this)
+			return 0;
+	return 1;
+
+}
+
+
+
+void TMMesh::StripData()
+{
+	if (!RequiresPolygonEmissionData(m_pModel))
+	{
+
+		bDataStripped = 1;
+	}
 
 
 
 
-
-
-
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: void TMMesh::StripData()
-// {
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 

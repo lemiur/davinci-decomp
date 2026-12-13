@@ -64,18 +64,18 @@ public:
 		direction.m_z = short(32767.5f * value.z);
 	}
 };
-
+class TMMesh;
 class TMModel
 {
 public:
 	unsigned char unk0[0x5c]; // useCount, name, filename
 	bool isDeleting;
 	bool bUseRigidVertexLists;
-	unsigned char unk5E[0x22]; // dMeshes, dBones and alignment
+	TArray<TMMesh*> dMeshes;
+	unsigned char unk6C[0x14]; // dBones (TArray) and alignment to OrigRootTM
 	TMatrix4 OrigRootTM;
 	TMatrix4 m_tmInstancedMesh;
 };
-
 class TProjectorLightCache
 {
 public:
@@ -116,6 +116,8 @@ public:
 	unsigned char unk114[0x2c]; // dTriWeight, m_dEmissionData
 	bool GetRandomEmission(bool weightByArea, TVector&, TVector&, unsigned int&, unsigned int&, unsigned int&, float&, float&) const;
 	void ComputeTriWeights();
+	unsigned char RequiresPolygonEmissionData(TMModel* pFullModel);
+	void StripData();
 };
 class TMMeshSector : public TMMesh
 {
@@ -128,10 +130,8 @@ public:
 	unsigned int* m_staticProjectorLighting;
 	unsigned int m_ProjectorLightingVersion;
 };
-
 class TProjectorLightCache;
 class TSimpleParticleMaterial;
-
 class TEMMeshInst;
 class TMeshAttributes;
 namespace TPlatformRenderData
