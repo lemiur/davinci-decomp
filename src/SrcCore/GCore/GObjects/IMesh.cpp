@@ -4,7 +4,7 @@
 #include "IObject.h"
 #include "StdFileName.h"
 #include "stdMemory.h"
-
+#include "GO.h"
 
 
 
@@ -401,10 +401,10 @@ void IMesh::Event_Delete()
 float IMesh::GetInitialHealth() { return m_health.max; }
 
 // UNWRITTEN: void IMesh::GetMeshBound(TArray<const TMeshBoundInfo::TBound*>& dBound)
+// UNWRITTEN: void IMesh::GetMeshBound(TArray<const TMeshBoundInfo::TBound*>& dBound) -- needs GMMesh.h (TGMAnimMesh) for m_pMesh->m_meshBounds
 // {
 //   TArray& meshBounds;
 //   int i;
-
 
 
 
@@ -1581,11 +1581,11 @@ unsigned char IMesh::Breakable() // NONMATCHING: TBreakTrait::Breakable returns 
 
 // }
 
-// UNWRITTEN: float IMesh::GetGridPathRadius()
-// {
-
-
-// }
+float IMesh::GetGridPathRadius()
+{
+	TCollisionParams_Cylinder* pCylinder = rtti_cast<TCollisionParams_Cylinder>(TGO::Collision_Get(this, 0));
+	return pCylinder ? pCylinder->m_radius : 0.0f;
+}
 // UNWRITTEN: TTextureMaterialType IMesh::GetTextureMaterialType(int)
 // {
 

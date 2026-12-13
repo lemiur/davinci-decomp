@@ -28,7 +28,7 @@ public:
 	virtual ~TBreakTrait() { }
 	virtual bool Init(IObject* pParent) { m_pParent = pParent; return true; }
 	virtual void Break(const TGDamage& damage) { }
-	virtual bool Breakable() const { return false; }
+	virtual unsigned char Breakable() const { return false; }
 };
 
 
@@ -51,7 +51,7 @@ public:
 	virtual bool Init(IObject* pParent);
 	virtual void Break(const TGDamage& damage);
 
-	virtual bool Breakable() const { return true; }
+	virtual unsigned char Breakable() const { return true; }
 	virtual void Prop_Serialize(TScriptDef* pScriptDef);
 	void CopyRelevantData(const TBreakChunkTrait& breakTrait);
 
