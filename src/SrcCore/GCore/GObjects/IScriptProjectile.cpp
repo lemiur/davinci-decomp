@@ -924,7 +924,7 @@ IMPLEMENT_OBJECT(IScriptProjectile, IEntity)
 
 
 // }
-// UNWRITTEN: IScriptProjectile::IScriptProjectile()
+// UNWRITTEN: IScriptProjectile::IScriptProjectile() // note: the m_data default block (TProjectileTemplateScript has no symbol; its initialisers sit at .cpp 954-967) is not yet reconstructed
 // {
 
 
@@ -966,7 +966,7 @@ IMPLEMENT_OBJECT(IScriptProjectile, IEntity)
 
 // }
 
-// UNWRITTEN: IScriptProjectile::~IScriptProjectile()
+// IScriptProjectile::~IScriptProjectile() // NONMATCHING: needs TReactionTable::Uncache in the reaction-table header
 // {
 
 
