@@ -4,7 +4,7 @@
 
 namespace TPlatformRenderData
 {
-
+	int s_platform;
 
 
 
@@ -708,51 +708,51 @@ namespace TPlatformRenderData
 // }
 
 
-// UNWRITTEN: /* static */ void TPlatformRenderData::Serialize(TArchive& archive, void*& handle)
-// {
-//   unsigned char valid;
+void Serialize(TArchive& archive, void*& handle)
+{
+	if (s_platform == 0) s_platform = 2;
+
+	if (archive.version >= 0x9000d)
+	{
+		bool valid = handle != 0;
+		archive << valid;
+		if (!valid) return;
+	}
+
+	switch (s_platform)
+	{
+	case 1:
+		break;
+
+	case 2:
+		// The PS2 renderer keeps its render-group array behind the handle.
+
+		PS2_Serialize(archive, handle);
+		break;
+	}
 
 
+}
 
 
+void Delete(void*& handle)
+{
+	if (s_platform == 0) s_platform = 2;
+
+	switch (s_platform)
+	{
+	case 1:
+		break;
+
+	case 2:
+		// PS2_Delete frees the render groups, then the group array.
+
+		PS2_Delete(handle);
+		break;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-// UNWRITTEN: /* static */ void TPlatformRenderData::Delete(void*& handle)
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 

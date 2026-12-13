@@ -8,6 +8,8 @@ class TMeshLightInfo;
 
 namespace TPlatformRenderData
 {
+	extern int s_platform;
+
 	void ReleaseMeshLight(TMeshLightInfo* pLight);
 	int TriangleCount(const TMaterial& material);
 	void InitializeRenderableData(void* handle, bool bUseBones);

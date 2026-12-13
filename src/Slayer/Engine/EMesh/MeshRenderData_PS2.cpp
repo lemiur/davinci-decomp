@@ -1,7 +1,7 @@
 // MeshRenderData_PS2.cpp -- the PS2 platform render-data implementation.
 
 #include "MeshRenderData.h"
-
+#include "MeshRenderData_PS2.h"
 namespace TPlatformRenderData
 {
 
@@ -404,11 +404,11 @@ void PS2_UninitializeRenderableData(void*) { }
 
 
 
-// UNWRITTEN: /* static */ void TPlatformRenderData::PS2_Serialize(TArchive& archive, void*& handle)
-// {
-
-// }
-
+void PS2_Serialize(TArchive& archive, void*& handle)
+{
+	if (archive.IsReading()) handle = new TArray<TPS2RenderGroup*>;
+	archive << *(TArray<TPS2RenderGroup*>*)handle;
+}
 
 
 
@@ -659,9 +659,9 @@ int PS2_TriangleCount(const TMaterial&) { return 0; }
 
 
 
-// UNWRITTEN: /* static */ void TPlatformRenderData::PS2_Delete(void*& handle)
-// {
-
-
-// }
+void PS2_Delete(void*& handle)
+{
+	if (handle) FreeRenderGroupArray((TArray<TPS2RenderGroup*>*)handle);
+	handle = 0;
+}
 }

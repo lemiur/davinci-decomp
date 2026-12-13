@@ -6,6 +6,7 @@
 
 #include "StdOctTree.h"
 #include "ps2_vu0.h"
+#include "MeshRenderData_PS2.h"
 
 // The sector pointer is declared in GameAPIRender.h. No defining header survives for its visibility nodes.
 class TSplitNodeOctTreeExportData : public TOctTreeDataInterface
@@ -24,52 +25,6 @@ public:
 	TNodeTable** m_dMaterialTable;
 	unsigned int m_nMaterialTable;
 	TSplitNodeOctTreeExportData* FindNode(unsigned int materialID, unsigned int segmentID) const;
-};
-
-union BlockData
-{
-	struct
-	{
-		union
-		{
-			int m_dataOffset;
-			void* m_dataPointer;
-		};
-		int m_dataSizeQWords;
-	};
-	unsigned long m_data;
-};
-
-class DMABlockTable
-{
-public:
-	int m_numBlocks;
-	BlockData* m_pBlockData;
-	void SetPointers(void* dataAddress);
-};
-
-class TPS2ColorStreamTable
-{
-public:
-	DMABlockTable* m_colorTables;
-	int m_colorPackSize;
-	void* m_colorHndle;
-	TPS2ColorStreamTable();
-};
-
-class TPS2RenderGroup
-{
-public:
-	TArray<unsigned short> dBoneIndices;
-	int dmaPacketSize;
-	void* hndIndex;
-	int m_flags;
-	int m_TableSize;
-	DMABlockTable* m_vtxTables;
-	TPS2ColorStreamTable* m_colorStream;
-
-	TPS2RenderGroup();
-	~TPS2RenderGroup();
 };
 
 class TPS2VertexData
