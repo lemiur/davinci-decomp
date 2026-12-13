@@ -29,6 +29,7 @@ public:
 	unsigned int m_targetedByTeamFlags; // +0x3ec
 	virtual void SlayEd_CanBeManaged();
 	virtual void SlayEd_CanBeManaged(TString& name);
+	virtual void UnGhost();
 	IStatic();
 };
 

@@ -54,11 +54,11 @@ IFleurDeLysDisc::IFleurDeLysDisc()
 
 // }
 
-// UNWRITTEN: void IFleurDeLysDisc::UnGhost()
-// {
-
-
-// }
+void IFleurDeLysDisc::UnGhost()
+{
+	IStatic::UnGhost();
+	m_soundUseDisc.Play(1, 1, 100.0f, 1.0f, true, 0);
+}
 
 
 
@@ -152,7 +152,7 @@ IFleurDeLysDisc::IFleurDeLysDisc()
 
 // }
 
-// UNWRITTEN: void IFleurDeLysDisc::Render(const TGRenderParams& params)
+// UNWRITTEN: void IFleurDeLysDisc::Render(const TGRenderParams& params) -- needs TGMMesh::m_meshGlow at +0x4b in GMMesh.h
 // {
 
 
@@ -169,7 +169,7 @@ IFleurDeLysDisc::IFleurDeLysDisc()
 
 // }
 
-// UNWRITTEN: void IFleurDeLysDisc::DisableGlow()
+// UNWRITTEN: void IFleurDeLysDisc::DisableGlow() -- needs TGMMesh::m_meshGlow at +0x4b in GMMesh.h
 // {
 
 // }
@@ -727,11 +727,12 @@ bool IFleurDeLysPuzzle::Init()
 
 
 
+void IFleurDeLysPuzzle::Prop_Serialize() // NONMATCHING: the property store precedes the block's array destructor (48/61 words, 240 vs 244 bytes)
+{
+	IInvestigationMode::Prop_Serialize();
+	{ TArray<TTypeInfoPrim> aTypes; __s_IFleurDeLysPuzzleScriptDef.__Prop_AddInstList("Puzzle Discs", m_discList, false, 16, 0, aTypes)->nSlayEdPropType = 2; }
+	__s_IFleurDeLysPuzzleScriptDef.Prop_AddFlt("Rotation Angle", m_rotationAngle, 0, 0.0f, 1.0e38f);
+	__s_IFleurDeLysPuzzleScriptDef.Prop_AddBool("Override Camera", m_overrideCamera, 0);
+}
 
-// UNWRITTEN: void IFleurDeLysPuzzle::Prop_Serialize()
-// {
 
-
-
-
-// }

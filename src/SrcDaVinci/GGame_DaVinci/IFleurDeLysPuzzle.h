@@ -24,9 +24,9 @@ public:
 	virtual void Render(const TGRenderParams& params);
 	virtual void RotateZ(float angle);
 	virtual void DisableGlow();
-	unsigned char m_isSelected; // +0x3f0
-	unsigned char m_isRotating; // +0x3f1
-	unsigned char m_isSolved; // +0x3f2
+	bool m_isSelected; // +0x3f0
+	bool m_isRotating; // +0x3f1
+	bool m_isSolved; // +0x3f2
 	int m_solvePos; // +0x3f4
 	int m_startPos; // +0x3f8
 	int m_currentPos; // +0x3fc
@@ -75,11 +75,11 @@ public:
 	TArray<int> m_discList; // +0x2b0 DWARF: element type not recorded
 	int m_currentDisc; // +0x2bc
 	float m_selectionTime; // +0x2c0
-	unsigned char m_moveRight; // +0x2c4
-	unsigned char m_startCountdown; // +0x2c5
+	bool m_moveRight; // +0x2c4
+	bool m_startCountdown; // +0x2c5
 	float m_rotationAngle; // +0x2c8
-	unsigned char m_overrideCamera; // +0x2cc
-	unsigned char m_mouseDrag; // +0x2cd
+	bool m_overrideCamera; // +0x2cc
+	bool m_mouseDrag; // +0x2cd
 	IFleurDeLysPuzzle();
 };
 

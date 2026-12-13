@@ -66,6 +66,7 @@ public:
 	virtual void PostRender(const TGRenderParams& params);
 	virtual bool SerializeSaveGame(TArchive& archive);
 	virtual bool Init();
+	virtual void Prop_Serialize();
 	IInvestigationMode();
 };
 
