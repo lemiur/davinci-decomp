@@ -42,12 +42,19 @@ typedef struct {
 	int line, rule, advisory;
 	const char *msg;
 } Finding;
+typedef struct EnumDef {
+	File *file;
+	Token *name, **elems;
+	int nelems;
+	struct EnumDef *next;
+} EnumDef;
 typedef struct {
 	File *files;
 	Decl *decls[1024];
 	Finding *findings;
 	int n, cap, advisory, test, expected;
 	char *helpers;
+	EnumDef *enums;
 } Check;
 
 #define IS(t, str) (!strcmp((t)->s, str))
@@ -427,6 +434,18 @@ static void declarations(Check *c, File *f, Token *a, Token *end, const char *pr
 				while (keyend < p && !IS(keyend, ":")) keyend++;
 			char *key = qualify(prefix, join(name, keyend));
 			declare(c, f, name, key, kind->s, close ? join(keyend, close + 1) : NULL);
+			if (close && IS(kind, "enum") && p == name + 1) {
+				/* An enumerator is a name after '{' or ',' and before ',', '=' or '}'. */
+				EnumDef *e = xcalloc(1, sizeof *e);
+				e->file = f;
+				e->name = name;
+				e->elems = xcalloc((size_t)(close - p) + 1, sizeof *e->elems);
+				for (Token *q = p + 1; q < close; q++)
+					if (ID(q) && (IS(q - 1, "{") || IS(q - 1, ",")) && (IS(q + 1, ",") || IS(q + 1, "=") || IS(q + 1, "}")))
+						e->elems[e->nelems++] = q;
+				e->next = c->enums;
+				c->enums = e;
+			}
 			if (close && !IS(kind, "enum")) {
 				Scope *scope = xcalloc(1, sizeof *scope);
 				scope->name = name->s;
@@ -946,6 +965,58 @@ const char **rules_scan(const Target *t)
 	return status;
 }
 
+/* R7: an enumerator that a source enum defines, where no enum of that name in the debug info records it, is an
+ * invented name. Enums are matched by name across every unit's copy, so a nested enum's short name is enough. */
+typedef struct {
+	char **slot;
+	u64 mask;
+} NameSet;
+
+static int nameset_find(NameSet *s, const char *a, const char *b, int add)
+{
+	char key[512];
+	snprintf(key, sizeof key, "%s\x01%s", a, b);
+	for (u64 i = fnv1a(key, strlen(key), 0) & s->mask;; i = (i + 1) & s->mask) {
+		if (!s->slot[i]) {
+			if (add) s->slot[i] = xstrdup(key);
+			return 0;
+		}
+		if (!strcmp(s->slot[i], key)) return 1;
+	}
+}
+
+static void enum_check(Check *c, const Target *t)
+{
+	Dwarf dw;
+	Die d;
+	u32 off = 0, vals[1024];
+	const char *names[1024];
+	NameSet s = {0};
+	if (!c->enums) return;
+	s.mask = ((u64)1 << 20) - 1;
+	s.slot = xcalloc((size_t)s.mask + 1, sizeof *s.slot);
+	dwarf_init(&dw, t);
+	while (off + 4 <= dw.n) {
+		int len = dwarf_die(&dw, off, &d), n;
+		if (len <= 0) break;
+		if (d.tag == 0x04 && *die_name(&d) && (n = dwarf_enum_elements(&d, names, vals, 1024)) >= 0) {
+			nameset_find(&s, die_name(&d), "", 1);
+			for (int i = 0; i < n; i++) nameset_find(&s, die_name(&d), names[i], 1);
+		}
+		off += (u32)len;
+	}
+	for (EnumDef *e = c->enums; e; e = e->next) {
+		if (!nameset_find(&s, e->name->s, "", 0)) continue;
+		for (int i = 0; i < e->nelems; i++)
+			if (!nameset_find(&s, e->name->s, e->elems[i]->s, 0)) {
+				Str m = {0};
+				sb_printf(&m, "enumerator %s is not in the debug info's enum %s (dvc type %s)", e->elems[i]->s,
+				          e->name->s, e->name->s);
+				finding(c, e->file, e->elems[i]->line, 7, 1, m.s);
+			}
+	}
+}
+
 int cmd_rules(int argc, char **argv)
 {
 	Check c = {0};
@@ -961,7 +1032,11 @@ int cmd_rules(int argc, char **argv)
 	scan(&c, n, argv);
 	layout_views(&c);
 	if (c.test) return tests(&c);
-	attribute(&c, target_load(), 1);
+	{
+		Target *t = target_load();
+		if (c.advisory) enum_check(&c, t);
+		attribute(&c, t, 1);
+	}
 	for (int i = 0; strict && i < c.n; i++)
 		if (!c.findings[i].advisory) return 1;
 	return 0;

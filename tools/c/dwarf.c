@@ -363,34 +363,41 @@ static void print_type(const Dwarf *dw, const Die *td, const Die *cu)
 
 /* An enumeration's elements are (value, name) pairs in AT_element_list (0x00f4), in declaration order. */
 #define AT_ELEMENT_LIST 0x000f
-static void print_enum(const Die *td, const Die *cu)
+/* Fills names/vals with an enumeration DIE's elements, in declaration order; returns their count, or -1 when the
+ * DIE has no element list. The names point into the .debug section. */
+int dwarf_enum_elements(const Die *td, const char **names, u32 *vals, int max)
 {
 	const Attr *bs = die_attr(td, AT_BYTE_SIZE), *el = NULL;
-	u32 size = bs ? bs->val : 4, n = 0, i, q;
-	const u8 *b;
-	u32 vals[1024];
-	const char *names[1024];
-	for (i = 0; i < (u32)td->nattr; i++)
+	u32 size = bs ? bs->val : 4, q;
+	int i, n = 0;
+	for (i = 0; i < td->nattr; i++)
 		if (td->attr[i].at >> 4 == AT_ELEMENT_LIST && td->attr[i].blk)
 			el = &td->attr[i];
-	printf("enum %s  size 0x%x  (%s)\n", die_name(td), size, cu ? die_name(cu) : "?");
-	if (!el) {
-		printf("  (no element list; attributes:");
-		for (i = 0; i < (u32)td->nattr; i++)
-			printf(" 0x%04x/%u", td->attr[i].at, td->attr[i].blk ? td->attr[i].blen : td->attr[i].val);
-		printf(")\n");
-		return;
-	}
+	if (!el)
+		return -1;
 	if (size != 1 && size != 2 && size != 4)
 		size = 4;
-	b = el->blk;
-	for (q = 0; q + size < el->blen && n < 1024;) {
-		u32 v = size == 4 ? rd32(b + q) : size == 2 ? rd16(b + q) : b[q];
+	for (q = 0; q + size < el->blen && n < max;) {
+		const u8 *b = el->blk;
 		const char *nm = (const char *)b + q + size;
 		u32 len = (u32)strnlen(nm, el->blen - q - size);
-		vals[n] = v;
+		vals[n] = size == 4 ? rd32(b + q) : size == 2 ? rd16(b + q) : b[q];
 		names[n++] = nm;
 		q += size + len + 1;
+	}
+	return n;
+}
+
+static void print_enum(const Die *td, const Die *cu)
+{
+	const Attr *bs = die_attr(td, AT_BYTE_SIZE);
+	u32 vals[1024];
+	const char *names[1024];
+	int i, n = dwarf_enum_elements(td, names, vals, 1024);
+	printf("enum %s  size 0x%x  (%s)\n", die_name(td), bs ? bs->val : 4, cu ? die_name(cu) : "?");
+	if (n < 0) {
+		printf("  (no element list)\n");
+		return;
 	}
 	for (i = 0; i < n; i++)
 		printf("  %-40s = %d (0x%x)\n", names[i], (int)vals[i], vals[i]);
