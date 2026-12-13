@@ -96,7 +96,7 @@ public:
 	TScrSequence* m_pAttackerSequence; // +0xb4
 	TString m_attackerLabel; // +0xb8
 
-	TProjectileLOS();
+	inline TProjectileLOS();
 };
 
 #endif

@@ -1,12 +1,12 @@
 #include "IProjectileManager.h"
-
-
 #include "IObject.h"
 #include "StdDynArray.h"
-
-TProjectileManager* TProjectileManager::s_pInstance;
 #include "StdGlobalParams.h"
 #include "EGInterface.h"
+
+TProjectileManager* TProjectileManager::s_pInstance;
+
+
 
 
 
@@ -71,7 +71,7 @@ TProjectileManager::TProjectileManager()
 }
 
 
-// UNWRITTEN: TProjectileManager::~TProjectileManager -- needs TGMMesh::Uncache in GMMesh.h
+// TProjectileManager::~TProjectileManager() // NONMATCHING: needs TGMMesh::Uncache(TMeshPrecache&) in GMMesh.h
 //
 //
 //
@@ -96,7 +96,7 @@ TProjectileManager::TProjectileManager()
 
 
 
-// UNWRITTEN: TProjectileManager::GetPosFromBone -- needs ICharacter capsule accessors
+// /* static */ void TProjectileManager::GetPosFromBone(TVector* pvPos, IObject* pObject, const TIDString& strBone) // NONMATCHING: needs the ICharacter capsule array and capsule-name accessors in ICharacter.h
 //
 //
 //
@@ -130,7 +130,7 @@ TProjectileManager::TProjectileManager()
 
 
 
-// UNWRITTEN: TProjectileManager::GetOrigin -- needs ICharacter bound accessors
+// /* static */ void TProjectileManager::GetOrigin(TMatrix4* pmOrigin, IObject* pobjOrigin, const TProjectileInfo& origin) // NONMATCHING: needs ICharacter::GetPrimaryBound/GetPrimaryBoundHeight in ICharacter.h
 //
 //
 //
@@ -149,7 +149,7 @@ TProjectileManager::TProjectileManager()
 
 
 
-// UNWRITTEN: TProjectileManager::GetAxis
+// /* static */ void TProjectileManager::GetAxis(TVector* pvAxis, const TMatrix4& mOrigin, IObject* pobjTarget, const TProjectileInfo& target) // NONMATCHING: needs ICharacter::GetPrimaryBound/GetPrimaryBoundHeight in ICharacter.h
 //
 //
 //
@@ -196,7 +196,7 @@ TProjectileManager::TProjectileManager()
 
 
 
-/* static */ void TProjectileManager::AddPrecachedMesh(TMeshPrecache& aMeshPrecache) { m_daMeshPrecache.Add(aMeshPrecache); }
+void TProjectileManager::AddPrecachedMesh(TMeshPrecache& aMeshPrecache) { m_daMeshPrecache.Add(aMeshPrecache); }
 
 
 unsigned char TProjectileManager::Init()
@@ -259,8 +259,8 @@ void TProjectileManager::Tick(float rElapsed)
 
 void TProjectileManager::Render()
 {
-	int i, Count = m_dpProjectiles.Length();
-	for (i = 0; i < Count; ++i) m_dpProjectiles[i]->Render();
+	for (int i = 0, Count = m_dpProjectiles.Length(); i < Count; ++i)
+		m_dpProjectiles[i]->Render();
 }
 
 
@@ -309,7 +309,7 @@ void TProjectileManager::AddProjectile(TProjectile* pProjectile)
 void TProjectileManager::LoadProjectileXML() { }
 
 
-// UNWRITTEN: TProjectileManager::AddTemplate -- needs TGMMesh precache and IFXHandleManager
+// void TProjectileManager::AddTemplate(unsigned int ulTemplate, TProjectileTemplate* pData) // NONMATCHING: needs TGMMesh::Precache in GMMesh.h and IFXHandleManager::PreCacheEffect
 //
 //
 //
@@ -388,7 +388,7 @@ void TProjectileManager::LoadProjectileXML() { }
 
 
 
-// UNWRITTEN: TProjectileManager::Event_Impact
+// void TProjectileManager::Event_Impact(const TEventParams_ProjImpact& params) // NONMATCHING: needs the TSound/TSoundItem and IFXHandleManager play/cache declarations
 //
 //
 //
@@ -506,7 +506,7 @@ void TProjectileManager::LoadProjectileXML() { }
 
 
 
-// UNWRITTEN: TProjectileManager::PreCache -- needs the resource-interface precache methods
+// unsigned char TProjectileManager::PreCache(unsigned int ulTemplate) // NONMATCHING: needs the resource-interface stream-suspend and load-complete method names (TEResInterface)
 //
 //
 //
@@ -523,7 +523,7 @@ void TProjectileManager::LoadProjectileXML() { }
 //
 
 
-// UNWRITTEN: TProjectileManager::Spawn -- needs TReactionTable::Cache in the reaction header
+// IObject* TProjectileManager::Spawn(unsigned int ulTemplate, IObject* pobjOrigin, const TProjectileInfo& origin, IObject* pobjTarget, const TProjectileInfo& target, int lFXType, IObject* pobjOwner, IProjectileFX* pExplosion) // NONMATCHING: needs TReactionTable::Cache/InitAfterLoad in the reaction-table header
 //
 //
 //
@@ -560,7 +560,7 @@ void TProjectileManager::LoadProjectileXML() { }
 
 
 
-// UNWRITTEN: TProjectileManager::Spawn -- needs TReactionTable::Cache in the reaction header
+// IObject* TProjectileManager::Spawn(TProjectileTemplate* pTemplate, IObject* pobjOrigin, const TProjectileInfo& origin, IObject* pobjTarget, const TProjectileInfo& target, int lFXType, IObject* pobjOwner, IProjectileFX* pExplosion) // NONMATCHING: needs TReactionTable::Cache/InitAfterLoad in the reaction-table header
 //
 //
 //

@@ -3,8 +3,8 @@
 #include "GO.h"
 #include "StdMathMatrix.h"
 #include "ps2_vu0.h"
-
-
+#include "IProjectileManager.h"
+#include "StdCollide.h"
 
 
 
@@ -88,7 +88,7 @@ TProjectileTemplateLOS::TProjectileTemplateLOS()
 
 
 
-// UNWRITTEN: TProjectileTemplateLOS::LOSGROUP1::XML_Serialize -- needs XML_Attr<int> and XML_Attr<bool> in TXMLPropertyTextStream.h
+// void TProjectileTemplateLOS::LOSGROUP1::XML_Serialize(TXMLPropertyFormatter& formatter) // NONMATCHING: needs XML_Attr<int> and XML_Attr<bool> in TXMLPropertyTextStream.h
 // {
 
 
@@ -102,7 +102,7 @@ TProjectileTemplateLOS::TProjectileTemplateLOS()
 // }
 
 
-// UNWRITTEN: TProjectileTemplateLOS::LOSGROUP2::XML_Serialize -- needs XML_Attr<int> and XML_Attr<bool> in TXMLPropertyTextStream.h
+// void TProjectileTemplateLOS::LOSGROUP2::XML_Serialize(TXMLPropertyFormatter& formatter) // NONMATCHING: needs XML_Attr<int> and XML_Attr<bool> in TXMLPropertyTextStream.h
 // {
 
 
@@ -114,7 +114,7 @@ TProjectileTemplateLOS::TProjectileTemplateLOS()
 
 // }
 
-// UNWRITTEN: void TProjectileTemplateLOS::XML_Serialize(TXMLPropertyFormatter& formatter)
+// void TProjectileTemplateLOS::XML_Serialize(TXMLPropertyFormatter& formatter) // NONMATCHING: needs XML_Element in TXMLPropertyFormatter.h
 // {
 //   LOSGROUP1 group1;
 //   LOSGROUP2 group2;
@@ -170,7 +170,7 @@ TProjectileTemplateLOS::TProjectileTemplateLOS()
 
 
 
-// UNWRITTEN: unsigned char TProjectileTemplateLOS::PreCache()
+// unsigned char TProjectileTemplateLOS::PreCache() // NONMATCHING: needs TGMMesh::Precache in GMMesh.h
 // {
 //   unsigned char bReturn;
 //   TMeshPrecache aMeshPrecache;
@@ -195,16 +195,16 @@ TProjectileTemplateLOS::TProjectileTemplateLOS()
 
 // }
 
-// UNWRITTEN: IObject* TProjectileTemplateLOS::Spawn(IObject* pobjOrigin, const TProjectileInfo& origin, IObject* pobjTarget, const TProjectileInfo& target, int lFXType, IObject* pobjOwner, IProjectileFX*)
-// {
+IObject* TProjectileTemplateLOS::Spawn(IObject* pobjOrigin, const TProjectileInfo& origin, IObject* pobjTarget, const TProjectileInfo& target, int lFXType, IObject* pobjOwner, IProjectileFX* pExplosion) // NONMATCHING: the TProjectileLOS constructor is not auto-inlined at this call site (ours 212 bytes, retail 280)
+{
 
+	TProjectileLOS* pProjectile = new TProjectileLOS;
 
+	pProjectile->SetData(*this, pobjOrigin, origin, pobjTarget, target, lFXType, pobjOwner);
+	TProjectileManager::s_pInstance->AddProjectile(pProjectile);
 
-
-
-
-
-// }
+	return 0;
+}
 TProjectileLOS::TProjectileLOS()
 	: m_vPos(0.0f, 0.0f, 0.0f)
 	, m_ownerID(0)
@@ -220,7 +220,7 @@ TProjectileLOS::~TProjectileLOS()
 {
 }
 
-// UNWRITTEN: void TProjectileLOS::SetData(const TProjectileTemplateLOS& data, IObject* pobjOrigin, const TProjectileInfo& origin, IObject* pobjTarget, const TProjectileInfo& target, int, IObject* pobjOwner)
+// void TProjectileLOS::SetData(const TProjectileTemplateLOS& data, IObject* pobjOrigin, const TProjectileInfo& origin, IObject* pobjTarget, const TProjectileInfo& target, int lFXType, IObject* pobjOwner) // NONMATCHING: needs the ICharacter attacker-sequence accessor (ICharacter+0x430) in ICharacter.h
 // {
 //   TMatrix4 mOrigin;
 //   TVector vAxis;
@@ -260,7 +260,7 @@ TProjectileLOS::~TProjectileLOS()
 // }
 
 
-// UNWRITTEN: void TProjectileLOS::Render()
+// void TProjectileLOS::Render() // NONMATCHING: needs TPS2IMMRenderManager and TImmediate3DRenderer primitives in ps2_vu0.h
 // {
 //   TVector& Start;
 //   TVector End;
@@ -311,15 +311,15 @@ TProjectileLOS::~TProjectileLOS()
 // }
 
 
-void TProjectileLOS::Render_Debug()
+void TProjectileLOS::Render_Debug() // NONMATCHING: retail puts the whole body on line 316 and the epilogue on 318; the clamp also takes a different branch layout
 {
-	float radius = m_data.m_rRadius; if (radius < 2.0f) radius = 2.0f; TGORender::PrimLine(m4Identity, m_vPos, m_vPos + m_vAxis * m_data.m_rLength, radius, TRGBA(0.8f, 0.5f, 0.0f, 1.0f), false);
-
+	float radius = m_data.m_rRadius;
+	if (radius < 2.0f)
+		radius = 2.0f;
+	TRGBA color(0.8f, 0.5f, 0.0f, 1.0f);
+	TVector vEnd = m_vPos + m_vAxis * m_data.m_rLength;
+	TGORender::PrimLine(m4Identity, m_vPos, vEnd, radius, color, false);
 }
-
-
-
-
 
 
 
@@ -368,36 +368,36 @@ void TProjectileLOS::Render_Debug()
 
 void TProjectileLOS::DoImpactMesh(ICharacter* pChar, ICharacterCapsules* pCapsules, const TVector& vPos, int nIndex) { }
 
-// UNWRITTEN: unsigned char TProjectileLOS::LineTrace(TCollision& coll, const TVector& p1, const TVector& p2, float radius, unsigned int physicsClass, IObject** pHitObject, TSurfaceMini* pOutput, TArray<IObject*>* pdpIgnore, int* pSubHandleIndex)
-// {
-//   TCollision coll2;
-//   IObject* pTestObject;
+unsigned char TProjectileLOS::LineTrace(TCollision& coll, const TVector& p1, const TVector& p2, float radius, unsigned int physicsClass, IObject** pHitObject, TSurfaceMini* pOutput, TArray<IObject*>* pdpIgnore, int* pSubHandleIndex) // NONMATCHING: TCollision::TCollision() is declared out of line; retail inlines it from stdcollision.h
+{
+	TCollision coll2;
+	IObject* pTestObject;
+
+	if (radius == 0.0f)
+	{
+		return TGO::TestCollision_LineTrace(coll, p1, p2, radius, physicsClass, pHitObject, pOutput, pdpIgnore, pSubHandleIndex, true);
+	}
+
+	if (TGO::TestCollision_LineTrace(coll, p1, p2, radius, physicsClass, pHitObject, pOutput, pdpIgnore, pSubHandleIndex, true))
+	{
+		if (!*pHitObject)
+		{
+			pTestObject = 0;
+
+			if (TGO::TestCollision_LineTrace(coll2, p1, p2, 0.0f, physicsClass, &pTestObject, 0, pdpIgnore, 0, false) && pTestObject)
+				return TGO::TestCollision_LineTrace(coll, p1, p2, 0.0f, physicsClass, pHitObject, pOutput, pdpIgnore, pSubHandleIndex, true);
+		}
+
+		return 1;
+	}
+
+	return 0;
+
+}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: void TProjectileLOS::OnHitSomething(TVector& v1, TVector& v2, TCollision& coll, IObject* pObject, TSurfaceMini& surf, int lSubHandleIndex, TArray<IObject*>& dpIgnore, float)
+// void TProjectileLOS::OnHitSomething(TVector& v1, TVector& v2, TCollision& coll, IObject* pObject, TSurfaceMini& surf, int lSubHandleIndex, TArray<IObject*>& dpIgnore, float) // NONMATCHING: needs IBrushManager/IMovingBrush and ICharacterCapsules accessors
 // {
 //   ICharacter* pChar;
 //   ICharacterCapsules* pCaps;
@@ -560,7 +560,7 @@ void TProjectileLOS::DoImpactMesh(ICharacter* pChar, ICharacterCapsules* pCapsul
 
 void TProjectileLOS::BroadcastAILineEvent(const TVector& vStart, const TVector& vEnd) { }
 
-// UNWRITTEN: unsigned char TProjectileLOS::Tick(float rElapsed)
+// unsigned char TProjectileLOS::Tick(float rElapsed) // NONMATCHING: needs the ICharacter tick/RTTI path and the ICharacterCapsules helpers
 // {
 //   TCollision coll;
 //   IObject* pObject;
