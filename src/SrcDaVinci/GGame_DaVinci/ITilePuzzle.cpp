@@ -1,17 +1,17 @@
 // Line table: ITilePuzzle.h, StdRandomSequence.h, ps2_vu0.h, InstanceManager.h
+#include "ITilePuzzle.h"
+#include "InstanceManager.h"
+#include "INewGuiManager.h"
+#include "ShellCommonScreenItems.h"
+#include "IDaVinciGameShell.h"
+#include "GO.h"
+#include "GMMesh.h"
+#include "PuzzleHUD.h"
+#include "StdMathTrig.h"
 
 
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: char* ITileMesh::GetScriptName() const { }
-// UNWRITTEN: char* ITilePuzzle::GetScriptName() const { }
+GUI_IMPLEMENT_SCRIPT(ITileMesh, IStatic)
+GUI_IMPLEMENT_SCRIPT(ITilePuzzle, IEntity)
 
 
 
