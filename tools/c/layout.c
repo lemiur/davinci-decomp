@@ -115,8 +115,19 @@ static void search_file(const char *path, void *ctx)
 			q--;
 		if (!(word_at(t, q + 1, "class") || word_at(t, q + 1, "struct") || word_at(t, q + 1, "union")))
 			continue;
-		while (*e == ' ' || *e == '\t' || *e == '\r' || *e == '\n')
-			e++;
+		/* Skip blanks and comments between the name and its brace or base list ("class X // size 0x38"). */
+		for (;;) {
+			while (*e == ' ' || *e == '\t' || *e == '\r' || *e == '\n')
+				e++;
+			if (e[0] == '/' && e[1] == '/') {
+				while (*e && *e != '\n')
+					e++;
+			} else if (e[0] == '/' && e[1] == '*') {
+				const char *c = strstr(e + 2, "*/");
+				e = c ? c + 2 : e + strlen(e);
+			} else
+				break;
+		}
 		if (*e == '{' || (*e == ':' && e[1] != ':')) {
 			s->hits = xrealloc(s->hits, (s->n + 1) * sizeof *s->hits);
 			s->hits[s->n++] = path_rel(path);
