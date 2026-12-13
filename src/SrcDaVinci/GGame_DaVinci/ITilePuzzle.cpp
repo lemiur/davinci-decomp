@@ -60,21 +60,21 @@ void ITileMesh::Tick(const TGTickParams& params)
 		m_isSolved = false;
 }
 
-// UNWRITTEN: void ITileMesh::Render(const TGRenderParams& params) -- needs TGMMesh::m_meshGlow at +0x4b in GMMesh.h
-// {
+void ITileMesh::Render(const TGRenderParams& params)
+{
+	if (!m_isBlank)
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-// }
+		if (m_isSelected)
+		{
+			m_pMesh->m_meshGlow = true;
+		}
+		else
+		{
+			m_pMesh->m_meshGlow = false;
+		}
+		IStatic::Render(params); }
+}
 
 
 

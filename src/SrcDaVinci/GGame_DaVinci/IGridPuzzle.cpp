@@ -49,20 +49,20 @@ GUI_IMPLEMENT_SCRIPT(IGridPuzzle, IEntity)
 
 // }
 
-// UNWRITTEN: unsigned char IGridPuzzle::Init()
-// {
+bool IGridPuzzle::Init()
+{
+	if (IObject::Init() == false) {
+		return false;
+	}
+
+
+
+	return (unsigned char)IDaVinciGameShell::m_instance->LoadXMLFile("interfc\\front_end\\xml\\pause\\grid_puzzle.xml", true) != 0;
 
 
 
 
-
-
-
-
-
-
-
-// }
+}
 
 // UNWRITTEN: void IGridPuzzle::InitInLevel()
 // {

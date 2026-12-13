@@ -152,27 +152,27 @@ void IFleurDeLysDisc::UnGhost()
 
 // }
 
-// UNWRITTEN: void IFleurDeLysDisc::Render(const TGRenderParams& params) -- needs TGMMesh::m_meshGlow at +0x4b in GMMesh.h
-// {
+void IFleurDeLysDisc::Render(const TGRenderParams& params)
+{
+	if (m_isSelected)
+	{
+		m_pMesh->m_meshGlow = true;
+	}
+	else
+	{
+		m_pMesh->m_meshGlow = false;
 
 
+		if (m_pHandle && !m_pHandle->m_ghosted)
+			m_pHandle->Ghost();
+	}
+	IStatic::Render(params);
+}
 
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void IFleurDeLysDisc::DisableGlow() -- needs TGMMesh::m_meshGlow at +0x4b in GMMesh.h
-// {
-
-// }
+void IFleurDeLysDisc::DisableGlow()
+{
+	m_pMesh->m_meshGlow = false;
+}
 
 // UNWRITTEN: void IFleurDeLysDisc::RotateZ(float angle)
 // {
