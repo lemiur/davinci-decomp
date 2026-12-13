@@ -4,33 +4,33 @@
 #include "GO.h"
 #include "ICharacter.h"
 #include "IFXHandleManager.h"
+#include "IFXGroup.h"
+#include "Standard.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// Move value toward target by step (clamped); true when it moved.
+// name reconstructed: the debug info records no symbol for this inline helper
+static inline bool MoveTowards(float& value, float target, float step)
+{
+	bool moved = false;
+	if (step != 0.0f && value != target)
+	{
+		if (value < target)
+		{
+			value += MAbs(step);
+			if (value > target)
+				value = target;
+			moved = true;
+		}
+		else if (value > target)
+		{
+			value -= MAbs(step);
+			if (value < target)
+				value = target;
+			moved = true;
+		}
+	}
+	return moved;
+}
 
 
 
@@ -1001,7 +1001,7 @@ void IScriptProjectile::Event_Delete() // NONMATCHING: idle-light state block ke
 
 	if (m_pIdleLight)
 	{
-		m_pIdleLight->m_fadeOutTimeLeft = m_pIdleLight->m_fadeOutTime; m_pIdleLight->m_state = (m_pIdleLight->m_fadeOutTime > 0.0f) ? 2 : 3; // RULE-EXCEPTION: R35, this block records one line; DWARF: TProjectileLight::State enumerator names unknown
+		m_pIdleLight->FadeOut();
 	}
 
 	if (m_pScriptProjectileCallBack)
@@ -1016,11 +1016,11 @@ void IScriptProjectile::Event_Delete() // NONMATCHING: idle-light state block ke
 
 	if (m_stripID)
 	{
-		IObject* pObj = TGO::GetObject(m_stripID);
-		if (pObj)
+		if (IObject* pObj = TGO::GetObject(m_stripID))
+		{
 			pObj->UnTrigger();
-		if (pObj)
 			TGO::Object_Delete(pObj);
+		}
 	}
 
 	IObject::Event_Delete();
@@ -1549,27 +1549,106 @@ unsigned char IScriptProjectile::DeleteIfCinematicStarts()
 
 
 
-// UNWRITTEN: void IScriptProjectile::HandleLife(float deltaTime)
-// {
+void IScriptProjectile::HandleLife(float deltaTime) // NONMATCHING: needs TFXEvent's recorded layout (m_point +0x10, m_normal +0x20, size 0x30) in IFXGroup.h; the 0x28-byte type moves the temporaries' stack slots
+{
+	if (m_bImpacting)
+	{
+		if (m_data.impactLifeTicks >= 0.0f)
+		{
+			m_data.impactLifeTicks -= 60.0f * deltaTime;
+			if (m_data.impactLifeTicks <= 0.0f)
+				m_bDeleteMe = true;
+		}
+	}
+	else if (m_data.lifeTicks >= 0.0f)
+	{
+		m_data.lifeTicks -= 60.0f * deltaTime;
+		if (m_data.lifeTicks <= 0.0f)
+		{
+			if (m_data.impactAfterLife)
+			{
+				SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+				m_data.speed = 0.0f;
+				TEventParams_ProjImpact impactParams; impactParams.impactMaterialType = (TTextureMaterialType)-1; InitImpact(impactParams); // RULE-EXCEPTION: R35, one recorded row covers the temporary and the call
+				if (m_pFXEvent)
+					m_pFXEvent->ProcEvent(TFXEvent((EParticleEventMsg)15));
+			}
+			else
+				m_bDeleteMe = true;
+		}
+	}
 
 
+}
 
+void IScriptProjectile::InitImpact(const TEventParams_ProjImpact& params) // NONMATCHING: needs TGDamage's recorded size 0x40 (TGDamage in GOTypes.h is 0x3c, which shifts the local damage block and the Spawn colour temporary)
+{
+	if (m_bImpacting)
+		return;
 
+	if (m_stripID)
+	{
+		if (IObject* o = TGO::GetObject(m_stripID))
+		{
+			o->UnTrigger();
+			TGO::Object_Delete(o);
+		}
+	}
 
+	if (m_data.impactLight)
+	{
+		float fadeInTime = (float)m_data.impactLightFadeInTicks / TTickTime::m_tps;
+		float fadeOutTime = (float)m_data.impactLightFadeOutTicks / TTickTime::m_tps;
+		float idleTime = (float)m_data.impactLightIdleTicks / TTickTime::m_tps;
+		m_pImpactLight = TProjectileLight::Spawn(this, 0.0f, m_data.impactLightRange, m_data.impactLightColor, m_data.impactLightIntensity, fadeInTime, fadeOutTime, idleTime);
+	}
 
 
+	if (m_data.impactByMngr)
+	{
+		TProjectileManager::s_pInstance->Event_Impact(params);
+	}
+	else if (!m_data.impactSound.IsEmpty())
+	{
+		m_impactSound.Play(1, 1, 100.0f, 1.0f, false, 0);
+	}
 
+	m_enableGravity = false;
 
+	m_bImpacting = true;
 
+	SetVelocity(TVector(0.0f, 0.0f, 0.0f));
 
 
+	if (m_data.impactLifeTicks < 0.0f)
+		m_data.impactLifeTicks = m_data.lifeTicks;
 
 
+	if (m_data.impactRadius >= 0.0f)
+		m_radius = m_data.impactRadius;
 
 
+	if (m_data.impactLength >= 0.0f)
+		m_length = m_data.impactLength;
 
+	if (m_data.deleteMeshOnImpact && m_pMesh)
+	{
+		TGDamage damage;
+		damage.pObject = m_pMesh;
+		damage.damage = m_data.damage;
+		damage.vImpactPoint = m_matrix.rl;
+		damage.vImpactVelocity = -m_lastVelocity;
+		if (TGO::Object_Damage(m_pMesh, damage))
+			m_pMesh = 0;
+	}
 
+	if (m_data.bNoCollisionTillImpact)
+	{
 
+		TGO::Collision_EnableAll(this, false);
+		TGO::Collision_EnableAll(this, true);
+	}
+}
 
 
 
@@ -1579,15 +1658,7 @@ unsigned char IScriptProjectile::DeleteIfCinematicStarts()
 
 
 
-// }
 
-// UNWRITTEN: void IScriptProjectile::InitImpact(const TEventParams_ProjImpact& params)
-// {
-//   IObject* o;
-//   float fadeInTime;
-//   float fadeOutTime;
-//   float idleTime;
-//   TGDamage damage;
 
 
 
@@ -1602,105 +1673,34 @@ unsigned char IScriptProjectile::DeleteIfCinematicStarts()
 
 
 
+void IScriptProjectile::HandleGrowth(float deltaTime) // NONMATCHING: helper expansion differs in the false-exit merge and scheduling (116/163 words)
+{
+	unsigned char bChanged;
+	bChanged = false;
+	if (m_bImpacting)
+	{
 
+		if (MoveTowards(m_radius, m_data.impactFinalRadius, m_data.impactGrowRadiusTicks * deltaTime))
+			bChanged = true;
 
 
+		if (MoveTowards(m_length, m_data.impactFinalLength, m_data.impactGrowLengthTicks * deltaTime))
+			bChanged = true;
+	}
+	else if (m_data.waitGrowTicks >= 0.0f)
+	{
 
+		if (MoveTowards(m_radius, m_data.finalRadius, m_data.growRadiusTicks * deltaTime))
+			bChanged = true;
 
 
+		if (MoveTowards(m_length, m_data.finalLength, m_data.growLengthTicks * deltaTime))
+			bChanged = true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: void IScriptProjectile::HandleGrowth(float deltaTime)
-// {
-//   unsigned char bChanged;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (bChanged)
+		SetBounds(false);
+}
 
 bool IScriptProjectile::QueryReactionClassify(TArray<TString>& dList) const
 {

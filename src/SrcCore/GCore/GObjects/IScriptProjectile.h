@@ -291,6 +291,14 @@ public:
 class TProjectileLight
 {
 public:
+	enum State
+	{
+		FADE_IN = 0,
+		IDLE = 1,
+		FADE_OUT = 2,
+		DEAD = 3
+	};
+
 	int m_projID; // +0x0
 	float m_lifetime; // +0x4
 	float m_range; // +0x8
@@ -302,14 +310,19 @@ public:
 	float m_fadeOutTimeLeft; // +0x28
 	float m_idleTimeLeft; // +0x2c
 	float m_fadeInTimeLeft; // +0x30
-	int m_state; // +0x34  DWARF: TProjectileLight::State m_state; enumerator names unknown
+	State m_state; // +0x34
 
-	void Spawn(IScriptProjectile* pProjectile, float lifetime, float range, TRGB color, float intensity, float fadeInTime, float idleTime, float fadeOutTime);
+	void FadeOut() // name reconstructed: the debug info records no symbol for this inline helper
+	{
+		m_fadeOutTimeLeft = m_fadeOutTime;
+		m_state = (m_fadeOutTime > 0.0f) ? FADE_OUT : DEAD;
+	}
+
+	static TProjectileLight* Spawn(IScriptProjectile* pProjectile, float lifetime, float range, TRGB color, float intensity, float fadeInTime, float fadeOutTime, float idleTime);
 	void Update(TDynLightParams& params);
 };
 
 unsigned char L_DynLightUpdate(TDynLightParams& params);
-
 class TProjectileScriptHitData
 {
 public:
@@ -317,23 +330,10 @@ public:
 	unsigned int numHits; // +0x4
 	float waitHit; // +0x8
 };
-
 class TScriptProjectileCallBack
 {
 public:
 	TScriptProjectileCallBack() : m_pProjectile(0) { }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
