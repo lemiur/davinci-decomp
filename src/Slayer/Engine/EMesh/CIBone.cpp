@@ -175,17 +175,17 @@
 
 
 
-TCIBone::TCIBone() // NONMATCHING: store scheduling of the pTimeState/m_LastUpdate/rotationType initialisers differs (136 bytes equals retail; 27/34 instructions in order)
+TCIBone::TCIBone() // NONMATCHING: one store (rotationType) is scheduled one slot later than retail's; the list/body split otherwise matches (136 bytes equals retail; 33/34 instructions in order)
 	: THierarchy<TCIBone>(), m_rotSearch(), m_tranSearch()
 	, pTemplateBone(0)
 	, rotationTM(0)
-	, rotationType((TCBoneRotType)0)
 	, m_bCurrentChanged(true)
 	, m_interpLocked(false)
-
-	, pTimeState(0)
-	, m_LastUpdate(0)
 {
+	rotationType = (TCBoneRotType)0;
+	pTimeState = 0;
+	m_LastUpdate = 0;
+
 }
 
 
