@@ -13,7 +13,7 @@ static const char *usage =
 	"  units [text] [--sort size|funcs|matched|path] [--todo] [--headers]  EE and VU units\n"
 	"  find <text>                     functions whose mangled or demangled name or unit contains <text>\n"
 	"  func <name | 0xaddress>         one target function: unit, debug info (parameters, locals, lines), disassembly\n"
-	"  type <Class> [--all]            a class, struct or union layout from the debug info\n"
+	"  type <Class|Enum> [--all]       a class, struct or union layout, or an enum's elements, from the debug info\n"
 	"  unit <unit>                     every function of an original unit, with its source line and match status\n"
 	"  files [text]                    source files named by the debug info (units, and headers that define functions)\n"
 	"  defs <File.h>                   functions the debug info defines in one file, with their recorded lines\n"

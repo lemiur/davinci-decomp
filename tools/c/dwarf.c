@@ -361,6 +361,41 @@ static void print_type(const Dwarf *dw, const Die *td, const Die *cu)
 	sb_free(&s);
 }
 
+/* An enumeration's elements are (value, name) pairs in AT_element_list (0x00f4), in declaration order. */
+#define AT_ELEMENT_LIST 0x000f
+static void print_enum(const Die *td, const Die *cu)
+{
+	const Attr *bs = die_attr(td, AT_BYTE_SIZE), *el = NULL;
+	u32 size = bs ? bs->val : 4, n = 0, i, q;
+	const u8 *b;
+	u32 vals[1024];
+	const char *names[1024];
+	for (i = 0; i < (u32)td->nattr; i++)
+		if (td->attr[i].at >> 4 == AT_ELEMENT_LIST && td->attr[i].blk)
+			el = &td->attr[i];
+	printf("enum %s  size 0x%x  (%s)\n", die_name(td), size, cu ? die_name(cu) : "?");
+	if (!el) {
+		printf("  (no element list; attributes:");
+		for (i = 0; i < (u32)td->nattr; i++)
+			printf(" 0x%04x/%u", td->attr[i].at, td->attr[i].blk ? td->attr[i].blen : td->attr[i].val);
+		printf(")\n");
+		return;
+	}
+	if (size != 1 && size != 2 && size != 4)
+		size = 4;
+	b = el->blk;
+	for (q = 0; q + size < el->blen && n < 1024;) {
+		u32 v = size == 4 ? rd32(b + q) : size == 2 ? rd16(b + q) : b[q];
+		const char *nm = (const char *)b + q + size;
+		u32 len = (u32)strnlen(nm, el->blen - q - size);
+		vals[n] = v;
+		names[n++] = nm;
+		q += size + len + 1;
+	}
+	for (i = 0; i < n; i++)
+		printf("  %-40s = %d (0x%x)\n", names[i], (int)vals[i], vals[i]);
+}
+
 int cmd_type(int argc, char **argv)
 {
 	Target *t;
@@ -369,7 +404,7 @@ int cmd_type(int argc, char **argv)
 	u32 off = 0, sizes[64];
 	int all = argc > 3 && !strcmp(argv[3], "--all"), nsizes = 0, have_cu = 0, shown = 0, i;
 	if (argc < 3)
-		die("usage: dvc type <Class> [--all]");
+		die("usage: dvc type <Class|Enum> [--all]");
 	t = target_load();
 	dwarf_init(&dw, t);
 	while (off + 4 <= dw.n) {
@@ -379,6 +414,13 @@ int cmd_type(int argc, char **argv)
 		if (d.tag == 0x11) {
 			cu = d;
 			have_cu = 1;
+		} else if (d.tag == 0x04 && !strcmp(die_name(&d), argv[2])) {
+			if (shown)
+				printf("\n");
+			print_enum(&d, have_cu ? &cu : NULL);
+			shown++;
+			if (!all)
+				break;
 		} else if ((d.tag == 0x02 || d.tag == 0x13 || d.tag == 0x17) && !strcmp(die_name(&d), argv[2]) &&
 		           die_attr(&d, AT_BYTE_SIZE) && (all || die_attr(&d, AT_BYTE_SIZE)->val)) {
 			u32 sz = die_attr(&d, AT_BYTE_SIZE)->val;
@@ -399,7 +441,7 @@ int cmd_type(int argc, char **argv)
 		off += (u32)len;
 	}
 	if (!shown) {
-		printf("no class, struct or union named %s with a size\n", argv[2]);
+		printf("no class, struct, union or enum named %s with a size\n", argv[2]);
 		return 1;
 	}
 	return 0;

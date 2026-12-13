@@ -24,7 +24,7 @@ one-off check while investigating is fine, but nothing that others depend on.
 | `match <unit>` | `dvc match src/<path> [--lines] [--all]`: `--lines` sets each function's line rows beside the recorded ones; `--all` also lists functions the object has and the target doesn't |
 | `diff <function>` | `dvc match src/<path> --diff <name substring or 0xaddress>` |
 | `disasm` and function evidence | `dvc func <mangled name, demangled substring or 0xaddress>`: unit, defining file, parameters and locals with their registers or stack slots, line table, disassembly with relocations and VU0 macro-mode operands |
-| `class` | `dvc type <Class> [--all]` (members, offsets, bases; `--all` lists every distinct definition) |
+| `class` | `dvc type <Class|Enum> [--all]` (members, offsets, bases; an enum's enumerator names and values; `--all` lists every distinct definition) |
 | unit evidence | `dvc unit <file>` or `dvc unit "Libkernl.a tlbfunc.o"`: the unit's source path and every function with its defining file, first line and match status |
 | lane planning | `dvc units [text] [--sort size\|funcs\|matched\|path] [--todo] [--headers]` lists EE and VU units, source presence, byte matches from the last report and optional line-table headers |
 | data | `dvc data <symbol \| 0xaddress> [bytes]` shows annotated words and strings. `dvc global <name>` shows located DWARF globals and statics with initial contents |
