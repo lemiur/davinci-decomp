@@ -1,10 +1,10 @@
 #ifndef ICHARACTER_H
 #define ICHARACTER_H
-
 #include "IEntity.h"
 
 class TCharScriptData;
 class TAI;
+class TCollisionParams;
 
 class TMeshReference
 {
@@ -462,6 +462,10 @@ public:
 
 	TAI* ai;
 	// Later members and virtual overrides not yet reconstructed.
+
+	TCollisionParams* GetPrimaryBound() const;
+	float GetPrimaryBoundHeight() const;
+	float GetPrimaryBoundRadius() const;
 };
 
 #endif

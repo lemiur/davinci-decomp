@@ -1040,53 +1040,53 @@ void IScriptProjectile::Event_TakeDamage(TEventParams_TakeDamage& params)
 }
 
 
-// UNWRITTEN: void IScriptProjectile::RampDamage(float& damage, IObject* pobjTarget)
-// {
-//   float finalRadius;
-//   TVector v;
-//   ICharacter* pChar;
-//   TVector delta;
-//   float dy;
-//   float rad;
-//   float distance;
-//   float percent;
-//   float minDamage;
-//   float deltaDamage;
+void IScriptProjectile::RampDamage(float& damage, IObject* pobjTarget) // NONMATCHING: register colour (finalRadius f21/dy f20 in retail, swapped here) and the delta.y access shared through a register (107/138 words, same size)
+{
+	if (m_data.type == 1)
+		return;
 
+	if (!pobjTarget)
+		return;
 
+	if (m_data.minRampDamagePercent >= 1.0f)
+		return;
 
+	float finalRadius = m_bImpacting ? m_data.impactFinalRadius : m_data.finalRadius;
 
+	TVector v = pobjTarget->m_matrix.rl;
 
+	ICharacter* pChar = rtti_cast<ICharacter>(pobjTarget);
 
+	if (pChar && pChar->GetPrimaryBound())
+		v.y += pChar->GetPrimaryBoundHeight() * 0.5f;
 
+	TVector delta = v - m_matrix.rl;
+	float dy = MAbs(delta.y);
+	float rad;
+	if (pChar->GetPrimaryBound()) // QUIRK: original calls through pChar without its null test here
+		rad = pChar->GetPrimaryBoundRadius();
+	else rad = 12.0f; delta.y = 0.0f; dy = MMin(dy, delta.Length() - rad); // RULE-EXCEPTION: R35, one recorded row covers the else, the zeroing and the clamp
 
+	if (dy < 0.0f)
+		dy = 0.0f;
 
+	if (pChar && pChar->GetPrimaryBound() && dy < pChar->GetPrimaryBoundRadius())
+		return;
 
+	float percent = 1.0f - dy / finalRadius;
 
+	if (percent > 0.95f)
+		return;
 
+	if (percent < 0.0f)
+		return;
 
+	float minDamage = damage * m_data.minRampDamagePercent;
 
+	float deltaDamage = damage - minDamage;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	damage = minDamage + deltaDamage * percent;
+}
 
 
 unsigned char IScriptProjectile::DeleteIfCinematicStarts()
@@ -2225,46 +2225,46 @@ void IScriptProjectile::AttachMesh(IObject* pMesh) // NONMATCHING: the compiler 
 
 
 
-// UNWRITTEN: TVector IScriptProjectile::GetTargetPosition()
-// {
-//   IObject* pVictim;
-//   TVector offset;
-//   TMatrix4 rot;
-//   TVector targetPosition;
-//   ICharacter* pCharacterTarget;
+TVector IScriptProjectile::GetTargetPosition() // NONMATCHING: the hidden return pointer is kept in s2 here against sp+76 in retail, which shifts the cast's bool from s2 to s3 (stack layout matches; 12/136 words)
+{
+	IObject* pVictim = TGO::GetObject(m_victim);
+
+	if (!pVictim)
+	{
+		if (TGO::GetObject(m_owner))
+			return TGO::GetObject(m_owner)->Mtx_GetWorld().rz * 200.0f + GetSourcePosition() + m_origin.offset;
+
+		return m_matrix.rl;
+	}
+
+	TVector offset;
+	TMatrix4 rot;
+	TVector targetPosition;
+	rot = pVictim->Mtx_GetWorld();
+	rot.rl.Set(0.0f, 0.0f, 0.0f);
+	offset = rot * m_target.offset;
+
+	targetPosition = pVictim->m_matrix.rl + offset;
+
+	ICharacter* pCharacterTarget = rtti_cast<ICharacter>(pVictim);
+
+	if (pCharacterTarget)
+		targetPosition.y += pCharacterTarget->GetPrimaryBoundHeight() * 0.5f;
+
+	if (m_target.boneName.m_CRC && pCharacterTarget)
+	{
+		if (GetBonePosition(pCharacterTarget, m_target.boneName, targetPosition))
+		{
 
 
 
 
+			targetPosition += offset;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return targetPosition;
+}
 
 
 
