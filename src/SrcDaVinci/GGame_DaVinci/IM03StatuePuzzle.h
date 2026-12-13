@@ -79,7 +79,7 @@ public:
 	IObject* m_cameraControl; // +0x1e0
 	IObject* m_triggerOnComplete; // +0x1e4
 	IPuzzleHint* m_pPuzzleHint; // +0x1e8
-	TArray<int> m_statueList; // +0x1ec DWARF: element type not recorded
+	TArray<IStaticStatue*> m_statueList; // +0x1ec evidence: IM03StatuePuzzle::UnTrigger indexes m_statueList[m_currentStatue] and writes ->m_isSelected, so elements are IStaticStatue*; DWARF records the TArray element as int/unrecorded
 	TArray<int> m_slotList; // +0x1f8 DWARF: element type not recorded
 	TArray<int> m_closestStatues; // +0x204 DWARF: element type not recorded
 	TArray<int> m_closestSlots; // +0x210 DWARF: element type not recorded

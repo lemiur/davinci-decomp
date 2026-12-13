@@ -24,25 +24,25 @@ GUI_IMPLEMENT_SCRIPT(IM03StatuePuzzle, IEntity)
 
 
 
-// UNWRITTEN: IStaticStatue::IStaticStatue()
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+IStaticStatue::IStaticStatue()
+{
+	managerFlags |= 0x9;
+	m_isSelected = false;
+	m_isSolved = false;
+	m_angle = 0.0f;
+	m_rotTime = 0.0f;
+	m_currentPos = 0;
+	m_nextPos = 0;
+	m_solvePos = 0;
+	m_startPos = 0;
+	m_startAngle = 0.0f;
+	m_endAngle = 0.0f;
+	m_currentAngle = 0.0f;
+	m_solvedSlot = 0;
+	m_currentSlot = -1;
+	m_isPickedUp = false;
+	m_soundPlayed = false;
+}
 
 // UNWRITTEN: void IStaticStatue::InitInLevel()
 // {
@@ -296,23 +296,23 @@ void IStatueSlot::Render(const TGRenderParams&) { }
 
 // }
 
-// UNWRITTEN: void IM03StatuePuzzle::UnTrigger()
-// {
+void IM03StatuePuzzle::UnTrigger()
+{
+	m_isActive = false;
+	m_statueList[m_currentStatue]->m_isSelected = false;
+	if (m_cameraControl)
+	{
+		SendTrigger(m_cameraControl, true);
+	}
 
+	if (m_statueName)
+	{
+		m_statueName->SetVisible(false);
+	}
+	TPuzzleHUDManager::GetHUD()->Hide(true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	IObject::UnTrigger();
+}
 
 
 // UNWRITTEN: void IM03StatuePuzzle::Tick(const TGTickParams& params)
