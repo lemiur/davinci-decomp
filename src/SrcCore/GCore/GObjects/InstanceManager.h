@@ -57,8 +57,8 @@ public:
 	virtual void ClearDefaultInstances(bool forceDelete);
 	virtual IInstance* GetDefaultInstance();
 	static bool ForEachScriptDef(bool (*callback)(TScriptDef*, int, void*), void* pAppData, TScriptDef* pRoot = 0, int depth = 0);
-
-
+	TProperty* __Prop_AddInst(const char* pFieldName, int& field, bool bID, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList);
+	TProperty* __Prop_AddInstList(const char* pFieldName, TArray<int>& field, bool bID, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList);
 
 
 
