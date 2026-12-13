@@ -288,7 +288,7 @@ public:
 	static bool GetButton(COMMAND com, INPUT_STREAM is, bool debounce);
 	static float GetControl(COMMAND com, INPUT_STREAM is);
 	static void AppendAudioLanguageString(TString& strFile);
-
+	static bool Cine_IsCutsceneRunning();
 	static TReactionDescDetailed& GetDetailedReaction();
 	static void WakeObject(IObject* pObject);
 	static bool IsGameFrozen();
