@@ -44,20 +44,20 @@ IStaticStatue::IStaticStatue()
 	m_soundPlayed = false;
 }
 
-// UNWRITTEN: void IStaticStatue::InitInLevel()
-// {
-//   TRGB glowColor;
+void IStaticStatue::InitInLevel()
+{
+	m_startPos = 0;
+	m_startMatrix = Mtx_GetWorld();
+	m_originalMatrix = m_startMatrix;
+	m_currentPos = m_startPos;
+	m_endAngle = 120.0f;
+	TRGB glowColor(1.0f, 1.0f, 0.0f);
+	TGMMesh::SetGlowParams(glowColor);
 
-
-
-
-
-
-
-
-
-
-// }
+	m_soundStatueUse.name.Set("sfx\\%s", "use_statue");
+	m_soundStatueUse.volume = 20.0f;
+	m_soundStatueUse.Init(GetID());
+}
 
 
 // UNWRITTEN: void IStaticStatue::Tick(const TGTickParams& params)
