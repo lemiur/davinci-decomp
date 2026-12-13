@@ -659,7 +659,7 @@ int PS2_TriangleCount(const TMaterial&) { return 0; }
 
 
 
-void PS2_Delete(void*& handle)
+void PS2_Delete(void*& handle) // NONMATCHING: the TPS2RenderGroup dtor expands inline here; retail calls it
 {
 	if (handle) FreeRenderGroupArray((TArray<TPS2RenderGroup*>*)handle);
 	handle = 0;
