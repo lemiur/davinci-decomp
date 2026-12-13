@@ -17,7 +17,6 @@ class TFileName;
 class TRLight;
 class TBoundBox;
 class TSkinnedData;
-
 class TMeshModelInstance : public TRTTI
 {
 public:
@@ -243,7 +242,6 @@ public:
 	TQuat rotation;
 	TVector translation;
 };
-
 class TCIBoneTreeAnimKeys
 {
 public:

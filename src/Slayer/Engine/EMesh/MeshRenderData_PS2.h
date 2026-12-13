@@ -6,7 +6,6 @@
 #include "GameAPIScene.h"
 #include "sifdev.h"
 #include "stdMemory.h"
-
 class TArchive;
 
 union BlockData
