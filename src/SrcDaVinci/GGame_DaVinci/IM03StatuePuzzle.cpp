@@ -1,8 +1,8 @@
-// Line table: IM03StatuePuzzle.h, ps2_vu0.h, InstanceManager.h
 #include "IM03StatuePuzzle.h"
 #include "InstanceManager.h"
 #include "INewGuiManager.h"
 #include "GO.h"
+#include "GMMesh.h"
 #include "PuzzleHUD.h"
 #include "StdMathTrig.h"
 GUI_IMPLEMENT_SCRIPT(IStaticStatue, IStatic)
@@ -118,9 +118,8 @@ GUI_IMPLEMENT_SCRIPT(IM03StatuePuzzle, IEntity)
 
 // }
 
-// UNWRITTEN: void IStaticStatue::Render(const TGRenderParams& params)
-// {
-//   TRGB glowColor;
+void IStaticStatue::Render(const TGRenderParams& params)
+{
 
 
 
@@ -128,17 +127,18 @@ GUI_IMPLEMENT_SCRIPT(IM03StatuePuzzle, IEntity)
 
 
 
-
-
-
-
-
-
-
-
-
-
-// }
+	if (m_isSelected)
+	{
+		TRGB glowColor(1.0f, 1.0f, 0.0f);
+		TGMMesh::SetGlowParams(glowColor);
+		m_pMesh->m_meshGlow = true;
+	}
+	else
+	{
+		m_pMesh->m_meshGlow = false;
+	}
+	IStatic::Render(params);
+}
 
 // UNWRITTEN: void IStaticStatue::Prop_Serialize()
 // {
@@ -182,11 +182,11 @@ GUI_IMPLEMENT_SCRIPT(IM03StatuePuzzle, IEntity)
 
 
 
-// UNWRITTEN: IStatueSlot::IStatueSlot()
-// {
-
-
-// }
+IStatueSlot::IStatueSlot()
+{
+	managerFlags = 1;
+	m_index = 0;
+}
 void IStatueSlot::Prop_Serialize()
 {
 	IStatic::Prop_Serialize();
