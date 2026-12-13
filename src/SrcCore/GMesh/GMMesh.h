@@ -75,6 +75,7 @@ public:
 	static TLightDescriptor* (*s_verifyLight)(unsigned int);
 	static bool (*s_collisionTrace)(const TVector&, const TVector&);
 	static float s_collisionTraceDelay;
+	static unsigned char s_noFaders;
 	static TVector m_fixedLight_localSpaceDirection;
 	static TRGB m_fixedLight_color;
 	static void SetLightVerificationRoutine(TLightDescriptor* (*verify)(unsigned int));

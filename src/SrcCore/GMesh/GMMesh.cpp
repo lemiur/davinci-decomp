@@ -869,29 +869,29 @@ void TGMMesh::ApplyFaders(bool fApply) // NONMATCHING: needs the vectorized TCol
 	}
 }
 
-// UNWRITTEN: void TGMMesh::Light_Base(int nLights, unsigned int* pLights, float rElapsed)
-// {
-//   TLightDescriptor* pDesc[16];
-//   int nDesc;
-//   int i;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void TGMMesh::Light_Base(int nLights, unsigned int* pLights, float rElapsed)
+{
+	if (s_noFaders)
+	{
+		TLightDescriptor* pDesc[16];
+		int nDesc = 0;
+		for (int i = 0; i < nLights; i++)
+		{
+			if (pDesc[nDesc] = s_verifyLight(pLights[i]))
+				nDesc++;
+		}
+		m_IF->LightMesh(m_baseMesh, nDesc, pDesc);
+	}
+	else
+	{
+		UpdateFaders(nLights, pLights, rElapsed);
+		ApplyFaders(true);
+		m_IF->LightMesh(m_baseMesh, m_nFader, m_dFaderVolatile);
+		if (m_useFixedDirectionLight)
+			m_IF->LightMesh_ApplyFixedDirectionLight(m_fixedLight_localSpaceDirection, m_fixedLight_color);
+		ApplyFaders(false);
+	}
+}
 
 void TGMMesh::Light_FromDesc(TLightingDesc* pDesc, float rElapsed, bool bRenderedLastFrame)
 {
