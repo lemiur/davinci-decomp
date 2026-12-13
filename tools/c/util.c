@@ -386,6 +386,12 @@ void walk_files(const char *dir, WalkFn fn, void *ctx)
 	walk(dir, fn, ctx, NULL);
 }
 
+int is_dir(const char *path)
+{
+	DWORD a = GetFileAttributesA(path);
+	return a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY);
+}
+
 int tree_stamp(const char *dir, u64 *stamp)
 {
 	return walk(dir, NULL, NULL, stamp);

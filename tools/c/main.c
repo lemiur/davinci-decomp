@@ -19,7 +19,7 @@ static const char *usage =
 	"  defs <File.h>                   functions the debug info defines in one file, with their recorded lines\n"
 	"  shh <function | 0xaddress> [--full] [--loose] [--all]  Silent Hill: Homecoming's source for its namesake (a draft)\n"
 	"  shh --unit <File.cpp>           each function of a unit with its SHH namesake and that one's status\n"
-	"  rules [<file>...] [--advisory] [--strict]   check source rules (strict fails on match findings)\n"
+	"  rules [<file | folder>...] [--advisory] [--strict]   check source rules (strict fails on match findings)\n"
 	"  rules --test                    check the rule fixtures\n"
 	"  skeleton [--check] <File.cpp | File.h> [--write]   generate or check recorded function frames\n"
 	"  header <Class>... [--out <file>]                   draft class declarations from debug info\n"

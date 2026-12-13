@@ -733,7 +733,10 @@ static void scan(Check *c, int argc, char **argv)
 	if (c->test)
 		walk_files(path_join(repo_root(), "tools/c/tests/rules"), source, c);
 	else if (argc)
-		for (int i = 0; i < argc; i++) scan_file(argv[i], c);
+		for (int i = 0; i < argc; i++) {
+			if (is_dir(argv[i])) walk_files(argv[i], source, c);
+			else scan_file(argv[i], c);
+		}
 	else {
 		walk_files(path_join(repo_root(), "src"), source, c);
 		walk_files(path_join(repo_root(), "include"), source, c);

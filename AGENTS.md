@@ -39,7 +39,7 @@ one-off check while investigating is fine, but nothing that others depend on.
 | machine check | `dvc doctor` |
 | `gate` | `dvc report`: exits with 1 when a unit fails to compile, a function is a `REFERENT`, or either rebuilt file fails its pinned SHA-256 check. In a worktree it also lists (`LOST`) the functions main matched where the branch left it (the main checkout keeps each report as build/reports/<commit>.tsv; `git merge-base HEAD main` picks it) and this tree doesn't: a match must never be lost. Without a saved base it falls back to main's latest report, which may be ahead of the branch |
 | referent evidence | `dvc rebuild`: the same as `report`, also listing each spliced function with its referents, including pooled literals checked at the linked GP address and statics from the mapped unit, and explaining any omissions |
-| `rules` | `dvc rules [<file>...] [--advisory] [--strict]` checks source rules (default src/ and include/). Strict exits 1 for match findings. `dvc rules --test` checks fixtures. |
+| `rules` | `dvc rules [<file | folder>...] [--advisory] [--strict]` checks source rules in those files and folders (default src/ and include/). Strict exits 1 for match findings. `dvc rules --test` checks fixtures. |
 | `permute` | none yet |
 
 ## Target

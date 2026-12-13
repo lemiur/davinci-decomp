@@ -57,6 +57,7 @@ int contains_ci(const char *hay, const char *needle);
 
 typedef void (*WalkFn)(const char *path, void *ctx);
 void walk_files(const char *dir, WalkFn fn, void *ctx); /* sorted, recursive */
+int is_dir(const char *path);
 
 /* ---- config.c ---- */
 void config_load(void);
