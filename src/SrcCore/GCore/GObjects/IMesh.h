@@ -93,7 +93,7 @@ public:
 	virtual unsigned char LoadMesh(); // +0x20c
 	virtual unsigned char GetBoneWorldMatrixByName(const TIDString& boneName, TMatrix4& m); // +0x210
 	virtual unsigned char GetBoneWorldMatrixByIndex(short index, TMatrix4& m); // +0x214
-	unsigned char m_shadowLightmaps; // +0x2f0
+	bool m_shadowLightmaps; // +0x2f0
 	unsigned char m_forceRenderInGlobalSector; // +0x2f1
 	unsigned char m_bIgnoreDistanceFade; // +0x2f2
 	unsigned char m_bHasCollision; // +0x2f3
@@ -300,12 +300,12 @@ public:
 	//
 	//
 	//
-	//
 	virtual bool Mesh_Get(TGMMeshSpec*& _spec, TGMMesh*& _mesh)
 	{
 		_spec = &mesh;
 		_mesh = (TGMMesh*)m_pMesh; // cast for the missing TGMAnimMesh definition
-		return true; }
+		return true;
+	}
 	static void InitBounds(IObject* pObject, TGMMesh* pMesh, TArray<const TMeshBoundInfo::TBound*>* pCustomBound, unsigned int physicsFlags, unsigned int testAgainstFlags, unsigned int collisionMode, bool bAlwaysAllowResize);
 	IMesh();
 };
