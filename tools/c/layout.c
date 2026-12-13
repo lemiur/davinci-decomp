@@ -29,21 +29,37 @@ static const char *last_scope(const char *name)
 	return last;
 }
 
-/* The first definition with a size: the same rule as dvc type. */
-static int find_class(const Dwarf *dw, const char *name, Die *out)
+/* A definition with a size: the first whose size is want when want is not 0, else the first. Several classes can
+ * share a name (nested or file-local ones); sizes, when given, collects the distinct sizes seen (up to 8). */
+static int find_class(const Dwarf *dw, const char *name, u32 want, Die *out, u32 *sizes, int *nsizes)
 {
-	u32 off = 0;
+	u32 off = 0, have = 0;
+	int found = 0, i;
+	Die d;
 	while (off + 4 <= dw->n) {
-		int len = dwarf_die(dw, off, out);
+		int len = dwarf_die(dw, off, &d);
 		const Attr *bs;
 		if (len <= 0)
 			break;
-		if ((out->tag == 0x02 || out->tag == 0x13 || out->tag == 0x17) && !strcmp(die_name(out), name) &&
-		    (bs = die_attr(out, AT_BYTE_SIZE)) && bs->val)
-			return 1;
+		if ((d.tag == 0x02 || d.tag == 0x13 || d.tag == 0x17) && !strcmp(die_name(&d), name) &&
+		    (bs = die_attr(&d, AT_BYTE_SIZE)) && bs->val) {
+			if (sizes) {
+				for (i = 0; i < *nsizes && sizes[i] != bs->val; i++)
+					;
+				if (i == *nsizes && *nsizes < 8)
+					sizes[(*nsizes)++] = bs->val;
+			}
+			if (!found || (want && bs->val == want && have != want)) {
+				*out = d;
+				have = bs->val;
+				found = 1;
+			}
+			if (!want && !sizes)
+				return 1;
+		}
 		off += (u32)len;
 	}
-	return 0;
+	return found;
 }
 
 static void collect(const Dwarf *dw, const Die *td, Layout *l)
@@ -154,7 +170,7 @@ int cmd_layout(int argc, char **argv)
 	}
 	t = target_load();
 	dwarf_init(&rd, t);
-	if (!find_class(&rd, simple, &rtd))
+	if (!find_class(&rd, simple, 0, &rtd, NULL, NULL))
 		die("the debug info records no %s with a size (dvc type %s)", simple, simple);
 
 	sb_printf(&code, "#include \"%s\"\n%s* __dvc_layout_probe_v;\nvoid __dvc_layout_probe(%s* p) { __dvc_layout_probe_v = p; }\n",
@@ -173,8 +189,19 @@ int cmd_layout(int argc, char **argv)
 	od.n = e.sec[sec].size;
 	od.line = NULL;
 	od.nline = 0;
-	if (!find_class(&od, simple, &otd))
+	if (!find_class(&od, simple, 0, &otd, NULL, NULL))
 		die("the probe's debug info has no complete %s: is it defined in %s?", simple, header);
+	{
+		u32 sizes[8];
+		int nsizes = 0;
+		find_class(&rd, simple, die_attr(&otd, AT_BYTE_SIZE)->val, &rtd, sizes, &nsizes);
+		if (nsizes > 1) {
+			printf("the debug info has %d differently sized classes named %s (", nsizes, simple);
+			for (i = 0; i < nsizes; i++)
+				printf("%s0x%x", i ? ", " : "", sizes[i]);
+			printf("); comparing the 0x%x one\n", die_attr(&rtd, AT_BYTE_SIZE)->val);
+		}
+	}
 
 	r = xcalloc(1, sizeof *r);
 	o = xcalloc(1, sizeof *o);
