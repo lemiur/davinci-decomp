@@ -126,6 +126,100 @@ static void search_file(const char *path, void *ctx)
 	free(b.data);
 }
 
+typedef struct {
+	const char *header;
+	char *unit;
+	Str pre;
+} Borrow;
+
+/* The first unit that includes header: its #include lines up to and including that one. */
+static void borrow_file(const char *path, void *ctx)
+{
+	Borrow *b = ctx;
+	Blob f;
+	const char *p, *line, *q;
+	Str pre = {0};
+	if (b->unit || !(ends_with_ci(path, ".cpp") || ends_with_ci(path, ".c")) || read_file(path, &f))
+		return;
+	for (p = (const char *)f.data; *p; p = *q ? q + 1 : q) {
+		const char *name, *end;
+		for (q = p; *q && *q != '\n'; q++)
+			;
+		for (line = p; *line == ' ' || *line == '\t'; line++)
+			;
+		if (strncmp(line, "#include", 8))
+			continue;
+		sb_putn(&pre, line, q - line);
+		if (pre.len && pre.s[pre.len - 1] == '\r')
+			pre.s[--pre.len] = 0;
+		sb_putc(&pre, '\n');
+		if ((name = strchr(line, '"')) && (end = strchr(name + 1, '"')) && end < q &&
+		    (size_t)(end - name - 1) == strlen(b->header) && !_strnicmp(name + 1, b->header, end - name - 1)) {
+			b->unit = path_rel(path);
+			b->pre = pre;
+			free(f.data);
+			return;
+		}
+	}
+	sb_free(&pre);
+	free(f.data);
+}
+
+typedef struct {
+	const char *base;
+	Str uses;
+	int found;
+} Spaces;
+
+/* "using namespace X;" for every namespace the header (found by its file name) declares, so an unqualified class
+ * name resolves in the probe. */
+static void spaces_file(const char *path, void *ctx)
+{
+	Spaces *s = ctx;
+	Blob f;
+	const char *p, *t;
+	if (s->found || _stricmp(path_base(path), s->base) || read_file(path, &f))
+		return;
+	s->found = 1;
+	t = (const char *)f.data;
+	for (p = t; (p = strstr(p, "namespace")); p += 9) {
+		const char *n = p + 9, *e;
+		if ((p > t && (isalnum((u8)p[-1]) || p[-1] == '_')) || !(*n == ' ' || *n == '\t'))
+			continue;
+		while (*n == ' ' || *n == '\t')
+			n++;
+		for (e = n; isalnum((u8)*e) || *e == '_'; e++)
+			;
+		if (e > n) {
+			Str one = {0};
+			sb_printf(&one, "using namespace %.*s;\n", (int)(e - n), n);
+			if (!s->uses.s || !strstr(s->uses.s, one.s))
+				sb_puts(&s->uses, one.s);
+			sb_free(&one);
+		}
+	}
+	free(f.data);
+}
+
+/* Writes the probe, flattens it with the unit defaults and compiles it. */
+static int compile_probe(const char *probe, const Str *code, Blob *obj, Str *err)
+{
+	Str flags = {0}, text = {0};
+	const char *compiler;
+	int rc;
+	write_file(probe, code->s, code->len);
+	compiler = unit_compiler(probe, &flags);
+	if (flatten_unit(probe, 0, &text, &flags, err, NULL))
+		rc = -1;
+	else {
+		sb_clear(err);
+		rc = compile_with(compiler, text.s, text.len, flags.s, obj, err);
+	}
+	sb_free(&flags);
+	sb_free(&text);
+	return rc;
+}
+
 static int same_type(const Field *a, const Field *b)
 {
 	/* An array type prints as its entry's offset, which differs between the two files; the offsets after it show a size difference. */
@@ -138,9 +232,9 @@ int cmd_layout(int argc, char **argv)
 {
 	const char *cls, *simple, *header = NULL;
 	Search s = {0};
-	Str code = {0}, flags = {0}, text = {0}, err = {0};
+	Str code = {0}, err = {0};
 	char *probe;
-	const char *compiler;
+	Spaces sp = {0};
 	Target *t;
 	Dwarf rd, od;
 	Die rtd, otd;
@@ -173,16 +267,28 @@ int cmd_layout(int argc, char **argv)
 	if (!find_class(&rd, simple, 0, &rtd, NULL, NULL))
 		die("the debug info records no %s with a size (dvc type %s)", simple, simple);
 
-	sb_printf(&code, "#include \"%s\"\n%s* __dvc_layout_probe_v;\nvoid __dvc_layout_probe(%s* p) { __dvc_layout_probe_v = p; }\n",
-	          header, cls, cls);
+	sp.base = header;
+	walk_files(path_join(repo_root(), "src"), spaces_file, &sp);
+	walk_files(path_join(repo_root(), "include"), spaces_file, &sp);
+	sb_printf(&code, "#include \"%s\"\n%s%s* __dvc_layout_probe_v;\nvoid __dvc_layout_probe(%s* p) { __dvc_layout_probe_v = p; }\n",
+	          header, sp.uses.s ? sp.uses.s : "", cls, cls);
 	probe = path_join(repo_root(), "build/probe/layout_probe.cpp");
-	write_file(probe, code.s, code.len);
-	compiler = unit_compiler(probe, &flags);
-	if (flatten_unit(probe, 0, &text, &flags, &err, NULL))
-		die("%s", err.s ? err.s : "cannot flatten the probe");
-	sb_clear(&err);
-	if (compile_with(compiler, text.s, text.len, flags.s, &obj, &err))
-		die("the probe including %s does not compile:\n%s", header, err.s ? err.s : "");
+	if (compile_probe(probe, &code, &obj, &err)) {
+		/* Many headers rely on what their includer included first: borrow a unit's includes up to this one. */
+		Borrow b = {0};
+		b.header = header;
+		walk_files(path_join(repo_root(), "src"), borrow_file, &b);
+		if (!b.unit)
+			die("the probe including %s does not compile, and no unit includes it:\n%s", header, err.s ? err.s : "");
+		sb_clear(&code);
+		sb_printf(&code, "%s%s%s* __dvc_layout_probe_v;\nvoid __dvc_layout_probe(%s* p) { __dvc_layout_probe_v = p; }\n",
+		          b.pre.s, sp.uses.s ? sp.uses.s : "", cls, cls);
+		sb_clear(&err);
+		if (compile_probe(probe, &code, &obj, &err))
+			die("the probe including %s does not compile, alone or after %s's includes:\n%s", header, b.unit,
+			    err.s ? err.s : "");
+		printf("(%s needs earlier includes: the probe used %s's)\n", header, b.unit);
+	}
 	if (elf_parse(&e, obj, "probe") || (sec = elf_section(&e, ".debug")) < 0)
 		die("the probe object has no debug info");
 	od.d = e.b.data + e.sec[sec].offset;
