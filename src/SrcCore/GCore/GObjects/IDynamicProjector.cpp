@@ -362,11 +362,11 @@ bool IDynamicProjectorEffect::Init()
 void IDynamicProjectorEffect::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) {}
 
 FX_IMPLEMENT_SCRIPT(IDynamicProjectorEffectChangeColor, IDynamicProjectorEffect)
-// UNWRITTEN: IDynamicProjectorEffectChangeColor::IDynamicProjectorEffectChangeColor() {
+IDynamicProjectorEffectChangeColor::IDynamicProjectorEffectChangeColor() : m_startColor(0.0f, 0.0f, 0.0f), m_endColor(0.0f, 0.0f, 0.0f), m_time(1.0f), m_elapsed(0.0f), m_triggerWhenDone(0) {
 
-
-
-// }
+	managerFlags |= PROJECTOR_TICK;
+	Sleep_Allow(false);
+}
 
 // UNWRITTEN: void IDynamicProjectorEffectChangeColor::Prop_Serialize()
 // {
