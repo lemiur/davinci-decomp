@@ -1,5 +1,5 @@
 // Line table: StdHierarchy.h
-
+#include "SceneMeshModelInstance.h"
 
 
 
@@ -189,9 +189,9 @@
 // }
 
 
-// UNWRITTEN: TCIBone::~TCIBone()
-// {
-// }
+TCIBone::~TCIBone()
+{
+}
 
 
 // UNWRITTEN: /* static */ void TCIBone::DefineHierarchy(const TCBone* pBone, TCIBone* bones)

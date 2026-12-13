@@ -144,6 +144,7 @@ public:
 	TMeshModelInstance* CreateRenderableData(unsigned int key, bool IsSimpleMesh) const;
 	bool Loaded() const;
 	bool UsesBones() const;
+	TCBoneAnim* QueryBoneAnim(int idx) const;
 	bool QueryLocalBoundingBox(int iMesh, TBoundBox& box) const;
 	bool QueryLocalBoundingSphere(int iMesh, TVector& center, float& radius) const;
 };
@@ -212,6 +213,7 @@ public:
 	short id;
 	short nMeshes;
 	TMeshModel* pOwner;
+	TCBoneNodeAnim* GetBoneNodeAnim(short anim);
 };
 
 class TCIBone : public THierarchy<TCIBone>
@@ -235,6 +237,7 @@ public:
 	bool m_interpLocked;
 	const TIDString& GetName() const { return pTemplateBone->pNodeName; }
 	short GetID() const { return pTemplateBone->id; }
+	virtual ~TCIBone();
 };
 class TRTKey
 {
@@ -281,6 +284,25 @@ public:
 	void UpdateModel(unsigned int key, TMeshModel* pTemplateModel, TMeshAnimModelInstance* pModel);
 	void* GetModel(unsigned int key);
 	// Package and model tables not yet reconstructed.
+};
+
+#include "StdHashString.h"
+
+class TCBanFile;
+class TFacialAnimationBoneList;
+class TSkinnedData
+{
+public:
+	TArray<TCBone*> m_dBone; // DWARF: element type not recorded
+	THashString<TIDString, 37>* m_pAnimHash; // DWARF: template arguments not recorded
+	THashAllocator<TIDString>* m_pAnimHashNode; // DWARF: template arguments not recorded
+	TArray<TIDString> m_BoneNames; // DWARF: element type not recorded
+	TArray<TCBoneAnim*> dBoneAnims; // DWARF: element type not recorded
+	TArray<TCBoundBoneAnim*> dBoundBoneAnims; // DWARF: element type not recorded
+	TArray<unsigned char*> m_dSkeletonMappingRawData; // DWARF: element type not recorded
+	TArray<unsigned char> m_dAnim_IndexSkeletonRemap; // DWARF: element type not recorded
+	TCBanFile* m_pBanFile;
+	TFacialAnimationBoneList* m_pFacialBoneList;
 };
 
 #endif

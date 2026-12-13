@@ -6,7 +6,7 @@ namespace TPlatformRenderData
 {
 	int s_platform;
 	TMeshWorld* s_pWorld;
-
+	unsigned char s_bRenderAsOjectGlow;
 
 
 

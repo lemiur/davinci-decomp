@@ -123,13 +123,13 @@ namespace TMaterialSortManager
 	extern qwd128* s_alnMemPools;
 	extern int s_alnCurMem;
 	extern int s_forceCategory;
+	extern int s_curCategory;
 	extern int s_localRenderGroup;
 	extern int s_materialPassIdx;
 	extern unsigned short s_curPalIndex;
 	extern TMaterial* s_curMaterial;
 	extern TMaterialSortUnit* s_activeUnit;
 	TMaterialSortUnit* SetMaterial();
-
 	inline void SetMaterial(TMaterial* material, int group)
 	{
 		s_localRenderGroup = group;
@@ -185,6 +185,7 @@ namespace TSFXManager
 
 namespace TMaterialSortManager
 {
+
 
 
 

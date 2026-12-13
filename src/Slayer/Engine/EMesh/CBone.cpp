@@ -1,5 +1,5 @@
 // Line table: CBoneAnim.h
-
+#include "SceneMeshModelInstance.h"
 
 
 
@@ -151,11 +151,11 @@
 
 
 
-// UNWRITTEN: TCBoneNodeAnim* TCBone::GetBoneNodeAnim(short anim)
-// {
-//   unsigned char indexValue;
-
-
-
-
-// }
+TCBoneNodeAnim* TCBone::GetBoneNodeAnim(short anim)
+{
+	unsigned char indexValue;
+	indexValue = pOwner->m_pSkinned->m_dSkeletonMappingRawData[pOwner->m_pSkinned->m_dAnim_IndexSkeletonRemap[anim]][id];
+	if (indexValue == 255)
+		return 0;
+	return pOwner->QueryBoneAnim(anim)->GetBone(indexValue);
+}

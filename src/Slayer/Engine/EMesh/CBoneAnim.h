@@ -446,11 +446,11 @@ public:
 	//
 	TCBoneNodeAnim* GetBone(unsigned short boneIndex) const
 	{
-		return ((TCBoneNodeAnim**)((unsigned char*)this + offsetBoneOffsets))[boneIndex];
+		return (TCBoneNodeAnim*)((unsigned char*)this + ((int*)((unsigned char*)this + offsetBoneOffsets))[boneIndex]);
 	}
 	TCBoneNodeAnim* GetBone(unsigned short boneIndex)
 	{
-		return ((TCBoneNodeAnim**)((unsigned char*)this + offsetBoneOffsets))[boneIndex];
+		return (TCBoneNodeAnim*)((unsigned char*)this + ((int*)((unsigned char*)this + offsetBoneOffsets))[boneIndex]);
 	}
 };
 
