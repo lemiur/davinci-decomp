@@ -61,11 +61,11 @@ public:
 	virtual unsigned int GetScriptSize();
 	virtual const char* GetScriptName() const;
 	virtual void Prop_Serialize();
+	virtual void Render(const TGRenderParams& params);
 	int m_index; // +0x3f0
 	IStatueSlot();
 };
-class IM03StatuePuzzle : public IEntity
-{
+class IM03StatuePuzzle : public IEntity {
 public:
 	PROPERTY_RTTI(IM03StatuePuzzle, IEntity) virtual bool IsEditorType() const { return true; }
 	virtual TScriptDef* GetScriptDef();

@@ -187,14 +187,14 @@ GUI_IMPLEMENT_SCRIPT(IM03StatuePuzzle, IEntity)
 
 
 // }
-// UNWRITTEN: void IStatueSlot::Prop_Serialize()
-// {
+void IStatueSlot::Prop_Serialize()
+{
+	IStatic::Prop_Serialize();
+}
 
-// }
 
 
-
-// UNWRITTEN: void IStatueSlot::Render(const TGRenderParams&) { }
+void IStatueSlot::Render(const TGRenderParams&) { }
 
 
 
