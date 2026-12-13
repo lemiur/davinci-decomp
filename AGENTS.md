@@ -317,7 +317,8 @@ bytes and the debug info, like every other function.
   sandbox cannot write the worktree's git metadata or start WSL, so the orchestrator commits for it and keeps the
   compile service running. Codex reads only the first 32 KB of this file.
 - **CommandCode lanes (owner ruling 2026-12-12):** Muse Ember 1.1 (`meta/muse-ember-1.1`) and DeepSeek V4.1 Flash
-  (`deepseek/deepseek-v4.1-flash`), both at `--effort max`, headless (`-p`) with `--yolo` in their worktree slot:
+  Fast (`deepseek/deepseek-v4.1-flash-fast`: the owner switched to it from `deepseek/deepseek-v4.1-flash` on
+  2026-12-13), both at `--effort max`, headless (`-p`) with `--yolo` in their worktree slot:
   CommandCode has no sandbox, and its print mode runs shell commands and file edits only with `--yolo`. It needs
   Node 22 or newer (run its `dist/index.mjs` with `C:\Program Files\nodejs\node.exe`). Every tool call is
   logged (`--output-format json`) and audited; a write outside the slot, a git write, a download or install, a web
