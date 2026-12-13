@@ -4,10 +4,10 @@
 #include "GMMeshSpec.h"
 #include "ILensFlare.h" // TRenderDataBoundSphere
 #include "GMAttachment.h"
-class TMeshModelInterface;
+class TMeshModelInterface; class TMeshProperties; class TMeshAttachmentInfo; class TGAAnimState;
 class TBoundBox;
 class TLightingDesc;
-
+#include "StdGlobalMeshProperties.h" // TMeshBoundInfo
 class TGMMesh : public TRTTI
 {
 public:
@@ -18,63 +18,63 @@ public:
 	TMeshModelInterface* m_IF;
 	void* m_resource;
 	void* m_hAnim;
-	unsigned char unk2C[8]; // m_texnameCallback, m_pProperties
-	TArray<TGMAttachment*> m_dAttachment;
-	char* m_ginFileOverride;
-	signed char m_baseMesh;
-	// Later members, starting with m_IsSimpleMesh, not yet reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned char (*m_texnameCallback)(...); // +0x2c
+	TMeshProperties* m_pProperties; // +0x30
+	TArray<TGMAttachment*> m_dAttachment; // +0x34
+	char* m_ginFileOverride; // +0x40
+	signed char m_baseMesh; // +0x44
+	unsigned char m_IsSimpleMesh; // +0x45
+	unsigned char m_acceptDefaultGin; // +0x46
+	unsigned char m_nofailMessage; // +0x47
+	unsigned char m_anySuitable; // +0x48
+	unsigned char m_useFixedDirectionLight; // +0x49
+	unsigned char m_IsHoloGraph; // +0x4a
+	unsigned char m_meshGlow; // +0x4b
+	int m_dFader[20]; // +0x4c <array@2379e>, 0x50 bytes
+	int m_dFaderVolatile[4]; // +0x9c <array@23cda>, 0x10 bytes
+	short m_nFader; // +0xac
+	short m_nMaxApplyLight; // +0xae
+	float m_dynamicLightIntensityFactor; // +0xb0
+	TArray<int> m_capsuleInfoFiles; // +0xb4 DWARF: element type not recorded
+	TArray<int> m_dTraceEntry; // +0xc0 DWARF: element type not recorded
+	unsigned char m_initialized; // +0xcc
+	unsigned char m_fFirstLightPass; // +0xcd
+	float m_scaleCache; // +0xd0
+	TMeshBoundInfo* m_pBoundInfo; // +0xd4
+	TMeshAttachmentInfo* m_pAttachmentInfo; // +0xd8
+	TArray<int> m_meshCapsuleInfoList; // +0xdc DWARF: element type not recorded
+	TArray<int> m_meshCapsules; // +0xe8 DWARF: element type not recorded
+	TArray<const TMeshBoundInfo::TBound*> m_meshBounds; // +0xf4 evidence: IMesh::GetMeshBound binds this as TArray<const TMeshBoundInfo::TBound*>&
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
 
 	PROPERTY_RTTI(TGMMesh, TRTTI)
 	virtual ~TGMMesh();
@@ -85,44 +85,44 @@ public:
 	virtual void Light_Base(int nLights, unsigned int* pLights, float rElapsed);
 	virtual void Light_FromDesc(TLightingDesc* pDesc, float rElapsed, bool bRenderedLastFrame);
 	virtual void Render_Base(unsigned int flags, const TRGBA& ambient, bool applyTwoPassAlpha, float scale);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
 	virtual bool GetAnimationName(TString&, bool&) const { return false; }
 	virtual void ChangeMesh(const TIDString& name);
 	virtual void GetLocalBounds(signed char mesh, TBoundBox& bbLocal);
@@ -140,4 +140,31 @@ public:
 	virtual void RenderPass(unsigned int flags, const TRGBA& ambient, bool applyTwoPassAlpha);
 	virtual void RenderPassAdditive(unsigned int flags, const TRGBA& ambient);
 };
+
+class TGMAnimMesh : public TGMMesh
+{
+public:
+	TGAAnimState* m_pAnimState; // +0x100
+	int m_baseAnimNameLength; // +0x104
+	TArray<int> m_dAnim_Action; // +0x108 DWARF: element type not recorded
+	TArray<int> m_dAnimName_Action; // +0x114 DWARF: element type not recorded
+	unsigned char m_animBound; // +0x120
+	unsigned char m_bAnimLoop; // +0x121
+	unsigned char m_fAutoBindAnims; // +0x122
+	float m_fAnimTime; // +0x124
+	float m_fAnimSpeed; // +0x128
+	int m_iAnimLen; // +0x12c
+	short m_playingAnim; // +0x130
+	float m_lastScale; // +0x134
+	float m_stdTween; // +0x138
+	float m_fullTween; // +0x13c
+	unsigned char m_bSetTweenDestinations; // +0x140
+	unsigned char m_bonesLocked; // +0x141
+	unsigned char m_abortOnMissingAnims; // +0x142
+	unsigned char m_inCinematicSuspendAnim; // +0x143
+	void* m_playedAnim; // +0x144
+	TString m_playedName; // +0x148
+	unsigned char m_playedLooping; // +0x14c
+};
+
 #endif

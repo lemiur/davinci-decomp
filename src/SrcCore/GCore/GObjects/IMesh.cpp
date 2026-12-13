@@ -5,7 +5,7 @@
 #include "StdFileName.h"
 #include "stdMemory.h"
 #include "GO.h"
-
+#include "GMMesh.h"
 
 
 
@@ -400,15 +400,15 @@ void IMesh::Event_Delete()
 
 float IMesh::GetInitialHealth() { return m_health.max; }
 
-// UNWRITTEN: void IMesh::GetMeshBound(TArray<const TMeshBoundInfo::TBound*>& dBound)
-// UNWRITTEN: void IMesh::GetMeshBound(TArray<const TMeshBoundInfo::TBound*>& dBound) -- needs GMMesh.h (TGMAnimMesh) for m_pMesh->m_meshBounds
-// {
-//   TArray& meshBounds;
-//   int i;
-
-
-
-// }
+void IMesh::GetMeshBound(TArray<const TMeshBoundInfo::TBound*>& dBound)
+{
+	if (m_pMesh)
+	{
+		TArray<const TMeshBoundInfo::TBound*>& meshBounds = m_pMesh->m_meshBounds;
+		for (int i = 0; i < meshBounds.Length(); i++)
+			dBound.Add(meshBounds[i]);
+	}
+}
 // UNWRITTEN: void IMesh::InitBounds()
 // {
 //   TArray dBound;
@@ -1587,6 +1587,7 @@ float IMesh::GetGridPathRadius()
 	return pCylinder ? pCylinder->m_radius : 0.0f;
 }
 // UNWRITTEN: TTextureMaterialType IMesh::GetTextureMaterialType(int)
+// UNWRITTEN: TTextureMaterialType IMesh::GetTextureMaterialType(int) -- needs TMeshProperties (definition not in the tree; debug info gives no home)
 // {
 
 
@@ -1601,7 +1602,6 @@ float IMesh::GetGridPathRadius()
 
 
 // }
-
 // UNWRITTEN: void IMesh::MirroredRender(const TMatrix4& reflectMtx, const TGRenderParams& params)
 // {
 //   TMatrix4 save;
