@@ -45,10 +45,10 @@ public:
 	TArray<int> m_meshCapsuleInfoList; // +0xdc DWARF: element type not recorded
 	TArray<int> m_meshCapsules; // +0xe8 DWARF: element type not recorded
 	TArray<const TMeshBoundInfo::TBound*> m_meshBounds; // +0xf4 evidence: IMesh::GetMeshBound binds this as TArray<const TMeshBoundInfo::TBound*>&
-	//
-	//
-	//
-	//
+	static TRGB m_meshGlowColor;
+	static unsigned char s_holoGraphColor[3];
+	static void SetGlowParams(const TRGB& color);
+	static void SetHoloGraphColor(unsigned char r, unsigned char g, unsigned char b);
 	//
 	//
 	//

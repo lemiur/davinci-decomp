@@ -7,7 +7,7 @@
 #include "GO.h"
 #include "GMMesh.h"
 #include "MeshProperties.h"
-
+#include "TGCoreInterface.h"
 
 
 
@@ -1406,8 +1406,8 @@ void IMesh::PostLoadMesh() { }
 
 // }
 
-// UNWRITTEN: void IMesh::Event_Die(TEventParams_Die& params)
-// {
+void IMesh::Event_Die(TEventParams_Die& params)
+{
 
 
 
@@ -1438,20 +1438,20 @@ void IMesh::PostLoadMesh() { }
 
 
 
+	if (m_bAllowBreak)
+	{
+		m_breakController.Break(*params.m_pDamage);
+	}
+
+	if (!m_keepCollisionAfterDeath)
+		TGO::Collision_EnableAll(this, false);
 
 
+	HandleExplosion();
+	IObject::Event_Die(params);
 
-
-
-
-
-
-
-
-
-
-
-// }
+	TGCoreInterface::GetGCoreInterface()->Event_MeshDestroyed(this);
+}
 
 void IMesh::HandleExplosion()
 {

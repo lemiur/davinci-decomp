@@ -336,10 +336,10 @@ void TGMMesh::AllocateBones() { m_IF->MeshModel_AllocateBones(); }
 
 // }
 
-// UNWRITTEN: TVector TGMMesh::GetMeshOrigin()
-// {
-
-// }
+TVector TGMMesh::GetMeshOrigin()
+{
+	return m_IF->Mesh_GetModel2World().rl;
+}
 
 // UNWRITTEN: unsigned char TGMMesh::GetLightList(TArray<unsigned int>& dList)
 // {
@@ -949,7 +949,7 @@ void TGMMesh::SetCollisionTraceDelay(float delayBetweenTraces) { s_collisionTrac
 
 
 
-// UNWRITTEN: void TGMMesh::ChangeMesh(const TIDString& name) { }
+void TGMMesh::ChangeMesh(const TIDString& name) { m_IF->GetMesh(name, m_baseMesh); }
 
 
 
@@ -1034,7 +1034,7 @@ void TGMMesh::SetCollisionTraceDelay(float delayBetweenTraces) { s_collisionTrac
 
 
 
-// UNWRITTEN: void TGMMesh::GetLocalBounds(signed char mesh, TBoundBox& bbLocal) { }
+void TGMMesh::GetLocalBounds(signed char mesh, TBoundBox& bbLocal) { m_IF->GetLocalBounds(mesh, bbLocal); }
 
 
 
@@ -1080,16 +1080,12 @@ void TGMMesh::LightingFlush()
 
 
 
-// UNWRITTEN: /* static */ void TGMMesh::SetHoloGraphColor(unsigned char r, unsigned char g, unsigned char b)
-// {
+void TGMMesh::SetHoloGraphColor(unsigned char r, unsigned char g, unsigned char b)
+{
+	s_holoGraphColor[2] = r;
+	s_holoGraphColor[1] = g;
 
-
-
-// }
-
-
-
-
+	s_holoGraphColor[0] = b; }
 
 
 
@@ -1102,7 +1098,11 @@ void TGMMesh::LightingFlush()
 
 
 
-// UNWRITTEN: /* static */ void TGMMesh::SetGlowParams(const TRGB& color)
-// {
 
-// }
+
+
+
+void TGMMesh::SetGlowParams(const TRGB& color)
+{
+	m_meshGlowColor = color;
+}
