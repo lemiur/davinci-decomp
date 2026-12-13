@@ -9,8 +9,8 @@ struct KeyPair
 {
 	TAsciiTextScreenItem* m_key;
 	int m_index;
+	KeyPair(TAsciiTextScreenItem* key, int index) : m_key(key), m_index(index) { }
 };
-
 
 
 

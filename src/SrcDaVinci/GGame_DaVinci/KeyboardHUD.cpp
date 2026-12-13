@@ -8,7 +8,7 @@
 #include "GO.h"
 #include "EGInterface.h"
 #include "EngineMain.h"
-
+#include "StdGlobalParams.h"
 
 
 
@@ -108,26 +108,26 @@ void TKeyboardHUD::LoadAlphaNumKeys()
 		SetSpecialKeys();
 		if (i == 36)
 		{
-			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeyBack")));
-			temp.m_index = 33; text = m_backKey;
+			KeyPair temp(rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeyBack"))), 33);
+			text = m_backKey;
 			m_keys.Add(temp);
 		}
 		else if (i == 37)
 		{
-			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeySpace")));
-			temp.m_index = 64; text = m_spaceKey;
+			KeyPair temp(rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeySpace"))), 64);
+			text = m_spaceKey;
 			m_keys.Add(temp);
 		}
 		else if (i == 38)
 		{
-			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeyEnter")));
-			temp.m_index = 35; text = m_enterKey;
+			KeyPair temp(rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeyEnter"))), 35);
+			text = m_enterKey;
 			m_keys.Add(temp);
 		}
 		else
 		{
-			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(key.GetBufPtr()));
-			temp.m_index = c; text.Set("%c", c);
+			KeyPair temp(rtti_cast<TAsciiTextScreenItem>(FindChild(key.GetBufPtr())), c);
+			text.Set("%c", c);
 			m_keys.Add(temp);
 		}
 		if (i < 26)
@@ -153,26 +153,26 @@ void TKeyboardHUD::LoadAlphaOnlyKeys()
 		SetSpecialKeys();
 		if (i == 26)
 		{
-			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeyOnlyBack")));
-			temp.m_index = 33; text = m_enterKey; // QUIRK: the Back key displays the Enter label
+			KeyPair temp(rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeyOnlyBack"))), 33);
+			text = m_enterKey; // QUIRK: the Back key displays the Enter label
 			m_alphaOnlyKeys.Add(temp);
 		}
 		else if (i == 27)
 		{
-			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeyOnlySpace")));
-			temp.m_index = 64; text = m_spaceKey;
+			KeyPair temp(rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeyOnlySpace"))), 64);
+			text = m_spaceKey;
 			m_alphaOnlyKeys.Add(temp);
 		}
 		else if (i == 28)
 		{
-			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeyOnlyEnter")));
-			temp.m_index = 35; text = m_enterKey;
+			KeyPair temp(rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeyOnlyEnter"))), 35);
+			text = m_enterKey;
 			m_alphaOnlyKeys.Add(temp);
 		}
 		else
 		{
-			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(key.GetBufPtr()));
-			temp.m_index = c; text.Set("%c", c);
+			KeyPair temp(rtti_cast<TAsciiTextScreenItem>(FindChild(key.GetBufPtr())), c);
+			text.Set("%c", c);
 			m_alphaOnlyKeys.Add(temp);
 		}
 		if (i < 26)
@@ -201,20 +201,20 @@ void TKeyboardHUD::LoadNumericOnlyKeys()
 		SetSpecialKeys();
 		if (i == 10)
 		{
-			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeypadBack")));
-			temp.m_index = 33; text = m_backKey;
+			KeyPair temp(rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeypadBack"))), 33);
+			text = m_backKey;
 			m_numericOnlyKeys.Add(temp);
 		}
 		else if (i == 11)
 		{
-			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeypadEnter")));
-			temp.m_index = 35; text = m_enterKey;
+			KeyPair temp(rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeypadEnter"))), 35);
+			text = m_enterKey;
 			m_numericOnlyKeys.Add(temp);
 		}
 		else
 		{
-			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(key.GetBufPtr()));
-			temp.m_index = c; text.Set("%c", c);
+			KeyPair temp(rtti_cast<TAsciiTextScreenItem>(FindChild(key.GetBufPtr())), c);
+			text.Set("%c", c);
 			m_numericOnlyKeys.Add(temp);
 		}
 		m_numericOnlyKeys[i].m_key->SetText(*text);
@@ -226,13 +226,13 @@ void TKeyboardHUD::LoadNumericOnlyKeys()
 	}
 }
 
-// UNWRITTEN: void TKeyboardHUD::Show(KeyboardMode keymode)
-// {
-//   TVector2 rp;
-//   INewGuiManager* pManager;
-//   int i;
-//   int i;
-//   int i;
+void TKeyboardHUD::Show(KeyboardMode keymode)
+{
+	m_keyboardMode = keymode;
+	m_keyboard->SetHierarchyVisible(false);
+	m_keypad->SetHierarchyVisible(false);
+	m_keyboardOnly->SetHierarchyVisible(false);
+	TVector2 rp;
 
 
 
@@ -242,47 +242,47 @@ void TKeyboardHUD::LoadNumericOnlyKeys()
 
 
 
+	INewGuiManager* pManager = TManager_DaVinci::m_gameMode == GAME_MODE_GAME ? IDaVinciGameShell::m_instance : (INewGuiManager*)IDaVinciShell::GetSingleton();
 
 
+	pManager->ShowForegroundGui(TIDStringLiteral("keyboard_hud"));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (m_keyboardMode == KEYBOARD_ALPHANUM)
+	{
+		m_keyboard->SetHierarchyVisible(true);
+		m_alphaNumFrame->SetHierarchyVisible(true);
+		m_alphaOnlyFrame->SetHierarchyVisible(false);
+		m_numOnlyFrame->SetHierarchyVisible(false);
+		m_keys[m_currentKey].m_key->GetRenderPosition(rp);
+		m_maxKeys = 39;
+		for (int i = 0; i < m_keys.Length(); i++)
+			m_keys[i].m_key->SetColorID(1);
+	}
+	else if (m_keyboardMode == KEYBOARD_ALPHA_ONLY)
+	{
+		m_keyboardOnly->SetHierarchyVisible(true);
+		m_alphaNumFrame->SetHierarchyVisible(false);
+		m_alphaOnlyFrame->SetHierarchyVisible(true);
+		m_numOnlyFrame->SetHierarchyVisible(false);
+		m_alphaOnlyKeys[m_currentKey].m_key->GetRenderPosition(rp);
+		m_maxKeys = 29;
+		for (int i = 0; i < m_alphaOnlyKeys.Length(); i++)
+			m_alphaOnlyKeys[i].m_key->SetColorID(1);
+	}
+	else if (m_keyboardMode == KEYBOARD_NUM_ONLY)
+	{
+		m_keypad->SetHierarchyVisible(true);
+		m_alphaNumFrame->SetHierarchyVisible(false);
+		m_alphaOnlyFrame->SetHierarchyVisible(false);
+		m_numOnlyFrame->SetHierarchyVisible(true);
+		m_numericOnlyKeys[m_currentKey].m_key->GetRenderPosition(rp);
+		m_maxKeys = 12;
+		for (int i = 0; i < m_numericOnlyKeys.Length(); i++)
+			m_numericOnlyKeys[i].m_key->SetColorID(1);
+	}
+	m_singlePrompt->ClearText(); m_singlePrompt->AppendText("_");
+	m_isActive = true;
+}
 
 void TKeyboardHUD::Hide()
 {
@@ -590,288 +590,288 @@ void TKeyboardHUD::Tick(float elapsed)
 		m_elasped += elapsed;
 }
 
-// UNWRITTEN: void TKeyboardHUD::MoveAlphaNum()
-// {
-//   INPUT_STREAM stream;
-//   int diff;
-//   unsigned int diff;
-//   TVector2 rp;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TKeyboardHUD::MoveAlphaOnly()
-// {
-//   INPUT_STREAM stream;
-//   int diff;
-//   unsigned int diff;
-//   TVector2 rp;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TKeyboardHUD::MoveNumericOnly()
-// {
-//   INPUT_STREAM stream;
-//   TVector2 rp;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void TKeyboardHUD::MoveAlphaNum()
+{
+	INPUT_STREAM stream = (INPUT_STREAM)IStandard->base.pIF->pDynamicParams->inputstream;
+	TVector2 rp;
+	bool left = TGO::GetButton((COMMAND)GUI_LEFT, stream, true) || TGO::GetControl(COMMAND_LEFT, stream) < -0.5f;
+	bool right = TGO::GetButton((COMMAND)GUI_RIGHT, stream, true) || TGO::GetControl(COMMAND_RIGHT, stream) > 0.5f;
+	bool up = TGO::GetButton((COMMAND)GUI_UP, stream, true) || TGO::GetControl(COMMAND_FORWARD, stream) > 0.5f;
+	bool down = TGO::GetButton((COMMAND)GUI_DOWN, stream, true) || TGO::GetControl(COMMAND_BACKWARD, stream) < -0.5f;
+
+	if (left)
+	{
+		if (m_currentKey > 0)
+		{
+			m_nextKey = -1;
+		}
+	}
+
+	if (right)
+	{
+		if (m_currentKey + 1 < 39)
+		{
+			m_nextKey = 1;
+		}
+	}
+
+	if (up)
+	{
+		int diff;
+		if (m_currentKey < 13)
+		{
+			diff = 0;
+		}
+		else if (m_currentKey < 26)
+		{
+			diff = -13;
+		}
+		else if (m_currentKey < 36)
+		{
+			diff = -12;
+		}
+
+
+		else if (m_currentKey == 36)
+			diff = -10;
+		else if (m_currentKey == 37)
+			diff = -8;
+		else
+			diff = -5;
+
+		if (diff != 0 && m_currentKey + diff >= 0)
+		{
+			m_nextKey = diff;
+		}
+	}
+
+	if (down)
+	{
+		unsigned int diff;
+		if (m_currentKey < 13)
+		{
+			diff = 13;
+		}
+		else if (m_currentKey < 26)
+		{
+			diff = 12;
+			if (m_currentKey < 14)
+				diff += 15 - m_currentKey;
+			else if (m_currentKey > 23)
+				diff -= m_currentKey - 23;
+		}
+		else if (m_currentKey < 36)
+		{
+			if (m_currentKey < 29)
+				diff = 36 - m_currentKey;
+			else if (m_currentKey < 33)
+				diff = 37 - m_currentKey;
+			else
+				diff = 38 - m_currentKey;
+		}
+		else
+			diff = 0;
+
+
+
+		if (diff != 0 && m_currentKey + diff < 39)
+		{
+			m_nextKey = diff;
+		}
+	}
+
+	if (m_nextKey != 0)
+	{
+		m_soundKeyMove.Play(1, 1, 100.0f, 1.0f, true, 0);
+	}
+
+	m_keys[m_currentKey].m_key->SetColorID(1);
+	m_currentKey += m_nextKey;
+
+	m_keys[m_currentKey].m_key->GetRenderPosition(rp);
+	m_keys[m_currentKey].m_key->SetColorID(0);
+	m_nextKey = 0;
+
+}
+
+void TKeyboardHUD::MoveAlphaOnly() // NONMATCHING: down-chain codegen: retail hoists a dead key<29 test and a nop (ours 780 vs 788 bytes; calls, constants and CFG otherwise equal)
+{
+	INPUT_STREAM stream = (INPUT_STREAM)IStandard->base.pIF->pDynamicParams->inputstream;
+	TVector2 rp;
+	bool left = TGO::GetButton((COMMAND)GUI_LEFT, stream, true) || TGO::GetControl(COMMAND_LEFT, stream) < -0.5f;
+	bool right = TGO::GetButton((COMMAND)GUI_RIGHT, stream, true) || TGO::GetControl(COMMAND_RIGHT, stream) > 0.5f;
+	bool up = TGO::GetButton((COMMAND)GUI_UP, stream, true) || TGO::GetControl(COMMAND_FORWARD, stream) > 0.5f;
+	bool down = TGO::GetButton((COMMAND)GUI_DOWN, stream, true) || TGO::GetControl(COMMAND_BACKWARD, stream) < -0.5f;
+
+
+	if (left)
+	{
+		if (m_currentKey > 0)
+		{
+			m_nextKey = -1;
+		}
+	}
+
+
+	if (right)
+	{
+		if (m_currentKey + 1 < 29)
+		{
+			m_nextKey = 1;
+		}
+	}
+
+
+	if (up)
+	{
+		int diff;
+		if (m_currentKey < 13)
+		{
+			diff = 0;
+		}
+		else if (m_currentKey < 26)
+		{
+			diff = -13;
+		}
+
+
+		else if (m_currentKey < 27)
+			diff = -10;
+		else if (m_currentKey < 28)
+			diff = -8;
+		else
+			diff = -6;
+
+		if (diff != 0 && m_currentKey + diff >= 0)
+		{
+			m_nextKey = diff;
+		}
+	}
+
+
+	if (down)
+	{
+		unsigned int diff;
+		if (m_currentKey < 13)
+		{
+			diff = 13;
+		}
+		else if (m_currentKey < 26)
+		{
+			if (m_currentKey < 17)
+				diff = 26 - m_currentKey;
+			else if (m_currentKey < 21)
+				diff = 27 - m_currentKey;
+			else
+				diff = 28 - m_currentKey;
+		}
+		else
+			diff = 0;
+
+
+
+		if (diff != 0 && diff + m_currentKey < 29)
+		{
+			m_nextKey = diff;
+		}
+	}
+
+	if (m_nextKey != 0)
+	{
+		m_soundKeyMove.Play(1, 1, 100.0f, 1.0f, true, 0);
+	}
+
+	m_alphaOnlyKeys[m_currentKey].m_key->SetColorID(1);
+	m_currentKey += m_nextKey;
+
+	m_alphaOnlyKeys[m_currentKey].m_key->GetRenderPosition(rp);
+	m_alphaOnlyKeys[m_currentKey].m_key->SetColorID(0);
+	m_nextKey = 0;
+}
+
+void TKeyboardHUD::MoveNumericOnly()
+{
+	INPUT_STREAM stream = (INPUT_STREAM)IStandard->base.pIF->pDynamicParams->inputstream;
+	TVector2 rp;
+	bool left = TGO::GetButton((COMMAND)GUI_LEFT, stream, true) || TGO::GetControl(COMMAND_LEFT, stream) < -0.5f;
+	bool right = TGO::GetButton((COMMAND)GUI_RIGHT, stream, true) || TGO::GetControl(COMMAND_RIGHT, stream) > 0.5f;
+	bool up = TGO::GetButton((COMMAND)GUI_UP, stream, true) || TGO::GetControl(COMMAND_FORWARD, stream) > 0.5f;
+	bool down = TGO::GetButton((COMMAND)GUI_DOWN, stream, true) || TGO::GetControl(COMMAND_BACKWARD, stream) < -0.5f;
+
+
+
+	if (left)
+	{
+		if (m_currentKey == 11)
+		{
+			m_nextKey = -11;
+		}
+		else if (m_currentKey == 0)
+		{
+			m_nextKey = 10;
+		}
+		else if (m_currentKey > 1)
+		{
+			m_nextKey = -1;
+		}
+	}
+
+
+	if (right)
+	{
+		if (m_currentKey == 10)
+		{
+			m_nextKey = -10;
+		}
+		else if (m_currentKey == 0)
+		{
+			m_nextKey = 11;
+		}
+		else if (m_currentKey + 1 < 12)
+		{
+			m_nextKey = 1;
+		}
+	}
+
+
+	if (up)
+	{
+		if (m_currentKey < 4 && m_currentKey > 0)
+			m_nextKey = 0;
+		else if (m_currentKey == 0)
+			m_nextKey = 8;
+		else if (m_currentKey == 11)
+			m_nextKey = -2;
+		else
+			m_nextKey = -3;
+	}
+
+
+
+	if (down)
+	{
+		if (m_currentKey == 0 || m_currentKey == 10 || m_currentKey == 11)
+			m_nextKey = 0;
+		else if (m_currentKey == 8)
+			m_nextKey = -8;
+		else if (m_currentKey == 9)
+			m_nextKey = 2;
+		else
+			m_nextKey = 3;
+	}
+
+	if (m_nextKey != 0)
+	{
+		m_soundKeyMove.Play(1, 1, 100.0f, 1.0f, true, 0);
+	}
+
+	m_numericOnlyKeys[m_currentKey].m_key->SetColorID(1);
+	m_currentKey += m_nextKey;
+
+	m_numericOnlyKeys[m_currentKey].m_key->GetRenderPosition(rp);
+	m_numericOnlyKeys[m_currentKey].m_key->SetColorID(0);
+	m_nextKey = 0;
+}
 TString* TKeyboardHUD::GetText()
 
 {
@@ -882,16 +882,25 @@ TString* TKeyboardHUD::GetText()
 }
 
 
-// UNWRITTEN: /* static */ unsigned char TKeyboardHUDManager::Initialize()
-// {
+/* static */ bool TKeyboardHUDManager::Initialize() // NONMATCHING: recorded rows collapse the body onto line 891 (an inlined helper in the original); manager/pManager register order and the LoadXMLFile bool mask differ (ours 304 vs 328 bytes)
+{
+	if (m_instance)
+		return false;
 
+	TKeyboardHUDManager* manager = new TKeyboardHUDManager;
+	m_instance = manager;
 
-
-
-
-
-
-
-
-
-// }
+	INewGuiManager* pManager = TManager_DaVinci::m_gameMode == GAME_MODE_GAME ? IDaVinciGameShell::m_instance : (INewGuiManager*)IDaVinciShell::GetSingleton();
+	if (!pManager->LoadXMLFile("interfc\\front_end\\xml\\shell\\keyboard_hud.xml", true))
+		return false;
+	manager->m_gui = pManager->GetGui("keyboard_hud");
+	if (manager->m_gui)
+		manager->m_hud = rtti_cast<TKeyboardHUD>(manager->m_gui->FindItem("keyboard_hud"));
+	bool success = manager->m_hud != 0;
+	if (!success)
+	{
+		delete m_instance;
+		m_instance = 0;
+	}
+	return m_instance != 0;
+}
