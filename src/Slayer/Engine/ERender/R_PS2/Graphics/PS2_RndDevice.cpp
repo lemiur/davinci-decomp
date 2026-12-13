@@ -201,7 +201,7 @@
 
 
 
-// UNWRITTEN: /* static */ unsigned char CHardwareRenderDevice::Clear(TColor colorBuffer, bool bColor, float, bool bZ)
+// UNWRITTEN: unsigned char CHardwareRenderDevice::Clear(TColor colorBuffer, bool bColor, float, bool bZ)
 // {
 
 
@@ -258,7 +258,7 @@
 // }
 
 
-// UNWRITTEN: /* static */ unsigned char CHardwareRenderDevice::LoadingScnPresent(bool vsyncActive)
+// UNWRITTEN: unsigned char CHardwareRenderDevice::LoadingScnPresent(bool vsyncActive)
 // {
 
 

@@ -405,7 +405,7 @@ void PS2FSFog::SetActive(bool isActive)
 
 
 
-// UNWRITTEN: /* static */ void PS2FSFog::BackUpAlpha(const PS2Surface* pSrcBuffer, const PS2Surface* pDestBuffer)
+// UNWRITTEN: void PS2FSFog::BackUpAlpha(const PS2Surface* pSrcBuffer, const PS2Surface* pDestBuffer)
 // {
 //   int pwrWidth;
 //   int pwrHeight;

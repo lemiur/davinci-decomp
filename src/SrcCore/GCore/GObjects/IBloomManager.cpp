@@ -258,7 +258,7 @@ void IBloomManager::StateTrans(const TBloomState& toState, float tweenTime)
 }
 
 
-// UNWRITTEN: /* static */ void IBloomManager::GetInterpolatedState(IBloomManager::TBloomState& dst, const IBloomManager::TBloomState& from, const IBloomManager::TBloomState& to, float t)
+// UNWRITTEN: void IBloomManager::GetInterpolatedState(IBloomManager::TBloomState& dst, const IBloomManager::TBloomState& from, const IBloomManager::TBloomState& to, float t)
 // {
 
 

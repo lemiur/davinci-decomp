@@ -464,7 +464,7 @@ TShellMemoryPuzzleScrambledText::TShellMemoryPuzzleScrambledText(TNewGui* pGui, 
 
 
 
-// UNWRITTEN: /* static */ TString TShellMemoryPuzzleScrambledText::ProcessText(TString text)
+// UNWRITTEN: TString TShellMemoryPuzzleScrambledText::ProcessText(TString text)
 // {
 //   TString newText;
 //   int i;
@@ -574,7 +574,7 @@ TShellMemoryPuzzleUnscrambledText::TShellMemoryPuzzleUnscrambledText(TNewGui* pG
 
 // }
 
-// UNWRITTEN: /* static */ TString TShellMemoryPuzzleUnscrambledText::ProcessText(TString text)
+// UNWRITTEN: TString TShellMemoryPuzzleUnscrambledText::ProcessText(TString text)
 // {
 //   TString newText;
 //   int i;

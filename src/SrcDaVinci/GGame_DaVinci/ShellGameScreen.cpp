@@ -522,7 +522,7 @@ void TDaVinciTip::OnLineBreak(const unsigned char*, unsigned short&, TRGBA&, con
 
 
 
-// UNWRITTEN: /* static */ void TDaVinciTip::AppendAppropriateIcon(const char* commandText, int& destNdx, unsigned char* inprogressTextBuf, int textBufLen)
+// UNWRITTEN: void TDaVinciTip::AppendAppropriateIcon(const char* commandText, int& destNdx, unsigned char* inprogressTextBuf, int textBufLen)
 // {
 //   INPUT_STREAM playerInputStream;
 //   COMMAND command;

@@ -689,7 +689,7 @@ void PS2FSBloom::SetType(unsigned int theType)
 
 
 
-// UNWRITTEN: /* static */ void PS2FSBloom::AddBtoB(const PS2Surface* pSrcSurface, const PS2Surface* pDestSurface)
+// UNWRITTEN: void PS2FSBloom::AddBtoB(const PS2Surface* pSrcSurface, const PS2Surface* pDestSurface)
 // {
 //   int num_strips;
 //   int tw;

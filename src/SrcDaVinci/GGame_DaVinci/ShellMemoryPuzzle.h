@@ -42,7 +42,7 @@ public:
 	virtual void* RemapLetter(char letter);
 	virtual TRGBA& GetTextureColor(int index);
 	TShellMemoryPuzzleScrambledText(TNewGui* pGui, TNewScreenItem* pParent);
-	static TString ProcessText(TString text);
+	TString ProcessText(TString text);
 	void Trigger(const TString& scrambledText, const TString& completeText, IObject* pTriggerWhenComplete, IPuzzleHint* pPuzzleHint, bool puzzleExit);
 	int m_lettersUsed;
 	TRGBA m_usedColor;
@@ -106,7 +106,7 @@ public:
 	virtual void* RemapLetter(char letter);
 	virtual TRGBA& GetTextureColor(int index);
 	TShellMemoryPuzzleUnscrambledText(TNewGui* pGui, TNewScreenItem* pParent);
-	static TString ProcessText(TString text);
+	TString ProcessText(TString text);
 	void Reset();
 	void Delete();
 	TString m_currentString;

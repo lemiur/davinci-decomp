@@ -43,7 +43,7 @@ static inline void SetClipPlane(TPlane& plane, const TVector& a, const TVector& 
 
 // UNWRITTEN: unsigned char TIF_Render_Implement::SetRender_TextureTransform(int, TMatrix4x4*) { }
 
-// UNWRITTEN: /* static */ unsigned char TIF_Render_Implement::View_InternalSetup(bool forceViewportToFullSize, bool updateProjection)
+// UNWRITTEN: unsigned char TIF_Render_Implement::View_InternalSetup(bool forceViewportToFullSize, bool updateProjection)
 // {
 //   float x2;
 //   float y2;

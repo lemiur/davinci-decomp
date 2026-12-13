@@ -1192,7 +1192,7 @@ TNewScreenItem* IDaVinciGameShell::ConstructCustomScreenItems(TXMLPropertyFormat
 
 // }
 
-// UNWRITTEN: /* static */ void IDaVinciGameShell::DisplayObjective(const TObjective& objective)
+// UNWRITTEN: void IDaVinciGameShell::DisplayObjective(const TObjective& objective)
 // {
 //   TNewGui* infoScreen;
 

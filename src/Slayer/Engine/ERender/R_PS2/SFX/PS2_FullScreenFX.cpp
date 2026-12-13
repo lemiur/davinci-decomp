@@ -199,7 +199,7 @@ void AttachPalette(PS2Surface* surface, PS2Clut* palette);
 
 
 
-// UNWRITTEN: /* static */ void PS2FSCommon::ClearBuffer(const PS2Surface* pDestSurface, unsigned int pixelMask, unsigned int red, unsigned int green, unsigned int blue, unsigned int alpha)
+// UNWRITTEN: void PS2FSCommon::ClearBuffer(const PS2Surface* pDestSurface, unsigned int pixelMask, unsigned int red, unsigned int green, unsigned int blue, unsigned int alpha)
 // {
 //   int numStrips;
 //   int pixelType;
@@ -345,7 +345,7 @@ void AttachPalette(PS2Surface* surface, PS2Clut* palette);
 
 
 
-// UNWRITTEN: /* static */ void PS2FSCommon::CopyRGtoBA(const PS2Surface* pSrcSurface, const PS2Surface* pDestSurface, int writeMask)
+// UNWRITTEN: void PS2FSCommon::CopyRGtoBA(const PS2Surface* pSrcSurface, const PS2Surface* pDestSurface, int writeMask)
 // {
 //   int height;
 //   int tw;
@@ -387,7 +387,7 @@ void AttachPalette(PS2Surface* surface, PS2Clut* palette);
 
 
 
-// UNWRITTEN: /* static */ void PS2FSCommon::CopyStripRGtoBA(const PS2Surface* pSrcSurface, const PS2Surface* pDestSurface, int pageNum)
+// UNWRITTEN: void PS2FSCommon::CopyStripRGtoBA(const PS2Surface* pSrcSurface, const PS2Surface* pDestSurface, int pageNum)
 // {
 //   int srcHeight;
 //   int tw;
@@ -429,7 +429,7 @@ void AttachPalette(PS2Surface* surface, PS2Clut* palette);
 
 
 
-// UNWRITTEN: /* static */ void PS2FSCommon::AddBtoB(const PS2Surface* pSrcSurface, const PS2Surface* pDestSurface, int pageNum)
+// UNWRITTEN: void PS2FSCommon::AddBtoB(const PS2Surface* pSrcSurface, const PS2Surface* pDestSurface, int pageNum)
 // {
 //   int destHeight;
 //   int tw;
@@ -702,7 +702,7 @@ void AttachPalette(PS2Surface* surface, PS2Clut* palette);
 
 
 
-// UNWRITTEN: /* static */ void PS2FSCommon::BlurWidth(const PS2Surface* pSrcSurface, const PS2Surface* pDestSurface, int srcWidth, int srcHeight)
+// UNWRITTEN: void PS2FSCommon::BlurWidth(const PS2Surface* pSrcSurface, const PS2Surface* pDestSurface, int srcWidth, int srcHeight)
 // {
 //   int tw;
 //   int th;
@@ -792,7 +792,7 @@ void AttachPalette(PS2Surface* surface, PS2Clut* palette);
 
 
 
-// UNWRITTEN: /* static */ void PS2FSCommon::BlurHeight(const PS2Surface* pSrcSurface, const PS2Surface* pDestSurface, int srcWidth, int srcHeight)
+// UNWRITTEN: void PS2FSCommon::BlurHeight(const PS2Surface* pSrcSurface, const PS2Surface* pDestSurface, int srcWidth, int srcHeight)
 // {
 //   int tw;
 //   int th;

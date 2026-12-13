@@ -357,7 +357,7 @@ void DisplayManagerClass::CreateVideoBuffers(int backWidth, int backHeight, int 
 
 
 
-// UNWRITTEN: /* static */ void DisplayManagerClass::ClearFrameBuffer(unsigned int color, ClearEnumType clearType)
+// UNWRITTEN: void DisplayManagerClass::ClearFrameBuffer(unsigned int color, ClearEnumType clearType)
 // {
 //   PS2Surface* pBackBuffer;
 //   unsigned int frameMask;
@@ -493,7 +493,7 @@ void DisplayManagerClass::CreateVideoBuffers(int backWidth, int backHeight, int 
 // }
 
 
-// UNWRITTEN: /* static */ void DisplayManagerClass::ClearVram(unsigned int color, unsigned int w, unsigned int h)
+// UNWRITTEN: void DisplayManagerClass::ClearVram(unsigned int color, unsigned int w, unsigned int h)
 // {
 
 

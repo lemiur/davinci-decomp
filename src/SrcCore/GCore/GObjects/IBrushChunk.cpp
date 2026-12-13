@@ -186,7 +186,7 @@
 
 
 
-// UNWRITTEN: /* static */ void ChunkSystem::IBrushChunk::PostRender(const TGRenderParams&) { }
+// UNWRITTEN: void ChunkSystem::IBrushChunk::PostRender(const TGRenderParams&) { }
 
 // UNWRITTEN: void ChunkSystem::IBrushChunk::Trigger()
 // {
@@ -289,4 +289,4 @@
 
 
 
-// UNWRITTEN: /* static */ void ChunkSystem::IBrushChunk::Event_ReplacedInstance(IObject*) { }
+// UNWRITTEN: void ChunkSystem::IBrushChunk::Event_ReplacedInstance(IObject*) { }

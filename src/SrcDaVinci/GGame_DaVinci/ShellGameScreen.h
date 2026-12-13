@@ -75,7 +75,7 @@ public:
 	void AdjustTipDimensions();
 	static void OnLineBreak(const unsigned char*, unsigned short&, TRGBA&, const TRectangle&, int&, int&, unsigned char, int, bool, void*);
 	static bool OnCustomGlyph(const unsigned char* pStrText, unsigned short& textIndex, TRGBA& color, const TRectangle&, int& cursorX, int& cursorY, bool bMeasureOnly, void*);
-	static void AppendAppropriateIcon(const char* commandText, int& destNdx, unsigned char* inprogressTextBuf, int textBufLen);
+	void AppendAppropriateIcon(const char* commandText, int& destNdx, unsigned char* inprogressTextBuf, int textBufLen);
 	static void CacheIcons();
 	TLineWrappedText m_lineWrapper;
 	CFontInterface_TGOFont m_TGOFontInterface;
