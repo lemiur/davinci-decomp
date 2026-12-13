@@ -4,7 +4,7 @@
 #include "GMMeshSpec.h"
 #include "ILensFlare.h" // TRenderDataBoundSphere
 #include "GMAttachment.h"
-class TMeshModelInterface; class TMeshProperties; class TMeshAttachmentInfo; class TGAAnimState;
+class TMeshModelInterface; class TMeshProperties; class TMeshAttachmentInfo; class TGAAnimState; class TLightDescriptor;
 class TBoundBox;
 class TLightingDesc;
 #include "StdGlobalMeshProperties.h" // TMeshBoundInfo
@@ -70,12 +70,12 @@ public:
 	//
 	//
 	//
-	//
-	//
-	//
-	//
-	//
-
+	static TLightDescriptor* (*s_verifyLight)(unsigned int);
+	static bool (*s_collisionTrace)(const TVector&, const TVector&);
+	static float s_collisionTraceDelay;
+	static void SetLightVerificationRoutine(TLightDescriptor* (*verify)(unsigned int));
+	static void SetCollisionTraceRoutine(bool (*trace)(const TVector&, const TVector&));
+	static void SetCollisionTraceDelay(float delayBetweenTraces);
 	PROPERTY_RTTI(TGMMesh, TRTTI)
 	virtual ~TGMMesh();
 	virtual void CoreLight(signed char mesh, int nLight, const unsigned int* dLight);

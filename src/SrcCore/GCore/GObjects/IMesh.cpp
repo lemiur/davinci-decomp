@@ -6,7 +6,7 @@
 #include "stdMemory.h"
 #include "GO.h"
 #include "GMMesh.h"
-
+#include "MeshProperties.h"
 
 
 
@@ -1586,22 +1586,22 @@ float IMesh::GetGridPathRadius()
 	TCollisionParams_Cylinder* pCylinder = rtti_cast<TCollisionParams_Cylinder>(TGO::Collision_Get(this, 0));
 	return pCylinder ? pCylinder->m_radius : 0.0f;
 }
-// UNWRITTEN: TTextureMaterialType IMesh::GetTextureMaterialType(int)
-// UNWRITTEN: TTextureMaterialType IMesh::GetTextureMaterialType(int) -- needs TMeshProperties (definition not in the tree; debug info gives no home)
-// {
+
+TTextureMaterialType IMesh::GetTextureMaterialType(int) // NONMATCHING: retail tests m_pMesh and m_pProperties with two beq-to-exit checks (v0=0); ours materialises the default return with bne/beq/daddu (108 vs 108 bytes, 5 words differ)
+{
+	if (m_pMesh == 0) return MATERIAL_DEFAULT;
+
+	switch (m_pMesh->m_pProperties->m_soundMaterial)
+	{
+	case 1: return MATERIAL_WOOD;
+	case 2: return MATERIAL_METALSOLID;
+	case 3: return MATERIAL_CONCRETE;
 
 
 
+	default: return MATERIAL_DEFAULT; }
+}
 
-
-
-
-
-
-
-
-
-// }
 // UNWRITTEN: void IMesh::MirroredRender(const TMatrix4& reflectMtx, const TGRenderParams& params)
 // {
 //   TMatrix4 save;
