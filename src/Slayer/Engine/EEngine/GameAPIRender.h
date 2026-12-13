@@ -65,6 +65,7 @@ public:
 	}
 };
 class TMMesh;
+class TMSlayerShaderMaterial;
 class TMModel
 {
 public:
@@ -83,7 +84,6 @@ public:
 	short m_numLights;
 	unsigned int m_lightMask;
 };
-
 class TMMesh
 {
 public:
@@ -107,7 +107,7 @@ public:
 	int triangleCount;
 	int origTriangleCount;
 	int m_noSort;
-	unsigned char unk74[0xc]; // materialList
+	TArray<TMSlayerShaderMaterial*> materialList;
 	TArray<TMaterial> m_dMaterial;
 	TMaterialManager m_materialManager;
 	bool m_buffersLocked;
@@ -118,6 +118,7 @@ public:
 	void ComputeTriWeights();
 	unsigned char RequiresPolygonEmissionData(TMModel* pFullModel);
 	void StripData();
+	unsigned char CheckDrawPrimitiveCalls();
 };
 class TMMeshSector : public TMMesh
 {
@@ -145,7 +146,6 @@ namespace TPlatformRenderData
 	void GenerateDescriptor(TMaterialDescriptor& desc, EMaterialType type);
 }
 #include "EGlobalTextureProperties.h"
-
 extern int g_dbgDesc_minCount;
 extern int g_dbgDesc_maxCount;
 
