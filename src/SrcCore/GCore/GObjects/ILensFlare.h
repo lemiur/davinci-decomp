@@ -180,7 +180,7 @@ public:
 	TParticleSynthBasic* m_pReflectionList;
 	float m_fTimeToCheckVisibility;
 	unsigned int m_uCollisionTestFlags;
-	enum EState { STATE_VISIBLE = 1 } m_aState;
+	enum EState { EOn, EOff, EFadeIn, EFadeOut } m_aState;
 	unsigned short m_aGlowRenderType;
 	float m_fStateTime;
 	float m_fFadeValue;

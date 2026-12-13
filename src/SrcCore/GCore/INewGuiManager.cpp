@@ -665,7 +665,7 @@ void TFadingScreenItem::Reset(float alpha)
 
 
 TTextScreenItem::TTextScreenItem(TNewGui* pGui, TNewScreenItem* pParent)
-	: TNewScreenItem(pGui, pParent), m_text(0), m_eTextJustification(TEXT_LEFT), m_scale(1.0f),
+	: TNewScreenItem(pGui, pParent), m_text(0), m_eTextJustification(Left), m_scale(1.0f),
 	  m_fontID(0), m_colorID(0), m_rotation(0), m_bRenderDropShadow(false)
 {
 
@@ -720,14 +720,14 @@ const TRGBA& TTextScreenItem::GetColor() const { return GetManager()->GetColor(m
 void TTextScreenItem::HandleJustification(TVector2& location) // NONMATCHING: center case lacks the second constant load and divide delay
 {
 
-	if (m_eTextJustification == TEXT_LEFT)
+	if (m_eTextJustification == Left)
 		return;
 
 	float width = GetWidth();
 
 	switch (m_eTextJustification)
 	{
-	case TEXT_RIGHT:
+	case Right:
 		location.x -= width;
 		break;
 	case Center:
@@ -908,7 +908,7 @@ void TLineWrappedTextScreenItem::Render() // NONMATCHING: needs RGBA copy order 
 
 	if (m_eTextJustification == Center)
 		bCenterJustify = true;
-	else if (m_eTextJustification == TEXT_RIGHT)
+	else if (m_eTextJustification == Right)
 		bRightJustify = true;
 
 	if (m_bRenderDropShadow == true)
@@ -933,7 +933,7 @@ void TLineWrappedTextScreenItem::Render() // NONMATCHING: needs RGBA copy order 
 
 
 TAsciiTextScreenItem::TAsciiTextScreenItem(TNewGui* pGui, TNewScreenItem* pParent)
-	: TNewScreenItem(pGui, pParent), m_eTextJustification(TEXT_LEFT), m_fontID(0), m_colorID(0),
+	: TNewScreenItem(pGui, pParent), m_eTextJustification(Left), m_fontID(0), m_colorID(0),
 	  m_bRenderDropShadow(false)
 {
 	m_text = "";
@@ -978,13 +978,13 @@ const TRGBA& TAsciiTextScreenItem::GetColor() const { return GetManager()->GetCo
 
 // void TAsciiTextScreenItem::HandleJustification(TVector2& location) // NONMATCHING: needs TGOFont::GetASCIIStringWidth in GO.h
 // {
-// 	if (m_eTextJustification == TEXT_LEFT)
+// 	if (m_eTextJustification == Left)
 // 		return;
 //
 // 	float width = TGOFont::GetASCIIStringWidth(m_fontID, *m_text, 1.0f);
 // 	switch (m_eTextJustification)
 // 	{
-// 	case TEXT_RIGHT:
+// 	case Right:
 // 		location.x -= width;
 // 		break;
 // 	case Center:

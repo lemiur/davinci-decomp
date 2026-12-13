@@ -450,7 +450,7 @@ TButtonPrompt::TButtonPrompt(TNewGui* pGui, TNewScreenItem* pParent)
 	m_glowYOffset = -8.5f;
 	m_glow = true;
 
-	m_eTextJustification = TEXT_LEFT;
+	m_eTextJustification = Left;
 	m_text = 0;
 	m_colorID = 0;
 	m_fontID = 0;
@@ -872,7 +872,7 @@ TAsciiTextureCombo::TAsciiTextureCombo(TNewGui* pGui, TNewScreenItem* pParent)
 	m_fontID = 0;
 	m_colorID = 0;
 	m_text = "";
-	m_eTextJustification = TEXT_LEFT;
+	m_eTextJustification = Left;
 
 	m_textItem = 0;
 	m_texture = 0;

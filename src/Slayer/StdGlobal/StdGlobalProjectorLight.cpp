@@ -18,7 +18,7 @@ static void SetClipPlane(TPlane& plane, const TVectorP& normal, float distance)
 
 TProjectorLight::TProjectorLight(const TFileName& texture, TEResInterface* resourceManager)
 	: m_bIsActive(false), m_bIsAttenuated(true), m_bIsShadowConsidered(true), m_dirtyFlags(7), m_nearDist(0), m_farDist(0),
-	  m_clipNearDist(-1), m_clipFarDist(-1), m_type(Invalid), m_fallOff(0), m_aspectRatio(1), m_colour(1, 1, 1, 1), m_hTexture(0), m_index(-1)
+	  m_clipNearDist(-1), m_clipFarDist(-1), m_type(PROJTYPE_NONE), m_fallOff(0), m_aspectRatio(1), m_colour(1, 1, 1, 1), m_hTexture(0), m_index(-1)
 {
 	m_bIsBoundToSector = false;
 	m_bIsStatic = false;

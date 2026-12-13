@@ -26,7 +26,7 @@ class TAudioItemManaged;
 	static const char* XML_GetName() { return name; } \
 	virtual const char* XML_GetInstName() const { return XML_GetName(); }
 
-enum TextJustification { TEXT_LEFT, TEXT_RIGHT, Center };
+enum TextJustification { Left, Right, Center };
 enum ScreenTransitionState { Screen_Transition_None, Screen_Transition_In, Screen_Transition_Out };
 enum { GUI_LEFT = 38, GUI_RIGHT, GUI_UP, GUI_DOWN, GUI_ACCEPT, GUI_START = 44, GUI_BACK };
 #define GUI_SCRIPT_RTTI(Type, Parent, editor) \

@@ -5,7 +5,7 @@ IMPLEMENT_INSTANCE(IFadeTrigger, "ITrigger")
 IFadeTrigger::IFadeTrigger()
 {
 	managerFlags |= 0x8;
-	m_State = FADE_ON;
+	m_State = State_Inactive;
 	m_Timer = 0.0f;
 	m_FadeDuration = 1.0f;
 	m_Triggered = false;
@@ -47,13 +47,13 @@ bool IFadeTrigger::Init()
 void IFadeTrigger::Trigger()
 {
 	m_Triggered = true;
-	if (m_State != FADE_OUT && m_State != FADE_OFF)
+	if (m_State != State_FadingOut && m_State != State_FadedOut)
 	{
 
-		if (m_State != FADE_IN)
+		if (m_State != State_FadingIn)
 			m_Timer = 0.0f;
 
-		m_State = FADE_OUT;
+		m_State = State_FadingOut;
 	}
 }
 
@@ -64,15 +64,15 @@ void IFadeTrigger::UnTrigger()
 
 	if (!m_Triggered)
 	{
-		m_State = FADE_OFF;
+		m_State = State_FadedOut;
 		m_Triggered = true;
 	}
 
-	if (m_State != FADE_OUT && m_State != FADE_OFF)
+	if (m_State != State_FadingOut && m_State != State_FadedOut)
 		return;
 
 
-	if (m_State == FADE_OFF)
+	if (m_State == State_FadedOut)
 	{
 		m_Timer = m_FadeDuration;
 
@@ -86,7 +86,7 @@ void IFadeTrigger::UnTrigger()
 		}
 	}
 
-	m_State = FADE_IN;
+	m_State = State_FadingIn;
 
 }
 

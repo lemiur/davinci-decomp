@@ -14,9 +14,9 @@ class TBreakTrait : public TRTTI
 public:
 	enum TType
 	{
-		NONE = -1,
-		UNBREAKABLE,
-		CHUNK
+		TYPE_None,
+		TYPE_Chunk,
+		TYPE_Count
 	};
 
 	IObject* m_pParent;

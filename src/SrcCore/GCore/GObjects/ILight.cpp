@@ -104,12 +104,12 @@ void ILight::Trigger()
 
 	if (m_bFade)
 	{
-		if (m_State == FADE_OUT || m_State == FADE_OFF)
+		if (m_State == State_FadingOut || m_State == State_FadedOut)
 		{
-			if (m_State == FADE_OFF)
+			if (m_State == State_FadedOut)
 				m_FadeTimer = 0.0f;
 
-			m_State = FADE_IN;
+			m_State = State_FadingIn;
 		}
 	}
 }
@@ -122,12 +122,12 @@ void ILight::UnTrigger()
 {
 	if (m_bFade)
 	{
-		if (m_State == FADE_ON || m_State == FADE_IN)
+		if (m_State == State_Normal || m_State == State_FadingIn)
 		{
-			if (m_State == FADE_ON)
+			if (m_State == State_Normal)
 				m_FadeTimer = m_FadeDuration;
 
-			m_State = FADE_OUT;
+			m_State = State_FadingOut;
 		}
 	}
 }
@@ -387,7 +387,7 @@ bool ILight::QualifiedForDynamicLighting()
 
 	if (m_bFade)
 	{
-		if (m_State == FADE_OFF)
+		if (m_State == State_FadedOut)
 			return false;
 	}
 

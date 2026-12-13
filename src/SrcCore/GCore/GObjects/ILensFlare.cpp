@@ -155,7 +155,7 @@ TLensFlare::TLensFlare()
 	: m_hndGlowTxr(0), m_usGlowCount(0), m_pGlowList(0), m_hndReflectionsTxr(0), m_usReflectCount(0), m_pReflectionList(0), m_bIsPositionDirty(true)
 {
 	m_fTimeToCheckVisibility = m_aRenderOptions.m_fVisibilityTestTime;
-	m_aState = STATE_VISIBLE;
+	m_aState = EOff;
 
 	m_fFadeValue = 1.0f;
 	m_aGlowRenderType = 0;
@@ -205,7 +205,7 @@ TLensFlare& TLensFlare::operator=(const TLensFlare& aSrc) // NONMATCHING: Clear 
 	m_usReflectCount = 0;
 	m_pReflectionList = 0;
 
-	m_aState = STATE_VISIBLE;
+	m_aState = EOff;
 
 	m_tmMatrix = aSrc.m_tmMatrix;
 	m_bIsPositionDirty = true;

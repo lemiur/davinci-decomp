@@ -99,7 +99,7 @@
 
 ChunkSystem::TBreakController::~TBreakController()
 {
-	SetTrait(TBreakTrait::NONE);
+	SetTrait((TBreakTrait::TType)-1); // the debug info records no TType enumerator for -1
 }
 
 // UNWRITTEN: void ChunkSystem::TBreakController::Prop_Serialize(TScriptDef* pScriptDef)
