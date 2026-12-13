@@ -7,7 +7,7 @@
 #include "StdDynArray.h"
 #include "ShellCommonScreenItems.h"
 class IPuzzleHint;
-enum StatueMode { STATUE_MODE_NONE = 0 }; // name and enumerators reconstructed: unit-local type with no recorded definition
+enum StatueMode { OnTable, PickedUp }; // unit-local; names from the debug info (dvc type StatueMode)
 
 
 

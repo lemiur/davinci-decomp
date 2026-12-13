@@ -7,10 +7,10 @@
 #include "StdMathMatrix.h"
 #include "StdString.h"
 class IPuzzleHint;
-// Names reconstructed: the debug info records no definition for these unit-local helper types.
-struct TilePosition { int row; int col; };
-enum TTileDirection { TILE_DOWN = 0, TILE_UP = 1, TILE_RIGHT = 2, TILE_LEFT = 3 };
-enum TilePuzzleMode { TILE_PUZZLE_MODE_NONE = 0 };
+// Unit-local helper types: names and members from the debug info (dvc type TilePosition, TTileDirection, TilePuzzleMode).
+struct TilePosition { int m_row; int m_col; };
+enum TTileDirection { TILE_Up, TILE_Down, TILE_Left, TILE_Right, TILE_Count };
+enum TilePuzzleMode { SWAP_BLANK, SWAP_ANY, TILE_PUZZLE_MODE_COUNT };
 
 
 

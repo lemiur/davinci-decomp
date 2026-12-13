@@ -30,8 +30,8 @@ ITileMesh::ITileMesh()
 	m_requiresSolution = true;
 	m_index = 0;
 	m_solvedIndex = 0;
-	m_pos.row = 0;
-	m_pos.col = 0;
+	m_pos.m_row = 0;
+	m_pos.m_col = 0;
 	m_duration = 0.0f; m_time = 0.0f;
 }
 
@@ -742,29 +742,29 @@ ITileMesh* ITilePuzzle::FindTileAt(int row, int col, TTileDirection dir) // NONM
 {
 	int i = 0; while (i < m_tiles.Length())
 	{
-		ITileMesh* t = m_tiles[i]; if (t->m_pos.row != row || t->m_pos.col != col)
+		ITileMesh* t = m_tiles[i]; if (t->m_pos.m_row != row || t->m_pos.m_col != col)
 			continue;
 
 
 		if (m_puzzleMode != 0)
 			return t;
-		if (m_blankPos.row != t->m_pos.row || m_blankPos.col != t->m_pos.col)
+		if (m_blankPos.m_row != t->m_pos.m_row || m_blankPos.m_col != t->m_pos.m_col)
 			return t;
-		if (dir == TILE_DOWN)
+		if (dir == TILE_Up)
 		{
-			return FindTileAt(m_blankPos.row + 1, m_blankPos.col, TILE_DOWN);
+			return FindTileAt(m_blankPos.m_row + 1, m_blankPos.m_col, TILE_Up);
 		}
-		if (dir == TILE_UP)
+		if (dir == TILE_Down)
 		{
-			return FindTileAt(m_blankPos.row - 1, m_blankPos.col, TILE_DOWN);
+			return FindTileAt(m_blankPos.m_row - 1, m_blankPos.m_col, TILE_Up);
 		}
-		if (dir == TILE_RIGHT)
+		if (dir == TILE_Left)
 		{
-			return FindTileAt(m_blankPos.row, m_blankPos.col + 1, TILE_DOWN);
+			return FindTileAt(m_blankPos.m_row, m_blankPos.m_col + 1, TILE_Up);
 		}
-		if (dir == TILE_LEFT)
+		if (dir == TILE_Right)
 		{
-			return FindTileAt(m_blankPos.row, m_blankPos.col - 1, TILE_DOWN);
+			return FindTileAt(m_blankPos.m_row, m_blankPos.m_col - 1, TILE_Up);
 		}
 
 
