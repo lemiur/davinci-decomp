@@ -1,10 +1,10 @@
 // Line table: PuzzleHUD.h
 #include "PuzzleHUD.h"
 #include "IDaVinciGameShell.h"
+#include "GO.h"
 #include "StdMathTrig.h"
 
 TPuzzleHUDManager* TPuzzleHUDManager::m_instance;
-
 
 TPuzzleHUD::TPuzzleHUD(TNewGui* gui, TNewScreenItem* parent)
 	: TGuiScreen(gui, parent)
@@ -85,27 +85,27 @@ void TPuzzleHUD::Hide(bool modal)
 	}
 }
 
-// void TPuzzleHUD::Tick(float elapsed) // NONMATCHING: needs static unsigned char TGO::Cine_IsCutsceneRunning() in GO.h
-// {
-// 	TNewScreenItem* si;
-// 	TNewScreenItem* puzzleHud;
-// 	TGuiScreen::Tick(elapsed);
-// 	if (TGO::Cine_IsCutsceneRunning() && m_isActive)
-// 	{
-// 		SetHierarchyVisible(false);
-// 		m_cutSceneWasRunning = true;
-// 	}
-// 	else if (!TGO::Cine_IsCutsceneRunning() && m_cutSceneWasRunning)
-// 	{
-// 		si = FindChild(TIDStringLiteral("PuzzleHudFrame"));
-// 		if (si)
-// 			si->SetHierarchyVisible(true);
-// 		puzzleHud = FindChild(TIDStringLiteral(m_currentPuzzle.GetBufPtr()));
-// 		if (puzzleHud)
-// 			puzzleHud->SetHierarchyVisible(true);
-// 		m_cutSceneWasRunning = false;
-// 	}
-// }
+void TPuzzleHUD::Tick(float elapsed)
+{
+	TGuiScreen::Tick(elapsed);
+	TNewScreenItem* si;
+	if (TGO::Cine_IsCutsceneRunning() && m_isActive)
+	{
+		SetHierarchyVisible(false);
+		m_cutSceneWasRunning = true;
+	}
+	else if (!TGO::Cine_IsCutsceneRunning() && m_cutSceneWasRunning)
+	{
+		si = FindChild(TIDStringLiteral("PuzzleHudFrame"));
+		if (si)
+		{
+			si->SetHierarchyVisible(true);
+			if (TNewScreenItem* puzzleHud = FindChild(TIDStringLiteral(m_currentPuzzle.GetBufPtr())))
+				puzzleHud->SetHierarchyVisible(true);
+		}
+		m_cutSceneWasRunning = false;
+	}
+}
 
 void TPuzzleHUD::StartTransitionIn()
 {
@@ -137,14 +137,14 @@ void TPuzzleHUD::OnTransitionOutCompleted()
 	IDaVinciGameShell* shell = IDaVinciGameShell::m_instance; shell->HideForegroundGui(TIDStringLiteral("puzzle_hud"));
 }
 
-void TPuzzleHUD::TransitionTick(float elapsed) // NONMATCHING: register allocation differs ($f2/$f3 rotation), same CFG/calls/constants
+void TPuzzleHUD::TransitionTick(float elapsed) // NONMATCHING: FP allocation rotated (transitionTime/totalElapsed swap), 8 stall nops follow; same CFG, calls and constants
 {
 	TGuiScreen::TransitionTick(elapsed);
 
 	if (m_transitionState == TRANSITION_IN)
 	{
-		float t1Time = 0.5f * m_transitionTime;
-		float t2Time = 0.75f * m_transitionTime;
+		float t1Time = m_transitionTime * 0.5f;
+		float t2Time = m_transitionTime * 0.75f;
 
 		if (m_totalElapsed <= t1Time)
 		{
@@ -166,8 +166,8 @@ void TPuzzleHUD::TransitionTick(float elapsed) // NONMATCHING: register allocati
 	}
 	else if (m_transitionState == TRANSITION_OUT)
 	{
-		float t1Time = 0.5f * m_transitionTime;
-		float t2Time = 0.75f * m_transitionTime;
+		float t1Time = m_transitionTime * 0.5f;
+		float t2Time = m_transitionTime * 0.75f;
 
 		if (m_totalElapsed <= t1Time)
 		{
@@ -201,14 +201,22 @@ void TPuzzleHUD::TransitionTick(float elapsed) // NONMATCHING: register allocati
 }
 
 
-bool TPuzzleHUDManager::Initialize()
+bool TPuzzleHUDManager::Initialize() // NONMATCHING: recorded rows require the compact layout; readable form below
 {
 	TNewScreenItem* item;
-	TPuzzleHUDManager* manager = new TPuzzleHUDManager; m_instance = manager;
-	manager->m_gui = IDaVinciGameShell::m_instance->GetGui("Puzzle_hud"); if (manager->m_gui) { item = manager->m_gui->FindItem("Puzzle_hud"); manager->m_hud = item && item->IsTypeOf(TPuzzleHUD::GetRTTI()) ? (TPuzzleHUD*)item : 0; } unsigned int success = manager->m_hud != 0; if (!success) {
-
+	TPuzzleHUDManager* manager = new TPuzzleHUDManager;
+	m_instance = manager;
+	manager->m_gui = IDaVinciGameShell::m_instance->GetGui("Puzzle_hud");
+	if (manager->m_gui)
+	{
+		item = manager->m_gui->FindItem("Puzzle_hud");
+		manager->m_hud = rtti_cast<TPuzzleHUD>(item);
+	}
+	unsigned int success = manager->m_hud != 0;
+	if (!success)
+	{
 		delete m_instance;
-		m_instance = 0; }
-
+		m_instance = 0;
+	}
 	return m_instance != 0;
 }
