@@ -73,7 +73,7 @@ public:
 	bool isDeleting;
 	bool bUseRigidVertexLists;
 	TArray<TMMesh*> dMeshes;
-	unsigned char unk6C[0x14]; // dBones (TArray) and alignment to OrigRootTM
+	TArray<int> dBones; // +0x6c DWARF: element type not recorded (the model's bones; DefineHierarchy reads them as TCBone*)
 	TMatrix4 OrigRootTM;
 	TMatrix4 m_tmInstancedMesh;
 };
@@ -148,7 +148,6 @@ namespace TPlatformRenderData
 #include "EGlobalTextureProperties.h"
 extern int g_dbgDesc_minCount;
 extern int g_dbgDesc_maxCount;
-
 
 
 

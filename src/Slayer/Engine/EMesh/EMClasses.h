@@ -4,6 +4,8 @@
 #include "GameAPIRender.h"
 
 class TRDefIndex;
+class TVector2;
+class TMMaterialShadowData;
 
 // EMesh material-processing data classes. Retail DWARF attributes these to
 // C:\Slayer\DVC\Slayer\Engine\EMesh\EMClasses.cpp and EMClasses_Process.cpp;
@@ -22,12 +24,27 @@ public:
 	int nPrim;                // +0x34
 };
 
+// Retail TU MeshRenderData.cpp. Static vertex data uploaded for a material group.
+class TMeshVertexGroup // size 0x30
+{
+public:
+	TArray<int> dVertex;      // +0x00 DWARF: TArray arg not recorded
+	TArray<int> dVertexRigid; // +0x0c DWARF: TArray arg not recorded
+	TVector2* dSecondaryUV;   // +0x18
+	int nTotalVertex;         // +0x1c
+	TArray<int> dBoneAssoc;   // +0x20 DWARF: TArray arg not recorded
+	void* hndStaticVertex;    // +0x2c
+};
+
 class TMSlayerShaderMaterial : public TMaterial // size 0x104
 {
 public:
-	unsigned char unk78[0x3c];   // +0x78 TMaterialDescriptor aMaterialDescriptor
-	TArray<TMGroup*> dGroupList; // +0xb4
-	unsigned char unkC0[0x44];   // +0xc0 TMeshVertexGroup vertexGroup; TArray dTextureName; TString materialName; TMMaterialShadowData* pShadowData
+	TMaterialDescriptor aMaterialDescriptor; // +0x78, size 0x3c
+	TArray<TMGroup*> dGroupList;              // +0xb4
+	TMeshVertexGroup vertexGroup;             // +0xc0, size 0x30
+	TArray<int> dTextureName;                 // +0xf0 DWARF: TArray arg not recorded (texture name strings)
+	TString materialName;                     // +0xfc, char* pData string wrapper
+	TMMaterialShadowData* pShadowData;        // +0x100
 };
 
 #endif
