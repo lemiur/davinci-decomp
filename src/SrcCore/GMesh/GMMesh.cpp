@@ -78,38 +78,38 @@
 
 
 
-// UNWRITTEN: void TGMMeshSpec::GetResourceLockName(TFileName& name) const
-// {
-//   char* pPath;
+void TGMMeshSpec::GetResourceLockName(TFileName& name) const
+{
+	name.Clear();
+	char* pPath;
+
+	pPath = m_file.GetPath();
+	if (m_useMapDir)
+	{
+		if (StrNICmp(pPath, "Levels", StrLen("Levels")) != 0)
+		// (retail's line table records no rows between the test and its statement)
 
 
 
+			name.SetPath("Levels");
+	}
+	else
+	{
+		if (StrNICmp(pPath, "Meshes", StrLen("Meshes")) != 0)
+		// (as above)
 
 
 
+			name.SetPath("Meshes");
+	}
+	name.ChildPath(m_file.GetPath());
 
 
+	name.SetFileOnly(m_file);
+	name.SetExt(IStandard->base.pIF->pRes->GetResourceTypeExtension(4));
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
