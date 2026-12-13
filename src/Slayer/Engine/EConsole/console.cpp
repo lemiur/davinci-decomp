@@ -525,7 +525,7 @@ bool TConsoleBase::ExecFile(const char* lpszFile, bool)
 	TString file("%s.cfg", lpszFile);
 
 	TTextReaderParams params("", "", " \t", "#;");
-	TTextReader reader(TFileName(file, CASE_LOWER), params);
+	TTextReader reader(TFileName(file, LOWERCASE), params);
 
 
 
@@ -779,7 +779,7 @@ void TConsoleBase::LoadVariables() // NONMATCHING: open failure cleanup row miss
 	TTextReaderParams params(" :=", "", " \t", "#");
 	params.bReturnSeparators = false;
 
-	TFileName fileName(TString("%s%s", m_relativeVarsPath.pData, "vars_ps2.cfg"), CASE_LOWER);
+	TFileName fileName(TString("%s%s", m_relativeVarsPath.pData, "vars_ps2.cfg"), LOWERCASE);
 
 
 
@@ -976,7 +976,7 @@ void TConsoleBase::LoadConstants(const char* lpszFile) // NONMATCHING: open fail
 	unsigned int bytes;
 
 
-	TFileReadStream file(TFileName(lpszFile, CASE_LOWER), -1);
+	TFileReadStream file(TFileName(lpszFile, LOWERCASE), -1);
 	if (!file.Open())
 	{
 		return;

@@ -1,7 +1,7 @@
 #include "eGlobalSimpleParticle.h"
 #include "ps2_immediaterender.h"
 TSimpleParticleSystem* TSimpleParticleSystem::s_pSystems;
-TSimpleParticleMaterial* TSimpleParticleSystem::s_pMaterialList[NUM_BLEND_HINTS];
+TSimpleParticleMaterial* TSimpleParticleSystem::s_pMaterialList[BLEND_MAX];
 
 
 
@@ -82,7 +82,7 @@ void TSimpleParticleSystem::ShutDown()
 
 
 
-	for (int i = 0; i < NUM_BLEND_HINTS; i++)
+	for (int i = 0; i < BLEND_MAX; i++)
 	{
 		TSimpleParticleMaterial* pMatList = s_pMaterialList[i];
 
@@ -168,7 +168,7 @@ void TSimpleParticleSystem::RenderParticles(const TMatrix4& cameraMatrix)
 
 
 	TSimpleParticleMaterial** ppMaterialGrp = s_pMaterialList;
-	int numMatTypes = NUM_BLEND_HINTS;
+	int numMatTypes = BLEND_MAX;
 
 
 	while (numMatTypes--)

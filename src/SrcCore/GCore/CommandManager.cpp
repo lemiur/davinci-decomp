@@ -394,7 +394,7 @@ void TCommandManager::UpdateCommands()
 				{
 					fAnyTriggered = true;
 
-					if (index->m_BindingInfo.m_InputObject != INPUT_AXIS)
+					if (index->m_BindingInfo.m_InputObject != INPUT_OBJECT_AXIS)
 						fValidNonAxis = true;
 				}
 			}
@@ -520,7 +520,7 @@ void TCommandManager::UpdateBufferedCommands()
 				fTriggered = GenericTrigger(pStream, *index, *m_rgFrames, &CommandState);
 				if (fTriggered)
 				{
-					if (index->m_BindingInfo.m_InputObject != INPUT_AXIS)
+					if (index->m_BindingInfo.m_InputObject != INPUT_OBJECT_AXIS)
 						fValidNonAxis = true;
 				}
 			}
@@ -1002,7 +1002,7 @@ bool TCommandManager::GetCommandState(INPUT_STREAM stream, TCommandState** ppcs,
 
 // 		switch (input.m_Device)
 // 		{
-// 		case INPUT_KEYBOARD:
+// 		case INPUT_DEVICE_KEYBOARD:
 
 
 // 			if (ie.KEYBOARD.m_rgcKeys[input.m_InputBinding >> 3] & (1 << (input.m_InputBinding & 7)))
@@ -1012,11 +1012,11 @@ bool TCommandManager::GetCommandState(INPUT_STREAM stream, TCommandState** ppcs,
 // 			}
 // 			break;
 
-// 		case INPUT_CONTROLLER:
+// 		case INPUT_DEVICE_CONTROLLER:
 
 // 			switch (input.m_InputObject)
 // 			{
-// 			case INPUT_AXIS:
+// 			case INPUT_OBJECT_AXIS:
 
 // 				switch (input.m_InputBinding)
 // 				{
@@ -1083,7 +1083,7 @@ bool TCommandManager::GetCommandState(INPUT_STREAM stream, TCommandState** ppcs,
 // 				}
 // 				}
 // 				break;
-// 			case INPUT_BUTTON:
+// 			case INPUT_OBJECT_BUTTON:
 // 				if (CommandBinding.IsValid(ie.CONTROLLER.GetButton(input.m_InputBinding)))
 // 				{
 
@@ -1093,7 +1093,7 @@ bool TCommandManager::GetCommandState(INPUT_STREAM stream, TCommandState** ppcs,
 // 				}
 // 				break;
 
-// 			case INPUT_POV:
+// 			case INPUT_OBJECT_POV:
 // 			{
 
 
@@ -1112,14 +1112,14 @@ bool TCommandManager::GetCommandState(INPUT_STREAM stream, TCommandState** ppcs,
 // 			}
 // 			}
 // 			break;
-// 		case INPUT_MOUSE:
+// 		case INPUT_DEVICE_MOUSE:
 
 
 
 
 // 			switch (input.m_InputObject)
 // 			{
-// 			case INPUT_AXIS:
+// 			case INPUT_OBJECT_AXIS:
 
 // 				switch (input.m_InputBinding)
 // 				{
@@ -1152,7 +1152,7 @@ bool TCommandManager::GetCommandState(INPUT_STREAM stream, TCommandState** ppcs,
 
 // 				}
 // 				break;
-// 			case INPUT_BUTTON:
+// 			case INPUT_OBJECT_BUTTON:
 // 				if (ie.MOUSE.ulButtons & (1 << input.m_InputBinding))
 // 				{
 // 					pCommandState->m_Info.m_value = 1.0f;
@@ -1175,7 +1175,7 @@ bool TCommandManager::GetCommandState(INPUT_STREAM stream, TCommandState** ppcs,
 
 
 
-// 			if (input.m_Device == INPUT_CONTROLLER && pStream->m_pConsumer == TGO::GetPlayer())
+// 			if (input.m_Device == INPUT_DEVICE_CONTROLLER && pStream->m_pConsumer == TGO::GetPlayer())
 // 			{
 // 				IStandard->base.pIF->pStaticParams->idxController = bDevID;
 // 			}
@@ -2487,7 +2487,7 @@ bool TCommandManager::StringToBindTarget(unsigned char* pbBind, INPUT_OBJECT* pO
 
 	switch (device)
 	{
-	case INPUT_KEYBOARD:
+	case INPUT_DEVICE_KEYBOARD:
 
 		iLen = GetSizeOfBindKeysStringArray() / sizeof(const char*);
 
@@ -2496,15 +2496,15 @@ bool TCommandManager::StringToBindTarget(unsigned char* pbBind, INPUT_OBJECT* pO
 			if (GetBindKeysStringArray()[i] && !StrICmp(pszBuf, GetBindKeysStringArray()[i]))
 			{
 				*pbBind = (unsigned char)i;
-				*pObject = INPUT_KEY;
+				*pObject = INPUT_OBJECT_KEY;
 				return true;
 			}
 		}
 		break;
 
 
-	case INPUT_MOUSE:
-	case INPUT_CONTROLLER:
+	case INPUT_DEVICE_MOUSE:
+	case INPUT_DEVICE_CONTROLLER:
 		iLen = GetSizeOfBindAxesStringArray() / sizeof(const char*);
 
 		for (int i = 0; i < iLen; ++i)
@@ -2512,7 +2512,7 @@ bool TCommandManager::StringToBindTarget(unsigned char* pbBind, INPUT_OBJECT* pO
 			if (!StrICmp(pszBuf, GetBindAxesStringArray()[i]))
 			{
 				*pbBind = (unsigned char)i;
-				*pObject = INPUT_AXIS;
+				*pObject = INPUT_OBJECT_AXIS;
 				return true;
 			}
 		}
@@ -2524,7 +2524,7 @@ bool TCommandManager::StringToBindTarget(unsigned char* pbBind, INPUT_OBJECT* pO
 			if (!StrICmp(pszBuf, GetBindButtonsStringArray()[i]))
 			{
 				*pbBind = (unsigned char)i;
-				*pObject = INPUT_BUTTON;
+				*pObject = INPUT_OBJECT_BUTTON;
 				return true;
 			}
 		}
@@ -2536,7 +2536,7 @@ bool TCommandManager::StringToBindTarget(unsigned char* pbBind, INPUT_OBJECT* pO
 			if (!StrICmp(pszBuf, GetBindPovStringArray()[i]))
 			{
 				*pbBind = (unsigned char)i;
-				*pObject = INPUT_POV;
+				*pObject = INPUT_OBJECT_POV;
 				return true;
 			}
 		}

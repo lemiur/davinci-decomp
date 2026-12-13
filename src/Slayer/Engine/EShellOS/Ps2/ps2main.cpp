@@ -787,7 +787,7 @@ int main(int argc, char** argv) // NONMATCHING: needs StdAssert.h, EGInterface.h
 		}
 
 
-		if (StdFileIO::Init(0) != StdFileIO::SUCCESS)
+		if (StdFileIO::Init(0) != StdFileIO::kSuccess)
 		{
 			IStandard->base.pAbort(*TString(static_cast<const char*>("Couldn't start async file I/O services")));
 		}

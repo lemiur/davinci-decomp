@@ -329,7 +329,7 @@ bool TSoundItem::Init(int nID) // NONMATCHING: retail checks pStaticParams twice
 
 
 
-		if (StrLen(fullName.GetFile(FILE_ONLY)))
+		if (StrLen(fullName.GetFile(REMOVE_EXT)))
 		{
 
 			sample = g_pGInterface->pRes->Lock(fullName, 7, 0);

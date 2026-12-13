@@ -567,7 +567,7 @@ void RenderImplementParticle(const TMaterialSortUnit* unit)
 		s_bParticleRendering = true;
 
 		TDMAHelper::Vif1Stream()->OpenUserDMABlock("Particle", 7);
-		TDMAHelper::Vif1Stream()->InsertRef((unsigned int)s_particleConstants, 6, DMA_NO_IRQ);
+		TDMAHelper::Vif1Stream()->InsertRef((unsigned int)s_particleConstants, 6, DMATAG_DISABLE_INTERRUPT);
 		TDMAHelper::Vif1Stream()->Word(0x10000000);
 		TDMAHelper::Vif1Stream()->UnpackVectors(6, 484);
 		TDMAHelper::Vif1Stream()->CloseUserDMABlock();

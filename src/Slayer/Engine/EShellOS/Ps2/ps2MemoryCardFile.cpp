@@ -25,7 +25,7 @@
 
 // TPS2MemCardFile::TPS2MemCardFile
 TPS2MemCardFile::TPS2MemCardFile()
-	: m_bInitialized(false), m_LastAsyncReturnStatus(MemCardStatus::SUCCESS)
+	: m_bInitialized(false), m_LastAsyncReturnStatus(MemCardStatus::kSuccess)
 {
 
 
@@ -55,7 +55,7 @@ int TPS2MemCardFile::Read(const unsigned char* Buf, unsigned int NumBytes, MemCa
 	if (!Buf)
 	{
 		if (pStatus)
-			*pStatus = MemCardStatus::INVALID_ARGUMENT;
+			*pStatus = MemCardStatus::kInvalidArgument;
 
 		return -1;
 	}
@@ -95,7 +95,7 @@ bool TPS2MemCardFile::ReadAsync(const unsigned char* Buf, unsigned int NumBytes,
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
 
 
-	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::kPending)
 		return false;
 
 	int r = sceMcRead(m_FileDescriptor, const_cast<unsigned char*>(Buf), NumBytes);
@@ -123,7 +123,7 @@ int TPS2MemCardFile::Write(const unsigned char* Buf, unsigned int NumBytes, MemC
 	if (!Buf)
 	{
 		if (pStatus)
-			*pStatus = MemCardStatus::INVALID_ARGUMENT;
+			*pStatus = MemCardStatus::kInvalidArgument;
 
 		return -1;
 	}
@@ -163,7 +163,7 @@ bool TPS2MemCardFile::WriteAsync(const unsigned char* Buf, unsigned int NumBytes
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
 
 
-	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::kPending)
 		return false;
 
 	int r = sceMcWrite(m_FileDescriptor, Buf, NumBytes);
@@ -186,7 +186,7 @@ MemCardStatus TPS2MemCardFile::Seek(int Offset, SeekMode Mode, int* pos)
 {
 	int ps2mode;
 
-	if (Mode == TMemCardFile::FROM_START)
+	if (Mode == TMemCardFile::SeekSet)
 		ps2mode = SCE_SEEK_SET;
 	else if (Mode == TMemCardFile::FROM_CURRENT)
 		ps2mode = SCE_SEEK_CUR;
@@ -220,12 +220,12 @@ bool TPS2MemCardFile::SeekAsync(int Offset, SeekMode Mode)
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
 
 
-	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::kPending)
 		return false;
 
 	int ps2mode;
 
-	if (Mode == TMemCardFile::FROM_START)
+	if (Mode == TMemCardFile::SeekSet)
 		ps2mode = SCE_SEEK_SET;
 	else if (Mode == TMemCardFile::FROM_CURRENT)
 		ps2mode = SCE_SEEK_CUR;
@@ -272,7 +272,7 @@ bool TPS2MemCardFile::FlushAsync()
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
 
 
-	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::kPending)
 		return false;
 
 	int r1 = sceMcFlush(m_FileDescriptor);
@@ -333,7 +333,7 @@ int TPS2MemCardFile::Length()
 		return -1;
 
 
-	bool success = Seek(0, TMemCardFile::FROM_START, 0);
+	bool success = Seek(0, TMemCardFile::SeekSet, 0);
 	return success ? position : -1;
 
 

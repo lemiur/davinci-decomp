@@ -17,12 +17,12 @@ inline void TPS2BootTRCCheck::CheckCards(TPS2MemCard::MemCardBootError& error, i
 	for (int i = 0; i < m_numCardsToCheck; i++)
 	{
 		error = TPS2MemCard::MemCardPortBootCheck(PS2BOOTPARAMS::memCardSaveSize, i, m_directoryRoot, freeSpace);
-		if (error == TPS2MemCard::BOOT_CARD_ERROR || error == TPS2MemCard::BOOT_UNFORMATTED)
+		if (error == TPS2MemCard::ERR_NOCARD || error == TPS2MemCard::ERR_UNFORMATTEDCARD)
 			return;
-		if (error == TPS2MemCard::BOOT_NO_SPACE)
+		if (error == TPS2MemCard::ERR_NOFREESPACE)
 			return;
 	}
-	error = TPS2MemCard::BOOT_OK;
+	error = TPS2MemCard::ERR_NONE;
 }
 // HasValidSave
 inline bool TPS2BootTRCCheck::HasValidSave()
@@ -389,7 +389,7 @@ void TDefaultMultiLine::Set(const unsigned char* pData, int textLength, float ma
 // 	{
 // 		switch (error)
 // 		{
-// 		case TPS2MemCard::BOOT_CARD_ERROR:
+// 		case TPS2MemCard::ERR_NOCARD:
 // 		{
 // 			bool exitNoMemoryMenu = false;
 
@@ -450,12 +450,12 @@ void TDefaultMultiLine::Set(const unsigned char* pData, int textLength, float ma
 
 
 
-// 		case TPS2MemCard::BOOT_OK:
-// 		case TPS2MemCard::BOOT_UNFORMATTED:
+// 		case TPS2MemCard::ERR_NONE:
+// 		case TPS2MemCard::ERR_UNFORMATTEDCARD:
 // 			bExitBootMessage = true;
 // 			break;
 
-// 		case TPS2MemCard::BOOT_NO_SPACE:
+// 		case TPS2MemCard::ERR_NOFREESPACE:
 // 			if (!HasValidSave())
 // 			{
 // 				bool done = false;
@@ -466,7 +466,7 @@ void TDefaultMultiLine::Set(const unsigned char* pData, int textLength, float ma
 
 // 				CheckCards(error, freeSpace);
 
-// 				if (error != TPS2MemCard::BOOT_NO_SPACE)
+// 				if (error != TPS2MemCard::ERR_NOFREESPACE)
 // 				{
 // 					bExitBootMessage = true;
 // 					break;
@@ -540,7 +540,7 @@ void TDefaultMultiLine::Set(const unsigned char* pData, int textLength, float ma
 
 // 								switch (error)
 // 								{
-// 								case TPS2MemCard::BOOT_NO_SPACE:
+// 								case TPS2MemCard::ERR_NOFREESPACE:
 
 
 
@@ -554,7 +554,7 @@ void TDefaultMultiLine::Set(const unsigned char* pData, int textLength, float ma
 // 									bExitRetry = true;
 // 									break;
 
-// 								case TPS2MemCard::BOOT_CARD_ERROR:
+// 								case TPS2MemCard::ERR_NOCARD:
 // 								{
 // 									bool exitNoMemoryMenu = false;
 
@@ -612,8 +612,8 @@ void TDefaultMultiLine::Set(const unsigned char* pData, int textLength, float ma
 // 									break;
 // 								}
 
-// 								case TPS2MemCard::BOOT_OK:
-// 								case TPS2MemCard::BOOT_UNFORMATTED:
+// 								case TPS2MemCard::ERR_NONE:
+// 								case TPS2MemCard::ERR_UNFORMATTEDCARD:
 // 									done = true;
 // 									DisplayAutoSaveMessage();
 // 									bExitBootMessage = true;

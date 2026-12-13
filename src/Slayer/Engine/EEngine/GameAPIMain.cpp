@@ -471,8 +471,8 @@ bool TIF_EngineAPI_Implement::Sys_ToggleBumpmapping() { return false; }
 bool TIF_EngineAPI_Implement::Sys_ToggleTexelDensityIndicator()
 {
 	unsigned int value;
-	IStandard->base.pIF->pRender->State_GetVar(RENDER_TEXEL_DENSITY, &value);
-	IStandard->base.pIF->pRender->State_SetVar(RENDER_TEXEL_DENSITY, !value);
+	IStandard->base.pIF->pRender->State_GetVar(RENDVAR_SHOWTEXELDENSITY, &value);
+	IStandard->base.pIF->pRender->State_SetVar(RENDVAR_SHOWTEXELDENSITY, !value);
 	return true;
 }
 

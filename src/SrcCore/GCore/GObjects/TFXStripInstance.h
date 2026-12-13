@@ -46,7 +46,7 @@ public:
 
 
 
-	virtual TFXType GetType() const { return FX_STRIP; }
+	virtual TFXType GetType() const { return FXSTRIP; }
 
 
 
@@ -89,7 +89,7 @@ public:
 class TGObjectBind
 {
 public:
-	enum EBindType { BIND_NONE, BIND_POSITION };
+	enum EBindType { BT_None, BT_Absolute };
 	EBindType m_bindType;
 	int m_objectID;
 	TGMMesh* m_pMesh;

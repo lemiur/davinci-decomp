@@ -13,7 +13,7 @@ class TBindingInfo
 {
 public:
 	TBindingInfo(INPUT_DEVICE device = INPUT_DEVICE_INVALID, unsigned char deviceID = INVALID_DEVICE_ID,
-		INPUT_OBJECT object = INPUT_INVALID, unsigned char binding = 0)
+		INPUT_OBJECT object = INPUT_OBJECT_INVALID, unsigned char binding = 0)
 		: m_Device(device), m_DeviceID(deviceID), m_InputObject(object), m_InputBinding(binding) {}
 
 	unsigned char m_Device;

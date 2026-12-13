@@ -9,24 +9,24 @@
 
 enum XMLSpecialFXType
 {
-	XML_FX_BLOOM,
-	XML_FX_GLOOM,
-	XML_FX_DEPTH_BLUR,
-	XML_FX_HEAT_HAZE,
-	XML_FX_FOG,
-	XML_FX_WIPE,
-	XML_FX_XFADE,
-	XML_FX_FEEDBACK,
-	XML_FX_CLOSED_CIRCUIT_TV,
-	XML_FX_RADIAL_BLUR,
-	XML_FX_WEATHER_TEXTURES,
-	XML_FX_WEATHER_RAIN,
-	XML_FX_WEATHER_SNOW,
-	XML_FX_WEATHER_FOG,
-	XML_FX_FULL_SCREEN_BLUR,
-	XML_FX_FULL_SCREEN_FADE,
-	XML_FX_DESATURATE,
-	XML_FX_COUNT
+	XML_SFX_BLOOM,
+	XML_SFX_GLOOM,
+	XML_SFX_DEPTHBLUR,
+	XML_SFX_HEATHAZE,
+	XML_SFX_FOG,
+	XML_SFX_WIPE,
+	XML_SFX_XFADE,
+	XML_SFX_FEEDBACK,
+	XML_SFX_CLOSEDCIRCUITTV,
+	XML_SFX_RADIALBLUR,
+	XML_SFX_WEATHER_TEXTURES,
+	XML_SFX_WEATHER_RAIN,
+	XML_SFX_WEATHER_SNOW,
+	XML_SFX_WEATHER_FOG,
+	XML_SFX_FULLSCREENBLUR,
+	XML_SFX_FULLSCREENFADE,
+	XML_SFX_DESATURATE,
+	NUM_XML_SFX
 };
 
 #define FX_XML_NAME(name) \
@@ -104,7 +104,7 @@ class TBloomFX : public TXMLSpecialFX
 public:
 	FX_XML_NAME("Bloom")
 
-	TBloomFX() : TXMLSpecialFX(XML_FX_BLOOM) {}
+	TBloomFX() : TXMLSpecialFX(XML_SFX_BLOOM) {}
 
 	virtual inline void XML_Serialize(TXMLPropertyFormatter& f);
 
@@ -153,7 +153,7 @@ class TFogFX : public TXMLSpecialFX
 public:
 	FX_XML_NAME("Fog")
 
-	TFogFX() : TXMLSpecialFX(XML_FX_FOG) {}
+	TFogFX() : TXMLSpecialFX(XML_SFX_FOG) {}
 
 	virtual inline void XML_Serialize(TXMLPropertyFormatter& f);
 
@@ -191,7 +191,7 @@ class TRadialBlurFX : public TXMLSpecialFX
 public:
 	FX_XML_NAME("RadialBlur")
 
-	TRadialBlurFX() : TXMLSpecialFX(XML_FX_RADIAL_BLUR) {}
+	TRadialBlurFX() : TXMLSpecialFX(XML_SFX_RADIALBLUR) {}
 
 	virtual inline void XML_Serialize(TXMLPropertyFormatter& f);
 
@@ -224,7 +224,7 @@ class THeatHazeFX : public TXMLSpecialFX
 public:
 	FX_XML_NAME("HeatHaze")
 
-	THeatHazeFX() : TXMLSpecialFX(XML_FX_HEAT_HAZE) {}
+	THeatHazeFX() : TXMLSpecialFX(XML_SFX_HEATHAZE) {}
 
 	virtual inline void XML_Serialize(TXMLPropertyFormatter& f);
 
@@ -259,7 +259,7 @@ class TWeatherFXTextures : public TXMLSpecialFX
 public:
 	FX_XML_NAME("WeatherTextures")
 
-	TWeatherFXTextures() : TXMLSpecialFX(XML_FX_WEATHER_TEXTURES) {}
+	TWeatherFXTextures() : TXMLSpecialFX(XML_SFX_WEATHER_TEXTURES) {}
 	virtual void XML_Serialize(TXMLPropertyFormatter& f) // NONMATCHING: XML_Attr<float> inlines into the base serializer
 	{
 		TXMLSpecialFX::XML_Serialize(f);
@@ -297,7 +297,7 @@ class TWeatherRainFX : public TXMLSpecialFX
 public:
 	FX_XML_NAME("WeatherRain")
 
-	TWeatherRainFX() : TXMLSpecialFX(XML_FX_WEATHER_RAIN) {}
+	TWeatherRainFX() : TXMLSpecialFX(XML_SFX_WEATHER_RAIN) {}
 
 	virtual inline void XML_Serialize(TXMLPropertyFormatter& f);
 
@@ -355,7 +355,7 @@ class TWeatherFogFX : public TXMLSpecialFX
 public:
 	FX_XML_NAME("WeatherFog")
 
-	TWeatherFogFX() : TXMLSpecialFX(XML_FX_WEATHER_FOG) {}
+	TWeatherFogFX() : TXMLSpecialFX(XML_SFX_WEATHER_FOG) {}
 
 	virtual inline void XML_Serialize(TXMLPropertyFormatter& f);
 
@@ -394,7 +394,7 @@ class TFullScreenBlurFX : public TXMLSpecialFX
 public:
 	FX_XML_NAME("FullScreenBlur")
 
-	TFullScreenBlurFX() : TXMLSpecialFX(XML_FX_FULL_SCREEN_BLUR) {}
+	TFullScreenBlurFX() : TXMLSpecialFX(XML_SFX_FULLSCREENBLUR) {}
 
 	virtual inline void XML_Serialize(TXMLPropertyFormatter& f);
 
@@ -422,7 +422,7 @@ class TFullScreenFadeFX : public TXMLSpecialFX
 public:
 	FX_XML_NAME("FullScreenFade")
 
-	TFullScreenFadeFX() : TXMLSpecialFX(XML_FX_FULL_SCREEN_FADE) {}
+	TFullScreenFadeFX() : TXMLSpecialFX(XML_SFX_FULLSCREENFADE) {}
 
 	virtual inline void XML_Serialize(TXMLPropertyFormatter& f);
 

@@ -10,9 +10,9 @@ class TFileName;
 
 enum TFXType
 {
-	FX_PARTICLE = 1,
-	FX_MESH = 2,
-	FX_STRIP = 3
+	FXPARTICLE = 1,
+	FXMESH = 2,
+	FXSTRIP = 3
 };
 
 

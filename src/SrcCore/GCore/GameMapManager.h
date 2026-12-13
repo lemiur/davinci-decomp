@@ -14,7 +14,7 @@ public:
 	{
 		unsigned short m_averageFPS;
 		unsigned short m_charCount;
-		float m_timerTimes[TIMER_GROUP_COUNT];
+		float m_timerTimes[TIMERCAT_COUNT];
 	};
 
 	bool enabled;

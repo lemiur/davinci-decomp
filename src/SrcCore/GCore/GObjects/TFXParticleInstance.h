@@ -10,8 +10,8 @@ class TGMMesh;
 
 enum EParticleList
 {
-	PARTICLE_LIST,
-	NORMAL_LIST
+	EPL_Main,
+	EPL_Normal
 };
 
 // Per-instance simulation counters have no recorded defining header.
@@ -96,7 +96,7 @@ public:
 
 
 
-	virtual TFXType GetType() const { return FX_PARTICLE; }
+	virtual TFXType GetType() const { return FXPARTICLE; }
 };
 
 #endif

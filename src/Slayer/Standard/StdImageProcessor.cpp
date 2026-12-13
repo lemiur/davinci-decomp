@@ -7,7 +7,7 @@ static inline TImage_DataBlockSerializer* CreateSerializer(unsigned int format)
 	TImage_DataBlockSerializer* serializer = 0;
 	switch (format)
 	{
-	case TImage::FORMAT_PS2:
+	case TImage::IMGFORMAT_PS2:
 		serializer = new TImage_PS2_DataBlockSerializer;
 		break;
 	}
@@ -167,7 +167,7 @@ bool TImageProcessor::EncodeToTImage(TImage& output) const // NONMATCHING: the t
 		frameDataChunks.Add(pThisEntry);
 	}
 
-	unsigned int alignment = m_imageFormat.m_STFormat == TImage::FORMAT_PS2 ? 16 : 128;
+	unsigned int alignment = m_imageFormat.m_STFormat == TImage::IMGFORMAT_PS2 ? 16 : 128;
 	unsigned int roundedSizeTableSize = (totalSizeTableSize + (alignment - 1)) & ~(alignment - 1);
 
 
@@ -282,7 +282,7 @@ bool TImageProcessor::DecodeFromTImage(const TImage& input, bool bDecodeToNative
 
 static inline void SetFormat(TImage& image, TImage::EImageFormat format, bool compress)
 {
-	if (compress && format != TImage::FORMAT_PS2 && !image.IsPalettized())
+	if (compress && format != TImage::IMGFORMAT_PS2 && !image.IsPalettized())
 		image.m_imageType = (image.m_flags & 2) ? 4 : 3;
 	image.m_STFormat = format;
 }

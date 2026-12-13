@@ -64,7 +64,7 @@ TPS2MemCard::~TPS2MemCard()
 int TPS2MemCard::GetBlockSize(MemCardStatus* pStatus)
 {
 	if (pStatus)
-		pStatus->Set(MemCardStatus::SUCCESS);
+		pStatus->Set(MemCardStatus::kSuccess);
 
 	return BLOCK_SIZE;
 }
@@ -98,7 +98,7 @@ MemCardStatus TPS2MemCard::Format()
 bool TPS2MemCard::FormatAsync()
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::kPending)
 		return false;
 
 
@@ -142,7 +142,7 @@ MemCardStatus TPS2MemCard::Unformat()
 bool TPS2MemCard::UnformatAsync()
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::kPending)
 		return false;
 
 	int r1 = sceMcUnformat(m_Port, m_Slot);
@@ -227,7 +227,7 @@ int TPS2MemCard::GetDirectoryList(TArray<TString>& entries, MemCardStatus* pStat
 	delete foundDirectories; // QUIRK: __dl follows __nwa.
 
 	if (pStatus)
-		pStatus->Set(MemCardStatus::SUCCESS);
+		pStatus->Set(MemCardStatus::kSuccess);
 
 	return NumEntries;
 }
@@ -301,7 +301,7 @@ int TPS2MemCard::GetFileList(const char* Name, DirEntryItem* entries, unsigned i
 	}
 
 	if (pStatus)
-		pStatus->Set(MemCardStatus::SUCCESS);
+		pStatus->Set(MemCardStatus::kSuccess);
 
 	return NumEntries;
 }
@@ -315,7 +315,7 @@ bool TPS2MemCard::GetFileListAsync(const char* Name, TMemCard::DirEntryItem* Ent
 {
 
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::kPending)
 		return false;
 
 
@@ -368,7 +368,7 @@ bool TPS2MemCard::SetFileDateTime(const char* filename, bool setModified)
 
 
 	MemCardStatus status = _SyncWait(r1, r2, true);
-	if (status != MemCardStatus::SUCCESS)
+	if (status != MemCardStatus::kSuccess)
 
 		return false;
 
@@ -413,7 +413,7 @@ MemCardStatus TPS2MemCard::CreateFile(const char* FileName, unsigned int Attr)
 bool TPS2MemCard::CreateFileAsync(const char* FileName, unsigned int Attr)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::kPending)
 		return false;
 
 	if (!_CreateFile(FileName, Attr))
@@ -474,7 +474,7 @@ MemCardStatus TPS2MemCard::_CreateFile(const char* FileName, unsigned int Attr)
 	if (r1 < 0)
 		return MemCardStatus::ERROR;
 
-	return MemCardStatus::SUCCESS;
+	return MemCardStatus::kSuccess;
 }
 
 
@@ -505,7 +505,7 @@ MemCardStatus TPS2MemCard::DeleteFile(const char* FileName)
 bool TPS2MemCard::DeleteFileAsync(const char* FileName)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::kPending)
 		return false;
 
 
@@ -573,7 +573,7 @@ TMemCardFile* TPS2MemCard::OpenFile(const char* FileName)
 bool TPS2MemCard::OpenFileAsync(const char* FileName, TMemCardFile** ppFile)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::kPending)
 		return false;
 
 
@@ -607,7 +607,7 @@ MemCardStatus TPS2MemCard::CopyFile(const char* SourceName, const char* DestName
 	if (static_cast<int>(m_FreeBlocks) < (FileByteSize + BLOCK_SIZE - 1) / BLOCK_SIZE)
 	{
 		Source->Close();
-		return MemCardStatus::NO_SPACE;
+		return MemCardStatus::kCardFull;
 	}
 
 
@@ -632,7 +632,7 @@ MemCardStatus TPS2MemCard::CopyFile(const char* SourceName, const char* DestName
 	Source->Close();
 	Dest->Close();
 
-	return MemCardStatus::SUCCESS;
+	return MemCardStatus::kSuccess;
 }
 
 
@@ -643,7 +643,7 @@ MemCardStatus TPS2MemCard::CopyFile(const char* SourceName, const char* DestName
 bool TPS2MemCard::CopyFileAsync(const char* SourceName, const char* DestName)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::kPending)
 		return false;
 
 
@@ -681,7 +681,7 @@ MemCardStatus TPS2MemCard::RenameFile(const char* OldName, const char* NewName)
 bool TPS2MemCard::RenameFileAsync(const char* OldName, const char* NewName)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::kPending)
 		return false;
 
 
@@ -744,7 +744,7 @@ bool TPS2MemCard::CreateDirectoryAsync(const char* DirName, int)
 
 
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::kPending)
 		return false;
 
 	int r1 = sceMcMkdir(m_Port, m_Slot, DirName);
@@ -817,7 +817,7 @@ bool TPS2MemCard::DeleteDirectoryAsync(const char* DirName)
 {
 
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::kPending)
 		return false;
 
 
@@ -895,7 +895,7 @@ MemCardStatus TPS2MemCard::IsValidDirectory(const char* DirName)
 bool TPS2MemCard::ChangeDirectoryAsync(const char* DirName)
 {
 	TPS2MemCardManager* pManager = TPS2MemCardManager::GetManager();
-	if (pManager->GetAsyncStatus() == MemCardStatus::BUSY)
+	if (pManager->GetAsyncStatus() == MemCardStatus::kPending)
 		return false;
 
 
@@ -1006,7 +1006,7 @@ TPS2MemCard::MemCardBootError TPS2MemCard::MemCardPortBootCheck(unsigned int mem
 	int r1 = sceMcGetInfo(port, 0, &type, &freeSpace, &formatted);
 
 	if (r1 < 0)
-		return BOOT_INFO_FAILED;
+		return ERR_MCGETINFO;
 
 	do
 	{
@@ -1017,19 +1017,19 @@ TPS2MemCard::MemCardBootError TPS2MemCard::MemCardPortBootCheck(unsigned int mem
 
 
 	if (r1 != 1)
-		return BOOT_SYNC_FAILED;
+		return ERR_CARDREAD;
 
 
 	if (r2 < -1)
-		return BOOT_CARD_ERROR;
+		return ERR_NOCARD;
 
 
 	if (!formatted)
-		return BOOT_UNFORMATTED;
+		return ERR_UNFORMATTEDCARD;
 
 
 	if (formatted && freeSpace < memCardSaveSize)
-		return BOOT_NO_SPACE;
+		return ERR_NOFREESPACE;
 
-	return BOOT_OK;
+	return ERR_NONE;
 }

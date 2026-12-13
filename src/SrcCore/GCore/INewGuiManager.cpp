@@ -730,7 +730,7 @@ void TTextScreenItem::HandleJustification(TVector2& location) // NONMATCHING: ce
 	case TEXT_RIGHT:
 		location.x -= width;
 		break;
-	case TEXT_CENTER:
+	case Center:
 		location.x -= width / 2.0f;
 
 	}
@@ -906,7 +906,7 @@ void TLineWrappedTextScreenItem::Render() // NONMATCHING: needs RGBA copy order 
 	bool bCenterJustify = false;
 	bool bRightJustify = false;
 
-	if (m_eTextJustification == TEXT_CENTER)
+	if (m_eTextJustification == Center)
 		bCenterJustify = true;
 	else if (m_eTextJustification == TEXT_RIGHT)
 		bRightJustify = true;
@@ -987,7 +987,7 @@ const TRGBA& TAsciiTextScreenItem::GetColor() const { return GetManager()->GetCo
 // 	case TEXT_RIGHT:
 // 		location.x -= width;
 // 		break;
-// 	case TEXT_CENTER:
+// 	case Center:
 // 		location.x -= width / 2.0f;
 // 		break;
 // 	}
@@ -1765,7 +1765,7 @@ void TMeshScreenItem::Tick(float elapsed)
 
 TGuiScreen::TGuiScreen(TNewGui* pGui, TNewScreenItem* pParent)
 	: TNewScreenItem(pGui, pParent), m_transitionOnFocus(true), m_totalElapsed(0.0f),
-	  m_transitionTime(0.25f), m_transitionState(TRANSITION_NONE)
+	  m_transitionTime(0.25f), m_transitionState(Screen_Transition_None)
 {
 
 	m_processInput = false;
@@ -1802,16 +1802,16 @@ void TGuiScreen::TransitionTick(float elapsed)
 	if (m_totalElapsed < m_transitionTime)
 		return;
 
-	if (m_transitionState == TRANSITION_IN)
+	if (m_transitionState == Screen_Transition_In)
 	{
 		OnTransitionInCompleted();
 	}
-	else if (m_transitionState == TRANSITION_OUT)
+	else if (m_transitionState == Screen_Transition_Out)
 	{
 		OnTransitionOutCompleted();
 	}
 
-	m_transitionState = TRANSITION_NONE;
+	m_transitionState = Screen_Transition_None;
 }
 
 void TGuiScreen::OnSetFocus()
@@ -1823,13 +1823,13 @@ void TGuiScreen::OnSetFocus()
 void TGuiScreen::StartTransitionIn()
 {
 	m_totalElapsed = 0.0f;
-	m_transitionState = TRANSITION_IN;
+	m_transitionState = Screen_Transition_In;
 }
 
 void TGuiScreen::StartTransitionOut(TIDString nextScreen)
 {
 	m_totalElapsed = 0.0f;
-	m_transitionState = TRANSITION_OUT;
+	m_transitionState = Screen_Transition_Out;
 	m_nextScreen = nextScreen;
 }
 

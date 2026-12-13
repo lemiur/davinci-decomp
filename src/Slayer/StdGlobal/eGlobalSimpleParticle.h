@@ -34,7 +34,7 @@ public:
 class TSimpleParticleSystem
 {
 public:
-	enum eSimpleParticleBlendHint { NUM_BLEND_HINTS = 3 };
+	enum eSimpleParticleBlendHint { BLEND_MAX = 3 };
 	typedef void (*TRenderFunc)(const TSimpleParticleMaterial*, const TMatrix4&);
 
 	virtual void Update(float elapsedTime) = 0;
@@ -54,7 +54,7 @@ public:
 	TRenderFunc SystemRenderFunc;
 
 	static TSimpleParticleSystem* s_pSystems;
-	static TSimpleParticleMaterial* s_pMaterialList[NUM_BLEND_HINTS];
+	static TSimpleParticleMaterial* s_pMaterialList[BLEND_MAX];
 };
 
 class TSimpleParticleMaterial

@@ -1410,7 +1410,7 @@ bool TPS2SoundManager::Init()
 
 
 	m_FileID = 0;
-	TFileName gamePakName(*pPS2DiskPakFile, CASE_KEEP);
+	TFileName gamePakName(*pPS2DiskPakFile, DONT_MODIFYCASE);
 	TString gamePakString("%s_0.PK2", gamePakName.GetFullFilePath());
 	SOUND_CreateFileInfo(0, gamePakString.GetBufPtr(), 0);
 	TString gamePakString1("%s_1.PK2", gamePakName.GetFullFilePath());

@@ -24,7 +24,7 @@ public:
 	virtual void PostRender(const TGRenderParams& params);
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList);
 	IEnzymePuzzle();
-	enum Beaker { BEAKER_0, BEAKER_1, BEAKER_2, BEAKER_3 };
+	enum Beaker { BEAKER_Empty, BEAKER_1_3, BEAKER_2_3, BEAKER_Full };
 	struct TStopper
 	{
 		TStopper();

@@ -165,7 +165,7 @@ TTrivialMemoryPool::TTrivialMemoryPool(int uniqueIdentifierIndex, unsigned int a
 	m_overview.m_uniqueIdentifier = uniqueIdentifierIndex;
 	m_overview.m_absoluteLimit = absoluteLimit;
 	m_overview.m_monitoredLimit = monitoredLimit;
-	m_overview.m_preAssignedAddress = IStandard->base.PhysicalMem_Allocate(m_overview.m_absoluteLimit, "StdTrivialMemoryPool.cpp", __LINE__, PHYSICAL_MEMORY_DEFAULT);
+	m_overview.m_preAssignedAddress = IStandard->base.PhysicalMem_Allocate(m_overview.m_absoluteLimit, "StdTrivialMemoryPool.cpp", __LINE__, EPHYSICALMEM_POOL);
 	m_overview.m_ownedMemory = true;
 	m_initialized = false;
 	m_trailingBufferSize = 0;

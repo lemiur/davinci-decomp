@@ -133,7 +133,7 @@ void TTextureImplementation::Tick() // NONMATCHING: bytes match, extra row for c
 		}
 
 		StdFileIO::eErrorCode error;
-		if ((error = StdFileIO::Open(MakePakFilename(entryInfo), m_pAsyncTextureList->size, m_pAsyncTextureList->handle)) != StdFileIO::SUCCESS)
+		if ((error = StdFileIO::Open(MakePakFilename(entryInfo), m_pAsyncTextureList->size, m_pAsyncTextureList->handle)) != StdFileIO::kSuccess)
 		{
 			IStandard->base.pAbort(*TString("Couldn't open sub-pack file '%s': error code %d", m_pAsyncTextureList->filename.GetFilePath(), error));
 		}

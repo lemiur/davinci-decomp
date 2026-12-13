@@ -50,7 +50,7 @@ void TIF_Input::BlockAllDevicesUntilRelease(INPUT_DEVICE)
 	{
 		for (int r = 0; r < INPUT_DEVICE_COUNT; ++r)
 		{
-			if (r == INPUT_CONTROLLER)
+			if (r == INPUT_DEVICE_CONTROLLER)
 			{
 				TArray<TInputData>& events = m_rgFrames[q].m_rgdEvents[r];
 				for (int i = 0; i < events.Length(); ++i)
@@ -83,7 +83,7 @@ void TIF_Input::ClearControllers()
 	{
 		for (int j = 0; j < m_rgdlpDevices[i].Length(); ++j)
 		{
-			if (i == INPUT_CONTROLLER)
+			if (i == INPUT_DEVICE_CONTROLLER)
 			{
 				for (int k = 0; k < MAX_INPUT_FRAMES; ++k)
 					m_rgFrames[k].m_rgdEvents[i][j].ClearController();
@@ -115,7 +115,7 @@ void TIF_Input::Update(int lMinFrames)
 			}
 			else
 			{
-				if (i == INPUT_CONTROLLER)
+				if (i == INPUT_DEVICE_CONTROLLER)
 				{
 					for (int k = 0; k < m_lQueued; ++k)
 						m_rgFrames[k].m_rgdEvents[i][j].ClearController();
@@ -260,7 +260,7 @@ void TInputDevice::Update()
 				break;
 			}
 
-			if (m_device == INPUT_CONTROLLER)
+			if (m_device == INPUT_DEVICE_CONTROLLER)
 			{
 				m_lpInput->m_rgFrames[lEvent].m_rgdEvents[m_device][m_bDevID].ClearController();
 			}
@@ -304,7 +304,7 @@ void TInputDevice::Update()
 
 	while (lEvent < m_lpInput->m_lQueued && lEvent < MAX_INPUT_FRAMES)
 	{
-		if (m_device == INPUT_CONTROLLER)
+		if (m_device == INPUT_DEVICE_CONTROLLER)
 		{
 			m_lpInput->m_rgFrames[lEvent].m_rgdEvents[m_device][m_bDevID].ClearController();
 		}

@@ -64,7 +64,7 @@ bool TIF_EngineAPI_Implement::CacheScene(const TFileName& name, void* pAppData, 
 	info.boundBoxMin = pWorld->boundMin;
 	info.boundBoxMax = pWorld->boundMax;
 
-	m_sceneName = name.GetFile(FILE_ONLY);
+	m_sceneName = name.GetFile(REMOVE_EXT);
 
 	if (info.boundBoxMin.x > info.boundBoxMax.x)
 	{
@@ -127,10 +127,10 @@ bool TIF_EngineAPI_Implement::Scene_RenderAll(const TMatrix4& matrix, unsigned i
 		rmatrix.forward.Inverse(rmatrix.inverse);
 		if (flags & SCENE_WIREFRAME)
 		{
-			IStandard->base.pIF->pRender->State_PushVar(RENDER_WIREFRAME);
-			IStandard->base.pIF->pRender->State_SetVar(RENDER_WIREFRAME, true);
+			IStandard->base.pIF->pRender->State_PushVar(RENDVAR_WIREFRAME);
+			IStandard->base.pIF->pRender->State_SetVar(RENDVAR_WIREFRAME, true);
 			pSceneWorld->Render_CollisionInfo(rmatrix, flags);
-			IStandard->base.pIF->pRender->State_PopVar(RENDER_WIREFRAME);
+			IStandard->base.pIF->pRender->State_PopVar(RENDVAR_WIREFRAME);
 		}
 		else
 			pSceneWorld->Render_CollisionInfo(rmatrix, flags);
@@ -148,7 +148,7 @@ bool TIF_EngineAPI_Implement::Scene_SetFogMode(float farClip, const TFogMode* pI
 	if (pInfo->enabled)
 		pSceneWorld->SetFogMode(pInfo);
 	else
-		gI->pRender->State_SetVar(RENDER_FOG, false);
+		gI->pRender->State_SetVar(RENDVAR_ENABLEFOG, false);
 	return true;
 }
 

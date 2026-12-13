@@ -9,7 +9,7 @@ class TFileName;
 class TFXEventMapper;
 class IFXGroup;
 
-enum EParticleFadeDistance { PARTICLE_FADE_DEFAULT = 1 };
+enum EParticleFadeDistance { EPF_None = 1 };
 
 class TFXGroupTemplate
 {
@@ -19,7 +19,7 @@ public:
 		m_nRenderMode = 1;
 		m_fBoundingRadius = 0.0f;
 		m_bTickOffScreen = false;
-		m_nFadeDistance = PARTICLE_FADE_DEFAULT;
+		m_nFadeDistance = EPF_None;
 		m_flgFlags = 0;
 		m_flgOptions = 0;
 		m_fCamPullPercentage = 0.05f;
@@ -53,9 +53,9 @@ public:
 
 class TGMAttachment;
 
-enum EParticleRenderConstraint { PARTICLE_RENDER_DEFAULT, PARTICLE_RENDER_GLOW, PARTICLE_RENDER_OVERLAY };
-enum EParticleAttachType { PARTICLE_ATTACH_WORLD = 1, PARTICLE_ATTACH_MESH = 2, PARTICLE_ATTACH_BONE = 3, PARTICLE_ATTACH_ATTACHMENT = 5, PARTICLE_ATTACH_CHUNKS = 6 };
-enum EParticleEventMsg { PARTICLE_EVENT_RESET = 1, PARTICLE_EVENT_INIT = 2, PARTICLE_EVENT_TRIGGER = 4, PARTICLE_EVENT_UNTRIGGER = 5 };
+enum EParticleRenderConstraint { renderNoOrder, renderBeforeParent, renderAfterParent };
+enum EParticleAttachType { EPT_Default = 1, EPT_Mesh = 2, EPT_Bone = 3, EPT_AttachmentPoint = 5, EPT_Chunks = 6 };
+enum EParticleEventMsg { PEM_NONE = 1, PEM_CREATION = 2, PEM_TRIGGER = 4, PEM_UNTRIGGER = 5 };
 
 // Event data and mapper layouts have no recorded inline header.
 class TFXEvent

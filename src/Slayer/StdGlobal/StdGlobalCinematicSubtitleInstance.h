@@ -7,7 +7,7 @@
 class TCinematicSubtitleInstance
 {
 public:
-	enum eState { Starting, Displaying, ChangingLines, Finishing, Finished };
+	enum eState { STATE_FADEIN, STATE_RESTING, STATE_SWITCHING_LINES, STATE_FADEOUT, STATE_DEAD };
 
 	void DoCreate(CFontInterfaceAbstractor* pFontInterface, int font, int screenOrBoxWidth, int horzPosition, int vertPosition, localization::TText* pSpeaker, localization::TText text, float time, bool bUseAltPositionLogic, bool bShouldCenter, int maxLinesToDisplayAtOnce, bool bCenterOneLiners, int lineHeight);
 	void Create(CFontInterfaceAbstractor* pFontInterface, int font, int screenWidth, int vertPosition, localization::TText text, float time);

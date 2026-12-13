@@ -88,13 +88,13 @@ namespace StdFileIO
 		void* pDest;
 		unsigned int offset;
 		unsigned int size;
-		volatile unsigned int flags; // volatile: LoadCompletionCallback clears BUSY from the sound thread.
+		volatile unsigned int flags; // volatile: LoadCompletionCallback clears kPending from the sound thread.
 		SOUND_FILE_INFO info;
 		RAD_IOP_ASYNC_OPEN_DATA fileOpenStruct;
 		RAD_IOP_ASYNC_READ_DATA fileReadStruct;
 	};
 
-	enum { BUSY = 2, OPEN = 4, MAX_STREAMS = 9 };
+	enum { kPending = 2, OPEN = 4, MAX_STREAMS = 9 };
 	enum { RAD_READING = 2, RAD_COMPLETE = 3, RAD_ERROR = 4 };
 	enum { FREE_SIGNATURE = 'free', FILE_SIGNATURE = 'fdat' };
 
@@ -161,7 +161,7 @@ namespace StdFileIO
 			pData->flags &= ~OPEN;
 			pData->sig = FREE_SIGNATURE;
 		}
-		return SUCCESS;
+		return kSuccess;
 	}
 
 	static inline eErrorCode StartRead(TFileData* pData, int index)
@@ -172,13 +172,13 @@ namespace StdFileIO
 		SOUND_SetFileOffsetAndPlaySize(file, pData->offset, pData->size);
 		if (SOUND_LoadFile(126, stream, file, (unsigned int)pData->pDest) != stream)
 			return IO_ERROR;
-		pData->flags |= BUSY;
+		pData->flags |= kPending;
 		if (!FlushCommands())
 		{
-			pData->flags &= ~BUSY;
+			pData->flags &= ~kPending;
 			return IO_ERROR;
 		}
-		return SUCCESS;
+		return kSuccess;
 	}
 }
 
@@ -340,10 +340,10 @@ int StdFileIO::LoadCompletionCallback()
 
 
 
-	pData->flags &= ~BUSY;
+	pData->flags &= ~kPending;
 
 
-	if (pData->readType == READ_SYNC)
+	if (pData->readType == kSync)
 	{
 
 
@@ -391,7 +391,7 @@ eErrorCode StdFileIO::Init(void*)
 	SOUND_SetFastLoadCallback(LoadCompletionCallback);
 
 
-	return SUCCESS;
+	return kSuccess;
 }
 
 
@@ -441,7 +441,7 @@ eErrorCode StdFileIO::Update(float deltaTime)
 
 
 
-	return SUCCESS;
+	return kSuccess;
 }
 
 
@@ -461,7 +461,7 @@ eErrorCode StdFileIO::Terminate()
 
 
 
-	return SASS::Terminate(s_hSASSClient) ? IO_ERROR : SUCCESS;
+	return SASS::Terminate(s_hSASSClient) ? IO_ERROR : kSuccess;
 
 
 
@@ -606,7 +606,7 @@ eErrorCode StdFileIO::RealOpen(const char* filename, unsigned int& size, void*& 
 
 
 
-	return SUCCESS;
+	return kSuccess;
 }
 
 
@@ -764,7 +764,7 @@ eErrorCode StdFileIO::Read(void* fileHandle, StdFileIO::eReadType type, unsigned
 	{
 
 
-		while (pData->flags & BUSY) {}
+		while (pData->flags & kPending) {}
 
 
 
@@ -793,7 +793,7 @@ eErrorCode StdFileIO::Read(void* fileHandle, StdFileIO::eReadType type, unsigned
 		if (!numberOfBytesToRead)
 		{
 
-			return SUCCESS;
+			return kSuccess;
 		}
 
 
@@ -833,7 +833,7 @@ eErrorCode StdFileIO::Read(void* fileHandle, StdFileIO::eReadType type, unsigned
 		if (!numberOfBytesToRead)
 		{
 
-			return SUCCESS;
+			return kSuccess;
 		}
 
 		pData->fileReadStruct.offset = offsetInFileToStartRead;
@@ -844,7 +844,7 @@ eErrorCode StdFileIO::Read(void* fileHandle, StdFileIO::eReadType type, unsigned
 
 		RAD_IOPQueueAsyncReadAtTop(&pData->fileReadStruct);
 
-		if (type == READ_SYNC)
+		if (type == kSync)
 		{
 			while (pData->fileReadStruct.status < RAD_COMPLETE) {}
 
@@ -855,7 +855,7 @@ eErrorCode StdFileIO::Read(void* fileHandle, StdFileIO::eReadType type, unsigned
 			}
 		}
 
-		return SUCCESS;
+		return kSuccess;
 	}
 
 
@@ -878,7 +878,7 @@ eErrorCode StdFileIO::ReadAsync(void* fileHandle, unsigned int offsetInFileToSta
 	}
 
 
-	eErrorCode result = Read(fileHandle, READ_ASYNC, offsetInFileToStartRead, numberOfBytesToRead, destinationBuffer);
+	eErrorCode result = Read(fileHandle, kAsync, offsetInFileToStartRead, numberOfBytesToRead, destinationBuffer);
 
 
 
@@ -961,7 +961,7 @@ eErrorCode StdFileIO::ReadSync(void* fileHandle, unsigned int offsetInFileToStar
 	static_cast<TFileData*>(fileHandle)->thread = GetThreadId();
 
 
-	eErrorCode result = Read(fileHandle, READ_SYNC, offsetInFileToStartRead, numberOfBytesToRead, destinationBuffer);
+	eErrorCode result = Read(fileHandle, kSync, offsetInFileToStartRead, numberOfBytesToRead, destinationBuffer);
 
 
 
@@ -971,7 +971,7 @@ eErrorCode StdFileIO::ReadSync(void* fileHandle, unsigned int offsetInFileToStar
 	if (TFileReadStream::s_UseMultiStreamFileIO)
 	{
 
-		if (result == SUCCESS)
+		if (result == kSuccess)
 		{
 
 
@@ -1029,7 +1029,7 @@ bool StdFileIO::IsBusy(void* fileHandle)
 {
 	TFileData* pData = static_cast<TFileData*>(fileHandle);
 	if (TFileReadStream::s_UseMultiStreamFileIO)
-		return (pData->flags & BUSY) != 0;
+		return (pData->flags & kPending) != 0;
 	return pData->fileReadStruct.status == RAD_READING;
 
 

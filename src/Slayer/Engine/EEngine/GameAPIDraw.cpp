@@ -319,7 +319,7 @@ void TIF_EngineAPI_Implement::Draw_SetLocalFeedbackEnable(bool isEnabled) { gI->
 
 
 
-void TIF_EngineAPI_Implement::Draw_SetLocalFeedbackState(bool on) { gI->pRender->State_SetVar(RENDER_LOCAL_FEEDBACK, on); }
+void TIF_EngineAPI_Implement::Draw_SetLocalFeedbackState(bool on) { gI->pRender->State_SetVar(RENDVAR_OBJECTFEEDBACK, on); }
 
 
 
@@ -337,7 +337,7 @@ void TIF_EngineAPI_Implement::Draw_SetObjectGlowEnable(bool isEnabled) { gI->pRe
 
 
 
-void TIF_EngineAPI_Implement::Draw_SetObjectGlowState(bool on) { gI->pRender->State_SetVar(RENDER_OBJECT_GLOW, on); }
+void TIF_EngineAPI_Implement::Draw_SetObjectGlowState(bool on) { gI->pRender->State_SetVar(RENDVAR_OBJECTGLOW, on); }
 
 
 

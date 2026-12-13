@@ -141,7 +141,7 @@ void TPuzzleHUD::TransitionTick(float elapsed) // NONMATCHING: FP allocation rot
 {
 	TGuiScreen::TransitionTick(elapsed);
 
-	if (m_transitionState == TRANSITION_IN)
+	if (m_transitionState == Screen_Transition_In)
 	{
 		float t1Time = m_transitionTime * 0.5f;
 		float t2Time = m_transitionTime * 0.75f;
@@ -164,7 +164,7 @@ void TPuzzleHUD::TransitionTick(float elapsed) // NONMATCHING: FP allocation rot
 			m_pointersOn->SetChildrenAlpha(t2Time);
 		}
 	}
-	else if (m_transitionState == TRANSITION_OUT)
+	else if (m_transitionState == Screen_Transition_Out)
 	{
 		float t1Time = m_transitionTime * 0.5f;
 		float t2Time = m_transitionTime * 0.75f;

@@ -129,7 +129,7 @@ bool SetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString directory
 		return false;
 
 	MemCardStatus status = pCard->ChangeDirectory(directoryName.pData);
-	if (status != MemCardStatus::SUCCESS)
+	if (status != MemCardStatus::kSuccess)
 		return false;
 
 
@@ -141,7 +141,7 @@ bool SetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString directory
 	}
 
 	status = pCard->CreateFile(dataFileName.pData, TMemCard::ATTR_READ | TMemCard::ATTR_WRITE);
-	if (status != MemCardStatus::SUCCESS)
+	if (status != MemCardStatus::kSuccess)
 		return false;
 
 	return true;
@@ -157,7 +157,7 @@ bool PostSetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString direc
 		return false;
 
 	MemCardStatus status = pCard->ChangeDirectory(directoryName.pData);
-	if (status != MemCardStatus::SUCCESS)
+	if (status != MemCardStatus::kSuccess)
 		return false;
 
 
@@ -176,7 +176,7 @@ bool PostSetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString direc
 	unsigned char* start = Icon_start;
 
 	status = pCard->CreateFile("icon.ico", TMemCard::ATTR_READ | TMemCard::ATTR_WRITE);
-	if (status != MemCardStatus::SUCCESS)
+	if (status != MemCardStatus::kSuccess)
 		return false;
 
 	TMemCardFile* pIconFile = pCard->OpenFile("icon.ico");
@@ -303,7 +303,7 @@ bool PostSetupPS2Dir(TMemCardManager* pManager, unsigned int port, TString direc
 
 
 	status = pCard->CreateFile("icon.sys", TMemCard::ATTR_READ | TMemCard::ATTR_WRITE);
-	if (status != MemCardStatus::SUCCESS)
+	if (status != MemCardStatus::kSuccess)
 		return false;
 
 	TMemCardFile* pFile = pCard->OpenFile("icon.sys");

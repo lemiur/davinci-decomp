@@ -12,7 +12,7 @@ static char fullPathName[288];
 enum CompareFields { COMPARE_EXT = 1, COMPARE_FILE = 2, COMPARE_PATH = 4 };
 static inline void LowerCase(char* text, CaseType useCase)
 {
-	if (useCase == CASE_KEEP)
+	if (useCase == DONT_MODIFYCASE)
 		return;
 	char c;
 	while ((c = *text) != 0)
@@ -35,7 +35,7 @@ static inline void CorrectSeparators(char* path)
 static inline void CorrectPath(char* path, CaseType useCase)
 {
 	char c;
-	if (useCase == CASE_KEEP) CorrectSeparators(path);
+	if (useCase == DONT_MODIFYCASE) CorrectSeparators(path);
 	else
 	{
 		for (char* scan = path; (c = *scan) != 0; ++scan)
@@ -143,9 +143,9 @@ void TFileName::InitRoot(const TString& root, bool ignoreCase)
 	StrCpy(temp, *root);
 
 	if (ignoreCase)
-		CorrectPath(temp, CASE_LOWER);
+		CorrectPath(temp, LOWERCASE);
 	else
-		CorrectPath(temp, CASE_KEEP);
+		CorrectPath(temp, DONT_MODIFYCASE);
 
 	IStandard->base.SetRoot(temp);
 
@@ -610,7 +610,7 @@ char* TFileName::GetFilePath(AppendFileType appendExt) const
 		StrCpy(fullPathName, GetFromPathList(pathIndex));
 		StrCat(fullPathName, fileComponent);
 
-		if (appendExt == APPEND_EXT)
+		if (appendExt == KEEP_EXT)
 			StrCat(fullPathName, extComponent);
 	}
 	return fullPathName;
@@ -619,7 +619,7 @@ char* TFileName::GetFilePath(AppendFileType appendExt) const
 
 const char* TFileName::GetFile(AppendFileType appendExt) const
 {
-	if (appendExt == FILE_ONLY)
+	if (appendExt == REMOVE_EXT)
 		return fileComponent;
 
 	StrCpy(fullPathName, fileComponent);

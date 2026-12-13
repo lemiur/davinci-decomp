@@ -181,7 +181,7 @@ int TFXGroupTemplate::FindParentMesh(const TString& name) const
 {
 	for (int ii = 0; ii < m_dEventArray.Length(); ++ii)
 	{
-		if (m_dEventArray[ii]->m_aTemplateType == FX_MESH && !StrICmp(*name, *m_dEventArray[ii]->m_strTemplateName))
+		if (m_dEventArray[ii]->m_aTemplateType == FXMESH && !StrICmp(*name, *m_dEventArray[ii]->m_strTemplateName))
 			return ii;
 	}
 	return -1;
@@ -567,14 +567,14 @@ IFXGroup::IFXGroup() // NONMATCHING: m_dChunkArray and m_dEmissionArray element 
 	m_bEnabled = false;
 
 	m_nBoneIndex = -1;
-	m_aAttachmentType = PARTICLE_ATTACH_WORLD;
+	m_aAttachmentType = EPT_Default;
 	m_bDebugSphere = false;
 	m_pInternalAttachmentPtr = 0;
 	m_attachmentObjectId = 0;
 	m_pAttachmentSafetyMesh = 0;
 	m_pMesh = 0;
 
-	m_aState = PARTICLE_EVENT_RESET;
+	m_aState = PEM_NONE;
 
 	m_useTickVelocities = false;
 
@@ -629,7 +629,7 @@ IFXGroup::~IFXGroup() // NONMATCHING: m_dChunkArray and m_dEmissionArray element
 void IFXGroup::Reset() // NONMATCHING: program modifier loop rows collapse to line 645
 {
 
-	m_aState = PARTICLE_EVENT_RESET;
+	m_aState = PEM_NONE;
 
 	for (int ii = 0; ii < m_dInstanceArray.Length(); ++ii)
 	{
@@ -1815,7 +1815,7 @@ bool IFXGroup::IsActive() // NONMATCHING: crash context temporary and register a
 				else
 				{
 					IStandard->base.pIF->context = TCrashDataContext(TCrashArea(5), id, "IFXGroup 4");
-					if (m_dInstanceArray[ii]->GetType() != FX_STRIP)
+					if (m_dInstanceArray[ii]->GetType() != FXSTRIP)
 					{
 						IStandard->base.pIF->context = TCrashDataContext(TCrashArea(5), id, "IFXGroup 5");
 						TFXEffectsInstanceManager::FreeDynamicInstance(m_dInstanceArray[ii]);
@@ -1856,7 +1856,7 @@ bool IFXGroup::IsActive() // NONMATCHING: crash context temporary and register a
 						bActive = true;
 					}
 				}
-				else if (m_dInstanceArray[ii]->GetType() != FX_STRIP)
+				else if (m_dInstanceArray[ii]->GetType() != FXSTRIP)
 				{
 					TFXEffectsInstanceManager::FreeDynamicInstance(m_dInstanceArray[ii]);
 					m_dInstanceArray[ii] = 0;
@@ -2292,11 +2292,11 @@ void IFXGroup::EnableGlow(bool bGlow)
 {
 	if (bGlow)
 	{
-		RenderConstraints(PARTICLE_RENDER_GLOW);
+		RenderConstraints(renderBeforeParent);
 	}
 	else
 	{
-		RenderConstraints(PARTICLE_RENDER_DEFAULT);
+		RenderConstraints(renderNoOrder);
 	}
 }
 
@@ -2304,11 +2304,11 @@ void IFXGroup::EnableOverlay(bool bOverlay)
 {
 	if (bOverlay)
 	{
-		RenderConstraints(PARTICLE_RENDER_OVERLAY);
+		RenderConstraints(renderAfterParent);
 	}
 	else
 	{
-		RenderConstraints(PARTICLE_RENDER_DEFAULT);
+		RenderConstraints(renderNoOrder);
 	}
 }
 
@@ -2373,7 +2373,7 @@ void IFXGroup::EnableOverlay(bool bOverlay)
 void IFXGroup::Attach_Bone(int nObjectID, short nBoneIndex, bool bBoneOrientation)
 {
 	m_nObjectID = nObjectID;
-	m_aAttachmentType = PARTICLE_ATTACH_BONE;
+	m_aAttachmentType = EPT_Bone;
 
 	m_nBoneIndex = nBoneIndex;
 	m_bBoneOrientation = bBoneOrientation;
@@ -2532,14 +2532,14 @@ bool IFXGroup::Update_DynamicInstance(TFXInstance* pInstance, TFXEventMapper* pM
 	pInstance->SetParent(this);
 
 
-	if (pMapper->m_aTemplateType == FX_PARTICLE)
+	if (pMapper->m_aTemplateType == FXPARTICLE)
 	{
 		TFXParticleInstance* pParticleInstance = static_cast<TFXParticleInstance*>(pInstance);
 
 
 		switch (m_aAttachmentType)
 		{
-		case PARTICLE_ATTACH_WORLD:
+		case EPT_Default:
 		{
 
 			if (pMapper->m_nParentIndex != -1)
@@ -2549,7 +2549,7 @@ bool IFXGroup::Update_DynamicInstance(TFXInstance* pInstance, TFXEventMapper* pM
 			}
 			break;
 		}
-		case PARTICLE_ATTACH_MESH:
+		case EPT_Mesh:
 		{
 			IObject* pAttachedTo = TGO::GetObject(m_nObjectID);
 			if (pAttachedTo)

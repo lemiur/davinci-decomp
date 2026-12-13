@@ -166,13 +166,13 @@ void TDaVinciPopupMessage::UpdateAlpha() // NONMATCHING: needs the PS2 float cla
 
 void TDaVinciPopupMessage::Deactivate()
 {
-	if (m_ePopupAnimationState == POPUP_CLOSING)
+	if (m_ePopupAnimationState == POPUP_Closing)
 		return;
 
 
 
 	m_currentAnimationTime = m_maxAnimationTime;
-	m_ePopupAnimationState = POPUP_CLOSING;
+	m_ePopupAnimationState = POPUP_Closing;
 }
 
 int TDaVinciPopupMessage::GetPopupHeight()
@@ -391,14 +391,14 @@ void TDaVinciMemoryCardPopup::Tick(float elapsed)
 		m_popupReturnCode = POPUP_FAILURE;
 
 
-	if (m_ePopupAnimationState != POPUP_ACTIVE)
+	if (m_ePopupAnimationState != POPUP_Displaying)
 		return;
 
 
 	if (m_readyToSaveCountdown >= 0.0f)
 		m_readyToSaveCountdown -= elapsed;
 
-	if (!memoryUnit && m_popupReturnCode == POPUP_PENDING && m_ePopupAnimationState == POPUP_ACTIVE) // QUIRK: the earlier null check already set POPUP_FAILURE
+	if (!memoryUnit && m_popupReturnCode == POPUP_PENDING && m_ePopupAnimationState == POPUP_Displaying) // QUIRK: the earlier null check already set POPUP_FAILURE
 	{
 		m_popupReturnCode = POPUP_FAILURE;
 		Deactivate();
@@ -406,7 +406,7 @@ void TDaVinciMemoryCardPopup::Tick(float elapsed)
 
 	m_totalMemoryCardElapsed += elapsed;
 
-	if (m_totalMemoryCardElapsed > 3.0f && m_ePopupAnimationState == POPUP_ACTIVE)
+	if (m_totalMemoryCardElapsed > 3.0f && m_ePopupAnimationState == POPUP_Displaying)
 
 		Deactivate();
 

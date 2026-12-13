@@ -276,54 +276,54 @@ VUShaderManagerData::VUShaderManagerData()
 void VUShaderManagerData::DeclareShaders()
 {
 
-	m_shaderPrograms[PROG_StdMain].Declare(VUStdMain_Begin, 0x0, 0);
-	m_shaderPrograms[PROG_TriListClipGen].Declare(VUTriListClipGen_Begin, 0x0, 0);
-	m_shaderPrograms[PROG_TriStripClipGen].Declare(VUTriStripClipGen_Begin, 0x0, 0);
-	m_shaderPrograms[PROG_LineListClipGen].Declare(VULineListClipGen_Begin, 0x0, 0);
-	m_shaderPrograms[PROG_TriangleScissor].Declare(VUTriangleScissor_Begin, 0x0, 0);
-	m_shaderPrograms[PROG_FullScreenHeatHaze].Declare(VUFullScreenHeatHaze_Begin, 0x0, 0);
+	m_shaderPrograms[VUProg_StdMain].Declare(VUStdMain_Begin, 0x0, 0);
+	m_shaderPrograms[VUProg_TriListClipGen].Declare(VUTriListClipGen_Begin, 0x0, 0);
+	m_shaderPrograms[VUProg_TriStripClipGen].Declare(VUTriStripClipGen_Begin, 0x0, 0);
+	m_shaderPrograms[VUProg_LineListClipGen].Declare(VULineListClipGen_Begin, 0x0, 0);
+	m_shaderPrograms[VUProg_TriangleScissor].Declare(VUTriangleScissor_Begin, 0x0, 0);
+	m_shaderPrograms[VUProg_FullScreenHeatHaze].Declare(VUFullScreenHeatHaze_Begin, 0x0, 0);
 
 
-	m_shaderPrograms[PROG_TForm_UVE].Declare(VUTForm_UVE_Begin, 0x7, 0x40e0);
-	m_shaderPrograms[PROG_TForm_Light_UVE].Declare(VUTForm_Light_UVE_Begin, 0x27, 0x40e0);
-	m_shaderPrograms[PROG_TForm_Skin_Light_UVE].Declare(VUTForm_Skin_Light_UVE_Begin, 0x27, 0x40e0);
-	m_shaderPrograms[PROG_TForm_UVS].Declare(VUTForm_UVS_Begin, 0x23, 0x40e0);
-	m_shaderPrograms[PROG_TForm_UVS2].Declare(VUTForm_UVS2_Begin, 0x7, 0x40e0);
-
-
-
-	m_shaderPrograms[PROG_TForm_Shadow_Prism_Gen_2].Declare(VUTForm_Shadow_Prism_Gen_2_Begin, 0x1, 0xe0);
+	m_shaderPrograms[VUProg_TForm_UVE].Declare(VUTForm_UVE_Begin, 0x7, 0x40e0);
+	m_shaderPrograms[VUProg_TForm_Light_UVE].Declare(VUTForm_Light_UVE_Begin, 0x27, 0x40e0);
+	m_shaderPrograms[VUProg_TForm_Skin_Light_UVE].Declare(VUTForm_Skin_Light_UVE_Begin, 0x27, 0x40e0);
+	m_shaderPrograms[VUProg_TForm_UVS].Declare(VUTForm_UVS_Begin, 0x23, 0x40e0);
+	m_shaderPrograms[VUProg_TForm_UVS2].Declare(VUTForm_UVS2_Begin, 0x7, 0x40e0);
 
 
 
+	m_shaderPrograms[VUProg_TForm_Shadow_Prism_Gen_2].Declare(VUTForm_Shadow_Prism_Gen_2_Begin, 0x1, 0xe0);
 
 
 
 
-	m_shaderPrograms[PROG_Particle_Billboard].Declare(VUParticle_Billboard_Begin, 0x7, 0xe0);
-	m_shaderPrograms[PROG_Particle_Velocity].Declare(VUParticle_Velocity_Begin, 0x7, 0xe0);
-	m_shaderPrograms[PROG_Particle_Normal].Declare(VUParticle_Normal_Begin, 0x7, 0xe0);
 
 
-	m_shaderPrograms[PROG_Copy_UVE0].Declare(VUCopy_UVE0_Begin, 0x4, 0);
-	m_shaderPrograms[PROG_Copy_UVE1].Declare(VUCopy_UVE1_Begin, 0x8, 0);
-	m_shaderPrograms[PROG_Copy_UVE2].Declare(VUCopy_UVE2_Begin, 0x10, 0);
-	m_shaderPrograms[PROG_Copy_UVR].Declare(VUCopy_UVR_Begin, 0x20, 0x4000);
-	m_shaderPrograms[PROG_Copy_UVR2].Declare(VUCopy_UVR2_Begin, 0x20, 0x4000);
 
-	m_shaderPrograms[PROG_Copy_UVProjectPoint2].Declare(VUCopy_UVProjectPoint2_Begin, 0x21, 0x4000);
-	m_shaderPrograms[PROG_Copy_UVProject].Declare(VUCopy_UVProject_Begin, 0x21, 0x4000);
-	m_shaderPrograms[PROG_Copy_UVSpot].Declare(VUCopy_UVSpot_Begin, 0x21, 0x4000);
-	m_shaderPrograms[PROG_Copy_Light_UVE0].Declare(VUCopy_Light_UVE0_Begin, 0x20, 0x4000);
-	m_shaderPrograms[PROG_Copy_Light_UVE1].Declare(VUCopy_Light_UVE1_Begin, 0x20, 0x4000);
-	m_shaderPrograms[PROG_Copy_PointLight2_UVE0].Declare(VUCopy_PointLight2_UVE0_Begin, 0x20, 0x4000);
+	m_shaderPrograms[VUProg_Particle_Billboard].Declare(VUParticle_Billboard_Begin, 0x7, 0xe0);
+	m_shaderPrograms[VUProg_Particle_Velocity].Declare(VUParticle_Velocity_Begin, 0x7, 0xe0);
+	m_shaderPrograms[VUProg_Particle_Normal].Declare(VUParticle_Normal_Begin, 0x7, 0xe0);
 
-	m_shaderPrograms[PROG_Copy_DP3_UVE0].Declare(VUCopy_DP3_UVE0_Begin, 0x20, 0x4000);
-	m_shaderPrograms[PROG_Copy_DP3_UVE1].Declare(VUCopy_DP3_UVE1_Begin, 0x20, 0x4000);
-	m_shaderPrograms[PROG_Copy_DP3_UVE2].Declare(VUCopy_DP3_UVE2_Begin, 0x20, 0x4000);
 
-	m_shaderPrograms[PROG_TForm_UVProject].Declare(VUTForm_UVProject_Begin, 0x20, 0x40e0);
-	m_shaderPrograms[PROG_TForm_Skin_UVProject].Declare(VUTForm_Skin_UVProject_Begin, 0x20, 0x40e0);
+	m_shaderPrograms[VUProg_Copy_UVE0].Declare(VUCopy_UVE0_Begin, 0x4, 0);
+	m_shaderPrograms[VUProg_Copy_UVE1].Declare(VUCopy_UVE1_Begin, 0x8, 0);
+	m_shaderPrograms[VUProg_Copy_UVE2].Declare(VUCopy_UVE2_Begin, 0x10, 0);
+	m_shaderPrograms[VUProg_Copy_UVR].Declare(VUCopy_UVR_Begin, 0x20, 0x4000);
+	m_shaderPrograms[VUProg_Copy_UVR2].Declare(VUCopy_UVR2_Begin, 0x20, 0x4000);
+
+	m_shaderPrograms[VUProg_Copy_UVProjectPoint2].Declare(VUCopy_UVProjectPoint2_Begin, 0x21, 0x4000);
+	m_shaderPrograms[VUProg_Copy_UVProject].Declare(VUCopy_UVProject_Begin, 0x21, 0x4000);
+	m_shaderPrograms[VUProg_Copy_UVSpot].Declare(VUCopy_UVSpot_Begin, 0x21, 0x4000);
+	m_shaderPrograms[VUProg_Copy_Light_UVE0].Declare(VUCopy_Light_UVE0_Begin, 0x20, 0x4000);
+	m_shaderPrograms[VUProg_Copy_Light_UVE1].Declare(VUCopy_Light_UVE1_Begin, 0x20, 0x4000);
+	m_shaderPrograms[VUProg_Copy_PointLight2_UVE0].Declare(VUCopy_PointLight2_UVE0_Begin, 0x20, 0x4000);
+
+	m_shaderPrograms[VUProg_Copy_DP3_UVE0].Declare(VUCopy_DP3_UVE0_Begin, 0x20, 0x4000);
+	m_shaderPrograms[VUProg_Copy_DP3_UVE1].Declare(VUCopy_DP3_UVE1_Begin, 0x20, 0x4000);
+	m_shaderPrograms[VUProg_Copy_DP3_UVE2].Declare(VUCopy_DP3_UVE2_Begin, 0x20, 0x4000);
+
+	m_shaderPrograms[VUProg_TForm_UVProject].Declare(VUTForm_UVProject_Begin, 0x20, 0x40e0);
+	m_shaderPrograms[VUProg_TForm_Skin_UVProject].Declare(VUTForm_Skin_UVProject_Begin, 0x20, 0x40e0);
 
 }
 
@@ -337,46 +337,46 @@ void VUShaderManagerData::DeclareShaders()
 
 void VUShaderManagerData::CreateShaderHandles()
 {
-	m_shaderLookup[0x11] = PROG_TForm_UVE;
-	m_shaderLookup[0x91] = PROG_TForm_UVS2;
-	m_shaderLookup[0x81] = PROG_TForm_UVS;
-	m_shaderLookup[0x15] = PROG_TForm_Light_UVE;
+	m_shaderLookup[0x11] = VUProg_TForm_UVE;
+	m_shaderLookup[0x91] = VUProg_TForm_UVS2;
+	m_shaderLookup[0x81] = VUProg_TForm_UVS;
+	m_shaderLookup[0x15] = VUProg_TForm_Light_UVE;
 
-	m_shaderLookup[0x13] = PROG_TForm_Skin_Light_UVE;
-	m_shaderLookup[0x17] = PROG_TForm_Skin_Light_UVE;
-	m_shaderLookup[0x83] = PROG_TForm_Skin_Light_UVE;
-	m_shaderLookup[0x87] = PROG_TForm_Skin_Light_UVE;
-
-
-	m_shaderLookup[0x10] = PROG_Copy_UVE0;
-	m_shaderLookup[0x20] = PROG_Copy_UVE1;
-	m_shaderLookup[0x40] = PROG_Copy_UVE2;
-
-	m_shaderLookup[0x100] = PROG_Copy_UVR;
-
-	m_shaderLookup[0x180] = PROG_Copy_UVR2;
+	m_shaderLookup[0x13] = VUProg_TForm_Skin_Light_UVE;
+	m_shaderLookup[0x17] = VUProg_TForm_Skin_Light_UVE;
+	m_shaderLookup[0x83] = VUProg_TForm_Skin_Light_UVE;
+	m_shaderLookup[0x87] = VUProg_TForm_Skin_Light_UVE;
 
 
+	m_shaderLookup[0x10] = VUProg_Copy_UVE0;
+	m_shaderLookup[0x20] = VUProg_Copy_UVE1;
+	m_shaderLookup[0x40] = VUProg_Copy_UVE2;
 
-	m_shaderLookup[0x280] = PROG_Copy_UVProjectPoint2;
-	m_shaderLookup[0x200] = PROG_Copy_UVProject;
-	m_shaderLookup[0x300] = PROG_Copy_UVSpot;
-	m_shaderLookup[0x14] = PROG_Copy_Light_UVE0;
-	m_shaderLookup[0x24] = PROG_Copy_Light_UVE1;
-	m_shaderLookup[0x294] = PROG_Copy_PointLight2_UVE0;
-	m_shaderLookup[0x2a4] = PROG_Copy_PointLight2_UVE0;
+	m_shaderLookup[0x100] = VUProg_Copy_UVR;
 
-	m_shaderLookup[0x18] = PROG_Copy_DP3_UVE0;
-	m_shaderLookup[0x28] = PROG_Copy_DP3_UVE1;
-	m_shaderLookup[0x48] = PROG_Copy_DP3_UVE2;
-
-	m_shaderLookup[0x201] = PROG_TForm_UVProject;
-	m_shaderLookup[0x203] = PROG_TForm_Skin_UVProject;
+	m_shaderLookup[0x180] = VUProg_Copy_UVR2;
 
 
-	m_clipData.m_clipPrograms[1].m_pClipProgs[1] = &m_shaderPrograms[PROG_TriStripClipGen]; m_clipData.m_clipPrograms[1].m_pClipProgs[3] = &m_shaderPrograms[PROG_TriangleScissor];
-	m_clipData.m_clipPrograms[0].m_pClipProgs[1] = &m_shaderPrograms[PROG_TriListClipGen]; m_clipData.m_clipPrograms[0].m_pClipProgs[3] = &m_shaderPrograms[PROG_TriangleScissor];
-	m_clipData.m_clipPrograms[3].m_pClipProgs[1] = &m_shaderPrograms[PROG_LineListClipGen]; m_clipData.m_clipPrograms[3].m_pClipProgs[3] = VUClipperProgram::NoClipper();
+
+	m_shaderLookup[0x280] = VUProg_Copy_UVProjectPoint2;
+	m_shaderLookup[0x200] = VUProg_Copy_UVProject;
+	m_shaderLookup[0x300] = VUProg_Copy_UVSpot;
+	m_shaderLookup[0x14] = VUProg_Copy_Light_UVE0;
+	m_shaderLookup[0x24] = VUProg_Copy_Light_UVE1;
+	m_shaderLookup[0x294] = VUProg_Copy_PointLight2_UVE0;
+	m_shaderLookup[0x2a4] = VUProg_Copy_PointLight2_UVE0;
+
+	m_shaderLookup[0x18] = VUProg_Copy_DP3_UVE0;
+	m_shaderLookup[0x28] = VUProg_Copy_DP3_UVE1;
+	m_shaderLookup[0x48] = VUProg_Copy_DP3_UVE2;
+
+	m_shaderLookup[0x201] = VUProg_TForm_UVProject;
+	m_shaderLookup[0x203] = VUProg_TForm_Skin_UVProject;
+
+
+	m_clipData.m_clipPrograms[1].m_pClipProgs[1] = &m_shaderPrograms[VUProg_TriStripClipGen]; m_clipData.m_clipPrograms[1].m_pClipProgs[3] = &m_shaderPrograms[VUProg_TriangleScissor];
+	m_clipData.m_clipPrograms[0].m_pClipProgs[1] = &m_shaderPrograms[VUProg_TriListClipGen]; m_clipData.m_clipPrograms[0].m_pClipProgs[3] = &m_shaderPrograms[VUProg_TriangleScissor];
+	m_clipData.m_clipPrograms[3].m_pClipProgs[1] = &m_shaderPrograms[VUProg_LineListClipGen]; m_clipData.m_clipPrograms[3].m_pClipProgs[3] = VUClipperProgram::NoClipper();
 }
 
 

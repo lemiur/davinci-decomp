@@ -18,8 +18,8 @@ public:
 class TBoneBumpCollision
 {
 public:
-	enum HANDLING_MODE { PUSH_BONE = 0, PUSH_BONE_ALTERNATE = 2 }; // Names inferred from the two push paths in Tick.
-	enum OFFSET_HANDLING { OFFSET_NONE, OFFSET_BONE, OFFSET_WORLD };
+	enum HANDLING_MODE { BUMP_BACK = 0, BUMP_HORIZONTAL = 2 }; // Names inferred from the two push paths in Tick.
+	enum OFFSET_HANDLING { OFFSET_NONE, LOCAL_BONE_COORDS, CHARACTER_COORDS };
 
 	TBoneBumpCollision(ICharacter* pCharacterHandled, short idx, float radius, HANDLING_MODE mode,
 		float pushBackStrength, const TVector& offset, OFFSET_HANDLING offsetHandlingMode,

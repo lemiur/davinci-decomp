@@ -35,7 +35,7 @@ IEnzymePuzzle::IEnzymePuzzle()
 	for (int i = 0; i < 4; i++)
 		m_beakers[i] = 0;
 
-	m_currentBeakerType = BEAKER_0;
+	m_currentBeakerType = BEAKER_Empty;
 	m_currentBeaker = 0;
 	m_pPuzzleHint = 0;
 	m_completedTrigger = 0;
@@ -152,7 +152,7 @@ void IEnzymePuzzle::ResetPuzzle() // NONMATCHING: needs complete IMesh type in i
 		m_stoppers[i].m_mesh->Mtx_SetWorld(world);
 		m_stoppers[i].m_moveTime = 0.0f;
 	}
-	m_currentBeakerType = BEAKER_0;
+	m_currentBeakerType = BEAKER_Empty;
 	IMesh* mesh = 0;
 	for (i = 0; i < 4; i++)
 	{
@@ -180,7 +180,7 @@ void IEnzymePuzzle::DispenseEnzyme() // NONMATCHING: needs complete IMesh and TF
 	/*
 	TFXHandle* fx;
 
-	if (!m_stoppers[m_currentDispenser].m_used && m_currentBeakerType == BEAKER_0)
+	if (!m_stoppers[m_currentDispenser].m_used && m_currentBeakerType == BEAKER_Empty)
 	{
 		m_stoppers[m_currentDispenser].m_used = true;
 		if (m_triggerOnUse[m_currentDispenser])
@@ -206,7 +206,7 @@ void IEnzymePuzzle::DispenseEnzyme() // NONMATCHING: needs complete IMesh and TF
 	}
 	else if (!m_failNextTime && m_enzymeOrder[m_currentBeakerType] == m_currentDispenser)
 	{
-		if (m_currentBeakerType == BEAKER_2)
+		if (m_currentBeakerType == BEAKER_2_3)
 			m_solved = true;
 		if (m_triggerOnUse[m_currentDispenser])
 			SendTrigger(m_triggerOnUse[m_currentDispenser], false);

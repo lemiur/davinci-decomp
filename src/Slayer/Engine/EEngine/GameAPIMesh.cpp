@@ -67,10 +67,10 @@ bool TIF_EngineAPI_Implement::MeshModel_TrivialRender(TMeshModelInterface* rende
 	if (wireframe)
 	{
 
-		gI->GetRender()->State_PushVar(RENDER_WIREFRAME);
-		gI->GetRender()->State_SetVar(RENDER_WIREFRAME, 1);
+		gI->GetRender()->State_PushVar(RENDVAR_WIREFRAME);
+		gI->GetRender()->State_SetVar(RENDVAR_WIREFRAME, 1);
 		pModelInstance->RenderTrivialMesh(meshIndex, m4Identity, *renderList.m_dAmbient, flags | 1, &renderList, Context_DebugRenderUnloadedMesh);
-		gI->GetRender()->State_PopVar(RENDER_WIREFRAME);
+		gI->GetRender()->State_PopVar(RENDVAR_WIREFRAME);
 		return true;
 	}
 	else
@@ -81,8 +81,8 @@ bool TIF_EngineAPI_Implement::MeshModel_TrivialRender(TMeshModelInterface* rende
 			renderable->Material_SaveAllDescriptor(-1, pSaveData, sizeof(pSaveData));
 			renderable->Material_SetAllToDescriptor(-1, EMaterialType(2));
 
-			gI->GetRender()->State_PushVar(RENDER_DEPTH_WRITE);
-			gI->GetRender()->State_SetVar(RENDER_DEPTH_WRITE, 1);
+			gI->GetRender()->State_PushVar(RENDVAR_DISABLEDEPTHWRITE);
+			gI->GetRender()->State_SetVar(RENDVAR_DISABLEDEPTHWRITE, 1);
 		}
 
 		gI->GetRender()->State_PushVar(ERenderVariable(6));
@@ -94,7 +94,7 @@ bool TIF_EngineAPI_Implement::MeshModel_TrivialRender(TMeshModelInterface* rende
 
 		if (renderList.m_bAddMode)
 		{
-			gI->GetRender()->State_PopVar(RENDER_DEPTH_WRITE);
+			gI->GetRender()->State_PopVar(RENDVAR_DISABLEDEPTHWRITE);
 			renderable->Material_RestoreAllDescriptor(-1, pSaveData);
 		}
 

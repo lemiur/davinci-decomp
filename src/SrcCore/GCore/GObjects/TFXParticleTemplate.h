@@ -214,7 +214,7 @@ public:
 
 
 
-	virtual TFXType GetType() const { return FX_PARTICLE; }
+	virtual TFXType GetType() const { return FXPARTICLE; }
 	virtual const char* GetName() const { return *m_Description; }
 	virtual void SetName(const char* pszName) { m_Description.Set("%s", pszName); }
 	virtual bool IsNamed(const char* pszNameToCheck) const { return StrICmp(*m_Description, pszNameToCheck) == 0; }

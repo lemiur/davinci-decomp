@@ -85,7 +85,7 @@ TImageFrameProcessorEntry::TImageFrameProcessorEntry()
 	  m_Height(-1),
 	  m_creationWidth(-1),
 	  m_creationHeight(-1),
-	  m_alphaChannelType(ALPHA_OPAQUE)
+	  m_alphaChannelType(IMGALPHA_NONE)
 
 {
 	m_32BitMipBuffers.SetAllocLength(4);
@@ -339,7 +339,7 @@ void TImageFrameProcessorEntry::EraseImageBuffer(bool bDeleteAssociatedPalettes)
 		if (bDeleteAssociatedPalettes)
 			ErasePaletteBuffer();
 
-		m_alphaChannelType = ALPHA_OPAQUE;
+		m_alphaChannelType = IMGALPHA_NONE;
 		if (!m_pBumpBuffer)
 			m_Height = m_Width = -1;
 	}
@@ -834,16 +834,16 @@ void TImageFrameProcessorEntry::ErasePaletteBuffer()
 
 EAlphaType TImageFrameProcessorHelpers::GetBufferAlphaType(const unsigned char* pBuffer, unsigned int bufferSize)
 {
-	EAlphaType retVal = ALPHA_OPAQUE;
+	EAlphaType retVal = IMGALPHA_NONE;
 	for (unsigned int i = 0; i < bufferSize; i += 4)
 	{
 
 		if (pBuffer[i + 3] != 255)
 		{
 			if (pBuffer[i + 3] == 0)
-				retVal = ALPHA_BINARY;
+				retVal = IMGALPHA_CUTOFF;
 			else
-				return ALPHA_VARIABLE;
+				return IMGALPHA_TRANSLUCENCY;
 		}
 	}
 	return retVal;

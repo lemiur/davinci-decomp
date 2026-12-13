@@ -7,7 +7,7 @@ class TSaxNode;
 class TSaxXMLHandlerInterface
 {
 public:
-	enum ErrorCodes { XML_ERROR = 5 }; // Error names inferred
+	enum ErrorCodes { SAX_ERROR_OTHER = 5 }; // Error names inferred
 	virtual ~TSaxXMLHandlerInterface() {}
 	virtual bool Event_StartDocument() = 0;
 	virtual bool Event_EndDocument() = 0;

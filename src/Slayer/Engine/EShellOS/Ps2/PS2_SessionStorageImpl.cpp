@@ -174,8 +174,8 @@ bool TSessionStorageImpl::System_UpdateMemoryUnits(TArray<TMemoryUnit>& memoryUn
 	unsigned int maxCards = m_pManager->GetNumSupportedCards();
 	for (int i = 0; i < maxCards; ++i)
 	{
-		if (pEventHandler->m_EventRecord[i] == TMemCardEventHandler::INSERTED ||
-			pEventHandler->m_EventRecord[i] == TMemCardEventHandler::UNFORMATTED_CARD)
+		if (pEventHandler->m_EventRecord[i] == TMemCardEventHandler::FormatInserted ||
+			pEventHandler->m_EventRecord[i] == TMemCardEventHandler::UnformatInserted)
 			insertions |= i + 1;
 		else if (pEventHandler->m_EventRecord[i] == TMemCardEventHandler::REMOVED)
 			removals |= i + 1;
@@ -260,7 +260,7 @@ bool TSessionStorageImpl::System_UpdateMemoryUnit(TMemoryUnit& memoryUnit)
 	else if (!pPS2Card->m_FreeBlocks)
 	{
 		memoryUnit.m_personalizedName.Set("Full");
-		memoryUnit.m_status = FULL;
+		memoryUnit.m_status = STATUS_Full;
 		memoryUnit.m_availableBlocks = 0;
 		memoryUnit.m_totalBlocks = 0;
 		memoryUnit.m_id = pCard->GetCardId();
@@ -268,7 +268,7 @@ bool TSessionStorageImpl::System_UpdateMemoryUnit(TMemoryUnit& memoryUnit)
 	else if (!pCard->GetValid())
 	{
 		memoryUnit.m_personalizedName.Set("Unusable");
-		memoryUnit.m_status = UNUSABLE;
+		memoryUnit.m_status = STATUS_Corrupt;
 		memoryUnit.m_availableBlocks = 0;
 		memoryUnit.m_totalBlocks = 0;
 		memoryUnit.m_id = pCard->GetCardId();
@@ -278,7 +278,7 @@ bool TSessionStorageImpl::System_UpdateMemoryUnit(TMemoryUnit& memoryUnit)
 
 
 		memoryUnit.m_personalizedName.Set("MU%d", memoryUnit.m_port + 1);
-		memoryUnit.m_status = READY;
+		memoryUnit.m_status = STATUS_Active;
 		memoryUnit.m_availableBlocks = pPS2Card->m_FreeBlocks;
 		memoryUnit.m_totalBlocks = CARD_BLOCKS;
 		memoryUnit.m_id = pCard->GetCardId();
@@ -305,7 +305,7 @@ bool TSessionStorageImpl::System_FormatMemoryUnit(TMemoryUnit& memoryUnit)
 	if (!pCard)
 		return false;
 
-	if (pCard->Format() != MemCardStatus::SUCCESS)
+	if (pCard->Format() != MemCardStatus::kSuccess)
 		return false;
 
 
@@ -365,8 +365,8 @@ TSessionFile TSessionStorageImpl::Session_Open(const char* sessionName, TFileMod
 
 	switch (fileMode)
 	{
-	case READ_FILE:
-	case WRITE_FILE:
+	case FILEMODE_Read:
+	case FILEMODE_Write:
 	{
 
 		MemCardStatus status = pCard->ChangeDirectory(fullGameDirectory.pData);
@@ -382,14 +382,14 @@ TSessionFile TSessionStorageImpl::Session_Open(const char* sessionName, TFileMod
 			return TSessionFile(0);
 		break;
 	}
-	case CREATE_FILE:
+	case FILEMODE_Create:
 	{
 
 
-		if (pCard->ChangeDirectory(fullGameDirectory.pData) != MemCardStatus::SUCCESS)
+		if (pCard->ChangeDirectory(fullGameDirectory.pData) != MemCardStatus::kSuccess)
 		{
 
-			if (pCard->CreateDirectory(fullGameDirectory.pData, 0) != MemCardStatus::SUCCESS)
+			if (pCard->CreateDirectory(fullGameDirectory.pData, 0) != MemCardStatus::kSuccess)
 
 
 
@@ -432,12 +432,12 @@ TSessionFile TSessionStorageImpl::Session_Open(const char* sessionName, TFileMod
 	}
 	}
 
-	TFileName filename(TString("%s.%s", formattedName, "bin"), CASE_KEEP);
+	TFileName filename(TString("%s.%s", formattedName, "bin"), DONT_MODIFYCASE);
 	TFilePS2MemCard* file = new TFilePS2MemCard(true, filename);
 
 	file->m_pMemCard = pCard;
 	unsigned int openMode = 2;
-	if (fileMode == READ_FILE)
+	if (fileMode == FILEMODE_Read)
 
 		openMode = 1;
 
@@ -748,11 +748,11 @@ int TSessionStorageImpl::Query_ConvertToBlocks(int bytes) { return bytes >> BLOC
 // Sessions::TPS2SessionHelperImpl::IsCurrentAsyncDone -- Require both completion and a successful result.
 bool TPS2SessionHelperImpl::IsCurrentAsyncDone()
 {
-	if (m_sessionIF->m_pManager->GetAsyncStatus() == MemCardStatus::COMPLETE)
+	if (m_sessionIF->m_pManager->GetAsyncStatus() == MemCardStatus::kCompleted)
 	{
 		MemCardStatus retVal = m_sessionIF->m_pManager->GetAsyncReturnStatus();
 
-		if (retVal != MemCardStatus::SUCCESS)
+		if (retVal != MemCardStatus::kSuccess)
 			return false;
 		return true;
 	}

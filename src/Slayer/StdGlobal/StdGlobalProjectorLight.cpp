@@ -62,9 +62,9 @@ void TProjectorLight::UpdateProjector(const TMatrix4& cameraMatrix)
 
 		switch (m_type)
 		{
-		case Spherical:
+		case PROJTYPE_POINT:
 			m_aspectRatio = 1.0f;
-		case Orthographic:
+		case PROJTYPE_PARALLEL:
 
 
 
@@ -75,7 +75,7 @@ void TProjectorLight::UpdateProjector(const TMatrix4& cameraMatrix)
 
 			break;
 
-		case Perspective:
+		case PROJTYPE_SPOT:
 			xScale = Vu0Tangent(width);
 
 
@@ -126,7 +126,7 @@ void TProjectorLight::BuildPlane() // NONMATCHING: plane construction uses a sma
 
 	switch (m_type)
 	{
-	case Orthographic:
+	case PROJTYPE_PARALLEL:
 	{
 
 		float w = 0.5f * m_fallOff;
@@ -149,7 +149,7 @@ void TProjectorLight::BuildPlane() // NONMATCHING: plane construction uses a sma
 		break;
 
 	}
-	case Perspective:
+	case PROJTYPE_SPOT:
 	{
 		TVector corner[4];
 		TVector near_corner[4];
@@ -221,7 +221,7 @@ void TProjectorLight::SetWorldMatrix(const TMatrix4& matrix) // NONMATCHING: wor
 {
 	m_dirtyFlags |= 1;
 	TMatrix4& viewMtx = m_viewMatrix;
-	if (m_type != Spherical)
+	if (m_type != PROJTYPE_POINT)
 	{
 
 		viewMtx.Inverse(matrix);
@@ -245,7 +245,7 @@ bool TProjectorLight::IsProjected(TVector& center, float radius) // NONMATCHING:
 	TMatrix4& viewMatrix = m_viewMatrix;
 	bool retVal;
 
-	if (m_type != Spherical)
+	if (m_type != PROJTYPE_POINT)
 	{
 
 

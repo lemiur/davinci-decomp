@@ -313,7 +313,7 @@ eErrorCode Init(void*& hClient, bool bCoop)
 	hClient = (void*)s_clientCount;
 
 
-	return SUCCESS;
+	return kSuccess;
 }
 
 eErrorCode Update(void* hClient, float deltaTime)
@@ -322,7 +322,7 @@ eErrorCode Update(void* hClient, float deltaTime)
 	if ((int)hClient != 1)
 	{
 
-		return SUCCESS;
+		return kSuccess;
 	}
 
 
@@ -376,7 +376,7 @@ eErrorCode Update(void* hClient, float deltaTime)
 
 
 
-	return SUCCESS;
+	return kSuccess;
 }
 
 eErrorCode Terminate(void*& hClient)
@@ -463,6 +463,6 @@ eErrorCode Terminate(void*& hClient)
 
 
 
-	return SUCCESS;
+	return kSuccess;
 }
 }

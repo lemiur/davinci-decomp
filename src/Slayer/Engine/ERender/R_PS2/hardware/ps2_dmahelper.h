@@ -3,13 +3,13 @@
 #include "ps2_DmaHelperBase.hpp"
 
 // Stream formats are flags. GIFtag FLG uses a separate hardware encoding.
-enum GifDataFormat { GIF_NONE, GIF_PACKED, GIF_PACKED_REGS, GIF_REGLIST = 4, GIF_IMAGE = 8 };
-enum GifPacketEOP { GIF_CONTINUE, GIF_END };
-enum DmaTagInterrupt { DMA_NO_IRQ = 0, DMA_IRQ = 0x80000000 };
-enum VifStallId { VIF_NO_STALL = -1, VIF_FLUSH = 0x11000000 };
-enum VifGSUploadMode { VIF_DIRECT = 0x50000000, VIF_DIRECTHL = 0x51000000 };
-enum VifVUUnpackMode { VIF_UNPACK = 0x60000000, VIF_UNPACK_TOPS = 0x60008000 };
-enum VifUnpackFormat { VIF_V4_32 = 0x71c };
+enum GifDataFormat { GIFFORMAT_UNSPECIFIED, GIFFORMAT_PACKED_AD, GIFFORMAT_PACKED_WITH_REGS, GIFFORMAT_REGLIST = 4, GIFFORMAT_IMAGE = 8 };
+enum GifPacketEOP { GIFPACKET_DONT_CLOSE, GIFPACKET_CLOSE };
+enum DmaTagInterrupt { DMATAG_DISABLE_INTERRUPT = 0, DMA_IRQ = 0x80000000 };
+enum VifStallId { VIFSTALL_NONE = -1, VIFSTALL_WAIT_FOR_PROG_GS = 0x11000000 };
+enum VifGSUploadMode { VIFUPLOAD_TO_GS = 0x50000000, VIFUPLOAD_DIRECT_WAIT_PATH3 = 0x51000000 };
+enum VifVUUnpackMode { VIFUNPACK_SIGNED = 0x60000000, VIFUNPACK_RELATIVE_SIGNED = 0x60008000 };
+enum VifUnpackFormat { VIFFORMAT_V4_32 = 0x71c };
 enum { GIF_FLG_PACKED = 0, GIF_REG_AD = 14, DMA_REF = 0x30000000 };
 
 class TDmaGifGen : public TDMABaseStream

@@ -7,7 +7,7 @@
 class TRGBA;
 class TMaterialSortUnit;
 class TMaterialDescriptor;
-enum eProjDescSwitch { ProjectorNone, ProjectorFirst, ProjectorSecond, ProjectorThird };
+enum eProjDescSwitch { PROJDESC_NONE, PROJDESC_PROJECTOR, PROJDESC_SPOTLIGHT, PROJDESC_POINTLIGHT };
 
 #include "ps2lib_vuenvironment.h"
 

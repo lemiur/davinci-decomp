@@ -622,16 +622,16 @@ inline _dirspec* DirSystem::FindDirectory(const char* path)
 	return &directories[index];
 }
 
-enum _wildcardenum { EXACT_NAME, PARTIAL_WILDCARD, FULL_WILDCARD };
+enum _wildcardenum { MUST_MATCH, PARTIAL_MATCH, ANYTHING };
 
 static bool Matches(const TFileName& filespec, const char* name, int extOffset,
                     _wildcardenum file, _wildcardenum ext)
 {
-	if (file == FULL_WILDCARD && ext == FULL_WILDCARD)
+	if (file == ANYTHING && ext == ANYTHING)
 		return true;
-	if (file == EXACT_NAME && StrNICmp(name, filespec.GetFile(), extOffset - 1))
+	if (file == MUST_MATCH && StrNICmp(name, filespec.GetFile(), extOffset - 1))
 		return false;
-	if (ext == EXACT_NAME && StrICmp(name + extOffset + 1, filespec.GetExt(false)))
+	if (ext == MUST_MATCH && StrICmp(name + extOffset + 1, filespec.GetExt(false)))
 		return false;
 	return true;
 }
@@ -710,28 +710,28 @@ bool Dir_Find(TArray<TRefFile*>& dDstList, const TFileName& filespec, bool getFi
 	if (!StrChr(filespec.GetExt(false), '*'))
 	{
 
-		wildCardExt = EXACT_NAME;
+		wildCardExt = MUST_MATCH;
 	}
 	else if (filespec.GetExtLen(false) >= 2)
 	{
-		wildCardExt = PARTIAL_WILDCARD;
+		wildCardExt = PARTIAL_MATCH;
 	}
 	else
-		wildCardExt = FULL_WILDCARD;
+		wildCardExt = ANYTHING;
 
 
 	_wildcardenum wildCardFile;
 	if (!StrChr(filespec.GetFile(), '*'))
 	{
 
-		wildCardFile = EXACT_NAME;
+		wildCardFile = MUST_MATCH;
 	}
 	else if (filespec.GetFileLen() >= 2)
 	{
-		wildCardFile = PARTIAL_WILDCARD;
+		wildCardFile = PARTIAL_MATCH;
 	}
 	else
-		wildCardFile = FULL_WILDCARD;
+		wildCardFile = ANYTHING;
 
 
 
@@ -763,7 +763,7 @@ bool Dir_Find(TArray<TRefFile*>& dDstList, const TFileName& filespec, bool getFi
 		{
 			char* name = gDirectorySystem->directories[dir->subdirList[a]].dirName;
 
-			bool match = Matches(filespec, name, 0, wildCardFile, FULL_WILDCARD);
+			bool match = Matches(filespec, name, 0, wildCardFile, ANYTHING);
 
 			if (match)
 			{
@@ -1257,7 +1257,7 @@ TFileName MakePakFilename(const TPS2PakFileEntryInfo& entryInfo)
 {
 	char buffer[16];
 	sprintf(buffer, "%s_%d.%s", pPS2DiskPakFile->pData, entryInfo.pakFileNum, "PK2");
-	return TFileName(buffer, CASE_KEEP);
+	return TFileName(buffer, DONT_MODIFYCASE);
 }
 
 
@@ -1409,7 +1409,7 @@ bool TFileReadStream::Open()
 	TFileName pakFilename = MakePakFilename(m_pakEntryInfo);
 
 
-	if (StdFileIO::Open(pakFilename, m_fileSize, m_NewHandle) != StdFileIO::SUCCESS)
+	if (StdFileIO::Open(pakFilename, m_fileSize, m_NewHandle) != StdFileIO::kSuccess)
 		return false;
 
 	m_fileSize = m_pakEntryInfo.size;
@@ -1444,7 +1444,7 @@ bool TFileReadStream::Open(const TFileName& tfnFileName, unsigned int)
 	TFileName pakFilename = MakePakFilename(m_pakEntryInfo);
 
 
-	if (StdFileIO::Open(pakFilename, m_fileSize, m_NewHandle) != StdFileIO::SUCCESS)
+	if (StdFileIO::Open(pakFilename, m_fileSize, m_NewHandle) != StdFileIO::kSuccess)
 		return false;
 
 	m_fileSize = m_pakEntryInfo.size;
@@ -1485,7 +1485,7 @@ bool TFileReadStream::Close()
 	}
 
 
-	bool returnValue = StdFileIO::Close(m_NewHandle) == StdFileIO::SUCCESS;
+	bool returnValue = StdFileIO::Close(m_NewHandle) == StdFileIO::kSuccess;
 	m_NewHandle = 0;
 
 	m_bOpen = false;

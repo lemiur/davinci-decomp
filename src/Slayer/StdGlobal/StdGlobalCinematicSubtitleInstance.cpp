@@ -71,7 +71,7 @@ void TCinematicSubtitleInstance::DoCreate(CFontInterfaceAbstractor* pFontInterfa
 	}
 
 	m_firstDisplayedLine = 0;
-	m_state = Starting;
+	m_state = STATE_FADEIN;
 	m_stateElapsed = 0;
 
 	m_beatTime = (time - 0.05f) / m_TextWrapper.GetNumLines();
@@ -111,14 +111,14 @@ void TCinematicSubtitleInstance::Tick(float elapsed)
 
 	switch (m_state)
 	{
-	case Starting:
+	case STATE_FADEIN:
 		if (m_stateElapsed > 0.05f)
 
 
-			m_state = Displaying;
+			m_state = STATE_RESTING;
 		break;
 
-	case Displaying:
+	case STATE_RESTING:
 		if (m_stateElapsed > m_beatTime)
 		{
 			m_stateElapsed = 0;
@@ -126,16 +126,16 @@ void TCinematicSubtitleInstance::Tick(float elapsed)
 
 			if (m_lineCursor > m_firstDisplayedLine + m_maxLinesToDisplayAtOnce - 1)
 			{
-				m_state = ChangingLines;
+				m_state = STATE_SWITCHING_LINES;
 			}
 
 			if (m_lineCursor >= m_TextWrapper.m_numLines)
-				m_state = Finishing;
+				m_state = STATE_FADEOUT;
 		}
 
 
 		break;
-	case ChangingLines:
+	case STATE_SWITCHING_LINES:
 
 		if (m_stateElapsed > m_beatTime / 2)
 		{
@@ -144,14 +144,14 @@ void TCinematicSubtitleInstance::Tick(float elapsed)
 		if (m_stateElapsed > m_beatTime)
 		{
 			m_stateElapsed = 0;
-			m_state = Displaying;
+			m_state = STATE_RESTING;
 		}
 		break;
 
-	case Finishing:
+	case STATE_FADEOUT:
 		if (m_stateElapsed > m_beatTime)
 
-			m_state = Finished;
+			m_state = STATE_DEAD;
 		break;
 	}
 
@@ -159,14 +159,14 @@ void TCinematicSubtitleInstance::Tick(float elapsed)
 
 void TCinematicSubtitleInstance::Draw() // NONMATCHING: subtitle color conversion and opacity scheduling differ
 {
-	if (m_state == Finished)
+	if (m_state == STATE_DEAD)
 		return;
 
-	if (m_stateElapsed == Finishing) // BUG: compares elapsed time to the state value 3.
+	if (m_stateElapsed == STATE_FADEOUT) // BUG: compares elapsed time to the state value 3.
 	{
 		m_speakerColor.a = 1.0f - m_stateElapsed / m_beatTime;
 	}
-	else if (m_state == Starting)
+	else if (m_state == STATE_FADEIN)
 	{
 		m_speakerColor.a = m_stateElapsed / 0.05f;
 	}
@@ -175,7 +175,7 @@ void TCinematicSubtitleInstance::Draw() // NONMATCHING: subtitle color conversio
 
 
 
-	if (m_state == ChangingLines)
+	if (m_state == STATE_SWITCHING_LINES)
 	{
 		if (m_stateElapsed >= m_beatTime / 2)
 		{

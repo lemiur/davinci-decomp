@@ -41,7 +41,7 @@ public:
 	float m_farDist;
 	float m_clipNearDist;
 	float m_clipFarDist;
-	enum eProjectorType { Invalid = -1, Orthographic, Perspective, Spherical };
+	enum eProjectorType { Invalid = -1, PROJTYPE_PARALLEL, PROJTYPE_SPOT, PROJTYPE_POINT };
 	eProjectorType m_type;
 	float m_fallOff;
 	float m_aspectRatio;

@@ -9,8 +9,8 @@ struct MemCardStatus
 {
 	enum StatusCode
 	{
-		SUCCESS, ERROR, INVALID_ARGUMENT, DENIED, IO_ERROR,
-		NO_SPACE = 7, UNFORMATTED, NOT_EMPTY, NOT_FOUND, COMPLETE, BUSY
+		kSuccess, ERROR, kInvalidArgument, kPermissionDenied, IO_ERROR,
+		kCardFull = 7, UNFORMATTED, kFileLimitExceeded, NOT_FOUND, kCompleted, kPending
 	};
 
 	bool m_bStatus;
@@ -21,11 +21,11 @@ struct MemCardStatus
 	~MemCardStatus() {}
 	// MemCardStatus
 	MemCardStatus(StatusCode code) { Set(code); }
-	// Set -- SUCCESS and COMPLETE both pass the boolean test.
+	// Set -- kSuccess and kCompleted both pass the boolean test.
 	void Set(StatusCode code)
 	{
 		m_StatusCode = code;
-		m_bStatus = code == SUCCESS || code == COMPLETE;
+		m_bStatus = code == kSuccess || code == kCompleted;
 	}
 	// MemCardStatus -- Copy both fields without reinterpreting the status code.
 	MemCardStatus(const MemCardStatus& status)
@@ -55,7 +55,7 @@ struct MemCardStatus
 class TMemCardEventHandler
 {
 public:
-	enum EventType { NO_EVENT, INSERTED, UNFORMATTED_CARD, DENIED_ACCESS, REMOVED };
+	enum EventType { NO_EVENT, FormatInserted, UnformatInserted, UnusableInserted, REMOVED };
 	EventType* m_EventRecord;
 	TMemCardEventHandler();
 };
@@ -121,7 +121,7 @@ public:
 class TMemCardFile
 {
 public:
-	enum SeekMode { FROM_START, FROM_END, FROM_CURRENT };
+	enum SeekMode { SeekSet, FROM_END, FROM_CURRENT };
 	virtual int Read(const unsigned char* Buf, unsigned int NumBytes, MemCardStatus* pStatus) = 0;
 	virtual bool ReadAsync(const unsigned char* Buf, unsigned int NumBytes, unsigned int* pNumRead) = 0;
 	virtual int Write(const unsigned char* Buf, unsigned int NumBytes, MemCardStatus* pStatus) = 0;

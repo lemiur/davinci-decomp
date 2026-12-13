@@ -182,7 +182,7 @@ public:
 		bool m_bIsSwizzled;
 		TPS2MipData() : m_data(0), m_size(0), m_bIsSwizzled(false) {}
 	};
-	TImage_PS2_DataBlockSerializer() : TImage_DataBlockSerializer(TImage::FORMAT_PS2) {}
+	TImage_PS2_DataBlockSerializer() : TImage_DataBlockSerializer(TImage::IMGFORMAT_PS2) {}
 
 
 

@@ -15,7 +15,7 @@ public:
 	float m_currentRadius;
 };
 
-enum lensType { LENS_GLOW = 1, LENS_REFLECT = 2 };
+enum lensType { ltGlow = 1, ltReflection = 2 };
 
 class TLens_GlowElement
 {
@@ -50,7 +50,7 @@ public:
 		m_rgbTint.Set(1.0f, 1.0f, 1.0f);
 	}
 
-	virtual lensType GetType() { return LENS_GLOW; }
+	virtual lensType GetType() { return ltGlow; }
 	virtual void Prop_Serialize(TScriptDef* pScriptDef);
 };
 
@@ -65,7 +65,7 @@ public:
 
 	TLens_ReflectElement() : m_fPosition(0.5f) {}
 
-	virtual lensType GetType() { return LENS_REFLECT; }
+	virtual lensType GetType() { return ltReflection; }
 	virtual void Prop_Serialize(TScriptDef* pScriptDef);
 };
 

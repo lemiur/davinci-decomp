@@ -953,7 +953,7 @@ void PS2FSDMA::Begin(int packetSize, const char*) // NONMATCHING: OpenPacket def
 
 
 	TDMAHelper::Vif1Stream()->OpenPacket(packetSize);
-	TDMAHelper::Vif1Stream()->Word(VIF_FLUSH);
+	TDMAHelper::Vif1Stream()->Word(VIFSTALL_WAIT_FOR_PROG_GS);
 
 
 
@@ -979,7 +979,7 @@ void PS2FSDMA::End()
 	TDMAHelper::Vif1Stream()->Nop();
 	TDMAHelper::Vif1Stream()->Nop();
 	TDMAHelper::Vif1Stream()->Nop();
-	TDMAHelper::Vif1Stream()->Word(VIF_FLUSH);
+	TDMAHelper::Vif1Stream()->Word(VIFSTALL_WAIT_FOR_PROG_GS);
 	TDMAHelper::Vif1Stream()->ClosePacket();
 
 
@@ -1005,7 +1005,7 @@ void PS2FSDMA::End()
 
 void PS2FSDMA::BeginGSPacked()
 {
-	TDMAHelper::Vif1Stream()->BeginGif(VIF_NO_STALL);
+	TDMAHelper::Vif1Stream()->BeginGif(VIFSTALL_NONE);
 }
 
 
@@ -1027,5 +1027,5 @@ void PS2FSDMA::BeginGSPacked()
 
 void PS2FSDMA::EndGSPacked()
 {
-	TDMAHelper::Vif1Stream()->EndGif(VIF_DIRECT, GIF_END);
+	TDMAHelper::Vif1Stream()->EndGif(VIFUPLOAD_TO_GS, GIFPACKET_CLOSE);
 }

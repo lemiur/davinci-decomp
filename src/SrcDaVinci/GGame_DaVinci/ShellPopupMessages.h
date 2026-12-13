@@ -3,7 +3,7 @@
 
 #include "ShellCommonScreenItems.h"
 
-enum PopupAnimationState { POPUP_INACTIVE, POPUP_ACTIVE, POPUP_OPENING, POPUP_CLOSING };
+enum PopupAnimationState { POPUP_None, POPUP_Displaying, POPUP_Opening, POPUP_Closing };
 enum { POPUP_PENDING, POPUP_SUCCESS, POPUP_FAILURE, POPUP_YES, POPUP_NO = 4 };
 
 

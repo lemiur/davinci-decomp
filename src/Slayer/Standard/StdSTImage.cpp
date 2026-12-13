@@ -389,7 +389,7 @@ unsigned int TImage::GetPaletteNumColors(unsigned int, unsigned int) const
 {
 	if (m_imageType == 2 || m_imageType == 5)
 	{
-		if (m_STFormat == FORMAT_PS2)
+		if (m_STFormat == IMGFORMAT_PS2)
 			return 256;
 		else
 			return 16;
@@ -445,7 +445,7 @@ bool TImage::IsSwizzled(unsigned int mipLevel) const
 	case 1:
 	case 3:
 		return (m_flags & 4) != 0;
-	case FORMAT_PS2:
+	case IMGFORMAT_PS2:
 		return (m_PS2MipMapSwizzleFlag & (1 << mipLevel)) != 0;
 	}
 	return false;

@@ -17,7 +17,7 @@ class TLineWrappedText
 public:
 	typedef bool (*CustomGlyphCB)(const unsigned char*, unsigned short&, TRGBA&, const TRectangle&, int&, int&, bool, void*);
 	typedef void (*LineBreakCB)(const unsigned char*, unsigned short&, TRGBA&, const TRectangle&, int&, int&, unsigned char, int, bool, void*);
-	enum eOpcode { Text, CustomGlyph, LineBreak };
+	enum eOpcode { CHUNKOP_NORMALTEXT, CHUNKOP_CUSTOMGLYPH, CHUNKOP_LINEBREAK };
 	struct TChunkSpecifier
 	{
 		unsigned short m_pixelWidth;

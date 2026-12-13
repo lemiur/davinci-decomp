@@ -95,13 +95,13 @@ bool TImage_DataBlockSerializer::GetTImageHeaderFromFrameEntry(const TImageFrame
 	outHeader.m_flags = 0;
 	if (input.GetBumpMap())
 		outHeader.m_flags |= 1;
-	if (input.m_alphaChannelType != ALPHA_OPAQUE)
+	if (input.m_alphaChannelType != IMGALPHA_NONE)
 	{
 		outHeader.m_flags |= 2;
 
-		if (input.m_alphaChannelType == ALPHA_BINARY)
+		if (input.m_alphaChannelType == IMGALPHA_CUTOFF)
 			outHeader.m_flags |= 0x20;
-		else if (input.m_alphaChannelType == ALPHA_VARIABLE)
+		else if (input.m_alphaChannelType == IMGALPHA_TRANSLUCENCY)
 			outHeader.m_flags |= 0x10;
 	}
 

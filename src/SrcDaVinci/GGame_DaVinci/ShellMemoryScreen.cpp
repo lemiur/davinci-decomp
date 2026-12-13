@@ -118,14 +118,14 @@ void TDaVinciMemoryScreenMenuItem::Init()
 	TDaVinciMenuItem::Init();
 
 	if (m_name == TIDStringLiteral("LoadGame"))
-		m_eMemoryScreenType = MEMORY_LOAD;
+		m_eMemoryScreenType = MemoryScreen_LoadGame;
 	else if (m_name == TIDStringLiteral("NewGame"))
-		m_eMemoryScreenType = MEMORY_NEW;
+		m_eMemoryScreenType = MemoryScreen_NewGame;
 	else
-		m_eMemoryScreenType = MEMORY_OTHER;
+		m_eMemoryScreenType = MemoryScreen_QuitGame;
 
 
-	if (m_eMemoryScreenType == MEMORY_OTHER)
+	if (m_eMemoryScreenType == MemoryScreen_QuitGame)
 		SetVisible(false);
 
 }
@@ -138,7 +138,7 @@ void TDaVinciMemoryScreenMenuItem::OnScreenSetFocus() { }
 
 void TDaVinciMemoryScreenMenuItem::SetVisible(bool visible)
 {
-	if (m_eMemoryScreenType == MEMORY_OTHER && visible == true)
+	if (m_eMemoryScreenType == MemoryScreen_QuitGame && visible == true)
 		return;
 
 
@@ -324,7 +324,7 @@ void TDaVinciMemoryFlowItem::Tick(float elapsed)
 {
 	TDaVinciMenuItem::Tick(elapsed);
 
-	if (GetParentGui()->GetScreen()->m_transitionState == TRANSITION_OUT)
+	if (GetParentGui()->GetScreen()->m_transitionState == Screen_Transition_Out)
 		return;
 
 

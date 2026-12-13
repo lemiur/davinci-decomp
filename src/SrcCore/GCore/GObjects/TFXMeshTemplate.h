@@ -64,7 +64,7 @@ public:
 
 
 
-	virtual TFXType GetType() const { return FX_MESH; }
+	virtual TFXType GetType() const { return FXMESH; }
 	virtual const char* GetName() const { return *m_strMeshName; }
 	virtual void SetName(const char* pszName) { m_strMeshName.Set("%s", pszName); }
 	virtual bool IsNamed(const char* pszNameToCheck) const { return StrICmp(*m_strMeshName, pszNameToCheck) == 0; }

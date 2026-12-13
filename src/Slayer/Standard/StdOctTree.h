@@ -195,7 +195,7 @@ class TOctTreeQueryFilter
 {
 public:
 	// Names inferred from the three traversal paths.
-	enum EOctFilterResult { INSIDE, PARTIAL, OUTSIDE };
+	enum EOctFilterResult { ACCEPT_NODE_AND_ALL_CHILDREN, ACCEPT_NODE_TEST_CHILDREN, REJECT_NODE };
 
 	// TOctTreeQueryFilter::~TOctTreeQueryFilter
 	virtual ~TOctTreeQueryFilter() {}

@@ -108,7 +108,7 @@ bool TIF_Input_Implement::Init(void* lpvWindowHandle)
 
 
 
-	m_rgdlpDevices[INPUT_CONTROLLER].SetLength(PAD_PORTS);
+	m_rgdlpDevices[INPUT_DEVICE_CONTROLLER].SetLength(PAD_PORTS);
 
 
 
@@ -116,7 +116,7 @@ bool TIF_Input_Implement::Init(void* lpvWindowHandle)
 
 	for (int a = 0; a < PAD_PORTS; ++a)
 	{
-		m_rgdlpDevices[INPUT_CONTROLLER][a] = new TInputDeviceController(a, a, this);
+		m_rgdlpDevices[INPUT_DEVICE_CONTROLLER][a] = new TInputDeviceController(a, a, this);
 	}
 
 
@@ -194,7 +194,7 @@ void TIF_Input_Implement::HandleDeviceChanges()
 
 	for (int a = 0; a < PAD_PORTS; ++a)
 	{
-		TInputDeviceController* controller = static_cast<TInputDeviceController*>(m_rgdlpDevices[INPUT_CONTROLLER][a]);
+		TInputDeviceController* controller = static_cast<TInputDeviceController*>(m_rgdlpDevices[INPUT_DEVICE_CONTROLLER][a]);
 
 		int result = scePadGetState(controller->m_portId, 0);
 
@@ -210,7 +210,7 @@ void TIF_Input_Implement::HandleDeviceChanges()
 				m_ulControllerState &= ~(controller->m_portId + 1);
 
 				if (m_pCallback)
-					m_pCallback(INPUT_CONTROLLER, a, false);
+					m_pCallback(INPUT_DEVICE_CONTROLLER, a, false);
 
 				controller->m_controllerType = -1;
 				controller->m_isPressureSupported = 0;
@@ -227,7 +227,7 @@ void TIF_Input_Implement::HandleDeviceChanges()
 						m_ulControllerState |= controller->m_portId + 1;
 
 						if (m_pCallback)
-							m_pCallback(INPUT_CONTROLLER, a, true);
+							m_pCallback(INPUT_DEVICE_CONTROLLER, a, true);
 					}
 					else
 
@@ -245,7 +245,7 @@ void TIF_Input_Implement::HandleDeviceChanges()
 					m_ulControllerState &= ~(controller->m_portId + 1);
 
 					if (m_pCallback)
-						m_pCallback(INPUT_CONTROLLER, a, false);
+						m_pCallback(INPUT_DEVICE_CONTROLLER, a, false);
 
 
 					controller->m_controllerType = -1;
@@ -262,7 +262,7 @@ bool TIF_Input_Implement::SetMotorSpeed(INPUT_DEVICE device, unsigned char bDevI
 
 	TInputDeviceController* lpController;
 
-	if (device != INPUT_CONTROLLER || bDevID == INVALID_DEVICE_ID ||
+	if (device != INPUT_DEVICE_CONTROLLER || bDevID == INVALID_DEVICE_ID ||
 		bDevID >= m_rgdlpDevices[device].Length() ||
 		!(lpController = static_cast<TInputDeviceController*>(m_rgdlpDevices[device][bDevID])))
 	{
@@ -371,7 +371,7 @@ void TIF_Input_Implement::Update(int lMinFrames)
 
 // TInputDeviceController::TInputDeviceController
 TInputDeviceController::TInputDeviceController(unsigned char bDevID, unsigned int ulPort, TIF_Input_Implement* lpInput)
-	: TInputDevice(INPUT_CONTROLLER, bDevID, lpInput)
+	: TInputDevice(INPUT_DEVICE_CONTROLLER, bDevID, lpInput)
 {
 	m_fDeadZone = 0.2f;
 	m_fSaturationZone = 0.85f;
@@ -424,10 +424,10 @@ void TInputDeviceController::UpdateState(TInputFrame* lpFrame)
 // TInputDeviceController::GetObjectState
 TObjectState* TInputDeviceController::GetObjectState(INPUT_OBJECT object, unsigned int ulIdentifier)
 {
-	if (object <= INPUT_INVALID || object >= INPUT_OBJECT_COUNT)
+	if (object <= INPUT_OBJECT_INVALID || object >= INPUT_OBJECT_COUNT)
 		return 0;
 
-	if (object == INPUT_AXIS)
+	if (object == INPUT_OBJECT_AXIS)
 	{
 
 		return ulIdentifier >= INPUT_AXES ? 0 : &m_dStates[ulIdentifier];

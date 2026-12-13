@@ -486,9 +486,9 @@ void TDaVinciOptionToggleMenuItem::Init()
 	TDaVinciMenuItem::Init();
 
 	if (m_name == TIDStringLiteral("Subtitles"))
-		m_eToggleType = TOGGLE_SUBTITLES;
+		m_eToggleType = ToggleType_Subtitles;
 	else if (m_name == TIDStringLiteral("Vibration"))
-		m_eToggleType = TOGGLE_VIBRATION;
+		m_eToggleType = ToggleType_Vibration;
 
 
 
@@ -692,11 +692,11 @@ void TDaVinciAudioMenuItem::Init()
 	TDaVinciMenuItem::Init();
 
 	if (m_name == TIDStringLiteral("Music"))
-		m_eAudioType = AUDIO_MUSIC;
+		m_eAudioType = AudioType_Music;
 	else if (m_name == TIDStringLiteral("Dialogue"))
-		m_eAudioType = AUDIO_DIALOGUE;
+		m_eAudioType = AudioType_Dialogue;
 	else if (m_name == TIDStringLiteral("Effects"))
-		m_eAudioType = AUDIO_EFFECTS;
+		m_eAudioType = AudioType_Effects;
 }
 
 // UNWRITTEN: void TDaVinciAudioMenuItem::OnScreenSetFocus()

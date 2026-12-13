@@ -48,11 +48,11 @@ struct THealthScreenFX
 class IDaVinciGameShell : public INewGuiManager
 {
 public:
-	enum TGameHudState { HUD_NONE, HUD_OPEN, HUD_CLOSE };
+	enum TGameHudState { STATE_None, STATE_Pushing, STATE_Popping };
 
 	struct TGameHud
 	{
-		TGameHud() : m_request(HUD_NONE), m_gui(0), m_flags(0) { }
+		TGameHud() : m_request(STATE_None), m_gui(0), m_flags(0) { }
 
 		TRequestId m_requestId;
 		TGameHudState m_request;

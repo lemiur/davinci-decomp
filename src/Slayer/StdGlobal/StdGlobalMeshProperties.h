@@ -51,10 +51,10 @@ class TMeshBoundInfo
 public:
 	enum TBoundType
 	{
-		BOUND_SPHERE,
-		BOUND_CYLINDER,
-		BOUND_BOX,
-		BOUND_CAPSULE
+		MESHBOUND_Sphere,
+		MESHBOUND_Cylinder,
+		MESHBOUND_Box,
+		MESHBOUND_Capsule
 	};
 
 	struct TBound
@@ -88,7 +88,7 @@ public:
 		float m_radius;
 		TVector m_offset;
 		TSphere() : m_radius(0), m_offset(0, 0, 0) {}
-		virtual TBoundType GetType() const { return BOUND_SPHERE; }
+		virtual TBoundType GetType() const { return MESHBOUND_Sphere; }
 		void XML_Serialize(TXMLPropertyFormatter& f);
 	};
 
@@ -99,7 +99,7 @@ public:
 		TVector m_offset;
 		TQuat m_transform;
 		TCylinder() : m_radius(0), m_height(0), m_offset(0, 0, 0), m_transform(true) {}
-		virtual TBoundType GetType() const { return BOUND_CYLINDER; }
+		virtual TBoundType GetType() const { return MESHBOUND_Cylinder; }
 		void XML_Serialize(TXMLPropertyFormatter& f);
 	};
 
@@ -109,7 +109,7 @@ public:
 		TVector m_dims;
 		TQuat m_transform;
 		TBox() : m_offset(0, 0, 0), m_dims(0, 0, 0), m_transform(true) {}
-		virtual TBoundType GetType() const { return BOUND_BOX; }
+		virtual TBoundType GetType() const { return MESHBOUND_Box; }
 		void XML_Serialize(TXMLPropertyFormatter& f);
 		void QueryBoundBoxPoints(TVector* dst, const TMatrix4* pAdditionalTransform) const;
 		static void Transform(TVector* dst, const TVector* src, const TMatrix4& transform);
@@ -120,7 +120,7 @@ public:
 		float m_radius;
 		TVector m_endPoint1;
 		TVector m_endPoint2;
-		virtual TBoundType GetType() const { return BOUND_CAPSULE; }
+		virtual TBoundType GetType() const { return MESHBOUND_Capsule; }
 		TCapsule() : m_radius(0), m_endPoint1(0, 0, 0), m_endPoint2(0, 0, 0) {}
 		void XML_Serialize(TXMLPropertyFormatter& f);
 	};

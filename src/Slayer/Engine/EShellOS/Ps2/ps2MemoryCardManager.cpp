@@ -45,9 +45,9 @@ static inline TMemCardStatusChangeEvent GetCardEvent(int port, int result)
 	switch (result)
 	{
 	case 0: event.m_EventType = TMemCardEventHandler::NO_EVENT; break;
-	case MC_CHANGED: event.m_EventType = TMemCardEventHandler::INSERTED; break;
-	case MC_UNFORMATTED: event.m_EventType = TMemCardEventHandler::UNFORMATTED_CARD; break;
-	case MC_DENIED: event.m_EventType = TMemCardEventHandler::DENIED_ACCESS; break;
+	case MC_CHANGED: event.m_EventType = TMemCardEventHandler::FormatInserted; break;
+	case MC_UNFORMATTED: event.m_EventType = TMemCardEventHandler::UnformatInserted; break;
+	case MC_DENIED: event.m_EventType = TMemCardEventHandler::UnusableInserted; break;
 	default: event.m_EventType = TMemCardEventHandler::REMOVED; break;
 	}
 	return event;
@@ -61,8 +61,8 @@ inline bool TPS2MemCardManager::HandleCardEvent(TPS2MemCard* pCard, TMemCardStat
 {
 	switch (event.m_EventType)
 	{
-	case TMemCardEventHandler::INSERTED:
-	case TMemCardEventHandler::UNFORMATTED_CARD:
+	case TMemCardEventHandler::FormatInserted:
+	case TMemCardEventHandler::UnformatInserted:
 		GetMemoryCardInfo(pCard->m_Port);
 		pCard->SetCardId(rand() % RAND_MAX);
 		return true;
@@ -175,7 +175,7 @@ MemCardStatus _SyncWait(int& r1, int& r2, bool convertStatus) // NONMATCHING: ne
 	if (convertStatus)
 		return _ConvertStatus(r2);
 
-	return MemCardStatus::SUCCESS;
+	return MemCardStatus::kSuccess;
 
 
 }
@@ -184,20 +184,20 @@ MemCardStatus _SyncWait(int& r1, int& r2, bool convertStatus) // NONMATCHING: ne
 
 
 
-// _AsyncWait -- Poll once. A pending command returns BUSY.
+// _AsyncWait -- Poll once. A pending command returns kPending.
 MemCardStatus _AsyncWait(int& r1, int& r2, bool convertStatus)
 {
 
 	r1 = sceMcSync(1, 0, &r2);
 
 	if (r1 == 0)
-		return MemCardStatus::BUSY;
+		return MemCardStatus::kPending;
 
 
 	if (convertStatus)
 		return _ConvertStatus(r2);
 
-	return MemCardStatus::SUCCESS;
+	return MemCardStatus::kSuccess;
 }
 
 
@@ -209,22 +209,22 @@ MemCardStatus _AsyncWait(int& r1, int& r2, bool convertStatus)
 MemCardStatus _ConvertStatus(int r)
 {
 	if (r >= 0)
-		return MemCardStatus::SUCCESS;
+		return MemCardStatus::kSuccess;
 
 	if (r == MC_UNFORMATTED)
 		return MemCardStatus::UNFORMATTED;
 
 	if (r == MC_NO_SPACE)
-		return MemCardStatus::NO_SPACE;
+		return MemCardStatus::kCardFull;
 
 	if (r == MC_NOT_FOUND)
 		return MemCardStatus::NOT_FOUND;
 
 	if (r == MC_DENIED)
-		return MemCardStatus::DENIED;
+		return MemCardStatus::kPermissionDenied;
 
 	if (r == MC_NOT_EMPTY)
-		return MemCardStatus::NOT_EMPTY;
+		return MemCardStatus::kFileLimitExceeded;
 
 	if (r < -9)
 		return MemCardStatus::IO_ERROR;
@@ -349,7 +349,7 @@ void TPS2MemCardManager::UpdateMemoryCardStatus(int port, TPS2MemCard::MemCardBo
 		manager->m_pCards[port].m_Port = port;
 
 
-		if (error == TPS2MemCard::BOOT_UNFORMATTED)
+		if (error == TPS2MemCard::ERR_UNFORMATTEDCARD)
 		{
 			manager->m_pCards[port].m_bFormatted = false;
 		}
@@ -379,7 +379,7 @@ bool TPS2MemCardManager::WaitForAllPendingAsync() // NONMATCHING: needs TEInterf
 {
 	int r1, r2;
 
-	while (m_bAsyncRunning || _AsyncWait(r1, r2, false) == MemCardStatus::BUSY)
+	while (m_bAsyncRunning || _AsyncWait(r1, r2, false) == MemCardStatus::kPending)
 	{
 
 
@@ -491,7 +491,7 @@ bool TPS2MemCardManager::RegisterAsyncFunction(unsigned int* pReturn, bool (TPS2
 	{
 		return false;
 	}
-	m_AsyncStatus = MemCardStatus::BUSY;
+	m_AsyncStatus = MemCardStatus::kPending;
 
 
 	m_bAsyncRunning = true;
@@ -576,7 +576,7 @@ void TPS2MemCardManager::_UpdateEventsAsync()
 		syncStatus = _AsyncWait(r1, r2, true);
 
 
-		if (syncStatus == MemCardStatus::BUSY)
+		if (syncStatus == MemCardStatus::kPending)
 			return;
 
 
@@ -675,18 +675,18 @@ void TPS2MemCardManager::_UpdateAsync() // NONMATCHING: the compiler fills the s
 		m_bAsyncRunning = false;
 		m_pReturnPtr = 0;
 		m_pAsyncCompletionFunction = 0;
-		m_AsyncStatus = MemCardStatus::COMPLETE;
+		m_AsyncStatus = MemCardStatus::kCompleted;
 
 		return;
 	}
 
 
 	m_bAsyncRunning = false;
-	m_AsyncStatus = MemCardStatus::COMPLETE;
+	m_AsyncStatus = MemCardStatus::kCompleted;
 
 	m_AsyncReturnStatus = _ConvertStatus(r2);
 
-	if (m_AsyncReturnStatus == MemCardStatus::SUCCESS)
+	if (m_AsyncReturnStatus == MemCardStatus::kSuccess)
 	{
 		if (m_pReturnPtr)
 		{

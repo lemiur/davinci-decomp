@@ -3,8 +3,8 @@
 #include "StdSimple.h"
 class TString;
 
-enum CaseType { CASE_KEEP, CASE_LOWER };
-enum AppendFileType { APPEND_EXT, FILE_ONLY };
+enum CaseType { DONT_MODIFYCASE, LOWERCASE };
+enum AppendFileType { KEEP_EXT, REMOVE_EXT };
 
 class TFileName
 {
@@ -26,8 +26,8 @@ public:
 	int GetExtLen(bool addExtSeparator) const;
 	const char* GetExt(bool addExtSeparator) const;
 	char* GetPath() const;
-	const char* GetFile(AppendFileType appendExt = FILE_ONLY) const;
-	char* GetFilePath(AppendFileType appendExt = APPEND_EXT) const;
+	const char* GetFile(AppendFileType appendExt = REMOVE_EXT) const;
+	char* GetFilePath(AppendFileType appendExt = KEEP_EXT) const;
 	char* ErrorPath() const;
 	static char CorrectSeparator();
 	static char WrongSeparator();
@@ -48,8 +48,8 @@ public:
 	void Set(const char* path);
 	static const char* GetRoot();
 	static void InitRoot(const TString& root, bool ignoreCase);
-	TFileName(const char* path, CaseType eLowerCase = CASE_LOWER);
-	TFileName(const TString& path, CaseType eLowerCase = CASE_LOWER);
+	TFileName(const char* path, CaseType eLowerCase = LOWERCASE);
+	TFileName(const TString& path, CaseType eLowerCase = LOWERCASE);
 
 
 
@@ -72,7 +72,7 @@ public:
 
 
 
-	TFileName(const TFileName& filename) : useCase(CASE_LOWER)
+	TFileName(const TFileName& filename) : useCase(LOWERCASE)
 	{
 		Set(filename);
 	}
@@ -81,7 +81,7 @@ public:
 
 
 
-	TFileName(CaseType eLowerCase = CASE_LOWER)
+	TFileName(CaseType eLowerCase = LOWERCASE)
 		: useCase(eLowerCase)
 	{
 		Clear();

@@ -45,47 +45,47 @@ inline float TModulatorFunction::GetValue(float input)
 
 	switch (m_Function)
 	{
-	case MOD_NONE:
-	case MOD_LINEAR:
+	case MF_PASSTHRU:
+	case MF_LINEAR:
 		fReturn = input;
 		break;
-	case MOD_ZERO: fReturn = 0.0f;
+	case MF_ZERO: fReturn = 0.0f;
 		break;
-	case MOD_ONE: fReturn = 1.0f;
+	case MF_ONE: fReturn = 1.0f;
 		break;
-	case MOD_SINE:
-	case MOD_SINE_SQUARED: // QUIRK: both sine modes return the same unsquared value.
+	case MF_SIN:
+	case MF_SINSQ: // QUIRK: both sine modes return the same unsquared value.
 		fReturn = MSin(input);
 		break;
-	case MOD_SQUARED:
+	case MF_SQUARED:
 		return input * input;
 
-	case MOD_CUBED: return input * input * input;
+	case MF_CUBED: return input * input * input;
 
-	case MOD_ROOT_SQUARE: return sqrtf(input);
+	case MF_ROOTSQ: return sqrtf(input);
 
-	case MOD_ROOT_CUBE:
+	case MF_ROOTCUBE:
 		fReturn = sqrtf(sqrtf(input)); // QUIRK: the "Root Cube" arm takes two square roots.
 
 
 
 		break;
-	case MOD_ONE_MINUS_INPUT: fReturn = 1.0f - input;
+	case MF_ONE_MINUS_INPUT: fReturn = 1.0f - input;
 		break;
-	case MOD_RANDOM: fReturn = (1.0f / RAND_MAX) * rand();
+	case MF_RANDOM: fReturn = (1.0f / RAND_MAX) * rand();
 		break;
 
-	case MOD_TRIANGLE:
+	case MF_TRIANGLE:
 		if (input < 0.5f) fReturn = 2.0f * input;
 		else fReturn = 2.0f * (1.0f - input);
 		break;
-	case MOD_PROGRAM1:
-	case MOD_PROGRAM2:
-	case MOD_PROGRAM3:
-	case MOD_PROGRAM4:
+	case MF_PROGRAM1:
+	case MF_PROGRAM2:
+	case MF_PROGRAM3:
+	case MF_PROGRAM4:
 		fReturn = m_fProgram;
 		break;
-	case MOD_COLLISION: fReturn = m_fCollision; break;
+	case MF_COLLISION: fReturn = m_fCollision; break;
 
 
 	}

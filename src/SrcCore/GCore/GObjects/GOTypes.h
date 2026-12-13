@@ -139,10 +139,10 @@ namespace CollisionClass
 
 enum ECollisionParamsType
 {
-	COLLISION_NONE = 0,
-	COLLISION_CYLINDER = 2,
-	COLLISION_OBB = 3,
-	COLLISION_SPHERE = 4
+	COLLISIONPARAMSTYPE_Undef = 0,
+	COLLISIONPARAMSTYPE_Cylinder = 2,
+	COLLISIONPARAMSTYPE_OBB = 3,
+	COLLISIONPARAMSTYPE_Sphere = 4
 };
 class TCollisionParams : public TRTTI
 {
@@ -163,7 +163,7 @@ public:
 
 
 	PROPERTY_RTTI(TCollisionParams, TRTTI)
-	TCollisionParams() : m_handle(0), m_indexHandle(0), m_myClass(0), m_testAgainstClass(0), m_alwaysAllowResize(true), m_type(COLLISION_NONE) {}
+	TCollisionParams() : m_handle(0), m_indexHandle(0), m_myClass(0), m_testAgainstClass(0), m_alwaysAllowResize(true), m_type(COLLISIONPARAMSTYPE_Undef) {}
 	TCollisionParams(const TCollisionParams& copy) : m_handle(copy.m_handle), m_indexHandle(copy.m_indexHandle), m_myClass(copy.m_myClass),
 		m_testAgainstClass(copy.m_testAgainstClass), m_alwaysAllowResize(copy.m_alwaysAllowResize), m_type(copy.m_type)
 	{
@@ -203,7 +203,7 @@ public:
 	TCollisionParams_Cylinder(float radius, float height, const TVector& offset, unsigned int myClass, unsigned int testAgainst)
 		: m_radius(radius), m_height(height), m_offset(offset)
 	{
-		m_type = COLLISION_CYLINDER;
+		m_type = COLLISIONPARAMSTYPE_Cylinder;
 		m_myClass = myClass;
 		m_testAgainstClass = testAgainst;
 	}
@@ -220,7 +220,7 @@ public:
 	TCollisionParams_Sphere(float radius, unsigned int myClass, unsigned int testAgainst) : m_radius(radius)
 	{
 		m_offset.Zero();
-		m_type = COLLISION_SPHERE;
+		m_type = COLLISIONPARAMSTYPE_Sphere;
 		m_myClass = myClass;
 		m_testAgainstClass = testAgainst;
 	}
@@ -235,7 +235,7 @@ public:
 	PROPERTY_RTTI(TCollisionParams_OBB, TCollisionParams)
 	TCollisionParams_OBB(const TVector& offset, unsigned int myClass, unsigned int testAgainst) : m_originOffset(offset)
 	{
-		m_type = COLLISION_OBB;
+		m_type = COLLISIONPARAMSTYPE_OBB;
 		m_myClass = myClass;
 		m_testAgainstClass = testAgainst;
 		MemSet(m_dCorner, 0, sizeof(m_dCorner));

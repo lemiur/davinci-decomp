@@ -115,10 +115,10 @@ TPlatformMaterialDescriptorTable::TPlatformMaterialDescriptorTable() // NONMATCH
 		eProjDescSwitch projectorType;
 	} tmpProjData[4] =
 	{
-		{ 2, ProjectorNone },
-		{ 4, ProjectorFirst },
-		{ 4, ProjectorSecond },
-		{ 4, ProjectorSecond }
+		{ 2, PROJDESC_NONE },
+		{ 4, PROJDESC_PROJECTOR },
+		{ 4, PROJDESC_SPOTLIGHT },
+		{ 4, PROJDESC_SPOTLIGHT }
 	};
 
 
@@ -940,14 +940,14 @@ TPlatformMaterialDescriptor* TPlatformMaterialDescriptorTable::Create(TMaterialD
 			{
 
 				proj = AllocatePassData(numProjPasses);
-				proj->CreateLightProjector(des, matDesc->m_type, ProjectorFirst, false);
+				proj->CreateLightProjector(des, matDesc->m_type, PROJDESC_PROJECTOR, false);
 				descriptor->m_pDescData[0][1] = proj;
 
 				MatchDMAMem(proj->m_NumPass, proj->m_renderStateRefTag);
 				MatchPassData(proj);
 
 				proj = AllocatePassData(numProjPasses);
-				proj->CreateLightProjector(des, matDesc->m_type, ProjectorFirst, true);
+				proj->CreateLightProjector(des, matDesc->m_type, PROJDESC_PROJECTOR, true);
 				descriptor->m_pDescData[1][1] = proj;
 
 				MatchDMAMem(proj->m_NumPass, proj->m_renderStateRefTag);
@@ -955,14 +955,14 @@ TPlatformMaterialDescriptor* TPlatformMaterialDescriptorTable::Create(TMaterialD
 			}
 
 			proj = AllocatePassData(numProjPasses);
-			proj->CreateLightProjector(des, matDesc->m_type, ProjectorSecond, false);
+			proj->CreateLightProjector(des, matDesc->m_type, PROJDESC_SPOTLIGHT, false);
 			descriptor->m_pDescData[0][2] = proj;
 
 			MatchDMAMem(proj->m_NumPass, proj->m_renderStateRefTag);
 			MatchPassData(proj);
 
 			proj = AllocatePassData(numProjPasses);
-			proj->CreateLightProjector(des, matDesc->m_type, ProjectorSecond, true);
+			proj->CreateLightProjector(des, matDesc->m_type, PROJDESC_SPOTLIGHT, true);
 			descriptor->m_pDescData[1][2] = proj;
 
 			MatchDMAMem(proj->m_NumPass, proj->m_renderStateRefTag);
@@ -970,14 +970,14 @@ TPlatformMaterialDescriptor* TPlatformMaterialDescriptorTable::Create(TMaterialD
 
 
 			proj = AllocatePassData(numProjPasses);
-			proj->CreateLightProjector(des, matDesc->m_type, ProjectorThird, false);
+			proj->CreateLightProjector(des, matDesc->m_type, PROJDESC_POINTLIGHT, false);
 			descriptor->m_pDescData[0][3] = proj;
 
 			MatchDMAMem(proj->m_NumPass, proj->m_renderStateRefTag);
 			MatchPassData(proj);
 
 			proj = AllocatePassData(numProjPasses);
-			proj->CreateLightProjector(des, matDesc->m_type, ProjectorThird, true);
+			proj->CreateLightProjector(des, matDesc->m_type, PROJDESC_POINTLIGHT, true);
 			descriptor->m_pDescData[1][3] = proj;
 
 			MatchDMAMem(proj->m_NumPass, proj->m_renderStateRefTag);

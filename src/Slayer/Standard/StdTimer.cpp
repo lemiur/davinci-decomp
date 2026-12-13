@@ -115,7 +115,7 @@ TTimer::TTimer()
 	loadByteCount = loadCallCount = 0;
 	ownedInfo.Reset();
 	enabled = true;
-	group = TIMER_UNCAT;
+	group = TIMERCAT_UNCATEGORIZED;
 	depth = 0;
 }
 
@@ -219,15 +219,15 @@ void TTimer::Clear()
 TTimerManager::TTimerManager()
 {
 	trackLoadStats = true;
-	currentGroup = TIMER_UNCAT;
-	pCurrent = &dDefaultChild[TIMER_UNCAT];
+	currentGroup = TIMERCAT_UNCATEGORIZED;
+	pCurrent = &dDefaultChild[TIMERCAT_UNCATEGORIZED];
 	timerMark = 0;
 	suspend = 0;
 	groupLocked = false;
 
 	StrCpy(root.desc, "ROOT");
 
-	for (int i = 0; i < TIMER_GROUP_COUNT; i++)
+	for (int i = 0; i < TIMERCAT_COUNT; i++)
 	{
 		if (i)
 			dGroup[i - 1].pSibling = &dGroup[i];
@@ -262,25 +262,25 @@ const char* TTimerManager::CategoryEnumName(ETimerGroup group)
 {
 	switch (group)
 	{
-	case TIMER_UNCAT:
+	case TIMERCAT_UNCATEGORIZED:
 		return "Uncat";
-	case TIMER_SYSTEM:
+	case TIMERCAT_SYSTEM:
 		return "System";
-	case TIMER_GAMEPLAY:
+	case TIMERCAT_GAMEPLAY:
 		return "Gameplay";
-	case TIMER_RENDERING:
+	case TIMERCAT_RENDERING:
 		return "Rendering";
-	case TIMER_CHARACTER:
+	case TIMERCAT_CHARACTER:
 		return "Character";
-	case TIMER_FX:
+	case TIMERCAT_FX:
 		return "FX";
-	case TIMER_SCRIPT:
+	case TIMERCAT_SCRIPT:
 		return "Script";
-	case TIMER_DEBUG:
+	case TIMERCAT_DEBUG:
 		return "Debug";
-	case TIMER_INIT:
+	case TIMERCAT_INIT:
 		return "Init";
-	case TIMER_ANIMENGINE:
+	case TIMERCAT_ANIMENGINE:
 		return "AnimEngine";
 
 	default:

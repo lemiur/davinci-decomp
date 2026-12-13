@@ -194,16 +194,16 @@ template <class T, class Base> class TPropertyDef : public Base
 
 	enum EDataPtrDefault
 	{
-		GET_DEFAULT,
-		CREATE_DEFAULT,
-		DELETE_DEFAULT
+		edpdGet,
+		edpdInit,
+		edpdDeinit
 	};
 public:
 	TPropertyDef()
 	{
 		TData::Init();
 		if (TData::GetCount() == 1)
-			GetPropertyDataPtrDefault(CREATE_DEFAULT);
+			GetPropertyDataPtrDefault(edpdInit);
 	}
 
 
@@ -218,7 +218,7 @@ public:
 
 		if (TData::GetCount() == 1)
 		{
-			GetPropertyDataPtrDefault(DELETE_DEFAULT);
+			GetPropertyDataPtrDefault(edpdDeinit);
 		}
 	}
 
@@ -244,7 +244,7 @@ public:
 
 
 
-	virtual void* Prop_GetPropertyDataPtrDefault() { return GetPropertyDataPtrDefault(GET_DEFAULT); }
+	virtual void* Prop_GetPropertyDataPtrDefault() { return GetPropertyDataPtrDefault(edpdGet); }
 
 private:
 	void* GetPropertyDataPtrDefault(EDataPtrDefault eDataPtrDefault)
@@ -254,11 +254,11 @@ private:
 		switch (eDataPtrDefault)
 		{
 
-		case CREATE_DEFAULT:
+		case edpdInit:
 			s_aPropertyDataPtr = new T;
 			break;
 
-		case DELETE_DEFAULT:
+		case edpdDeinit:
 
 			delete s_aPropertyDataPtr;
 			s_aPropertyDataPtr = 0;

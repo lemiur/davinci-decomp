@@ -651,12 +651,12 @@ bool TGameManagerImplementation::PlayMovieSubtitlesCallback(int frame)
 
 
 
-// 		TInputDevice* pDevice = gI->pInput->GetDevice(INPUT_CONTROLLER, i);
+// 		TInputDevice* pDevice = gI->pInput->GetDevice(INPUT_DEVICE_CONTROLLER, i);
 
 // 		if (pDevice)
 // 		{
 
-// 			if (pDevice->GetObjectState(INPUT_POV, 14)->m_lOn)
+// 			if (pDevice->GetObjectState(INPUT_OBJECT_POV, 14)->m_lOn)
 // 			{
 // 				if (!s_movieSkipped)
 // 				{
@@ -667,7 +667,7 @@ bool TGameManagerImplementation::PlayMovieSubtitlesCallback(int frame)
 // 				return true;
 // 			}
 
-// 			if (pDevice->GetObjectState(INPUT_POV, 3)->m_lOn)
+// 			if (pDevice->GetObjectState(INPUT_OBJECT_POV, 3)->m_lOn)
 // 			{
 // 				if (!s_movieSkipped)
 // 				{
@@ -753,28 +753,28 @@ void L_ClearScreen() // NONMATCHING: the compiler folds the first loop test at 0
 // 		{
 
 
-// 			TInputDevice* pDevice = gI->pInput->GetDevice(INPUT_CONTROLLER, i);
+// 			TInputDevice* pDevice = gI->pInput->GetDevice(INPUT_DEVICE_CONTROLLER, i);
 
 // 			if (pDevice)
 // 			{
-// 				if (pDevice->GetObjectState(INPUT_POV, 6)->m_lOn)
+// 				if (pDevice->GetObjectState(INPUT_OBJECT_POV, 6)->m_lOn)
 // 				{
 // 					inputState = 1;
 // 					if (!lastState[0])
 // 						SelectState = 1;
 // 				}
 
-// 				if (pDevice->GetObjectState(INPUT_POV, 4)->m_lOn)
+// 				if (pDevice->GetObjectState(INPUT_OBJECT_POV, 4)->m_lOn)
 // 				{
 // 					inputState = 2;
 // 					if (!lastState[1])
 // 						SelectState = 2;
 // 				}
 
-// 				if (pDevice->GetObjectState(INPUT_POV, 14)->m_lOn)
+// 				if (pDevice->GetObjectState(INPUT_OBJECT_POV, 14)->m_lOn)
 // 					SelectState = 3;
 
-// 				if (pDevice->GetObjectState(INPUT_POV, 3)->m_lOn)
+// 				if (pDevice->GetObjectState(INPUT_OBJECT_POV, 3)->m_lOn)
 // 					SelectState = 4;
 // 			}
 // 		}

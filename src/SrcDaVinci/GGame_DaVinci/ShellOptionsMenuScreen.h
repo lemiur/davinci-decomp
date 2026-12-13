@@ -2,8 +2,8 @@
 #define SHELLOPTIONSMENUSCREEN_H
 
 #include "ShellCommonScreenItems.h"
-enum ToggleTypes { TOGGLE_VIBRATION, TOGGLE_SUBTITLES };
-enum AudioType { AUDIO_DIALOGUE, AUDIO_EFFECTS, AUDIO_MUSIC };
+enum ToggleTypes { ToggleType_Vibration, ToggleType_Subtitles };
+enum AudioType { AudioType_Dialogue, AudioType_Effects, AudioType_Music };
 enum Resolutions { };
 class TDaVinciOptionsMenuItem : public TDaVinciMenuItem
 {

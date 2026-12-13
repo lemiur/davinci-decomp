@@ -8,24 +8,24 @@ class TArchive;
 // Enumerator spellings inferred from the name and value switch tables.
 enum ModFunction
 {
-	MOD_NONE,
-	MOD_ZERO,
-	MOD_ONE,
-	MOD_LINEAR,
-	MOD_SINE,
-	MOD_SINE_SQUARED,
-	MOD_SQUARED,
-	MOD_CUBED,
-	MOD_ROOT_SQUARE,
-	MOD_ROOT_CUBE,
-	MOD_ONE_MINUS_INPUT,
-	MOD_RANDOM,
-	MOD_TRIANGLE,
-	MOD_PROGRAM1,
-	MOD_PROGRAM2,
-	MOD_PROGRAM3,
-	MOD_PROGRAM4,
-	MOD_COLLISION
+	MF_PASSTHRU,
+	MF_ZERO,
+	MF_ONE,
+	MF_LINEAR,
+	MF_SIN,
+	MF_SINSQ,
+	MF_SQUARED,
+	MF_CUBED,
+	MF_ROOTSQ,
+	MF_ROOTCUBE,
+	MF_ONE_MINUS_INPUT,
+	MF_RANDOM,
+	MF_TRIANGLE,
+	MF_PROGRAM1,
+	MF_PROGRAM2,
+	MF_PROGRAM3,
+	MF_PROGRAM4,
+	MF_COLLISION
 };
 
 enum
@@ -81,7 +81,7 @@ public:
 
 
 	virtual void SetFunction(ModFunction) {}
-	virtual ModFunction GetFunction() { return MOD_ZERO; }
+	virtual ModFunction GetFunction() { return MF_ZERO; }
 	virtual void SetProgramValue(float fValue) = 0;
 
 

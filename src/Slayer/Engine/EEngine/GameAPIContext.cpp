@@ -77,19 +77,19 @@ void RenderFlags_Set(unsigned int flags)
 
 		if (flags & RENDER_FLAG_WIREFRAME)
 		{
-			pRender->State_PushVar(RENDER_WIREFRAME);
-			pRender->State_SetVar(RENDER_WIREFRAME, true);
+			pRender->State_PushVar(RENDVAR_WIREFRAME);
+			pRender->State_SetVar(RENDVAR_WIREFRAME, true);
 		}
 		if (flags & RENDER_FLAG_DEPTH_WRITE)
 		{
-			pRender->State_PushVar(RENDER_DEPTH_WRITE);
-			pRender->State_SetVar(RENDER_DEPTH_WRITE, true);
+			pRender->State_PushVar(RENDVAR_DISABLEDEPTHWRITE);
+			pRender->State_SetVar(RENDVAR_DISABLEDEPTHWRITE, true);
 		}
 
 		if (flags & RENDER_FLAG_NO_FOG)
 		{
-			pRender->State_PushVar(RENDER_FOG);
-			pRender->State_SetVar(RENDER_FOG, false);
+			pRender->State_PushVar(RENDVAR_ENABLEFOG);
+			pRender->State_SetVar(RENDVAR_ENABLEFOG, false);
 		}
 		if (flags & RENDER_FLAG_STATE_2)
 			pRender->State_SetVar(ERenderVariable(2), true);
@@ -112,15 +112,15 @@ void RenderFlags_Restore(unsigned int flags)
 
 
 		if (flags & RENDER_FLAG_WIREFRAME)
-			pRender->State_PopVar(RENDER_WIREFRAME);
+			pRender->State_PopVar(RENDVAR_WIREFRAME);
 
 		if (flags & RENDER_FLAG_DEPTH_WRITE)
-			pRender->State_PopVar(RENDER_DEPTH_WRITE);
+			pRender->State_PopVar(RENDVAR_DISABLEDEPTHWRITE);
 
 		gI->pScene->noLightmaps = false;
 
 		if (flags & RENDER_FLAG_NO_FOG)
-			pRender->State_PopVar(RENDER_FOG);
+			pRender->State_PopVar(RENDVAR_ENABLEFOG);
 
 		if (flags & RENDER_FLAG_STATE_2)
 			pRender->State_SetVar(ERenderVariable(2), false);
@@ -211,13 +211,13 @@ bool TIF_EngineAPI_Implement::Context_SetProjectionType(TCamProjType projType)
 
 bool TIF_EngineAPI_Implement::Context_PushDepthWrite(bool enabled)
 {
-	gI->pRender->State_PushVar(RENDER_DEPTH_WRITE);
-	gI->pRender->State_SetVar(RENDER_DEPTH_WRITE, enabled);
+	gI->pRender->State_PushVar(RENDVAR_DISABLEDEPTHWRITE);
+	gI->pRender->State_SetVar(RENDVAR_DISABLEDEPTHWRITE, enabled);
 	return true;
 }
 bool TIF_EngineAPI_Implement::Context_PopDepthWrite()
 {
-	gI->pRender->State_PopVar(RENDER_DEPTH_WRITE);
+	gI->pRender->State_PopVar(RENDVAR_DISABLEDEPTHWRITE);
 	return true;
 }
 
@@ -276,9 +276,9 @@ bool TIF_EngineAPI_Implement::Context_Render(int brushIndex, const TMatrix4& mat
 	{
 		unsigned int bias = 0;
 
-		gI->pRender->State_GetVar(RENDER_Z_BIAS, &bias);
+		gI->pRender->State_GetVar(RENDVAR_ZBIAS, &bias);
 
-		gI->pRender->State_SetVar(RENDER_Z_BIAS, bias + 1);
+		gI->pRender->State_SetVar(RENDVAR_ZBIAS, bias + 1);
 
 		old_zBias = bias;
 	}
@@ -321,7 +321,7 @@ bool TIF_EngineAPI_Implement::Context_Render(int brushIndex, const TMatrix4& mat
 	RenderFlags_Restore(flags);
 
 	if (old_zBias != 255)
-		gI->pRender->State_SetVar(RENDER_Z_BIAS, old_zBias);
+		gI->pRender->State_SetVar(RENDVAR_ZBIAS, old_zBias);
 	return true;
 
 }
@@ -377,8 +377,8 @@ bool TIF_EngineAPI_Implement::Context_ShadowRender(TMeshModelInterface* obj, con
 
 	if (renderWireframe)
 	{
-		gI->pRender->State_PushVar(RENDER_WIREFRAME);
-		gI->pRender->State_SetVar(RENDER_WIREFRAME, 1);
+		gI->pRender->State_PushVar(RENDVAR_WIREFRAME);
+		gI->pRender->State_SetVar(RENDVAR_WIREFRAME, 1);
 	}
 
 	const TVector& camera = cameraMatrix.inverse.rl;
@@ -441,24 +441,24 @@ bool TIF_EngineAPI_Implement::Context_ShadowRender(TMeshModelInterface* obj, con
 		}
 	}
 	if (renderWireframe)
-		gI->pRender->State_PopVar(RENDER_WIREFRAME);
+		gI->pRender->State_PopVar(RENDVAR_WIREFRAME);
 	return status;
 
 }
 
 void TIF_EngineAPI_Implement::Context_PushZBias(int value)
 {
-	gI->pRender->State_PushVar(RENDER_Z_BIAS);
-	gI->pRender->State_SetVar(RENDER_Z_BIAS, value);
+	gI->pRender->State_PushVar(RENDVAR_ZBIAS);
+	gI->pRender->State_SetVar(RENDVAR_ZBIAS, value);
 }
 
 
 
-void TIF_EngineAPI_Implement::Context_PopZBias() { gI->pRender->State_PopVar(RENDER_Z_BIAS); }
+void TIF_EngineAPI_Implement::Context_PopZBias() { gI->pRender->State_PopVar(RENDVAR_ZBIAS); }
 
 
 
-void TIF_EngineAPI_Implement::Context_SetZBias(int value) { gI->pRender->State_SetVar(RENDER_Z_BIAS, value); }
+void TIF_EngineAPI_Implement::Context_SetZBias(int value) { gI->pRender->State_SetVar(RENDVAR_ZBIAS, value); }
 
 
 
@@ -718,11 +718,11 @@ bool TIF_EngineAPI_Implement::Context_ScreenCapture(const TString&, bool, bool, 
 
 bool TIF_EngineAPI_Implement::Context_RenderPrimSphere(const TMatrix4& matrix, float radius, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer) // NONMATCHING: sphere tessellation keeps different loop registers and depth-state scheduling
 {
-	gI->pRender->State_PushVar(RENDER_DEPTH_WRITE);
+	gI->pRender->State_PushVar(RENDVAR_DISABLEDEPTHWRITE);
 
 
 
-	gI->pRender->State_SetVar(RENDER_DEPTH_WRITE, 1);
+	gI->pRender->State_SetVar(RENDVAR_DISABLEDEPTHWRITE, 1);
 
 
 	TRDefVertex* pDefVertex = TRDefVertex::GenerateTemporary((nCross + 1) * nRadial, (nCross + 1) * nRadial, 0, 0, 0);
@@ -764,9 +764,9 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimSphere(const TMatrix4& matrix, f
 		}
 	}
 
-	gI->pRender->State_PushVar(RENDER_WIREFRAME);
+	gI->pRender->State_PushVar(RENDVAR_WIREFRAME);
 	gI->pRender->View_PushMatrix(1);
-	gI->pRender->State_SetVar(RENDER_WIREFRAME, wireframe);
+	gI->pRender->State_SetVar(RENDVAR_WIREFRAME, wireframe);
 	gI->pRender->View_SetMatrix(1, &matrix);
 
 	int iIndex = 0;
@@ -784,8 +784,8 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimSphere(const TMatrix4& matrix, f
 	}
 
 
-	gI->pRender->State_PushVar(RENDER_FOG);
-	gI->pRender->State_SetVar(RENDER_FOG, 0);
+	gI->pRender->State_PushVar(RENDVAR_ENABLEFOG);
+	gI->pRender->State_SetVar(RENDVAR_ENABLEFOG, 0);
 
 	gI->pRender->SetRender_Vertex(*pDefVertex);
 	gI->pRender->SetRender_ReferenceValue(color);
@@ -794,11 +794,11 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimSphere(const TMatrix4& matrix, f
 
 	gI->pRender->Render(*pDefIndex, 0, -1, -1);
 
-	gI->pRender->State_PopVar(RENDER_FOG);
+	gI->pRender->State_PopVar(RENDVAR_ENABLEFOG);
 
 	gI->pRender->View_PopMatrix(1);
-	gI->pRender->State_PopVar(RENDER_WIREFRAME);
-	gI->pRender->State_PopVar(RENDER_DEPTH_WRITE);
+	gI->pRender->State_PopVar(RENDVAR_WIREFRAME);
+	gI->pRender->State_PopVar(RENDVAR_DISABLEDEPTHWRITE);
 	return true;
 }
 
@@ -849,13 +849,13 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimBox(const TMatrix4& matrix, floa
 	pSetVector[6].Set(-dx, dy, dz);
 	pSetVector[7].Set(dx, dy, dz);
 
-	gI->pRender->State_PushVar(RENDER_WIREFRAME);
+	gI->pRender->State_PushVar(RENDVAR_WIREFRAME);
 	gI->pRender->View_PushMatrix(1);
-	gI->pRender->State_SetVar(RENDER_WIREFRAME, wireframe);
+	gI->pRender->State_SetVar(RENDVAR_WIREFRAME, wireframe);
 	gI->pRender->View_SetMatrix(1, &matrix);
 
-	gI->pRender->State_PushVar(RENDER_FOG);
-	gI->pRender->State_SetVar(RENDER_FOG, 0);
+	gI->pRender->State_PushVar(RENDVAR_ENABLEFOG);
+	gI->pRender->State_SetVar(RENDVAR_ENABLEFOG, 0);
 
 	gI->pRender->SetRender_Vertex(*pDefVertex);
 	gI->pRender->SetRender_ReferenceValue(color);
@@ -864,10 +864,10 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimBox(const TMatrix4& matrix, floa
 
 	gI->pRender->Render(*pDefIndex, 0, -1, -1);
 
-	gI->pRender->State_PopVar(RENDER_FOG);
+	gI->pRender->State_PopVar(RENDVAR_ENABLEFOG);
 
 	gI->pRender->View_PopMatrix(1);
-	gI->pRender->State_PopVar(RENDER_WIREFRAME);
+	gI->pRender->State_PopVar(RENDVAR_WIREFRAME);
 	return true;
 }
 
@@ -876,8 +876,8 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimLine(const TMatrix4&, const TVec
 {
 	if (color.a < 1.0f)
 	{
-		gI->pRender->State_PushVar(RENDER_DEPTH_WRITE);
-		gI->pRender->State_SetVar(RENDER_DEPTH_WRITE, 1);
+		gI->pRender->State_PushVar(RENDVAR_DISABLEDEPTHWRITE);
+		gI->pRender->State_SetVar(RENDVAR_DISABLEDEPTHWRITE, 1);
 	}
 
 
@@ -904,8 +904,8 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimLine(const TMatrix4&, const TVec
 	mat.ry = fwd;
 	mat.rz = up;
 
-	gI->pRender->State_PushVar(RENDER_FOG);
-	gI->pRender->State_SetVar(RENDER_FOG, 0);
+	gI->pRender->State_PushVar(RENDVAR_ENABLEFOG);
+	gI->pRender->State_SetVar(RENDVAR_ENABLEFOG, 0);
 
 	mat.rl = p1;
 	Context_RenderPrimCylinder(mat, 0.9f * thickness, len, color, 2, 4, false, ignoreZbuffer, true);
@@ -919,9 +919,9 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimLine(const TMatrix4&, const TVec
 	Context_RenderPrimSphere(mat, thickness, color, 4, 4, false, ignoreZbuffer);
 
 	if (color.a < 1.0f)
-		gI->pRender->State_PopVar(RENDER_DEPTH_WRITE);
+		gI->pRender->State_PopVar(RENDVAR_DISABLEDEPTHWRITE);
 
-	gI->pRender->State_PopVar(RENDER_FOG);
+	gI->pRender->State_PopVar(RENDVAR_ENABLEFOG);
 
 	return true;
 }
@@ -983,9 +983,9 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimCylinder(const TMatrix4& matrix,
 
 
 
-	gI->pRender->State_PushVar(RENDER_WIREFRAME);
+	gI->pRender->State_PushVar(RENDVAR_WIREFRAME);
 	gI->pRender->View_PushMatrix(1);
-	gI->pRender->State_SetVar(RENDER_WIREFRAME, wireframe);
+	gI->pRender->State_SetVar(RENDVAR_WIREFRAME, wireframe);
 	gI->pRender->View_SetMatrix(1, &matrix);
 
 	gI->pRender->SetRender_Vertex(*pDefVertex);
@@ -1028,15 +1028,15 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimCylinder(const TMatrix4& matrix,
 		*pSetIndex++ = iIndex + i + 1;
 		*pSetIndex++ = iIndex + i + 2;
 	}
-	gI->pRender->State_PushVar(RENDER_FOG);
-	gI->pRender->State_SetVar(RENDER_FOG, 0);
+	gI->pRender->State_PushVar(RENDVAR_ENABLEFOG);
+	gI->pRender->State_SetVar(RENDVAR_ENABLEFOG, 0);
 
 	gI->pRender->Render(*pDefIndex, 0, -1, -1);
 
-	gI->pRender->State_PopVar(RENDER_FOG);
+	gI->pRender->State_PopVar(RENDVAR_ENABLEFOG);
 
 	gI->pRender->View_PopMatrix(1);
-	gI->pRender->State_PopVar(RENDER_WIREFRAME);
+	gI->pRender->State_PopVar(RENDVAR_WIREFRAME);
 
 	return true;
 }
@@ -1074,8 +1074,8 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimList(const TMatrix4& matrix, TAr
 
 	TMaterial* material = gI->pRender->GetDefaultMaterial(EDefaultMaterial(ignoreZbuffer ? 2 : 0));
 
-	gI->pRender->State_PushVar(RENDER_FOG);
-	gI->pRender->State_SetVar(RENDER_FOG, 0);
+	gI->pRender->State_PushVar(RENDVAR_ENABLEFOG);
+	gI->pRender->State_SetVar(RENDVAR_ENABLEFOG, 0);
 
 	gI->pRender->View_PushMatrix(1);
 	gI->pRender->View_SetMatrix(1, &matrix);
@@ -1089,7 +1089,7 @@ bool TIF_EngineAPI_Implement::Context_RenderPrimList(const TMatrix4& matrix, TAr
 
 	gI->pRender->View_PopMatrix(1);
 
-	gI->pRender->State_PopVar(RENDER_FOG);
+	gI->pRender->State_PopVar(RENDVAR_ENABLEFOG);
 
 	return true;
 }
@@ -1254,7 +1254,7 @@ bool TIF_EngineAPI_Implement::Context_SectorRender(int idx, unsigned int flags, 
 		count = pSector->m_nOpaqueMaterial;
 	}
 
-	gI->pRender->State_SetVar(RENDER_Z_BIAS, 0);
+	gI->pRender->State_SetVar(RENDVAR_ZBIAS, 0);
 
 	if (count)
 	{
@@ -1364,7 +1364,7 @@ bool TIF_EngineAPI_Implement::Context_SectorRender(int idx, unsigned int flags, 
 		if (noSortPresent)
 		{
 
-			gI->pRender->State_SetVar(RENDER_Z_BIAS, 1);
+			gI->pRender->State_SetVar(RENDVAR_ZBIAS, 1);
 
 
 
@@ -1484,7 +1484,7 @@ bool TIF_EngineAPI_Implement::Context_SectorRender(int idx, unsigned int flags, 
 		RenderFlags_Restore(flags);
 	}
 
-	gI->pRender->State_SetVar(RENDER_Z_BIAS, 0);
+	gI->pRender->State_SetVar(RENDVAR_ZBIAS, 0);
 
 
 	return true;
@@ -1519,13 +1519,13 @@ bool TIF_EngineAPI_Implement::Context_FlushFilters()
 bool TIF_EngineAPI_Implement::Context_PushBias(int value)
 {
 	TIF_Render* pRender = gI->pRender;
-	pRender->State_PushVar(RENDER_Z_BIAS);
-	pRender->State_SetVar(RENDER_Z_BIAS, value);
+	pRender->State_PushVar(RENDVAR_ZBIAS);
+	pRender->State_SetVar(RENDVAR_ZBIAS, value);
 	return true;
 }
 bool TIF_EngineAPI_Implement::Context_PopBias()
 {
-	gI->pRender->State_PopVar(RENDER_Z_BIAS);
+	gI->pRender->State_PopVar(RENDVAR_ZBIAS);
 	return true;
 }
 bool TIF_EngineAPI_Implement::Context_SetFogScale(float scale)

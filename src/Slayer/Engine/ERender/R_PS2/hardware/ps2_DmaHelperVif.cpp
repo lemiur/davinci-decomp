@@ -41,7 +41,7 @@ void TDmaVifGen::InsertRef(unsigned int address, unsigned int qwcount, DmaTagInt
 
 void TDmaVifGen::BeginData(VifStallId stallType)
 {
-	if (stallType != VIF_NO_STALL)
+	if (stallType != VIFSTALL_NONE)
 		InsertWord(stallType);
 
 
@@ -138,7 +138,7 @@ void TDmaVifGen::BeginGif(VifStallId stallType)
 	if (!m_pLastGifTag)
 	{
 
-		if (stallType != VIF_NO_STALL)
+		if (stallType != VIFSTALL_NONE)
 			InsertWord(stallType);
 
 		// Pad to a quadword and use the final word for DIRECT.
@@ -171,7 +171,7 @@ void TDmaVifGen::BeginGif(VifStallId stallType)
 	gifTag.bits.REGS0 = GIF_REG_AD;
 
 	m_pLastGifTag = (TGifTag*)m_pCurrentWord;
-	m_gifFormat = GIF_PACKED;
+	m_gifFormat = GIFFORMAT_PACKED_AD;
 
 	InsertQWord(gifTag.m_quadword);
 }
@@ -277,15 +277,15 @@ void TDmaVifGen::EndGif(VifGSUploadMode uploadMode, GifPacketEOP eop)
 
 	switch (m_gifFormat)
 	{
-	case GIF_PACKED:
-	case GIF_IMAGE:
+	case GIFFORMAT_PACKED_AD:
+	case GIFFORMAT_IMAGE:
 		m_pLastGifTag->bits.NLOOP = numLoops;
 		m_pLastGifTag->bits.EOP = eop;
 		break;
 
 
 
-	case GIF_PACKED_REGS:
+	case GIFFORMAT_PACKED_WITH_REGS:
 		m_pLastGifTag->bits.NLOOP = numLoops / m_numRegisters;
 		m_pLastGifTag->bits.EOP = eop;
 		break;
@@ -295,7 +295,7 @@ void TDmaVifGen::EndGif(VifGSUploadMode uploadMode, GifPacketEOP eop)
 	*m_pIntMarker = uploadMode | (packetSize + m_packetQWordCount);
 
 	m_pLastGifTag = 0;
-	m_gifFormat = GIF_NONE;
+	m_gifFormat = GIFFORMAT_UNSPECIFIED;
 	m_packetQWordCount = 0;
 }
 
@@ -318,7 +318,7 @@ TDmaVif0Gen::TDmaVif0Gen()
 
 TDmaVif1Gen::TDmaVif1Gen()
 {
-	m_gifFormat = GIF_NONE;
+	m_gifFormat = GIFFORMAT_UNSPECIFIED;
 	m_pLastGifTag = 0;
 	m_numRegisters = 0;
 	m_currRegister = 0;

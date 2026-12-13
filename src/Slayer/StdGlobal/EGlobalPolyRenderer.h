@@ -9,7 +9,7 @@
 #include "StdMathVector.h"
 #include "StdColor.h"
 
-enum EnumPolyRendererGroup { POLY_GROUP_DEFAULT = 2 };
+enum EnumPolyRendererGroup { POLYRENDERER_GROUP_ALPHA = 2 };
 
 class TPolyRenderer_MeshData
 {
@@ -166,7 +166,7 @@ public:
 	bool Invalidate(bool doAsserts, void (*warningCallback)(TWarningCategory, const TString&)) const;
 
 	TPolyRenderer_StripData()
-		: m_flags(STATIC_STORAGE), m_renderHint(POLY_GROUP_DEFAULT), m_textureIndex(-1), m_uvBias(0, 0) {}
+		: m_flags(STATIC_STORAGE), m_renderHint(POLYRENDERER_GROUP_ALPHA), m_textureIndex(-1), m_uvBias(0, 0) {}
 };
 
 #endif

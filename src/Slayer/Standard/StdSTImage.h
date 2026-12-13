@@ -17,7 +17,7 @@ struct TImageMip
 class TImage
 {
 public:
-	enum EImageFormat { FORMAT_PS2 = 2 };
+	enum EImageFormat { IMGFORMAT_PS2 = 2 };
 	unsigned int m_imageType;
 	unsigned int m_width;
 	unsigned int m_height;

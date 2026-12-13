@@ -168,7 +168,7 @@ public:
 
 
 
-enum TSwitchIndex { SWITCH_1, SWITCH_2, SWITCH_3, SWITCH_4 };
+enum TSwitchIndex { SWITCH_TopLeft, SWITCH_TopRight, SWITCH_BottomLeft, SWITCH_BottomRight };
 
 
 class IStatic;

@@ -323,7 +323,7 @@ bool TOctTreeNode::ProcessAllNodesRootedAtNode(const TOctTreeNode* pNode, TOctTr
 	if (!pNode)
 		return count > 0;
 
-	if (pFilter->ProcessNode(pNode, TOctTreeQueryFilter::INSIDE))
+	if (pFilter->ProcessNode(pNode, TOctTreeQueryFilter::ACCEPT_NODE_AND_ALL_CHILDREN))
 		count++;
 
 	for (unsigned int i = 0; i < NUM_CHILDREN; i++)
@@ -387,7 +387,7 @@ bool TOctTreeNode::GetAllObjects_Filtered(const TOctTreeNode* pNode, const TOctT
 	{
 
 
-	case TOctTreeQueryFilter::PARTIAL:
+	case TOctTreeQueryFilter::ACCEPT_NODE_TEST_CHILDREN:
 		if (pNode->m_dObjects)
 			if (pNode->m_dObjects->Length() > 0)
 				dObjectArray.Add(pNode->GetObjects());
@@ -399,11 +399,11 @@ bool TOctTreeNode::GetAllObjects_Filtered(const TOctTreeNode* pNode, const TOctT
 		}
 
 		break;
-	case TOctTreeQueryFilter::INSIDE:
+	case TOctTreeQueryFilter::ACCEPT_NODE_AND_ALL_CHILDREN:
 
 		GatherObjectsRootedAtNode(pNode, dObjectArray);
 		break;
-	case TOctTreeQueryFilter::OUTSIDE:
+	case TOctTreeQueryFilter::REJECT_NODE:
 		break;
 	}
 
@@ -432,8 +432,8 @@ bool TOctTreeNode::ProcessNodes(const TOctTreeNode* pNode, TOctTreeQueryFilter* 
 	switch (filterResult)
 	{
 
-	case TOctTreeQueryFilter::PARTIAL:
-		if (pFilter->ProcessNode(pNode, TOctTreeQueryFilter::PARTIAL))
+	case TOctTreeQueryFilter::ACCEPT_NODE_TEST_CHILDREN:
+		if (pFilter->ProcessNode(pNode, TOctTreeQueryFilter::ACCEPT_NODE_TEST_CHILDREN))
 			count++;
 
 		for (unsigned int i = 0; i < NUM_CHILDREN; i++)
@@ -444,9 +444,9 @@ bool TOctTreeNode::ProcessNodes(const TOctTreeNode* pNode, TOctTreeQueryFilter* 
 
 		break;
 
-	case TOctTreeQueryFilter::INSIDE:
+	case TOctTreeQueryFilter::ACCEPT_NODE_AND_ALL_CHILDREN:
 		return ProcessAllNodesRootedAtNode(pNode, pFilter, count);
-	case TOctTreeQueryFilter::OUTSIDE:
+	case TOctTreeQueryFilter::REJECT_NODE:
 		break;
 	}
 

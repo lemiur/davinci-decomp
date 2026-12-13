@@ -4,7 +4,7 @@
 #include "ShellCommonScreenItems.h"
 class TPlayerSessionHeader;
 class TDaVinciMemoryScreenHeader;
-enum MemoryScreenType { MEMORY_NEW, MEMORY_LOAD, MEMORY_OTHER };
+enum MemoryScreenType { MemoryScreen_NewGame, MemoryScreen_LoadGame, MemoryScreen_QuitGame };
 
 
 

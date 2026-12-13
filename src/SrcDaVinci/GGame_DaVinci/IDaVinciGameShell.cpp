@@ -600,7 +600,7 @@ TRequestId IDaVinciGameShell::OpenGameHud(TNewGui* gui, unsigned int flags) // N
 	req.m_gui = gui;
 	req.m_flags = flags;
 	req.m_requestId = g_reqId;
-	req.m_request = HUD_OPEN;
+	req.m_request = STATE_Pushing;
 	m_requestQueue.Add(req);
 	return g_reqId++;
 }
@@ -615,7 +615,7 @@ TRequestId IDaVinciGameShell::CloseGameHud(TNewGui* gui) // NONMATCHING: request
 	TGameHud req;
 	req.m_gui = gui;
 	req.m_requestId = g_reqId;
-	req.m_request = HUD_CLOSE;
+	req.m_request = STATE_Popping;
 	m_requestQueue.Add(req);
 	return g_reqId++;
 }
@@ -857,7 +857,7 @@ bool IDaVinciGameShell::IsGameHudActive(const TIDString& guiName) const // NONMA
 	if (m_hudStack.Length() > 0)
 		if (TGuiScreen* screen = m_hudStack[m_hudStack.Length() - 1].m_gui->GetScreen())
 			if (screen->m_name == guiName)
-				if (screen->m_transitionState != TRANSITION_IN && screen->m_transitionState != TRANSITION_OUT)
+				if (screen->m_transitionState != Screen_Transition_In && screen->m_transitionState != Screen_Transition_Out)
 					return true;
 
 	return false;
@@ -868,7 +868,7 @@ bool IDaVinciGameShell::IsGameHudTransitioning() const
 	for (int i = m_hudStack.Length() - 1; i >= 0; --i)
 	{
 		if (TGuiScreen* screen = m_hudStack[i].m_gui->GetScreen())
-			if (screen->m_transitionState == TRANSITION_IN || screen->m_transitionState == TRANSITION_OUT)
+			if (screen->m_transitionState == Screen_Transition_In || screen->m_transitionState == Screen_Transition_Out)
 				return true;
 	}
 

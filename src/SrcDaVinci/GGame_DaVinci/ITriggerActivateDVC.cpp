@@ -633,7 +633,7 @@ ILightSwitchPuzzle::ILightSwitchPuzzle()
 	m_litSwitch = 0;
 	m_unlitSwitch = 0;
 	m_puzzle = 0;
-	m_index = SWITCH_1;
+	m_index = SWITCH_TopLeft;
 	Sleep_Allow(false);
 }
 

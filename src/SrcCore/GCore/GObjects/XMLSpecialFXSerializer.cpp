@@ -3,7 +3,7 @@
 
 
 
-const char* XMLSpecialFXStrings[XML_FX_COUNT] =
+const char* XMLSpecialFXStrings[NUM_XML_SFX] =
 {
 	"SFX_Bloom",
 	"SFX_Gloom",
@@ -606,7 +606,7 @@ void TXMLSpecialFXManager::EndSerialization()
 void TXMLSpecialFXManager::InitInLevel()
 {
 
-	for (int i = 0; i < XML_FX_COUNT; ++i)
+	for (int i = 0; i < NUM_XML_SFX; ++i)
 	{
 		ResetTriggerableEffect(XMLSpecialFXStrings[i], true);
 	}

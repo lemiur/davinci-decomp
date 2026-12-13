@@ -76,7 +76,7 @@ IDaVinciShell::IDaVinciShell()
 bool IDaVinciShell::Init()
 {
 
-	if (TManager_DaVinci::m_gameMode != GAME_MODE_SHELL)
+	if (TManager_DaVinci::m_gameMode != GAMEMODE_Shell)
 		return false;
 
 	m_xmlListFile = "gameinfo\\shellXmlList.txt";

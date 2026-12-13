@@ -226,7 +226,7 @@ bool TFXHandle::Init(const TIDString& fxID, const char* groupFile, IObject* pOwn
 
 
 
-	ProcEvent(TFXEvent(PARTICLE_EVENT_INIT));
+	ProcEvent(TFXEvent(PEM_CREATION));
 	return true;
 }
 

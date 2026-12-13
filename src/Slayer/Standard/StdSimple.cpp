@@ -97,7 +97,7 @@ void TMemState::Reset()
 	refinement = 0;
 	TMemoryCategory& mem_default = dMemCategory_Buffer[0];
 	nMemCategory_Buffer = 1;
-	mem_default.group = MEMORY_GROUP_DEFAULT;
+	mem_default.group = MEMORYGROUP_HEAP;
 	mem_default.current = mem_default.countAllocs = mem_default.mark = 0;
 	mem_default.pNext = 0;
 	mem_default.index = 0;
@@ -159,7 +159,7 @@ void _Cat_SetStrings(bool status)
 	{
 		if (!s_state.pMemStrings)
 		{
-			IStandard->base.Mem_PushCategory("Strings", MEMORY_GROUP_DEFAULT);
+			IStandard->base.Mem_PushCategory("Strings", MEMORYGROUP_HEAP);
 			s_state.pQuickBackup = 0;
 			s_state.pMemStrings = s_state.pMemCategoryCur;
 			IStandard->base.Mem_PopCategory("Strings");
@@ -196,7 +196,7 @@ void _Cat_SetIDStrings(bool status)
 	{
 		if (!s_state.pMemIDStrings)
 		{
-			IStandard->base.Mem_PushCategory("Strings(ID)", MEMORY_GROUP_DEFAULT);
+			IStandard->base.Mem_PushCategory("Strings(ID)", MEMORYGROUP_HEAP);
 			s_state.pQuickBackup = 0;
 			s_state.pMemIDStrings = s_state.pMemCategoryCur;
 			IStandard->base.Mem_PopCategory("Strings(ID)");
@@ -560,7 +560,7 @@ void _BeginHiddenCategory(const char* pBuffer)
 	{
 
 		pScan = &s_state.dMemCategory_Buffer[s_state.nMemCategory_Buffer++];
-		pScan->group = MEMORY_GROUP_HIDDEN;
+		pScan->group = MEMORYGROUP_SYSTEM;
 		pScan->current = 0;
 		pScan->countAllocs = 0;
 		pScan->systemAlloc_bytes = pScan->systemAlloc_count = 0;

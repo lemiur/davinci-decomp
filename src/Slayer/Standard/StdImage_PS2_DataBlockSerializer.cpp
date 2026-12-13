@@ -153,7 +153,7 @@ bool TImage_PS2_DataBlockSerializer::DataBlockToFrame(const TImage& inpImg, int 
 	output.EraseImageBuffer(true);
 
 
-	output.m_alphaChannelType = (inpImg.m_flags & 0x20) ? ALPHA_BINARY : (inpImg.m_flags & 0x10) ? ALPHA_VARIABLE : ALPHA_OPAQUE;
+	output.m_alphaChannelType = (inpImg.m_flags & 0x20) ? IMGALPHA_CUTOFF : (inpImg.m_flags & 0x10) ? IMGALPHA_TRANSLUCENCY : IMGALPHA_NONE;
 	output.m_Width = inpImg.m_width;
 	output.m_Height = inpImg.m_height;
 

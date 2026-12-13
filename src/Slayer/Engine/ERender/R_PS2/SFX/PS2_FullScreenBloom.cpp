@@ -293,8 +293,8 @@ PS2FSBloom::PS2FSBloom() // NONMATCHING: needs sceGifTag in include/libgifpk.h
 			m_dmaTagBToA.ui16[0] = numQWords + 1;
 			m_dmaTagBToA.ui16[1] = DMA_REF >> 16;
 			m_dmaTagBToA.ui32[1] = (unsigned int)m_pBToADMA;
-			m_dmaTagBToA.ui32[2] = VIF_FLUSH;
-			m_dmaTagBToA.ui32[3] = VIF_DIRECT | (numQWords + 1);
+			m_dmaTagBToA.ui32[2] = VIFSTALL_WAIT_FOR_PROG_GS;
+			m_dmaTagBToA.ui32[3] = VIFUPLOAD_TO_GS | (numQWords + 1);
 
 
 			pDMAData = m_pBToADMA;
@@ -304,7 +304,7 @@ PS2FSBloom::PS2FSBloom() // NONMATCHING: needs sceGifTag in include/libgifpk.h
 
 
 			pGifTag->bits.NLOOP = numQWords;
-			pGifTag->bits.EOP = GIF_END;
+			pGifTag->bits.EOP = GIFPACKET_CLOSE;
 			pGifTag->bits.FLG = GIF_FLG_PACKED;
 			pGifTag->bits.NREG = 1;
 			pGifTag->bits.REGS0 = GIF_REG_AD;

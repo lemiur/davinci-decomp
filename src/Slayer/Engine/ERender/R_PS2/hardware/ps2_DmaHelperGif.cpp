@@ -17,7 +17,7 @@ TDmaGifGen::TDmaGifGen()
 {
 	m_pStream = gGifStream;
 
-	m_gifFormat = GIF_NONE;
+	m_gifFormat = GIFFORMAT_UNSPECIFIED;
 	m_pLastGifTag = 0;
 	m_numRegisters = 0;
 	m_currRegister = 0;
@@ -117,7 +117,7 @@ void TDmaGifGen::BeginDataPacked()
 	gifTag.bits.REGS0 = GIF_REG_AD;
 
 	m_pLastGifTag = (TGifTag*)m_pCurrentWord;
-	m_gifFormat = GIF_PACKED;
+	m_gifFormat = GIFFORMAT_PACKED_AD;
 
 	InsertQWord(gifTag.m_quadword);
 }
@@ -236,21 +236,21 @@ void TDmaGifGen::EndData(GifPacketEOP eop)
 
 	switch (m_gifFormat)
 	{
-	case GIF_PACKED:
-	case GIF_IMAGE:
+	case GIFFORMAT_PACKED_AD:
+	case GIFFORMAT_IMAGE:
 		m_pLastGifTag->bits.NLOOP = numLoops;
 		m_pLastGifTag->bits.EOP = eop;
 		break;
 
 
 
-	case GIF_PACKED_REGS:
-	case GIF_REGLIST:
+	case GIFFORMAT_PACKED_WITH_REGS:
+	case GIFFORMAT_REGLIST:
 		m_pLastGifTag->bits.NLOOP = numLoops / m_numRegisters;
 		m_pLastGifTag->bits.EOP = eop;
 		break;
 	}
 
 	m_pLastGifTag = 0;
-	m_gifFormat = GIF_NONE;
+	m_gifFormat = GIFFORMAT_UNSPECIFIED;
 }

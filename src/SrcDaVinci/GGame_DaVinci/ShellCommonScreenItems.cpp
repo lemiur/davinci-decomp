@@ -1184,7 +1184,7 @@ void TDaVinciMenuItem::OnNavigateDown()
 {
 	TNewScreenItem::OnNavigateDown();
 
-	if (TManager_DaVinci::m_gameMode == GAME_MODE_GAME)
+	if (TManager_DaVinci::m_gameMode == GAMEMODE_Game)
 		GetManager()->PlaySound(6, false);
 	else
 		GetManager()->PlaySound(0, false);
@@ -1194,7 +1194,7 @@ void TDaVinciMenuItem::OnNavigateUp()
 {
 	TNewScreenItem::OnNavigateUp();
 
-	if (TManager_DaVinci::m_gameMode == GAME_MODE_GAME)
+	if (TManager_DaVinci::m_gameMode == GAMEMODE_Game)
 		GetManager()->PlaySound(6, false);
 	else
 		GetManager()->PlaySound(0, false);

@@ -4,7 +4,7 @@
 #include "StdDynArray.h"
 #include "StdImagingPixelData.h"
 
-enum EAlphaType { ALPHA_OPAQUE, ALPHA_VARIABLE, ALPHA_BINARY };
+enum EAlphaType { IMGALPHA_NONE, IMGALPHA_TRANSLUCENCY, IMGALPHA_CUTOFF };
 
 class TImageFrameProcessorEntry
 {

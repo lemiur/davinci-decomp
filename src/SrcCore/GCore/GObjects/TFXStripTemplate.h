@@ -36,7 +36,7 @@ public:
 	virtual TFXStripInstance* CreateInstance() const = 0;
 
 
-	virtual TFXType GetType() const { return FX_STRIP; }
+	virtual TFXType GetType() const { return FXSTRIP; }
 	virtual const char* GetName() const { return "StripFX"; }
 	virtual void SetName(const char*) {}
 	virtual bool IsNamed(const char* name) const { return !StrICmp(name, GetName()); }

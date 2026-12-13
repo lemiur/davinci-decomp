@@ -5,8 +5,8 @@
 
 namespace StdFileIO
 {
-	enum eErrorCode { SUCCESS, NOT_FOUND, INVALID_ARG, NO_HANDLES, IO_ERROR };
-	enum eReadType { READ_SYNC, READ_ASYNC };
+	enum eErrorCode { kSuccess, NOT_FOUND, INVALID_ARG, NO_HANDLES, IO_ERROR };
+	enum eReadType { kSync, kAsync };
 	int LoadCompletionCallback();
 	eErrorCode Init(void*);
 	eErrorCode Update(float deltaTime);

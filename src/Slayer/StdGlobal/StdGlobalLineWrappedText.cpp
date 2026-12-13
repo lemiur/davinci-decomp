@@ -143,7 +143,7 @@ void TLineWrappedText::Initialize(CFontInterfaceAbstractor* pFontInterface, int 
 					chunk.m_endNdx = anchor;
 					chunk.m_startNdx = anchor;
 					chunk.m_line = curline++;
-					chunk.m_Opcode = LineBreak;
+					chunk.m_Opcode = CHUNKOP_LINEBREAK;
 
 					chunk.m_pixelWidth = 0;
 				}
@@ -185,7 +185,7 @@ void TLineWrappedText::Initialize(CFontInterfaceAbstractor* pFontInterface, int 
 						chunk.m_startNdx = oldanchor;
 						chunk.m_endNdx = anchor;
 						chunk.m_line = curline;
-						chunk.m_Opcode = CustomGlyph;
+						chunk.m_Opcode = CHUNKOP_CUSTOMGLYPH;
 						chunk.m_pixelWidth = cursorX - oldcursorx;
 					}
 					else
@@ -294,7 +294,7 @@ void TLineWrappedText::Initialize(CFontInterfaceAbstractor* pFontInterface, int 
 				chunk.m_startNdx = anchor;
 				chunk.m_endNdx = ndx;
 				chunk.m_line = curline;
-				chunk.m_Opcode = Text;
+				chunk.m_Opcode = CHUNKOP_NORMALTEXT;
 				chunk.m_pixelWidth = m_pFontInterface->GetStringWidth(font, buff);
 				cursorX += chunk.m_pixelWidth;
 			}
@@ -389,7 +389,7 @@ void TLineWrappedText::RenderLine(int lineNum, int leftMargin, int topMargin, in
 	{
 		switch (iter->m_Opcode)
 		{
-		case CustomGlyph:
+		case CHUNKOP_CUSTOMGLYPH:
 		{
 			unsigned short ndx = iter->m_startNdx;
 			m_pCustomGlyphCBFunc(m_pStrText, ndx, color, dummyTextRect, cursorX, cursorY, false, m_pCallbackArg);
@@ -397,7 +397,7 @@ void TLineWrappedText::RenderLine(int lineNum, int leftMargin, int topMargin, in
 			break;
 		}
 
-		case LineBreak:
+		case CHUNKOP_LINEBREAK:
 
 			cursorX = leftMargin + m_nLineHeight * lineNum * Vu0Sine(m_Angle);
 			cursorY += m_nLineHeight * Vu0Cosine(m_Angle);
@@ -410,7 +410,7 @@ void TLineWrappedText::RenderLine(int lineNum, int leftMargin, int topMargin, in
 			}
 			break;
 
-		case Text:
+		case CHUNKOP_NORMALTEXT:
 		{
 
 

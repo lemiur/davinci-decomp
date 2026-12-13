@@ -6,8 +6,8 @@ class TEInterface;
 class TCrcPathList;
 class TMemoryCategory;
 class TString;
-enum EPhysicalMemoryType { PHYSICAL_MEMORY_DEFAULT };
-enum TMemoryGroup { MEMORY_GROUP_DEFAULT, MEMORY_GROUP_HIDDEN = 6 };
+enum EPhysicalMemoryType { EPHYSICALMEM_POOL };
+enum TMemoryGroup { MEMORYGROUP_HEAP, MEMORYGROUP_SYSTEM = 6 };
 enum TWarningCategory
 {
 	WARNING_Animation,
@@ -23,7 +23,7 @@ enum TWarningCategory
 	WARNING_Programming,
 	WARNING_Count,
 };
-enum TErrorToUser { ERROR_TO_USER_DEFAULT };
+enum TErrorToUser { ERROR_BADDISK_CANTCONTINUE };
 
 class TIF_BaseGlobal
 {

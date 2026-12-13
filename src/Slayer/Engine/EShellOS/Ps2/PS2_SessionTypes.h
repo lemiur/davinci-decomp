@@ -7,9 +7,9 @@
 
 namespace Sessions
 {
-enum TFileMode { CREATE_FILE, WRITE_FILE, READ_FILE };
+enum TFileMode { FILEMODE_Create, FILEMODE_Write, FILEMODE_Read };
 enum TError {};
-enum TStatus { REMOVED, READY, UNUSABLE, UNFORMATTED, FULL };
+enum TStatus { REMOVED, STATUS_Active, STATUS_Corrupt, UNFORMATTED, STATUS_Full };
 class TSessionPreview
 {
 public:

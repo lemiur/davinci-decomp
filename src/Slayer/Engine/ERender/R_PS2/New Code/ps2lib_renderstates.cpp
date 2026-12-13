@@ -122,8 +122,8 @@ void TGlobalSettingStates::LoadGlobalStates()
 	RenderState* pQueued = m_pQueued;
 
 	TDMAHelper::Vif1Stream()->OpenPacket(7);
-	TDMAHelper::Vif1Stream()->Word(VIF_FLUSH);
-	TDMAHelper::Vif1Stream()->BeginGif(VIF_NO_STALL);
+	TDMAHelper::Vif1Stream()->Word(VIFSTALL_WAIT_FOR_PROG_GS);
+	TDMAHelper::Vif1Stream()->BeginGif(VIFSTALL_NONE);
 	while (pQueued)
 	{
 		RenderState* pNext = pQueued->m_pNextQueued;
@@ -138,7 +138,7 @@ void TGlobalSettingStates::LoadGlobalStates()
 		pQueued = pNext;
 	}
 
-	TDMAHelper::Vif1Stream()->EndGif(VIF_DIRECT, GIF_END);
+	TDMAHelper::Vif1Stream()->EndGif(VIFUPLOAD_TO_GS, GIFPACKET_CLOSE);
 	TDMAHelper::Vif1Stream()->ClosePacket();
 
 

@@ -242,7 +242,7 @@ void TKeyboardHUD::Show(KeyboardMode keymode)
 
 
 
-	INewGuiManager* pManager = TManager_DaVinci::m_gameMode == GAME_MODE_GAME ? IDaVinciGameShell::m_instance : (INewGuiManager*)IDaVinciShell::GetSingleton();
+	INewGuiManager* pManager = TManager_DaVinci::m_gameMode == GAMEMODE_Game ? IDaVinciGameShell::m_instance : (INewGuiManager*)IDaVinciShell::GetSingleton();
 
 
 	pManager->ShowForegroundGui(TIDStringLiteral("keyboard_hud"));
@@ -313,7 +313,7 @@ void TKeyboardHUD::Hide()
 
 
 
-	INewGuiManager* pManager = TManager_DaVinci::m_gameMode == GAME_MODE_GAME ? IDaVinciGameShell::m_instance : (INewGuiManager*)IDaVinciShell::GetSingleton();
+	INewGuiManager* pManager = TManager_DaVinci::m_gameMode == GAMEMODE_Game ? IDaVinciGameShell::m_instance : (INewGuiManager*)IDaVinciShell::GetSingleton();
 
 
 	pManager->HideForegroundGui(TIDStringLiteral("keyboard_hud"));
@@ -890,7 +890,7 @@ TString* TKeyboardHUD::GetText()
 	TKeyboardHUDManager* manager = new TKeyboardHUDManager;
 	m_instance = manager;
 
-	INewGuiManager* pManager = TManager_DaVinci::m_gameMode == GAME_MODE_GAME ? IDaVinciGameShell::m_instance : (INewGuiManager*)IDaVinciShell::GetSingleton();
+	INewGuiManager* pManager = TManager_DaVinci::m_gameMode == GAMEMODE_Game ? IDaVinciGameShell::m_instance : (INewGuiManager*)IDaVinciShell::GetSingleton();
 	if (!pManager->LoadXMLFile("interfc\\front_end\\xml\\shell\\keyboard_hud.xml", true))
 		return false;
 	manager->m_gui = pManager->GetGui("keyboard_hud");

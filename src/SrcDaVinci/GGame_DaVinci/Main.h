@@ -6,7 +6,7 @@
 class ICharacterDaVinci;
 
 // Startup selects the shell map for mode zero. IDaVinciGameShell initializes in mode one.
-enum EGameMode { GAME_MODE_SHELL, GAME_MODE_GAME };
+enum EGameMode { GAMEMODE_Shell, GAMEMODE_Game };
 
 class TManager_DaVinci : public TManager_Base
 {

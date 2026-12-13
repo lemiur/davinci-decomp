@@ -382,7 +382,7 @@ void TPerformanceTracker::Frame(float elapsed)
 		}
 
 
-		for (int i = 0; i < TIMER_GROUP_COUNT; ++i)
+		for (int i = 0; i < TIMERCAT_COUNT; ++i)
 		{
 
 			node.m_timerTimes[i] = g_pGInterface->pTimer->dGroup[i].results.aveTime;
@@ -429,7 +429,7 @@ void TPerformanceTracker::LogOutput()
 	file.WriteExact("time,fps,charcount");
 
 
-	for (unsigned int i = 0; i < TIMER_GROUP_COUNT; ++i)
+	for (unsigned int i = 0; i < TIMERCAT_COUNT; ++i)
 	{
 		file.WriteExact(",");
 		file.WriteExact(g_pGInterface->pTimer->dGroup[i].desc);
@@ -447,7 +447,7 @@ void TPerformanceTracker::LogOutput()
 
 
 		float sum = 0.0f;
-		for (unsigned int j = 0; j < TIMER_GROUP_COUNT; ++j)
+		for (unsigned int j = 0; j < TIMERCAT_COUNT; ++j)
 		{
 			sum += dNode[i].m_timerTimes[j];
 			msg.Set(",%.3f", dNode[i].m_timerTimes[j]);

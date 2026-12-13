@@ -245,7 +245,7 @@ void TParsifalSaxParser::Parsifal_ErrorHandler(tagXMLPARSER* parser)
 
 
 	TString strErrorString(parser->ErrorString);
-	pParser->Send_ErrorEvent(TSaxXMLHandlerInterface::XML_ERROR, strErrorString);
+	pParser->Send_ErrorEvent(TSaxXMLHandlerInterface::SAX_ERROR_OTHER, strErrorString);
 	pParser->m_bParserRequiresReset = true;
 }
 

@@ -12,7 +12,7 @@ class TPS2MemCardFile;
 class TPS2MemCard : public TMemCard
 {
 public:
-	enum MemCardBootError { BOOT_OK, BOOT_INFO_FAILED, BOOT_SYNC_FAILED, BOOT_CARD_ERROR, BOOT_UNFORMATTED, BOOT_NO_SPACE };
+	enum MemCardBootError { ERR_NONE, ERR_MCGETINFO, ERR_CARDREAD, ERR_NOCARD, ERR_UNFORMATTEDCARD, ERR_NOFREESPACE };
 	virtual int GetBlockSize(MemCardStatus* pStatus);
 	virtual MemCardStatus Format();
 	virtual bool FormatAsync();
