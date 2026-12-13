@@ -1,20 +1,20 @@
 // Line table: IGridPuzzle.h, INewGuiManager.h, ICameraControl.h, StdDynArray.hpp, InstanceManager.h
+#include "IGridPuzzle.h"
+#include "InstanceManager.h"
+#include "INewGuiManager.h"
+#include "ShellCommonScreenItems.h"
+#include "IDaVinciGameShell.h"
+#include "GO.h"
+#include "PuzzleHUD.h"
+#include "ICameraControl.h"
+#include "StdMathTrig.h"
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: char* IGridPuzzle::GetScriptName() const { }
+ 
+GUI_IMPLEMENT_SCRIPT(IGridPuzzle, IEntity)
 
 
 

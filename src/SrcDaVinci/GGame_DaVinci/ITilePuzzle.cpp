@@ -21,21 +21,21 @@ GUI_IMPLEMENT_SCRIPT(ITilePuzzle, IEntity)
 
 
 
-// UNWRITTEN: ITileMesh::ITileMesh()
-// {
+ITileMesh::ITileMesh()
+{
+	managerFlags |= 0x9;
+	m_isBlank = false;
+	m_isSolved = false;
+	m_isSelected = false;
+	m_requiresSolution = true;
+	m_index = 0;
+	m_solvedIndex = 0;
+	m_pos.row = 0;
+	m_pos.col = 0;
+	m_duration = 0.0f; m_time = 0.0f;
+}
 
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: unsigned char ITileMesh::Init()
+// UNWRITTEN: bool ITileMesh::Init() -- needs TGMMesh::SetGlowParams in GMMesh.h
 // {
 //   TRGB glowColor;
 
@@ -44,23 +44,23 @@ GUI_IMPLEMENT_SCRIPT(ITilePuzzle, IEntity)
 
 // }
 
-// UNWRITTEN: void ITileMesh::Prop_Serialize()
-// {
+void ITileMesh::Prop_Serialize()
+{
+	IStatic::Prop_Serialize();
+	__s_ITileMeshScriptDef.Prop_AddBool("Is Blank Tile", m_isBlank, 0)->nSlayEdPropType = 2;
+	__s_ITileMeshScriptDef.Prop_AddBool("Required to Solve Puzzle", m_requiresSolution, 0)->nSlayEdPropType = 2;
+}
 
+void ITileMesh::Tick(const TGTickParams& params)
+{
+	IStatic::Tick(params);
+	if (m_index == m_solvedIndex)
+		m_isSolved = true;
+	else
+		m_isSolved = false;
+}
 
-
-// }
-
-// UNWRITTEN: void ITileMesh::Tick(const TGTickParams& params)
-// {
-
-
-
-
-
-// }
-
-// UNWRITTEN: void ITileMesh::Render(const TGRenderParams& params)
+// UNWRITTEN: void ITileMesh::Render(const TGRenderParams& params) -- needs TGMMesh::m_meshGlow at +0x4b in GMMesh.h
 // {
 
 
@@ -348,10 +348,10 @@ GUI_IMPLEMENT_SCRIPT(ITilePuzzle, IEntity)
 
 // }
 
-// UNWRITTEN: void ITilePuzzle::Untrigger()
-// {
-
-// }
+void ITilePuzzle::Untrigger()
+{
+	ExitPuzzle();
+}
 
 // UNWRITTEN: void ITilePuzzle::ExitPuzzle()
 // {
@@ -738,41 +738,41 @@ GUI_IMPLEMENT_SCRIPT(ITilePuzzle, IEntity)
 
 
 
-// UNWRITTEN: ITileMesh* ITilePuzzle::FindTileAt(int row, int col, TTileDirection dir)
-// {
-//   int i;
-//   ITileMesh* t;
+ITileMesh* ITilePuzzle::FindTileAt(int row, int col, TTileDirection dir) // NONMATCHING: register allocation and frame differ (18/73 words, 284 vs 292 bytes)
+{
+	int i = 0; while (i < m_tiles.Length())
+	{
+		ITileMesh* t = m_tiles[i]; if (t->m_pos.row != row || t->m_pos.col != col)
+			continue;
+
+
+		if (m_puzzleMode != 0)
+			return t;
+		if (m_blankPos.row != t->m_pos.row || m_blankPos.col != t->m_pos.col)
+			return t;
+		if (dir == TILE_DOWN)
+		{
+			return FindTileAt(m_blankPos.row + 1, m_blankPos.col, TILE_DOWN);
+		}
+		if (dir == TILE_UP)
+		{
+			return FindTileAt(m_blankPos.row - 1, m_blankPos.col, TILE_DOWN);
+		}
+		if (dir == TILE_RIGHT)
+		{
+			return FindTileAt(m_blankPos.row, m_blankPos.col + 1, TILE_DOWN);
+		}
+		if (dir == TILE_LEFT)
+		{
+			return FindTileAt(m_blankPos.row, m_blankPos.col - 1, TILE_DOWN);
+		}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		i++; }
+	return 0;
+}
 
 
 

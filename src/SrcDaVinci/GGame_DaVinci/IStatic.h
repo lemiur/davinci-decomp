@@ -30,6 +30,10 @@ public:
 	virtual void SlayEd_CanBeManaged();
 	virtual void SlayEd_CanBeManaged(TString& name);
 	virtual void UnGhost();
+	virtual void Tick(const TGTickParams& params);
+	virtual void Render(const TGRenderParams& params);
+	virtual void Prop_Serialize();
+	virtual bool Init();
 	IStatic();
 };
 

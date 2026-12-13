@@ -1,13 +1,13 @@
 // Line table: IM03StatuePuzzle.h, ps2_vu0.h, InstanceManager.h
-
-
-
-
-
-
-// UNWRITTEN: char* IStaticStatue::GetScriptName() const { }
-// UNWRITTEN: char* IStatueSlot::GetScriptName() const { }
-// UNWRITTEN: char* IM03StatuePuzzle::GetScriptName() const { }
+#include "IM03StatuePuzzle.h"
+#include "InstanceManager.h"
+#include "INewGuiManager.h"
+#include "GO.h"
+#include "PuzzleHUD.h"
+#include "StdMathTrig.h"
+GUI_IMPLEMENT_SCRIPT(IStaticStatue, IStatic)
+GUI_IMPLEMENT_SCRIPT(IStatueSlot, IStatic)
+GUI_IMPLEMENT_SCRIPT(IM03StatuePuzzle, IEntity)
 
 
 

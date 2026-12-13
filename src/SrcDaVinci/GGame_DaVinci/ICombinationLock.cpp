@@ -1,4 +1,14 @@
 // Line table: ICombinationLock.h, StdColor.h, ps2_vu0.h, InstanceManager.h
+#include "ICombinationLock.h"
+#include "InstanceManager.h"
+#include "INewGuiManager.h"
+#include "GO.h"
+#include "PuzzleHUD.h"
+#include "StdMathTrig.h"
+#include "GMMesh.h"
+#include "IMesh.h"
+#include "ShellCommonScreenItems.h"
+#include "StdColor.h"
 
 
 
@@ -11,17 +21,7 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: char* ICombinationLockPuzzleTrigger::GetScriptName() const { }
+GUI_IMPLEMENT_SCRIPT(ICombinationLockPuzzleTrigger, IEntity)
 // UNWRITTEN: ICombinationLockPuzzleTrigger::ICombinationLockPuzzleTrigger()
 // {
 
@@ -84,7 +84,7 @@
 
 // UNWRITTEN: void ICombinationLockPuzzleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
 
-// UNWRITTEN: char* IBronzePlacardTrigger::GetScriptName() const { }
+GUI_IMPLEMENT_SCRIPT(IBronzePlacardTrigger, ICombinationLockPuzzleTrigger)
 // UNWRITTEN: IBronzePlacardTrigger::IBronzePlacardTrigger()
 // {
 
@@ -178,7 +178,7 @@
 
 // }
 
-// UNWRITTEN: char* ICombinationLockPuzzle::GetScriptName() const { }
+GUI_IMPLEMENT_SCRIPT(ICombinationLockPuzzle, IEntity)
 
 // UNWRITTEN: ICombinationLockPuzzle::ICombinationLockPuzzle()
 // {
