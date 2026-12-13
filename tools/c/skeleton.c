@@ -9,6 +9,7 @@ typedef struct {
 	int nr;
 	u32 die, first, last, decl, brace, close;
 	Str sig;
+	int unsure; /* no this in the debug info, but nothing shows the function is static either */
 } Frame;
 
 typedef struct {
@@ -88,29 +89,150 @@ static void headers(const Target *t, const char *unit, Str *out)
 	free(files);
 }
 
-/* A stripped this parameter is not evidence of a static method when
- * the function has a virtual slot. */
+/* The highest argument register (a0-a3, t0-t3 as 0-7) the code reads before writing it, in address order, or -1. */
+static int args_read(const Target *t, const Func *fn)
+{
+	const u8 *code = target_code(t, fn->addr, fn->size);
+	u32 i, written = 0;
+	int top = -1;
+	for (i = 0; code && i + 4 <= fn->size; i += 4) {
+		u32 w, op, rs, rt, rd, fn6, reads = 0, dst = 0;
+		memcpy(&w, code + i, 4);
+		op = w >> 26, rs = (w >> 21) & 31, rt = (w >> 16) & 31, rd = (w >> 11) & 31, fn6 = w & 63;
+		if (op == 0 && (fn6 == 0xc || fn6 == 0xd || fn6 == 0xf))
+			; /* syscall, break and sync hold a code, not registers */
+		else if (op == 0 && fn6 >= 0x30 && fn6 <= 0x37)
+			reads = 1u << rs | 1u << rt; /* traps */
+		else if (op == 0) {
+			/* Shifts by an immediate have a zero rs field. */
+			reads = 1u << rs | (fn6 == 8 || fn6 == 9 || fn6 == 0x11 || fn6 == 0x13 ? 0 : 1u << rt);
+			dst = fn6 == 8 || fn6 == 0x11 || fn6 == 0x13 || (fn6 >= 0x1a && fn6 <= 0x1f) ? 0 : rd;
+			if (fn6 == 0x0a || fn6 == 0x0b) /* movz, movn keep rd when the test fails */
+				reads |= 1u << rd;
+		} else if (op == 1 || op == 6 || op == 7 || op == 0x16 || op == 0x17)
+			reads = 1u << rs;
+		else if (op == 4 || op == 5 || op == 0x14 || op == 0x15)
+			reads = 1u << rs | 1u << rt;
+		else if ((op >= 8 && op <= 0xe) || op == 0x18 || op == 0x19 || (op >= 0x20 && op <= 0x27) || op == 0x1a ||
+		         op == 0x1b || op == 0x1e || op == 0x37) {
+			reads = 1u << rs | (op == 0x22 || op == 0x26 || op == 0x1a || op == 0x1b ? 1u << rt : 0);
+			dst = rt;
+		} else if (op == 0xf)
+			dst = rt;
+		else if ((op >= 0x28 && op <= 0x2e) || op == 0x3f || op == 0x1f)
+			reads = 1u << rs | 1u << rt;
+		else if (op == 0x2f) /* cache: rt is the operation */
+			reads = 1u << rs;
+		else if (op == 0x31 || op == 0x39 || op == 0x36 || op == 0x3e)
+			reads = 1u << rs;
+		else if (op >= 0x10 && op <= 0x12) {
+			if (rs == 4 || rs == 6 || (op == 0x12 && rs == 5))
+				reads = 1u << rt; /* mtc, ctc, qmtc2 */
+			else if (rs == 0 || rs == 2 || (op == 0x12 && rs == 1))
+				dst = rt; /* mfc, cfc, qmfc2 */
+		} else if (op == 0x1c) {
+			reads = 1u << rs | 1u << rt;
+			dst = rd;
+		}
+		reads &= ~written & 0xff0u;
+		while (reads) {
+			int r = 31;
+			while (!(reads >> r & 1))
+				r--;
+			if (r - 4 > top)
+				top = r - 4;
+			reads &= ~(1u << r);
+		}
+		if (dst)
+			written |= 1u << dst;
+	}
+	return top;
+}
+
+/* Whether the function returns a class by value, through a hidden first argument. */
+static int returns_object(const Dwarf *dw, u32 die)
+{
+	Die d;
+	const Attr *a;
+	int hops = 0;
+	if (!dwarf_die(dw, die, &d))
+		return 0;
+	while ((a = die_attr(&d, 0x0072)) && hops++ < 8 && dwarf_die(dw, a->val, &d)) {
+		if (d.tag == 0x0002 || d.tag == 0x0013 || d.tag == 0x0017)
+			return 1;
+		if (d.tag != 0x0016)
+			return 0;
+	}
+	return 0;
+}
+
+/* The parameters a signature declares, and how many of them go in integer registers; -1 for a variadic list. */
+static int declared(const char *sig, int *gprs)
+{
+	const char *close = strrchr(sig, ')'), *open = close, *p, *arg;
+	int depth = 1, n = 0;
+	*gprs = 0;
+	while (open && open > sig && depth) {
+		open--;
+		depth += (*open == ')') - (*open == '(');
+	}
+	if (!open || depth || strstr(open, "..."))
+		return -1;
+	for (arg = open + 1; arg < close; arg = p + 1) {
+		while (*arg == ' ')
+			arg++;
+		for (p = arg; p < close && (depth || *p != ','); p++)
+			depth += (*p == '<' || *p == '(') - (*p == '>' || *p == ')');
+		if (p == arg || (p - arg == 4 && !strncmp(arg, "void", 4)))
+			continue;
+		n++;
+		if (!((!strncmp(arg, "float", 5) || !strncmp(arg, "double", 6)) && !memchr(arg, '*', p - arg) &&
+		      !memchr(arg, '&', p - arg)))
+			(*gprs)++;
+	}
+	return n;
+}
+
+/* The debug info leaves out every formal the code never reads, this included, so a member that ignores this looks
+ * like a static. A virtual slot, or an argument register read past the declared parameters, shows a this; every
+ * declared parameter read and nothing past them shows a static; anything else stays unsure. */
 static void signature(const Target *t, const Dwarf *dw, Frame *f)
 {
-	const char *scope, *name = f->fn->demangled;
+	const char *scope = NULL, *p, *name = f->fn->demangled;
 	VTable vt;
+	Die fd, d;
+	u32 pos;
 	char *owner;
-	int i;
+	int i, member = 0, gprs, params, used = 0, hidden, top;
 	dwarf_signature(dw, f->die, f->fn, NULL, &f->sig);
-	if (strncmp(f->sig.s, "static ", 7) || !name || !(scope = strstr(name, "::")))
+	if (strncmp(f->sig.s, "static ", 7) || !name)
+		return;
+	for (p = name; *p && *p != '('; p++)
+		if (p[0] == ':' && p[1] == ':')
+			scope = p;
+	if (!scope)
 		return;
 	owner = xstrndup(name, scope - name);
 	if (vtable_read(t, owner, &vt)) {
-		for (i = 2; i < vt.count; i++) {
-			if (vt.slots[i].word == f->fn->addr) {
-				f->sig.len -= 7;
-				memmove(f->sig.s, f->sig.s + 7, f->sig.len + 1);
-				break;
-			}
-		}
+		for (i = 2; i < vt.count && !member; i++)
+			member = vt.slots[i].word == f->fn->addr;
 		free(vt.slots);
 	}
 	free(owner);
+	params = declared(f->sig.s, &gprs);
+	hidden = returns_object(dw, f->die);
+	top = args_read(t, f->fn);
+	if (!member && params >= 0 && top >= hidden + gprs)
+		member = 1;
+	if (member) {
+		f->sig.len -= 7;
+		memmove(f->sig.s, f->sig.s + 7, f->sig.len + 1);
+		return;
+	}
+	if (dwarf_die(dw, f->die, &fd))
+		for (pos = fd.off + fd.len; pos < dwarf_next(&fd) && dwarf_die(dw, pos, &d); pos = dwarf_next(&d))
+			used += d.tag == 5;
+	f->unsure = !(params > 0 && gprs > 0 && used == params && top == hidden + gprs - 1);
 }
 
 static void emit(Line *lines, const Frame *f, const Dwarf *dw)
@@ -118,7 +240,9 @@ static void emit(Line *lines, const Frame *f, const Dwarf *dw)
 	Die fd, d;
 	u32 p, line = f->brace, ends[64];
 	int depth = 0;
-	sb_printf(&lines[f->decl].draft, "// UNWRITTEN: %s%s", strncmp(f->sig.s, "static ", 7) ? "" : "/* static */ ", f->sig.s + (strncmp(f->sig.s, "static ", 7) ? 0 : 7));
+	sb_printf(&lines[f->decl].draft, "// UNWRITTEN: %s%s",
+	          strncmp(f->sig.s, "static ", 7) ? "" : f->unsure ? "/* static, or a member that never reads this */ " : "/* static */ ",
+	          f->sig.s + (strncmp(f->sig.s, "static ", 7) ? 0 : 7));
 	sb_puts(&lines[f->brace].draft, f->decl == f->brace ? " {" : "// {");
 	dwarf_die(dw, f->die, &fd);
 	for (p = fd.off + fd.len; p < dwarf_next(&fd) && dwarf_die(dw, p, &d); p += d.len) {
