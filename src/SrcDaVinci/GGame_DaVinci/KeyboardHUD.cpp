@@ -93,138 +93,138 @@ void TKeyboardHUD::SetSpecialKeys()
 	}
 }
 
-// UNWRITTEN: void TKeyboardHUD::LoadAlphaNumKeys()
-// {
-//   int i;
-//   TString key;
-//   char c;
-//   TString text;
-//   KeyPair temp;
-//   KeyPair temp;
-//   KeyPair temp;
-//   KeyPair temp;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-// UNWRITTEN: void TKeyboardHUD::LoadAlphaOnlyKeys()
-// {
-//   int i;
-//   TString key;
-//   char c;
-//   TString text;
-//   KeyPair temp;
-//   KeyPair temp;
-//   KeyPair temp;
-//   KeyPair temp;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-// UNWRITTEN: void TKeyboardHUD::LoadNumericOnlyKeys()
-// {
-//   int i;
-//   TString key;
-//   char c;
-//   TString text;
-//   KeyPair temp;
-//   KeyPair temp;
-//   KeyPair temp;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void TKeyboardHUD::LoadAlphaNumKeys()
+{
+	for (int i = 0; i < 39; ++i)
+	{
+		TString key;
+		char c;
+		TString text;
+
+
+
+		if (i < 26) c = 'a' + i; else c = '0' + i % 26;
+		key.Set("Key%c", c);
+		SetSpecialKeys();
+		if (i == 36)
+		{
+			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeyBack")));
+			temp.m_index = 33; text = m_backKey;
+			m_keys.Add(temp);
+		}
+		else if (i == 37)
+		{
+			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeySpace")));
+			temp.m_index = 64; text = m_spaceKey;
+			m_keys.Add(temp);
+		}
+		else if (i == 38)
+		{
+			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeyEnter")));
+			temp.m_index = 35; text = m_enterKey;
+			m_keys.Add(temp);
+		}
+		else
+		{
+			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(key.GetBufPtr()));
+			temp.m_index = c; text.Set("%c", c);
+			m_keys.Add(temp);
+		}
+		if (i < 26)
+			text.ToUpper();
+		m_keys[i].m_key->SetText(*text);
+	}
+
+	if (StrICmp(*IStandard->base.pIF->pStaticParams->strLanguage_text, "spanish") == 0)
+	{
+		m_keys[36].m_key->m_horizontalOffset = -5.0f;
+	}
+}
+void TKeyboardHUD::LoadAlphaOnlyKeys()
+{
+	for (int i = 0; i < 29; ++i)
+	{
+		TString key;
+		char c = 0;
+		TString text;
+		if (i < 26)
+			c = 'a' + i;
+		key.Set("KeyOnly%c", c);
+		SetSpecialKeys();
+		if (i == 26)
+		{
+			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeyOnlyBack")));
+			temp.m_index = 33; text = m_enterKey; // QUIRK: the Back key displays the Enter label
+			m_alphaOnlyKeys.Add(temp);
+		}
+		else if (i == 27)
+		{
+			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeyOnlySpace")));
+			temp.m_index = 64; text = m_spaceKey;
+			m_alphaOnlyKeys.Add(temp);
+		}
+		else if (i == 28)
+		{
+			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeyOnlyEnter")));
+			temp.m_index = 35; text = m_enterKey;
+			m_alphaOnlyKeys.Add(temp);
+		}
+		else
+		{
+			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(key.GetBufPtr()));
+			temp.m_index = c; text.Set("%c", c);
+			m_alphaOnlyKeys.Add(temp);
+		}
+		if (i < 26)
+		{
+			text.ToUpper();
+		}
+		m_alphaOnlyKeys[i].m_key->SetText(*text);
+	}
+
+	if (StrICmp(*IStandard->base.pIF->pStaticParams->strLanguage_text, "spanish") == 0)
+	{
+		m_alphaOnlyKeys[27].m_key->m_horizontalOffset = -5.0f;
+	}
+
+}
+void TKeyboardHUD::LoadNumericOnlyKeys()
+{
+	for (int i = 0; i < 12; ++i)
+	{
+		TString key;
+		char c = 0;
+		TString text;
+		if (i < 10)
+			c = '0' + i;
+		key.Set("Keypad%c", c);
+		SetSpecialKeys();
+		if (i == 10)
+		{
+			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeypadBack")));
+			temp.m_index = 33; text = m_backKey;
+			m_numericOnlyKeys.Add(temp);
+		}
+		else if (i == 11)
+		{
+			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("KeypadEnter")));
+			temp.m_index = 35; text = m_enterKey;
+			m_numericOnlyKeys.Add(temp);
+		}
+		else
+		{
+			KeyPair temp; temp.m_key = rtti_cast<TAsciiTextScreenItem>(FindChild(key.GetBufPtr()));
+			temp.m_index = c; text.Set("%c", c);
+			m_numericOnlyKeys.Add(temp);
+		}
+		m_numericOnlyKeys[i].m_key->SetText(*text);
+	}
+
+	if (StrICmp(*IStandard->base.pIF->pStaticParams->strLanguage_text, "spanish") == 0)
+	{
+		m_numericOnlyKeys[10].m_key->m_horizontalOffset = -5.0f;
+	}
+}
 
 // UNWRITTEN: void TKeyboardHUD::Show(KeyboardMode keymode)
 // {
@@ -409,9 +409,8 @@ char TKeyboardHUD::GetCharacterFromCurrentKey()
 
 
 
-// UNWRITTEN: void TKeyboardHUD::ProcessInput(COMMAND command)
-// {
-//   TString character;
+void TKeyboardHUD::ProcessInput(COMMAND command) // NONMATCHING: needs TString::operator!=(const TString&) in StdString.h
+{
 
 
 
@@ -420,10 +419,39 @@ char TKeyboardHUD::GetCharacterFromCurrentKey()
 
 
 
+	if (command != 9 && command != GUI_ACCEPT)
+		return;
+	if (m_currentKey == m_maxKeys - 1)
+		return;
 
+	TString character;
+	if (m_keyboardMode == KEYBOARD_CODES)
+		character = m_keys[m_currentKey].m_key->m_text;
+	else if (m_keyboardMode == (KeyboardMode)1)
+		character = m_alphaOnlyKeys[m_currentKey].m_key->m_text;
+	else if (m_keyboardMode == (KeyboardMode)2)
+		character = m_numericOnlyKeys[m_currentKey].m_key->m_text;
 
+	if (!(m_singlePrompt->GetStringLength() < m_maxCharSlots || character == m_backKey))
+		return;
 
+	if (character == m_spaceKey)
+	{
+		m_singlePrompt->ReplaceLastChar(" ");
+	}
+	else if (character == m_backKey)
+	{
+		if (m_singlePrompt->GetStringLength() == 1)
+			return;
+		if (m_singlePrompt->GetStringLength() >= 2) m_singlePrompt->Backspace();
+	}
+	else
+	{
+		m_singlePrompt->ReplaceLastChar(character);
+	}
+	m_singlePrompt->AppendText("_");
 
+}
 
 
 
@@ -435,7 +463,13 @@ char TKeyboardHUD::GetCharacterFromCurrentKey()
 
 
 
+void TKeyboardHUD::Tick(float elapsed)
+{
+	m_keypressed = false;
 
+	TGuiScreen::Tick(elapsed);
+	if (!m_isActive)
+		return;
 
 
 
@@ -451,7 +485,6 @@ char TKeyboardHUD::GetCharacterFromCurrentKey()
 
 
 
-// }
 
 
 
@@ -463,8 +496,6 @@ char TKeyboardHUD::GetCharacterFromCurrentKey()
 
 
 
-// UNWRITTEN: void TKeyboardHUD::Tick(float elapsed)
-// {
 
 
 
@@ -545,50 +576,19 @@ char TKeyboardHUD::GetCharacterFromCurrentKey()
 
 
 
+	if (m_elasped >= 0.1f)
+	{
+		if (m_keyboardMode == KEYBOARD_CODES)
+			MoveAlphaNum();
+		else if (m_keyboardMode == (KeyboardMode)1)
+			MoveAlphaOnly();
+		else if (m_keyboardMode == (KeyboardMode)2)
+			MoveNumericOnly();
+			m_elasped = 0.0f;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		m_elasped += elapsed;
+}
 
 // UNWRITTEN: void TKeyboardHUD::MoveAlphaNum()
 // {
