@@ -1,7 +1,7 @@
 #ifndef KEYBOARDHUD_H
 #define KEYBOARDHUD_H
-
 #include "ShellCommonScreenItems.h"
+#include "Types_Instance.h"
 
 enum KeyboardMode { KEYBOARD_CODES };
 
@@ -26,6 +26,7 @@ public:
 	PROPERTY_RTTI(TKeyboardHUD, TGuiScreen)
 	virtual void Init();
 	virtual void Tick(float elapsed);
+	virtual ~TKeyboardHUD();
 	int m_currentKey;
 	int m_currentSlot;
 	TNewScreenItem* m_keyboard;
@@ -51,7 +52,7 @@ public:
 	TString m_enterKey;
 	TString m_spaceKey;
 	TString m_backKey;
-	unsigned char unkF0[96]; // TSound m_soundKeyMove
+	TSound m_soundKeyMove;
 	TString* GetText();
 	void MoveNumericOnly();
 	void MoveAlphaOnly();
