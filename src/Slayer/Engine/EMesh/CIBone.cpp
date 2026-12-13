@@ -6,7 +6,7 @@ TCAnimElapsedState* TCIBone::s_dDirtyAnim[16];
 int TCIBone::s_nDirtyAnim;
 
 // The VU0 vector interpolation of the standard PS2 math group: dst = from + (to - from) * t.
-static inline void InterpolateBoneVector(const TVector& to, const TVector& from, TVector& dst, float t) // ORIGINAL-ASM: VU0 interpolation, the form ps2/ps2StdMathVector.h uses
+static inline void InterpolateBoneVector(const TVector& to, const TVector& from, TVector& dst, float t) // ORIGINAL-ASM: VU0 interpolation, the form ps2/ps2StdMathVector.h uses; the helper's name is invented (its recorded name and home are unknown)
 {
 	TVector* ptr_dst = &dst;
 	const TVector* ptr_from = &from;
