@@ -14,6 +14,7 @@ static const char *usage =
 	"  find <text>                     functions whose mangled or demangled name or unit contains <text>\n"
 	"  func <name | 0xaddress>         one target function: unit, debug info (parameters, locals, lines), disassembly\n"
 	"  type <Class|Enum> [--all]       a class, struct or union layout, or an enum's elements, from the debug info\n"
+	"  layout <Class> [<File.h>]       compile the header defining Class and compare its layout with the debug info's\n"
 	"  unit <unit>                     every function of an original unit, with its source line and match status\n"
 	"  files [text]                    source files named by the debug info (units, and headers that define functions)\n"
 	"  defs <File.h>                   functions the debug info defines in one file, with their recorded lines\n"
@@ -309,6 +310,8 @@ int main(int argc, char **argv)
 		return cmd_func(argc, argv);
 	if (!strcmp(c, "type"))
 		return cmd_type(argc, argv);
+	if (!strcmp(c, "layout"))
+		return cmd_layout(argc, argv);
 	if (!strcmp(c, "unit"))
 		return cmd_unit(argc, argv);
 	if (!strcmp(c, "files"))

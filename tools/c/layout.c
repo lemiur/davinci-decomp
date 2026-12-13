@@ -1,0 +1,221 @@
+/* dvc layout <Class> [<File.h>]: compile a probe that includes the header defining Class, read the class from
+ * the probe object's own debug info, and compare its size, bases and member offsets with retail's. The compiler
+ * lays the class out, so every rule it applies (alignment, padding, vtable pointers, base order) is in the answer. */
+#include "dvc.h"
+#include <ctype.h>
+
+#define AT_BYTE_SIZE 0x00b6
+#define AT_LOCATION 0x0023
+
+typedef struct {
+	u32 off;
+	int base, known, used;
+	Str type;
+	const char *name;
+} Field;
+
+typedef struct {
+	u32 size;
+	int n;
+	Field f[1024];
+} Layout;
+
+static const char *last_scope(const char *name)
+{
+	const char *p, *last = name;
+	for (p = name; *p; p++)
+		if (p[0] == ':' && p[1] == ':')
+			last = p + 2;
+	return last;
+}
+
+/* The first definition with a size: the same rule as dvc type. */
+static int find_class(const Dwarf *dw, const char *name, Die *out)
+{
+	u32 off = 0;
+	while (off + 4 <= dw->n) {
+		int len = dwarf_die(dw, off, out);
+		const Attr *bs;
+		if (len <= 0)
+			break;
+		if ((out->tag == 0x02 || out->tag == 0x13 || out->tag == 0x17) && !strcmp(die_name(out), name) &&
+		    (bs = die_attr(out, AT_BYTE_SIZE)) && bs->val)
+			return 1;
+		off += (u32)len;
+	}
+	return 0;
+}
+
+static void collect(const Dwarf *dw, const Die *td, Layout *l)
+{
+	u32 end = dwarf_next(td), p;
+	Die d;
+	l->size = die_attr(td, AT_BYTE_SIZE)->val;
+	l->n = 0;
+	for (p = td->off + td->len; p < end && l->n < 1024;) {
+		int len = dwarf_die(dw, p, &d);
+		if (len <= 0)
+			break;
+		if (d.tag == 0x0d || d.tag == 0x1c) {
+			Field *f = &l->f[l->n++];
+			memset(f, 0, sizeof *f);
+			f->base = d.tag == 0x1c;
+			f->known = dwarf_member_offset(die_attr(&d, AT_LOCATION), &f->off);
+			dwarf_type_name(dw, &d, &f->type, 0);
+			f->name = f->base ? "" : die_name(&d);
+		}
+		p = d.tag ? dwarf_next(&d) : p + (u32)len;
+	}
+}
+
+static int word_at(const char *s, const char *p, const char *w)
+{
+	size_t n = strlen(w);
+	const char *b = p - n;
+	return p >= s + n && !memcmp(b, w, n) && (b == s || !(isalnum((u8)b[-1]) || b[-1] == '_'));
+}
+
+typedef struct {
+	const char *name;
+	char **hits;
+	int n;
+} Search;
+
+/* A definition is "class|struct|union Name" followed by ':' (not "::") or '{', across whitespace and newlines. */
+static void search_file(const char *path, void *ctx)
+{
+	Search *s = ctx;
+	Blob b;
+	const char *t, *p;
+	size_t n = strlen(s->name);
+	if (!(ends_with_ci(path, ".h") || ends_with_ci(path, ".hpp")) || read_file(path, &b))
+		return;
+	t = (const char *)b.data;
+	for (p = t; (p = strstr(p, s->name)); p += n) {
+		const char *q = p - 1, *e = p + n;
+		if ((p > t && (isalnum((u8)p[-1]) || p[-1] == '_')) || isalnum((u8)*e) || *e == '_')
+			continue;
+		while (q > t && (*q == ' ' || *q == '\t'))
+			q--;
+		if (!(word_at(t, q + 1, "class") || word_at(t, q + 1, "struct") || word_at(t, q + 1, "union")))
+			continue;
+		while (*e == ' ' || *e == '\t' || *e == '\r' || *e == '\n')
+			e++;
+		if (*e == '{' || (*e == ':' && e[1] != ':')) {
+			s->hits = xrealloc(s->hits, (s->n + 1) * sizeof *s->hits);
+			s->hits[s->n++] = path_rel(path);
+			break;
+		}
+	}
+	free(b.data);
+}
+
+static int same_type(const Field *a, const Field *b)
+{
+	/* An array type prints as its entry's offset, which differs between the two files; the offsets after it show a size difference. */
+	if (a->type.s && b->type.s && !strncmp(a->type.s, "<array@", 7) && !strncmp(b->type.s, "<array@", 7))
+		return 1;
+	return !strcmp(a->type.s ? a->type.s : "", b->type.s ? b->type.s : "");
+}
+
+int cmd_layout(int argc, char **argv)
+{
+	const char *cls, *simple, *header = NULL;
+	Search s = {0};
+	Str code = {0}, flags = {0}, text = {0}, err = {0};
+	char *probe;
+	const char *compiler;
+	Target *t;
+	Dwarf rd, od;
+	Die rtd, otd;
+	Blob obj;
+	Elf e;
+	Layout *r, *o;
+	int i, j, sec, bad = 0;
+	if (argc < 3)
+		die("usage: dvc layout <Class> [<File.h>]");
+	cls = argv[2];
+	simple = last_scope(cls);
+	if (argc > 3)
+		header = path_base(argv[3]);
+	else {
+		s.name = simple;
+		walk_files(path_join(repo_root(), "src"), search_file, &s);
+		walk_files(path_join(repo_root(), "include"), search_file, &s);
+		if (!s.n)
+			die("no header under src/ or include/ defines %s; name it: dvc layout %s <File.h>", simple, cls);
+		if (s.n > 1) {
+			fprintf(stderr, "%s is defined in %d headers (an R1 problem); name one:\n", simple, s.n);
+			for (i = 0; i < s.n; i++)
+				fprintf(stderr, "  %s\n", s.hits[i]);
+			return 2;
+		}
+		header = path_base(s.hits[0]);
+	}
+	t = target_load();
+	dwarf_init(&rd, t);
+	if (!find_class(&rd, simple, &rtd))
+		die("the debug info records no %s with a size (dvc type %s)", simple, simple);
+
+	sb_printf(&code, "#include \"%s\"\n%s* __dvc_layout_probe_v;\nvoid __dvc_layout_probe(%s* p) { __dvc_layout_probe_v = p; }\n",
+	          header, cls, cls);
+	probe = path_join(repo_root(), "build/probe/layout_probe.cpp");
+	write_file(probe, code.s, code.len);
+	compiler = unit_compiler(probe, &flags);
+	if (flatten_unit(probe, 0, &text, &flags, &err, NULL))
+		die("%s", err.s ? err.s : "cannot flatten the probe");
+	sb_clear(&err);
+	if (compile_with(compiler, text.s, text.len, flags.s, &obj, &err))
+		die("the probe including %s does not compile:\n%s", header, err.s ? err.s : "");
+	if (elf_parse(&e, obj, "probe") || (sec = elf_section(&e, ".debug")) < 0)
+		die("the probe object has no debug info");
+	od.d = e.b.data + e.sec[sec].offset;
+	od.n = e.sec[sec].size;
+	od.line = NULL;
+	od.nline = 0;
+	if (!find_class(&od, simple, &otd))
+		die("the probe's debug info has no complete %s: is it defined in %s?", simple, header);
+
+	r = xcalloc(1, sizeof *r);
+	o = xcalloc(1, sizeof *o);
+	collect(&rd, &rtd, r);
+	collect(&od, &otd, o);
+	printf("%s %s: retail 0x%x bytes, %s gives 0x%x%s\n", dwarf_tag_name(rtd.tag), cls, r->size, header, o->size,
+	       r->size == o->size ? "" : "  << size differs");
+	bad += r->size != o->size;
+	for (i = 0; i < r->n; i++) {
+		Field *rf = &r->f[i], *of = NULL;
+		/* Pair by name, then a base by type, then an unused member at the same offset. */
+		for (j = 0; j < o->n && !of; j++)
+			if (!o->f[j].used && o->f[j].base == rf->base &&
+			    (rf->base ? same_type(rf, &o->f[j]) : !strcmp(o->f[j].name, rf->name)))
+				of = &o->f[j];
+		for (j = 0; j < o->n && !of; j++)
+			if (!o->f[j].used && o->f[j].base == rf->base && o->f[j].known && rf->known && o->f[j].off == rf->off)
+				of = &o->f[j];
+		printf("  +0x%03x  %s%-28s %s", rf->off, rf->base ? "base " : "", rf->type.s ? rf->type.s : "?", rf->name);
+		if (!of) {
+			printf("  << missing\n");
+			bad++;
+			continue;
+		}
+		of->used = 1;
+		if (of->off != rf->off) {
+			printf("  << ours at +0x%x", of->off);
+			bad++;
+		}
+		if (!rf->base && strcmp(of->name, rf->name))
+			printf("  (ours: %s)", of->name);
+		if (!same_type(rf, of))
+			printf("  (our type: %s)", of->type.s ? of->type.s : "?");
+		printf("\n");
+	}
+	for (j = 0; j < o->n; j++)
+		if (!o->f[j].used) {
+			printf("  +0x%03x  %s%-28s %s  << only in ours\n", o->f[j].off, o->f[j].base ? "base " : "",
+			       o->f[j].type.s ? o->f[j].type.s : "?", o->f[j].name);
+			bad++;
+		}
+	printf(bad ? "%d difference%s in offsets, members or size\n" : "same layout\n", bad, bad == 1 ? "" : "s");
+	return bad ? 1 : 0;
+}

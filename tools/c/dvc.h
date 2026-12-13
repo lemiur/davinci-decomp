@@ -184,6 +184,7 @@ char *dwarf_unit_path(const Dwarf *dw, const char *unit); /* the CU path whose b
 void cmd_func_dwarf(const Dwarf *dw, const Func *f);
 int dwarf_enum_elements(const Die *td, const char **names, u32 *vals, int max); /* -1: no element list */
 int cmd_type(int argc, char **argv);
+int cmd_layout(int argc, char **argv);
 
 /* ---- lines.c ---- */
 typedef struct {
