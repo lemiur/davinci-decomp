@@ -4,7 +4,34 @@
 #include "GameAPIRender.h"
 
 class TArchive;
-class TMeshLightInfo;
+class TPS2ColorStreamTable;
+
+class TMeshLightInfo
+{
+public:
+	int iSegment;
+	int handle;
+	unsigned char pcData;
+	unsigned char valid;
+	TColor estimate;
+	int nColor;
+	TColor* dColor;
+	TArray<int> dMaterialCount; // DWARF: element type not recorded
+	TArray<int> dVertexDataHandle; // DWARF: element type not recorded
+	unsigned char ps2Initialized;
+	TArray<TPS2ColorStreamTable*> dColorStream;
+};
+
+class TMeshLightInstanceRef
+{
+public:
+	int m_handle;
+	TIDString m_meshName;
+	short m_segment;
+	int m_archivePos;
+	unsigned char m_presentlyInMemory;
+	TMeshLightInfo* m_pInfo;
+};
 
 namespace TPlatformRenderData
 {

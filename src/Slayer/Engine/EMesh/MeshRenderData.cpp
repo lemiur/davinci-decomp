@@ -971,38 +971,38 @@ void RenderCachedHeatHazeMeshes() { }
 
 
 
-// UNWRITTEN: /* static */ int TPlatformRenderData::__Util_BinarySearch(TArray<TMeshLightInstanceRef>& dRef, int handle)
-// {
-//   int iMatch;
-//   int iLeft;
-//   int iRight;
-//   int iMid;
+int __Util_BinarySearch(TArray<TMeshLightInstanceRef>& dRef, int handle)
+{
+	int iLeft = 0, iRight = dRef.Length() - 1;
+	if (dRef[iLeft].m_handle
+		== handle)
+		return 0;
+	if (dRef[iRight].m_handle == handle)
+		return iRight;
+
+
+	for (;;)
+	{
+		int iMid = (iLeft + iRight) >> 1;
+		if (iMid == iLeft)
+			return -1;
+
+		if (dRef[iMid].m_handle < handle)
+		{
+			iLeft = iMid;
+		}
+		else if (handle < dRef[iMid].m_handle)
+		{
+			iRight = iMid;
+		}
+		else
+			return iMid;
+	}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 }
