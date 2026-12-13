@@ -1,0 +1,401 @@
+// Line table: StdMathQuat.h, EGlobalAnimKeys.h, Std3DGeneric.h, CBoneAnim.h, StdMathTrig.h, CIBone.h, CBoundBoneAnim.h
+
+
+
+
+
+
+
+
+// UNWRITTEN: TCIBoneRootAnim::TCIBoneRootAnim()
+// {
+//   int i;
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: TCIBoneRootAnim::~TCIBoneRootAnim()
+// {
+//   int i;
+
+
+
+
+
+
+
+// }
+
+
+// UNWRITTEN: void TCIBoneRootAnim::FreezeSrc()
+// {
+//   int aa;
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TCIBoneRootAnim::Init(TCBoundBoneAnim* pTemplateAnim, const TCAnimTime& time, int priority, bool bUseRootRel)
+// {
+//   int i;
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void TCIBoneRootAnim::Transition(TCBoundBoneAnim* pTemplateAnim, const TCAnimTime& time, TCharTMUpdate* pUpdate)
+// {
+//   TCBoundBoneAnim* pOldAnim;
+//   TVector rootTranChange;
+//   TQuat originRotation;
+//   int i;
+//   TRTKey delta;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void TCIBoneRootAnim::SetDst(const TCAnimTime& tickTimeIn, unsigned int loop, TCharTMUpdate* pUpdate)
+// {
+//   TCBoundBoneAnim* pBoundAnim;
+//   int nKeys;
+//   float time;
+//   unsigned short i;
+//   TRTKey k0;
+//   TRTKey k1;
+//   unsigned char initializeAttachment;
+//   TRTKey oa;
+//   TRTKey ob;
+//   int i0;
+//   int i1;
+//   TRTKey delta;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: TVector TCIBoneRootAnim::GetOriginTranFast(short tickTime)
+// {
+
+// }
+
+// UNWRITTEN: TQuat TCIBoneRootAnim::GetOriginRotFast(short tickTime)
+// {
+
+// }
+
+// UNWRITTEN: TVector TCIBoneRootAnim::GetRootTranFast(short tickTime)
+// {
+
+// }
+
+// UNWRITTEN: TQuat TCIBoneRootAnim::GetRootRotFast(short tickTime)
+// {
+
+// }
+
+// UNWRITTEN: void TCIBoneRootAnim::Interp(float t)
+// {
+//   unsigned short i;
+
+
+
+
+
+
+
+
+
+
+// }
