@@ -990,7 +990,7 @@ IScriptProjectile::IScriptProjectile() // NONMATCHING: needs TRGB::operator=(con
 
 
 
-void IScriptProjectile::Event_Delete() // NONMATCHING: idle-light state block keeps an extra branch and another register colour (32/81 words)
+void IScriptProjectile::Event_Delete()
 {
 	if (m_pMesh)
 	{
@@ -1495,7 +1495,7 @@ unsigned char IScriptProjectile::DeleteIfCinematicStarts()
 
 // }
 
-// UNWRITTEN: void IScriptProjectile::HandleHover(float deltaTime)
+// UNWRITTEN: void IScriptProjectile::HandleHover(float deltaTime) // needs TCollision::TCollision() inline in stdcollision.h (retail expands its point/normal/t/hedron/surfaceId/handle/detected/flags stores in place; our header only declares it)
 // {
 //   TCollision coll;
 //   float dy;
@@ -1549,7 +1549,7 @@ unsigned char IScriptProjectile::DeleteIfCinematicStarts()
 
 
 
-void IScriptProjectile::HandleLife(float deltaTime) // NONMATCHING: needs TFXEvent's recorded layout (m_point +0x10, m_normal +0x20, size 0x30) in IFXGroup.h; the 0x28-byte type moves the temporaries' stack slots
+void IScriptProjectile::HandleLife(float deltaTime) // NONMATCHING: temporary stack-slot order — retail puts the TVector temp at sp+32 and the TFXEvent temp at sp+48; here the TFXEvent takes sp+32 and the TVector sp+128 (58/66 words, lines ok)
 {
 	if (m_bImpacting)
 	{
@@ -1569,7 +1569,7 @@ void IScriptProjectile::HandleLife(float deltaTime) // NONMATCHING: needs TFXEve
 			{
 				SetVelocity(TVector(0.0f, 0.0f, 0.0f));
 				m_data.speed = 0.0f;
-				TEventParams_ProjImpact impactParams; impactParams.impactMaterialType = (TTextureMaterialType)-1; InitImpact(impactParams); // RULE-EXCEPTION: R35, one recorded row covers the temporary and the call
+				InitImpact(TEventParams_ProjImpact());
 				if (m_pFXEvent)
 					m_pFXEvent->ProcEvent(TFXEvent((EParticleEventMsg)15));
 			}
@@ -1581,7 +1581,7 @@ void IScriptProjectile::HandleLife(float deltaTime) // NONMATCHING: needs TFXEve
 
 }
 
-void IScriptProjectile::InitImpact(const TEventParams_ProjImpact& params) // NONMATCHING: needs TGDamage's recorded size 0x40 (TGDamage in GOTypes.h is 0x3c, which shifts the local damage block and the Spawn colour temporary)
+void IScriptProjectile::InitImpact(const TEventParams_ProjImpact& params) // NONMATCHING: the Spawn colour temporary sits at sp+144 here against sp+160 in retail (frame 160 against 176), and the TString::IsEmpty expansion differs (62/169 words)
 {
 	if (m_bImpacting)
 		return;
