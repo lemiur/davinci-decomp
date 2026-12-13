@@ -1039,37 +1039,37 @@ void ILightEffectsManager::DeleteInstance(const unsigned int& instanceID)
 
 // }
 
-// UNWRITTEN: void ILightEffectsManager::Trigger()
-// {
+void ILightEffectsManager::Trigger()
+{
+	SetManagerFlags(managerFlags | 0x100000);
+}
 
-// }
+void ILightEffectsManager::UnTrigger()
+{
+	SetManagerFlags(managerFlags & ~0x100000);
+}
 
-// UNWRITTEN: void ILightEffectsManager::UnTrigger()
-// {
+void ILightEffectsManager::Ghost()
+{
+	IObject::Ghost();
 
-// }
+	for (unsigned int i = 0, num = m_dLightEffectInstances.Length(); i < num; ++i)
+	{
+		if (m_dLightEffectInstances[i].m_pProjectorLight)
+		{
+			m_dLightEffectInstances[i].m_pProjectorLight->m_bIsActive = false;
+		}
+	}
 
-// UNWRITTEN: void ILightEffectsManager::Ghost()
-// {
-//   unsigned int i;
-//   unsigned int num;
+	SetManagerFlags(managerFlags & ~0x100000);
+}
 
+void ILightEffectsManager::UnGhost()
+{
+	IObject::UnGhost();
 
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void ILightEffectsManager::UnGhost()
-// {
-
-
-
-// }
+	SetManagerFlags(managerFlags | 0x100000);
+}
 
 // UNWRITTEN: void ILightEffectsManager::FadeOut(const float& time)
 // {
