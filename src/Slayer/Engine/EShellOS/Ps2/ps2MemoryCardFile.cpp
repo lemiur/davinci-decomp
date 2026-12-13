@@ -48,7 +48,7 @@ TPS2MemCardFile::~TPS2MemCardFile()
 int TPS2MemCardFile::Read(const unsigned char* Buf, unsigned int NumBytes, MemCardStatus* pStatus)
 {
 	if (pStatus)
-		*pStatus = MemCardStatus::ERROR;
+		*pStatus = MemCardStatus::kFailure;
 
 
 
@@ -117,7 +117,7 @@ bool TPS2MemCardFile::ReadAsync(const unsigned char* Buf, unsigned int NumBytes,
 int TPS2MemCardFile::Write(const unsigned char* Buf, unsigned int NumBytes, MemCardStatus* pStatus)
 {
 	if (pStatus)
-		*pStatus = MemCardStatus::ERROR;
+		*pStatus = MemCardStatus::kFailure;
 
 
 	if (!Buf)
@@ -188,7 +188,7 @@ MemCardStatus TPS2MemCardFile::Seek(int Offset, SeekMode Mode, int* pos)
 
 	if (Mode == TMemCardFile::SeekSet)
 		ps2mode = SCE_SEEK_SET;
-	else if (Mode == TMemCardFile::FROM_CURRENT)
+	else if (Mode == TMemCardFile::SeekCur)
 		ps2mode = SCE_SEEK_CUR;
 	else
 		ps2mode = SCE_SEEK_END;
@@ -196,7 +196,7 @@ MemCardStatus TPS2MemCardFile::Seek(int Offset, SeekMode Mode, int* pos)
 	int r1 = sceMcSeek(m_FileDescriptor, Offset, ps2mode);
 
 	if (r1 < 0)
-		return MemCardStatus::ERROR;
+		return MemCardStatus::kFailure;
 
 
 	MemCardStatus s = _SyncWait(r2, r3);
@@ -227,7 +227,7 @@ bool TPS2MemCardFile::SeekAsync(int Offset, SeekMode Mode)
 
 	if (Mode == TMemCardFile::SeekSet)
 		ps2mode = SCE_SEEK_SET;
-	else if (Mode == TMemCardFile::FROM_CURRENT)
+	else if (Mode == TMemCardFile::SeekCur)
 		ps2mode = SCE_SEEK_CUR;
 	else
 		ps2mode = SCE_SEEK_END;
@@ -253,7 +253,7 @@ MemCardStatus TPS2MemCardFile::Flush()
 	int r1 = sceMcFlush(m_FileDescriptor);
 
 	if (r1 < 0)
-		return MemCardStatus::ERROR;
+		return MemCardStatus::kFailure;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -296,7 +296,7 @@ MemCardStatus TPS2MemCardFile::Close()
 	int r1 = sceMcClose(m_FileDescriptor);
 
 	if (r1 < 0)
-		return MemCardStatus::ERROR;
+		return MemCardStatus::kFailure;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -329,7 +329,7 @@ int TPS2MemCardFile::Length()
 {
 	int position;
 
-	if (!Seek(0, TMemCardFile::FROM_END, &position))
+	if (!Seek(0, TMemCardFile::SeekEnd, &position))
 		return -1;
 
 
@@ -348,7 +348,7 @@ int TPS2MemCardFile::GetPosition()
 {
 	int position;
 
-	const MemCardStatus& status = Seek(0, TMemCardFile::FROM_CURRENT, &position);
+	const MemCardStatus& status = Seek(0, TMemCardFile::SeekCur, &position);
 	return status ? position : -1;
 
 

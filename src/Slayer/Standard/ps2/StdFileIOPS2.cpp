@@ -146,12 +146,12 @@ namespace StdFileIO
 	{
 		TFileData* pData = static_cast<TFileData*>(fileToClose);
 		if (!pData)
-			return INVALID_ARG;
+			return FILEIO_ILLEGAL_ARGUMENT;
 		if (TFileReadStream::s_UseMultiStreamFileIO)
 		{
 			SOUND_FreeFileID(SASS::GetFirstDataFile() + (pData - s_fileData));
 			if (!FlushCommands())
-				return IO_ERROR;
+				return FILEIO_UNKNOWN;
 			pData->flags &= ~OPEN;
 			pData->sig = FREE_SIGNATURE;
 		}
@@ -161,7 +161,7 @@ namespace StdFileIO
 			pData->flags &= ~OPEN;
 			pData->sig = FREE_SIGNATURE;
 		}
-		return kSuccess;
+		return FILEIO_SUCCESS;
 	}
 
 	static inline eErrorCode StartRead(TFileData* pData, int index)
@@ -171,14 +171,14 @@ namespace StdFileIO
 		unsigned int stream = SASS::GetFirstDataStream() + index;
 		SOUND_SetFileOffsetAndPlaySize(file, pData->offset, pData->size);
 		if (SOUND_LoadFile(126, stream, file, (unsigned int)pData->pDest) != stream)
-			return IO_ERROR;
+			return FILEIO_UNKNOWN;
 		pData->flags |= kPending;
 		if (!FlushCommands())
 		{
 			pData->flags &= ~kPending;
-			return IO_ERROR;
+			return FILEIO_UNKNOWN;
 		}
-		return kSuccess;
+		return FILEIO_SUCCESS;
 	}
 }
 
@@ -380,7 +380,7 @@ eErrorCode StdFileIO::Init(void*)
 	if (SASS::Init(s_hSASSClient, g_NewSoundSystemEnabled))
 	{
 
-		return IO_ERROR;
+		return FILEIO_UNKNOWN;
 	}
 
 
@@ -391,7 +391,7 @@ eErrorCode StdFileIO::Init(void*)
 	SOUND_SetFastLoadCallback(LoadCompletionCallback);
 
 
-	return kSuccess;
+	return FILEIO_SUCCESS;
 }
 
 
@@ -412,7 +412,7 @@ eErrorCode StdFileIO::Update(float deltaTime)
 	{
 
 		if (SASS::Update(s_hSASSClient, deltaTime))
-			return IO_ERROR;
+			return FILEIO_UNKNOWN;
 	}
 
 
@@ -441,7 +441,7 @@ eErrorCode StdFileIO::Update(float deltaTime)
 
 
 
-	return kSuccess;
+	return FILEIO_SUCCESS;
 }
 
 
@@ -461,7 +461,7 @@ eErrorCode StdFileIO::Terminate()
 
 
 
-	return SASS::Terminate(s_hSASSClient) ? IO_ERROR : kSuccess;
+	return SASS::Terminate(s_hSASSClient) ? FILEIO_UNKNOWN : FILEIO_SUCCESS;
 
 
 
@@ -484,11 +484,11 @@ eErrorCode StdFileIO::RealOpen(const char* filename, unsigned int& size, void*& 
 
 
 	if (!filename || !*filename)
-		return INVALID_ARG;
+		return FILEIO_ILLEGAL_ARGUMENT;
 
 
 	if (strlen(filename) >= sizeof(pData->filename))
-		return INVALID_ARG;
+		return FILEIO_ILLEGAL_ARGUMENT;
 
 
 	if (TFileReadStream::s_UseMultiStreamFileIO)
@@ -500,16 +500,16 @@ eErrorCode StdFileIO::RealOpen(const char* filename, unsigned int& size, void*& 
 		if (!FlushCommands())
 		{
 
-			return IO_ERROR;
+			return FILEIO_UNKNOWN;
 		}
 
 
 		if (id != SOUND_ReturnFileInfo(&info))
-			return IO_ERROR;
+			return FILEIO_UNKNOWN;
 
 
 		if (!info.Size)
-			return NOT_FOUND;
+			return FILEIO_FILE_NOT_FOUND;
 
 
 		pData = AllocateFile();
@@ -551,7 +551,7 @@ eErrorCode StdFileIO::RealOpen(const char* filename, unsigned int& size, void*& 
 		if (!FlushCommands())
 		{
 
-			return IO_ERROR;
+			return FILEIO_UNKNOWN;
 		}
 	}
 	else
@@ -564,19 +564,19 @@ eErrorCode StdFileIO::RealOpen(const char* filename, unsigned int& size, void*& 
 
 		int result = RAD_IOPQueueAsyncOpenFile(&fileOpenStruct);
 
-		if (!result) return IO_ERROR;
+		if (!result) return FILEIO_UNKNOWN;
 
 		while (fileOpenStruct.status < RAD_COMPLETE) {}
 
 		if (fileOpenStruct.status == RAD_ERROR)
 		{
 
-			return IO_ERROR;
+			return FILEIO_UNKNOWN;
 		}
 
 
 		if (!fileOpenStruct.size)
-			return NOT_FOUND;
+			return FILEIO_FILE_NOT_FOUND;
 
 
 		pData = AllocateFile();
@@ -606,7 +606,7 @@ eErrorCode StdFileIO::RealOpen(const char* filename, unsigned int& size, void*& 
 
 
 
-	return kSuccess;
+	return FILEIO_SUCCESS;
 }
 
 
@@ -779,21 +779,21 @@ eErrorCode StdFileIO::Read(void* fileHandle, StdFileIO::eReadType type, unsigned
 		if (!destinationBuffer || ((unsigned int)destinationBuffer & 15))
 		{
 
-			return INVALID_ARG;
+			return FILEIO_ILLEGAL_ARGUMENT;
 		}
 
 
 		if ((unsigned long)numberOfBytesToRead + offsetInFileToStartRead > pData->info.Size)
 		{
 
-			return INVALID_ARG;
+			return FILEIO_ILLEGAL_ARGUMENT;
 		}
 
 
 		if (!numberOfBytesToRead)
 		{
 
-			return kSuccess;
+			return FILEIO_SUCCESS;
 		}
 
 
@@ -819,21 +819,21 @@ eErrorCode StdFileIO::Read(void* fileHandle, StdFileIO::eReadType type, unsigned
 		if (!destinationBuffer || ((unsigned int)destinationBuffer & 15))
 		{
 
-			return INVALID_ARG;
+			return FILEIO_ILLEGAL_ARGUMENT;
 		}
 
 
 		if ((unsigned long)numberOfBytesToRead + offsetInFileToStartRead > pData->info.Size)
 		{
 
-			return INVALID_ARG;
+			return FILEIO_ILLEGAL_ARGUMENT;
 		}
 
 
 		if (!numberOfBytesToRead)
 		{
 
-			return kSuccess;
+			return FILEIO_SUCCESS;
 		}
 
 		pData->fileReadStruct.offset = offsetInFileToStartRead;
@@ -851,11 +851,11 @@ eErrorCode StdFileIO::Read(void* fileHandle, StdFileIO::eReadType type, unsigned
 			if (pData->fileReadStruct.status == RAD_ERROR)
 			{
 
-				return IO_ERROR;
+				return FILEIO_UNKNOWN;
 			}
 		}
 
-		return kSuccess;
+		return FILEIO_SUCCESS;
 	}
 
 
@@ -971,7 +971,7 @@ eErrorCode StdFileIO::ReadSync(void* fileHandle, unsigned int offsetInFileToStar
 	if (TFileReadStream::s_UseMultiStreamFileIO)
 	{
 
-		if (result == kSuccess)
+		if (result == FILEIO_SUCCESS)
 		{
 
 

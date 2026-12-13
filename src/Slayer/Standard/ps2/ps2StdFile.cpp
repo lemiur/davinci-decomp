@@ -1409,7 +1409,7 @@ bool TFileReadStream::Open()
 	TFileName pakFilename = MakePakFilename(m_pakEntryInfo);
 
 
-	if (StdFileIO::Open(pakFilename, m_fileSize, m_NewHandle) != StdFileIO::kSuccess)
+	if (StdFileIO::Open(pakFilename, m_fileSize, m_NewHandle) != StdFileIO::FILEIO_SUCCESS)
 		return false;
 
 	m_fileSize = m_pakEntryInfo.size;
@@ -1444,7 +1444,7 @@ bool TFileReadStream::Open(const TFileName& tfnFileName, unsigned int)
 	TFileName pakFilename = MakePakFilename(m_pakEntryInfo);
 
 
-	if (StdFileIO::Open(pakFilename, m_fileSize, m_NewHandle) != StdFileIO::kSuccess)
+	if (StdFileIO::Open(pakFilename, m_fileSize, m_NewHandle) != StdFileIO::FILEIO_SUCCESS)
 		return false;
 
 	m_fileSize = m_pakEntryInfo.size;
@@ -1485,7 +1485,7 @@ bool TFileReadStream::Close()
 	}
 
 
-	bool returnValue = StdFileIO::Close(m_NewHandle) == StdFileIO::kSuccess;
+	bool returnValue = StdFileIO::Close(m_NewHandle) == StdFileIO::FILEIO_SUCCESS;
 	m_NewHandle = 0;
 
 	m_bOpen = false;

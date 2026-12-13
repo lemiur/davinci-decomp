@@ -8,8 +8,8 @@
 namespace Sessions
 {
 enum TFileMode { FILEMODE_Create, FILEMODE_Write, FILEMODE_Read };
-enum TError {};
-enum TStatus { REMOVED, STATUS_Active, STATUS_Corrupt, UNFORMATTED, STATUS_Full };
+enum TError { ERROR_None, ERROR_CannotMakeFile, ERROR_Unknown };
+enum TStatus { STATUS_Unavailable, STATUS_Active, STATUS_Corrupt, STATUS_Unformatted, STATUS_Full };
 class TSessionPreview
 {
 public:
@@ -32,7 +32,7 @@ class TMemoryUnit
 public:
 	// TMemoryUnit -- A detached unit has no assigned port or slot.
 	TMemoryUnit() : m_id(0), m_drive(0), m_port(-1), m_slot(-1),
-		m_availableBlocks(0), m_totalBlocks(0), m_status(REMOVED) {}
+		m_availableBlocks(0), m_totalBlocks(0), m_status(STATUS_Unavailable) {}
 
 	int m_id;
 	char m_drive;

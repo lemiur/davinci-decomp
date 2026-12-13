@@ -30,7 +30,7 @@ inline void TSessionStorageImpl::ClearCardEvents()
 	TMemCardEventHandler* handler = m_pManager->GetEventHandler();
 	unsigned int count = m_pManager->GetNumSupportedCards();
 	for (unsigned int i = 0; i < count; ++i)
-		handler->m_EventRecord[i] = TMemCardEventHandler::NO_EVENT;
+		handler->m_EventRecord[i] = TMemCardEventHandler::None;
 }
 
 
@@ -177,7 +177,7 @@ bool TSessionStorageImpl::System_UpdateMemoryUnits(TArray<TMemoryUnit>& memoryUn
 		if (pEventHandler->m_EventRecord[i] == TMemCardEventHandler::FormatInserted ||
 			pEventHandler->m_EventRecord[i] == TMemCardEventHandler::UnformatInserted)
 			insertions |= i + 1;
-		else if (pEventHandler->m_EventRecord[i] == TMemCardEventHandler::REMOVED)
+		else if (pEventHandler->m_EventRecord[i] == TMemCardEventHandler::ValidRemoved)
 			removals |= i + 1;
 	}
 
@@ -236,7 +236,7 @@ bool TSessionStorageImpl::System_UpdateMemoryUnit(TMemoryUnit& memoryUnit)
 	if (!pCard || !pCard->GetValid())
 	{
 		memoryUnit.m_personalizedName.Set("Removed");
-		memoryUnit.m_status = REMOVED;
+		memoryUnit.m_status = STATUS_Unavailable;
 		memoryUnit.m_availableBlocks = 0;
 		memoryUnit.m_totalBlocks = 0;
 		return false;
@@ -252,7 +252,7 @@ bool TSessionStorageImpl::System_UpdateMemoryUnit(TMemoryUnit& memoryUnit)
 	if (!pPS2Card->m_bFormatted)
 	{
 		memoryUnit.m_personalizedName.Set("Unformatted");
-		memoryUnit.m_status = UNFORMATTED;
+		memoryUnit.m_status = STATUS_Unformatted;
 		memoryUnit.m_availableBlocks = 0;
 		memoryUnit.m_totalBlocks = 0;
 		memoryUnit.m_id = pCard->GetCardId();
@@ -570,15 +570,15 @@ bool TSessionStorageImpl::Session_Erase(const char* sessionName, TMemoryUnit& me
 				TString iconSysName("/%s/icon.sys", directoryList[i].pData);
 
 				status = pCard->DeleteFile(iconName.pData);
-				if (status == MemCardStatus::ERROR || status == MemCardStatus::IO_ERROR)
+				if (status == MemCardStatus::kFailure || status == MemCardStatus::kNoCard)
 					return false;
 
 				status = pCard->DeleteFile(iconSysName.pData);
-				if (status == MemCardStatus::ERROR || status == MemCardStatus::IO_ERROR)
+				if (status == MemCardStatus::kFailure || status == MemCardStatus::kNoCard)
 					return false;
 
 				status = pCard->DeleteDirectory(directoryList[i].pData);
-				if (status == MemCardStatus::ERROR || status == MemCardStatus::IO_ERROR)
+				if (status == MemCardStatus::kFailure || status == MemCardStatus::kNoCard)
 					return false;
 
 				bFoundAndDeleted = true;

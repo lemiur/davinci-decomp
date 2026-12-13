@@ -79,7 +79,7 @@ MemCardStatus TPS2MemCard::Format()
 	int r1 = sceMcFormat(m_Port, m_Slot);
 
 	if (r1 < 0)
-		return MemCardStatus::ERROR;
+		return MemCardStatus::kFailure;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -123,7 +123,7 @@ MemCardStatus TPS2MemCard::Unformat()
 	int r1 = sceMcUnformat(m_Port, m_Slot);
 
 	if (r1 < 0)
-		return MemCardStatus::ERROR;
+		return MemCardStatus::kFailure;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -198,7 +198,7 @@ int TPS2MemCard::GetDirectoryList(TArray<TString>& entries, MemCardStatus* pStat
 {
 	int r2, NumEntries;
 	if (pStatus)
-		pStatus->Set(MemCardStatus::ERROR);
+		pStatus->Set(MemCardStatus::kFailure);
 
 	sceMcTblGetDir* foundDirectories = new sceMcTblGetDir[MAX_ROOT_ENTRIES];
 	int r1 = sceMcGetDir(m_Port, m_Slot, "/*", 0, MAX_ROOT_ENTRIES, foundDirectories);
@@ -244,7 +244,7 @@ int TPS2MemCard::GetFileList(const char* Name, DirEntryItem* entries, unsigned i
 
 
 	if (pStatus)
-		pStatus->Set(MemCardStatus::ERROR);
+		pStatus->Set(MemCardStatus::kFailure);
 
 	if (MaxEntries > PS2_CARD_MAX_ENTRIES)
 	{
@@ -384,7 +384,7 @@ bool TPS2MemCard::SetFileDateTime(const char* filename, bool setModified)
 MemCardStatus TPS2MemCard::CreateFile(const char* FileName, unsigned int Attr)
 {
 	if (!_CreateFile(FileName, Attr))
-		return MemCardStatus::ERROR;
+		return MemCardStatus::kFailure;
 
 	int r2, r3;
 	int rr1, rr2;
@@ -394,7 +394,7 @@ MemCardStatus TPS2MemCard::CreateFile(const char* FileName, unsigned int Attr)
 	{
 
 		if (r3 < 0)
-			return MemCardStatus::ERROR;
+			return MemCardStatus::kFailure;
 
 
 		sceMcClose(r3);
@@ -472,7 +472,7 @@ MemCardStatus TPS2MemCard::_CreateFile(const char* FileName, unsigned int Attr)
 	int r1 = sceMcOpen(m_Port, m_Slot, FileName, SonyAttr);
 
 	if (r1 < 0)
-		return MemCardStatus::ERROR;
+		return MemCardStatus::kFailure;
 
 	return MemCardStatus::kSuccess;
 }
@@ -489,7 +489,7 @@ MemCardStatus TPS2MemCard::DeleteFile(const char* FileName)
 	int r1 = sceMcDelete(m_Port, m_Slot, FileName);
 
 	if (r1 < 0)
-		return MemCardStatus::ERROR;
+		return MemCardStatus::kFailure;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -600,7 +600,7 @@ MemCardStatus TPS2MemCard::CopyFile(const char* SourceName, const char* DestName
 	TMemCardFile* Source = OpenFile(SourceName);
 
 	// QUIRK: The seek status byte supplies the count, and the file remains at the end.
-	int FileByteSize = Source->Seek(0, TMemCardFile::FROM_END, 0);
+	int FileByteSize = Source->Seek(0, TMemCardFile::SeekEnd, 0);
 
 
 
@@ -665,7 +665,7 @@ MemCardStatus TPS2MemCard::RenameFile(const char* OldName, const char* NewName)
 	int r1 = sceMcRename(m_Port, m_Slot, OldName, NewName);
 
 	if (r1 < 0)
-		return MemCardStatus::ERROR;
+		return MemCardStatus::kFailure;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -706,7 +706,7 @@ MemCardStatus TPS2MemCard::GetCurrentDirectory(char* CurrentDirectory, int)
 	int r1 = sceMcChdir(m_Port, m_Slot, ".", CurrentDirectory);
 
 	if (r1 < 0)
-		return MemCardStatus::ERROR;
+		return MemCardStatus::kFailure;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -726,7 +726,7 @@ MemCardStatus TPS2MemCard::CreateDirectory(const char* DirName, int)
 	int r1 = sceMcMkdir(m_Port, m_Slot, DirName);
 
 	if (r1 < 0)
-		return MemCardStatus::ERROR;
+		return MemCardStatus::kFailure;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -780,7 +780,7 @@ MemCardStatus TPS2MemCard::DeleteDirectory(const char* DirName)
 
 
 	status = ChangeDirectory(workingDirectory.pData);
-	if (status == MemCardStatus::ERROR)
+	if (status == MemCardStatus::kFailure)
 		return status;
 
 	TString searchString("%s/*", workingDirectory.pData);
@@ -800,7 +800,7 @@ MemCardStatus TPS2MemCard::DeleteDirectory(const char* DirName)
 		fullFilename.Set("%s/%s", workingDirectory.pData, entries[i].Name);
 
 		status = DeleteFile(fullFilename.pData);
-		if (status == MemCardStatus::ERROR)
+		if (status == MemCardStatus::kFailure)
 			return status;
 	}
 
@@ -825,7 +825,7 @@ bool TPS2MemCard::DeleteDirectoryAsync(const char* DirName)
 	MemCardStatus status;
 	status = DeleteDirectory(DirName);
 
-	if (status == MemCardStatus::ERROR)
+	if (status == MemCardStatus::kFailure)
 		return false;
 
 	pManager->RegisterAsyncFunction(0, 0, 0);
@@ -842,7 +842,7 @@ MemCardStatus TPS2MemCard::ChangeDirectory(const char* DirName)
 {
 	int r1 = sceMcChdir(m_Port, m_Slot, DirName, 0);
 	if (r1 < 0)
-		return MemCardStatus::ERROR;
+		return MemCardStatus::kFailure;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -859,7 +859,7 @@ MemCardStatus TPS2MemCard::IsValidDirectory(const char* DirName)
 {
 	int r1 = sceMcChdir(m_Port, m_Slot, DirName, 0);
 	if (r1 < 0)
-		return MemCardStatus::ERROR;
+		return MemCardStatus::kFailure;
 
 	int r2, r3;
 	MemCardStatus s = _SyncWait(r2, r3, true);
@@ -872,7 +872,7 @@ MemCardStatus TPS2MemCard::IsValidDirectory(const char* DirName)
 
 	if (!pFile)
 	{
-		return MemCardStatus::ERROR;
+		return MemCardStatus::kFailure;
 	}
 
 
@@ -880,7 +880,7 @@ MemCardStatus TPS2MemCard::IsValidDirectory(const char* DirName)
 	pFile->Close();
 	if (!len)
 	{
-		return MemCardStatus::ERROR;
+		return MemCardStatus::kFailure;
 	}
 
 

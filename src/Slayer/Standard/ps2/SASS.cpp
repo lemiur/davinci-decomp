@@ -238,7 +238,7 @@ eErrorCode Init(void*& hClient, bool bCoop)
 			if (SOUND_InitIOP() < 0)
 			{
 
-				return IO_ERROR;
+				return UNKNOWN;
 			}
 
 
@@ -261,7 +261,7 @@ eErrorCode Init(void*& hClient, bool bCoop)
 		if (SOUND_SetMaxStreamLimit(s_sassConfig.last_data_stream - s_sassConfig.first_audio_stream + 1) == -1)
 		{
 
-			return IO_ERROR;
+			return UNKNOWN;
 		}
 
 
@@ -270,7 +270,7 @@ eErrorCode Init(void*& hClient, bool bCoop)
 			if (SOUND_AllocateStreamBuffer(i, 1, 128 * 1024))
 			{
 
-				return IO_ERROR;
+				return UNKNOWN;
 			}
 		}
 
@@ -278,7 +278,7 @@ eErrorCode Init(void*& hClient, bool bCoop)
 		if (ChangeThreadPriority(GetThreadId(), 10) == -1)
 		{
 
-			return IO_ERROR;
+			return UNKNOWN;
 		}
 
 
@@ -286,21 +286,21 @@ eErrorCode Init(void*& hClient, bool bCoop)
 		if (SOUND_InitFastLoad(8, s_stackBuffer, sizeof(s_stackBuffer)))
 		{
 
-			return IO_ERROR;
+			return UNKNOWN;
 		}
 
 
 		if (SOUND_SetFastLoadMode(1))
 		{
 
-			return IO_ERROR;
+			return UNKNOWN;
 		}
 
 
 		if (SOUND_FlushIOPCommand(0) == -1)
 		{
 
-			return IO_ERROR;
+			return UNKNOWN;
 		}
 	}
 
@@ -313,7 +313,7 @@ eErrorCode Init(void*& hClient, bool bCoop)
 	hClient = (void*)s_clientCount;
 
 
-	return kSuccess;
+	return SUCCESS;
 }
 
 eErrorCode Update(void* hClient, float deltaTime)
@@ -322,7 +322,7 @@ eErrorCode Update(void* hClient, float deltaTime)
 	if ((int)hClient != 1)
 	{
 
-		return kSuccess;
+		return SUCCESS;
 	}
 
 
@@ -376,7 +376,7 @@ eErrorCode Update(void* hClient, float deltaTime)
 
 
 
-	return kSuccess;
+	return SUCCESS;
 }
 
 eErrorCode Terminate(void*& hClient)
@@ -411,14 +411,14 @@ eErrorCode Terminate(void*& hClient)
 		if (SOUND_SetFastLoadMode(0) == -1)
 		{
 
-			return IO_ERROR;
+			return UNKNOWN;
 		}
 
 
 		if (SOUND_CloseFastLoad() == -1)
 		{
 
-			return IO_ERROR;
+			return UNKNOWN;
 		}
 
 
@@ -440,14 +440,14 @@ eErrorCode Terminate(void*& hClient)
 			if (SOUND_SetMaxStreamLimit(0) == -1)
 			{
 
-				return IO_ERROR;
+				return UNKNOWN;
 			}
 
 
 			if (SOUND_MemAllocClose() == -1)
 			{
 
-				return IO_ERROR;
+				return UNKNOWN;
 			}
 		}
 
@@ -455,7 +455,7 @@ eErrorCode Terminate(void*& hClient)
 		if (FlushIOPCommand(0) == -1)
 		{
 
-			return IO_ERROR;
+			return UNKNOWN;
 		}
 	}
 
@@ -463,6 +463,6 @@ eErrorCode Terminate(void*& hClient)
 
 
 
-	return kSuccess;
+	return SUCCESS;
 }
 }

@@ -37,7 +37,7 @@ public:
 
 namespace SASS
 {
-	enum eErrorCode { kSuccess, INVALID_CLIENT, IO_ERROR };
+	enum eErrorCode { SUCCESS, ILLEGAL_ARGUMENT, UNKNOWN };
 	extern Semaphore MSSema;
 	int GetFirstDataStream();
 	int GetLastDataStream();

@@ -35,7 +35,7 @@ TMemCardEventHandler::TMemCardEventHandler()
 	m_EventRecord = new EventType[MAX_CARDS];
 
 	for (int i = 0; i < MAX_CARDS; ++i)
-		m_EventRecord[i] = NO_EVENT;
+		m_EventRecord[i] = None;
 }
 // GetCardEvent -- Translate the result of sceMcGetInfo for the specified port.
 static inline TMemCardStatusChangeEvent GetCardEvent(int port, int result)
@@ -44,11 +44,11 @@ static inline TMemCardStatusChangeEvent GetCardEvent(int port, int result)
 	event.m_CardNum = port;
 	switch (result)
 	{
-	case 0: event.m_EventType = TMemCardEventHandler::NO_EVENT; break;
+	case 0: event.m_EventType = TMemCardEventHandler::None; break;
 	case MC_CHANGED: event.m_EventType = TMemCardEventHandler::FormatInserted; break;
 	case MC_UNFORMATTED: event.m_EventType = TMemCardEventHandler::UnformatInserted; break;
 	case MC_DENIED: event.m_EventType = TMemCardEventHandler::UnusableInserted; break;
-	default: event.m_EventType = TMemCardEventHandler::REMOVED; break;
+	default: event.m_EventType = TMemCardEventHandler::ValidRemoved; break;
 	}
 	return event;
 }
@@ -66,7 +66,7 @@ inline bool TPS2MemCardManager::HandleCardEvent(TPS2MemCard* pCard, TMemCardStat
 		GetMemoryCardInfo(pCard->m_Port);
 		pCard->SetCardId(rand() % RAND_MAX);
 		return true;
-	case TMemCardEventHandler::REMOVED:
+	case TMemCardEventHandler::ValidRemoved:
 		if (pCard->GetValid())
 		{
 			pCard->m_bValid = false;
@@ -143,7 +143,7 @@ inline bool TPS2MemCardManager::HandleCardEvent(TPS2MemCard* pCard, TMemCardStat
 MemCardStatus _SyncWait(int& r1, int& r2, bool convertStatus) // NONMATCHING: needs TEInterface::pSound and pInput in EGInterface.h and TSoundInterface::UpdateStatus
 {
 
-	MemCardStatus s = MemCardStatus::ERROR;
+	MemCardStatus s = MemCardStatus::kFailure;
 
 
 	bool done = false;
@@ -212,13 +212,13 @@ MemCardStatus _ConvertStatus(int r)
 		return MemCardStatus::kSuccess;
 
 	if (r == MC_UNFORMATTED)
-		return MemCardStatus::UNFORMATTED;
+		return MemCardStatus::kCardUnformatted;
 
 	if (r == MC_NO_SPACE)
 		return MemCardStatus::kCardFull;
 
 	if (r == MC_NOT_FOUND)
-		return MemCardStatus::NOT_FOUND;
+		return MemCardStatus::kInvalidFileName;
 
 	if (r == MC_DENIED)
 		return MemCardStatus::kPermissionDenied;
@@ -227,9 +227,9 @@ MemCardStatus _ConvertStatus(int r)
 		return MemCardStatus::kFileLimitExceeded;
 
 	if (r < -9)
-		return MemCardStatus::IO_ERROR;
+		return MemCardStatus::kNoCard;
 
-	return MemCardStatus::ERROR;
+	return MemCardStatus::kFailure;
 }
 
 

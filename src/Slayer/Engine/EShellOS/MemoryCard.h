@@ -9,8 +9,8 @@ struct MemCardStatus
 {
 	enum StatusCode
 	{
-		kSuccess, ERROR, kInvalidArgument, kPermissionDenied, IO_ERROR,
-		kCardFull = 7, UNFORMATTED, kFileLimitExceeded, NOT_FOUND, kCompleted, kPending
+		kSuccess, kFailure, kInvalidArgument, kPermissionDenied, kNoCard, kIncompatibleCard, kCardBad,
+		kCardFull, kCardUnformatted, kFileLimitExceeded, kInvalidFileName, kCompleted, kPending
 	};
 
 	bool m_bStatus;
@@ -55,7 +55,7 @@ struct MemCardStatus
 class TMemCardEventHandler
 {
 public:
-	enum EventType { NO_EVENT, FormatInserted, UnformatInserted, UnusableInserted, REMOVED };
+	enum EventType { None, FormatInserted, UnformatInserted, UnusableInserted, ValidRemoved };
 	EventType* m_EventRecord;
 	TMemCardEventHandler();
 };
@@ -67,10 +67,10 @@ struct TMemCardStatusChangeEvent
 	// TMemCardStatusChangeEvent
 	TMemCardStatusChangeEvent() {}
 	// TMemCardStatusChangeEvent
-	TMemCardStatusChangeEvent(int port, TMemCardEventHandler::EventType type = TMemCardEventHandler::NO_EVENT)
+	TMemCardStatusChangeEvent(int port, TMemCardEventHandler::EventType type = TMemCardEventHandler::None)
 		: m_CardNum(port), m_EventType(type) {}
 	// Set -- Reset the event when polling the next port.
-	void Set(int port, TMemCardEventHandler::EventType type = TMemCardEventHandler::NO_EVENT)
+	void Set(int port, TMemCardEventHandler::EventType type = TMemCardEventHandler::None)
 	{
 		m_CardNum = port;
 		m_EventType = type;
@@ -121,7 +121,7 @@ public:
 class TMemCardFile
 {
 public:
-	enum SeekMode { SeekSet, FROM_END, FROM_CURRENT };
+	enum SeekMode { SeekSet, SeekEnd, SeekCur };
 	virtual int Read(const unsigned char* Buf, unsigned int NumBytes, MemCardStatus* pStatus) = 0;
 	virtual bool ReadAsync(const unsigned char* Buf, unsigned int NumBytes, unsigned int* pNumRead) = 0;
 	virtual int Write(const unsigned char* Buf, unsigned int NumBytes, MemCardStatus* pStatus) = 0;
