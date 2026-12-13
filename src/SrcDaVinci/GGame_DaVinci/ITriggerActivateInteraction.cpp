@@ -1,8 +1,8 @@
 #include "ITriggerActivateInteraction.h"
 #include "InstanceManager.h"
-
-
-
+#include "MeshProperties.h"
+#include "GO.h"
+#include "IMesh.h"
 
 
 
@@ -227,20 +227,20 @@ void ITriggerActivateInteraction::EnableRootRel(ICharacterDaVinci* actor, bool e
 		m_rootRelActor = 0;
 }
 
-// UNWRITTEN: void ITriggerActivateInteraction::DamageActors(ICharacterDaVinci* attacker, float damage)
-// {
-//   TGDamage d;
-//   int i;
-
-
-
-
-
-
-
-
-// }
-
+void ITriggerActivateInteraction::DamageActors(ICharacterDaVinci* attacker, float damage) // NONMATCHING: 45/49 instructions; the body is one row longer than the recorded frame (rows 230-243)
+{
+	TGDamage d;
+	int i;
+	d.pObject = m_interactionObject;
+	d.pObjectAttacker = (IObject*)attacker;
+	d.damage = damage;
+	TGO::Object_Damage(m_interactionObject, d);
+	for (i = 0; i < m_actors.Length(); ++i)
+	{
+		d.pObject = m_actors[i].m_object;
+		TGO::Object_Damage(m_actors[i].m_object, d);
+	}
+}
 
 
 void ITriggerActivateInteraction::Ghost()
@@ -469,10 +469,10 @@ void ITriggerActivateInteraction::CompleteInteraction()
 
 // }
 
-// UNWRITTEN: TString ITriggerActivateInteraction::GetSequenceName()
-// {
-
-// }
+TString ITriggerActivateInteraction::GetSequenceName()
+{
+	return m_meshProps->m_interactionSequence;
+}
 
 // UNWRITTEN: void ITriggerActivateInteraction::Execute(ICharacter* character)
 // {
