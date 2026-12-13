@@ -505,14 +505,14 @@ void TGMMesh::CoreLight(signed char mesh, TArray<unsigned int>& dLight, bool rem
 
 // }
 
-// UNWRITTEN: void TGMMesh::Update_BoundSphereOnly(const TMatrix4& modelToWorld, float scale)
-// {
-//   TVector center;
-//   float radius;
-
-
-
-// }
+void TGMMesh::Update_BoundSphereOnly(const TMatrix4& modelToWorld, float scale)
+{
+	TVector center;
+	float radius;
+	m_IF->GetLocalSphereBounds(m_baseMesh, center, radius);
+	m_boundSphere.m_currentCenter = modelToWorld * (center * scale);
+	m_boundSphere.m_currentRadius = radius * scale;
+}
 
 
 
