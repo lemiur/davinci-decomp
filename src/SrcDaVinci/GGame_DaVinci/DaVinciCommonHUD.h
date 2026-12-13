@@ -26,4 +26,13 @@ public:
 	TDaVinciCommonHUD(TNewGui* gui, TNewScreenItem* parent);
 };
 
+class TDaVinciCommonHUDManager // size 0x8, defined in DaVinciCommonHUD.cpp
+{
+public:
+	static TDaVinciCommonHUDManager* m_instance;
+	static bool Initialize();
+	TNewGui* m_gui;
+	TDaVinciCommonHUD* m_hud;
+};
+
 #endif // DAVINCICOMMONHUD_H

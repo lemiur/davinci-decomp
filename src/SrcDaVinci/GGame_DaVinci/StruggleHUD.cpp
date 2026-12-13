@@ -9,7 +9,7 @@
 #include "StdMathTrig.h"
 #include "GMMesh.h"
 #include "ShellGameScreen.h"
-
+#include "DaVinciCommonHUD.h"
 
 
 
@@ -840,9 +840,9 @@ void TStruggleHUD::Unpause()
 
 // }
 
-void TStruggleHUD::Open(bool) // NONMATCHING: needs TDaVinciCommonHUDManager in DaVinciCommonHUD.h
+void TStruggleHUD::Open(bool)
 {
-	// TDaVinciCommonHUDManager::m_instance->m_hud->Hide(false);
+	TDaVinciCommonHUDManager::m_instance->m_hud->Hide(false);
 	m_active = true;
 	m_mode = (TGrappleGUIMode)0;
 	m_currentResult = 0;
@@ -1254,14 +1254,14 @@ void TStruggleHUD::Close()
 
 // }
 
-// UNWRITTEN: void TStruggleHUD::DisplayDefendButton(float time, int cmd)
-// {
+void TStruggleHUD::DisplayDefendButton(float time, int cmd) // NONMATCHING: branch-to-body shape of the command chain differs (37/55 words, 212 vs 220 bytes)
+{
+	m_currentCmd = 0;
+	m_modeTime = time;
+	TDefendButtonIcon* button = m_defendButton; if (cmd == COMMAND_KICK) button->SetTextureIndex(3); else if (cmd == COMMAND_USE) button->SetTextureIndex(2); else if (cmd == COMMAND_JUMP) button->SetTextureIndex(1); else if (cmd == COMMAND_PUNCH) button->SetTextureIndex(0); button->SetVisible(true); button->m_buttonGlow->SetHierarchyVisible(false);
 
-
-
-
-
-// }
+	m_currentDefenseButton = cmd;
+}
 
 
 
