@@ -115,7 +115,9 @@ one-off check while investigating is fine, but nothing that others depend on.
     output on every function so far.
   - `-O4`: scheduling and tail calls. `-O3` and `-O4,s` give the same output on every function tried;
     `-O4,p` changes `XML_ElementList<TBumpCollection>` and no longer matches.
-  - Not settled yet: the enum size option, and anything no matched function exercises.
+  - Enums are 4 bytes with no enum option, even when every value fits in a byte: a compile probe shows it, and the
+    debug info records `TTextureMaterialType` (values -1 to 25) as 4 bytes. Not settled yet: anything no matched
+    function exercises.
 - `config/units.tsv` selects per-unit defaults. Each row has three tab-separated fields (pattern, compiler ID,
   flags). The first case-insensitive match against the path below `src/` or its basename wins. `*` matches any
   sequence and `-` inherits that field from `target.tsv`. A unit's first 40 lines may set `// compiler: <cromper id>`
@@ -266,7 +268,7 @@ The catalogue is the `decomp-code-rules` skill; this section is its project prof
 
 | item | this project |
 |---|---|
-| dialect (R22) | CodeWarrior PS2 3.0 C++ (C++98 era, with CW extensions). In use and accepted: namespaces (`opt::detail`), class templates with partial specialisation, `bool`, `asm { }` blocks (`MSqrt`), `-char unsigned`. Exceptions are off (`-Cpp_exceptions off`); the engine's own RTTI (`rtti_cast`, `StdRtti.h`) stands in for C++ RTTI. Not settled: the enum size and the width of `long`; prove them from the bytes before relying on them. |
+| dialect (R22) | CodeWarrior PS2 3.0 C++ (C++98 era, with CW extensions). In use and accepted: namespaces (`opt::detail`), class templates with partial specialisation, `bool`, `asm { }` blocks (`MSqrt`), `-char unsigned`. Exceptions are off (`-Cpp_exceptions off`); the engine's own RTTI (`rtti_cast`, `StdRtti.h`) stands in for C++ RTTI. Enums are 4 bytes (see the flags above). Not settled: the width of `long`; prove it from the bytes before relying on it. |
 | naming (R7, R8) | **From the debug info and the Slayer engine (owner ruling 2026-12-12).** Recorded names are evidence and keep their spelling: classes, members, parameters, locals (`dvc func`, `dvc type`) and mangled names. Names the debug info doesn't record follow the engine's style, as this binary and the Silent Hill sibling show it: classes PascalCase with a `T` prefix for concrete and engine types (`TString`, `TFile`) and `I` for game-object interfaces and systems (`IObject`, `ICharacter`); members `m_` plus a type tag plus camelCase (`m_pParams`, `m_dItem` for dynamic arrays, `m_bFlag`, `m_fValue`), and the original's untagged or bare names (`pData`) where recorded; methods PascalCase, verb first; globals `g` prefix, static members `sm_`. |
 | layout (R23, R32, R33) | **Line-faithful** (see "Source conventions"): every recorded row on its recorded line. Allman braces, tab indent. A one-statement body sits on the line after its `if`/`else`/loop without braces where the rows leave no line for a brace (`RemoveCharacter`: `if` on 1663, `return 0;` on 1664); that braceless form is the original's and R35 does not flag it. Banners and comments go only in line gaps; never shift a recorded row to fit one. R33 (function header comments) is advisory. |
 | placeholders (R7) | `unk<HEX>` for a member span at that offset (`unk5C`), and any name with no evidence that copies a placeholder pattern (`field_`, `var\d+`, `param_`, `local_`, `sub_`, `FUN_`, `DAT_`). Open work, reported as advisory. `dvc rules --advisory` also reports an enumerator the debug info's enum of that name doesn't record (`dvc type <Enum>` gives the recorded names). |

@@ -2930,7 +2930,7 @@ void IObject::Attachment_Release(TGMAttachment* pAttachment)
 
 
 
-TTextureMaterialType IObject::GetTextureMaterialType(int) { return TEXTURE_MATERIAL_DEFAULT; }
+TTextureMaterialType IObject::GetTextureMaterialType(int) { return MATERIAL_DEFAULT; }
 
 // UNWRITTEN: /* static */ TTextureMaterialType IObject::GetTextureMaterialType(const TEventParams_Touch& params)
 // {

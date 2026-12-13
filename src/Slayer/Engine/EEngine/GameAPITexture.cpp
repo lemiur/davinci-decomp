@@ -749,7 +749,7 @@ TTextureMaterialType TTextureImplementation::GetMaterialType(void* handle)
 
 	if (pImage)
 		return (TTextureMaterialType)pImage->m_surfaceType;
-	return TEXTURE_MATERIAL_DEFAULT;
+	return MATERIAL_DEFAULT;
 }
 
 
