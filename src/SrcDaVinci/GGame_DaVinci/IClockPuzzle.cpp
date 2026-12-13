@@ -78,56 +78,55 @@ void IClockPuzzle::Prop_Serialize() // NONMATCHING: temp-array stack slots diffe
 	PROP_ADD_INST(__s_IClockPuzzleScriptDef, "Solve trigger", m_solveTrigger, IObject)
 }
 
-
-void IClockPuzzle::Trigger() // NONMATCHING: needs TGMMesh::SetGlowParams and TGMMesh::m_meshGlow in GMMesh.h
+void IClockPuzzle::Trigger() // NONMATCHING: line 93's in-place VU normalize (vmulq.xyz + sqc2, no float result) has no reconstructed helper; Cross temporaries and frame differ
 {
-	/*
-	TRGB glowColor(1.0f, 1.0f, 0.0f);
-	TMatrix4 matrix;
-	TMatrix4 hourMatrix;
-	float angle;
-	TMatrix4 minuteMatrix;
-	unsigned char valid;
-	TButtonPrompt* hintPrompt;
-
 	m_curHand = m_hourHand;
+	TRGB glowColor(1.0f, 1.0f, 0.0f);
 	m_curHand->Mesh()->SetGlowParams(glowColor);
 	m_curHand->Mesh()->m_meshGlow = true;
 	m_minuteHand->Mesh()->m_meshGlow = false;
-	matrix = m_hourHand->Mtx_GetWorld();
-	m_twelveMtx.rz = Cross(matrix.ry, matrix.rx);
-	m_twelveMtx.rx = Cross(matrix.rz, m_twelveMtx.rz);
+
+	TMatrix4 matrix = m_hourHand->Mtx_GetWorld();
+	m_twelveMtx.Identity();
+	m_twelveMtx.rz = matrix.rz;
+	m_twelveMtx.rx = Cross(m_twelveMtx.ry, m_twelveMtx.rz);
 	m_twelveMtx.rx.Normalize();
 	m_twelveMtx.ry = Cross(m_twelveMtx.rz, m_twelveMtx.rx);
-	hourMatrix = m_hourHand->Mtx_GetWorld();
-	angle = MATan(Dot(hourMatrix.ry, m_twelveMtx.ry), Dot(hourMatrix.ry, m_twelveMtx.rx));
+
+	TMatrix4 hourMatrix = m_hourHand->Mtx_GetWorld();
+	float angle = MACos(Dot(hourMatrix.ry, m_twelveMtx.ry));
 	if (Dot(hourMatrix.ry, m_twelveMtx.rx) < 0.0f)
 		m_hour = (6.0f * angle) / 3.14159274f;
 	else
 		m_hour = 12.0f - (6.0f * angle) / 3.14159274f;
-	minuteMatrix = m_minuteHand->Mtx_GetWorld();
-	angle = MATan(Dot(minuteMatrix.ry, m_twelveMtx.ry), Dot(minuteMatrix.ry, m_twelveMtx.rx));
+
+	TMatrix4 minuteMatrix = m_minuteHand->Mtx_GetWorld();
+	angle = MACos(Dot(minuteMatrix.ry, m_twelveMtx.ry));
 	if (Dot(minuteMatrix.ry, m_twelveMtx.rx) < 0.0f)
 		m_minute = (30.0f * angle) / 3.14159274f;
 	else
 		m_minute = 60.0f - (30.0f * angle) / 3.14159274f;
+
 	SendTrigger(m_camera, false);
+
 	TPuzzleHUDManager::GetHUD()->Show("ClockPuzzle", true, false, false, false);
-	valid = m_pPuzzleHint && m_pPuzzleHint->IsHintValid();
+
+	unsigned char valid = 0;
+	if (m_pPuzzleHint)
+		valid = m_pPuzzleHint->IsHintValid();
+
+
 	if (!valid)
 	{
-		hintPrompt = rtti_cast<TButtonPrompt>(TPuzzleHUDManager::m_instance->m_gui->FindItem(TIDStringLiteral("cpHint")));
+		TButtonPrompt* hintPrompt = rtti_cast<TButtonPrompt>(TPuzzleHUDManager::m_instance->m_gui->FindItem(TIDStringLiteral("cpHint")));
 		if (hintPrompt)
 			hintPrompt->SetHierarchyVisible(false);
 	}
-	IObject::Trigger();
+
 	m_rotationSpeed = 0.0f;
+
+	IObject::Trigger();
 	UnGhost();
-	*/
-
-
-
-
 
 
 
@@ -142,6 +141,7 @@ void IClockPuzzle::Trigger() // NONMATCHING: needs TGMMesh::SetGlowParams and TG
 
 
 }
+
 
 void IClockPuzzle::UnTrigger()
 {

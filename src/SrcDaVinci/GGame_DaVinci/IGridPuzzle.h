@@ -26,6 +26,7 @@ class IGridPuzzle : public IEntity
 {
 public:
 	PROPERTY_RTTI(IGridPuzzle, IEntity) virtual bool IsEditorType() const { return true; }
+	virtual ~IGridPuzzle();
 	virtual TScriptDef* GetScriptDef();
 	virtual unsigned int GetScriptSize();
 	virtual const char* GetScriptName() const;

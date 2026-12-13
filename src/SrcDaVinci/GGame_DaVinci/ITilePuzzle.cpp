@@ -35,14 +35,14 @@ ITileMesh::ITileMesh()
 	m_duration = 0.0f; m_time = 0.0f;
 }
 
-// UNWRITTEN: bool ITileMesh::Init() -- needs TGMMesh::SetGlowParams in GMMesh.h
-// {
-//   TRGB glowColor;
-
-
-
-
-// }
+bool ITileMesh::Init()
+{
+	m_startMatrix = Mtx_GetWorld();
+	m_solvedMatrix = m_startMatrix;
+	TRGB glowColor(1.0f, 1.0f, 0.0f);
+	TGMMesh::SetGlowParams(glowColor);
+	return IStatic::Init();
+}
 
 void ITileMesh::Prop_Serialize()
 {

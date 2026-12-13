@@ -22,32 +22,32 @@ GUI_IMPLEMENT_SCRIPT(IGridPuzzle, IEntity)
 
 
 
-// UNWRITTEN: IGridPuzzle::IGridPuzzle()
-// {
-//   int i;
+IGridPuzzle::IGridPuzzle()
+{
+	m_active = 0;
+	managerFlags |= 0x408;
+	m_topTrigger = 0;
+	m_bottomTrigger = 0;
+	m_textPrompt = 0;
+	m_triggerOnComplete = 0;
+	m_highlight = 0;
+	m_currentIndex = 0;
+	m_ticks = 0;
+	m_pPuzzleHint = 0;
+	m_elasped = 0.0f;
+	m_bTopTriggered = 0;
+	m_bBottomTriggered = 0;
+	m_autoCheckpointSave = true;
+	for (int i = 0; i < 7; i++)
+		m_promptItem[i] = 0;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: IGridPuzzle::~IGridPuzzle()
-// {
-//   int i;
-
-
-// }
+IGridPuzzle::~IGridPuzzle() // NONMATCHING: needs out-of-line IEntity::~IEntity (IEntity.h declares no destructor; the implicit one inlines)
+{
+	m_letterGrid.Clear();
+	for (int i = 0; i < 7; i++)
+		m_promptItem[i] = 0;
+}
 
 bool IGridPuzzle::Init()
 {
@@ -166,19 +166,19 @@ bool IGridPuzzle::Init()
 
 
 
-// UNWRITTEN: unsigned char IGridPuzzle::SerializeSaveGame(TArchive& archive)
-// {
-//   unsigned char bTop;
-//   unsigned char bBottom;
+bool IGridPuzzle::SerializeSaveGame(TArchive& archive)
+{
+	unsigned char bTop = m_bTopTriggered || (m_bTopTriggered = (m_topTrigger->m_triggerFlags & 0x8000) != 0);
+	unsigned char bBottom = m_bBottomTriggered || (m_bBottomTriggered = (m_bottomTrigger->m_triggerFlags & 0x8000) != 0);
 
+	archive << bTop;
+	archive << bBottom;
 
+	m_bTopTriggered = bTop;
+	m_bBottomTriggered = bBottom;
 
-
-
-
-
-
-// }
+	return IObject::SerializeSaveGame(archive);
+}
 
 // UNWRITTEN: void IGridPuzzle::Trigger()
 // {
