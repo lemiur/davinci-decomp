@@ -1027,17 +1027,17 @@ IMPLEMENT_OBJECT(IScriptProjectile, IEntity)
 // }
 
 
-// UNWRITTEN: void IScriptProjectile::Event_TakeDamage(TEventParams_TakeDamage& params)
-// {
+void IScriptProjectile::Event_TakeDamage(TEventParams_TakeDamage& params)
+{
+	if (m_data.m_DontTakeDamage)
+	{
+		*params.m_healthAfter = *params.m_healthBefore;
+		params.m_bDestroyObject = false;
+	}
 
 
 
-
-
-
-
-
-// }
+}
 
 
 // UNWRITTEN: void IScriptProjectile::RampDamage(float& damage, IObject* pobjTarget)
@@ -1095,7 +1095,7 @@ unsigned char IScriptProjectile::DeleteIfCinematicStarts()
 
 }
 
-// UNWRITTEN: unsigned char IScriptProjectile::Init()
+// unsigned char IScriptProjectile::Init() // NONMATCHING: needs TReactionTable::Cache/InitAfterLoad in the reaction-table header; ctor/dtor still UNWRITTEN (m_data default block not yet reconstructed)
 // {
 
 
