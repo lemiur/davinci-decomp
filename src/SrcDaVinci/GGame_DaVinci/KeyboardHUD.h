@@ -3,7 +3,7 @@
 #include "ShellCommonScreenItems.h"
 #include "Types_Instance.h"
 
-enum KeyboardMode { KEYBOARD_CODES };
+enum KeyboardMode { KEYBOARD_ALPHANUM, KEYBOARD_ALPHA_ONLY, KEYBOARD_NUM_ONLY };
 
 struct KeyPair
 {

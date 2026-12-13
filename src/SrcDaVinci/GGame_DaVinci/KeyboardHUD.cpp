@@ -48,7 +48,7 @@ TKeyboardHUD::~TKeyboardHUD()
 void TKeyboardHUD::Init()
 {
 	m_singlePrompt = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("SlotA")));
-	m_keyboardMode = KEYBOARD_CODES;
+	m_keyboardMode = KEYBOARD_ALPHANUM;
 	LoadAlphaNumKeys();
 	LoadAlphaOnlyKeys();
 	LoadNumericOnlyKeys();
@@ -332,17 +332,17 @@ void TKeyboardHUD::Hide()
 
 char TKeyboardHUD::GetCharacterFromCurrentKey()
 {
-	if (m_keyboardMode == KEYBOARD_CODES)
+	if (m_keyboardMode == KEYBOARD_ALPHANUM)
 	{
 		return m_keys[m_currentKey].m_index;
 	}
-	if (m_keyboardMode == (KeyboardMode)1)
+	if (m_keyboardMode == KEYBOARD_ALPHA_ONLY)
 	{
 		return m_alphaOnlyKeys[m_currentKey].m_index;
 	}
 
 
-	if (m_keyboardMode == (KeyboardMode)2) return m_numericOnlyKeys[m_currentKey].m_index;
+	if (m_keyboardMode == KEYBOARD_NUM_ONLY) return m_numericOnlyKeys[m_currentKey].m_index;
 	return 0;
 
 
@@ -425,11 +425,11 @@ void TKeyboardHUD::ProcessInput(COMMAND command) // NONMATCHING: needs TString::
 		return;
 
 	TString character;
-	if (m_keyboardMode == KEYBOARD_CODES)
+	if (m_keyboardMode == KEYBOARD_ALPHANUM)
 		character = m_keys[m_currentKey].m_key->m_text;
-	else if (m_keyboardMode == (KeyboardMode)1)
+	else if (m_keyboardMode == KEYBOARD_ALPHA_ONLY)
 		character = m_alphaOnlyKeys[m_currentKey].m_key->m_text;
-	else if (m_keyboardMode == (KeyboardMode)2)
+	else if (m_keyboardMode == KEYBOARD_NUM_ONLY)
 		character = m_numericOnlyKeys[m_currentKey].m_key->m_text;
 
 	if (!(m_singlePrompt->GetStringLength() < m_maxCharSlots || character == m_backKey))
@@ -578,11 +578,11 @@ void TKeyboardHUD::Tick(float elapsed)
 
 	if (m_elasped >= 0.1f)
 	{
-		if (m_keyboardMode == KEYBOARD_CODES)
+		if (m_keyboardMode == KEYBOARD_ALPHANUM)
 			MoveAlphaNum();
-		else if (m_keyboardMode == (KeyboardMode)1)
+		else if (m_keyboardMode == KEYBOARD_ALPHA_ONLY)
 			MoveAlphaOnly();
-		else if (m_keyboardMode == (KeyboardMode)2)
+		else if (m_keyboardMode == KEYBOARD_NUM_ONLY)
 			MoveNumericOnly();
 			m_elasped = 0.0f;
 	}

@@ -1007,7 +1007,7 @@ TDaVinciCodesItem::TDaVinciCodesItem(TNewGui* pGui, TNewScreenItem* pParent)
 
 void TDaVinciCodesItem::OnScreenSetFocus()
 {
-	TKeyboardHUDManager::GetHUD()->Show(KEYBOARD_CODES);
+	TKeyboardHUDManager::GetHUD()->Show(KEYBOARD_ALPHANUM);
 }
 
 
