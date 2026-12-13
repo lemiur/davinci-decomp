@@ -9,16 +9,16 @@
 
 #include <algorithm>
 
+
 class TMBoneName
 {
 public:
-	struct TEntry // invented member names: the debug info records the type, not its members
+	struct TEntry
 	{
-		TIDString name;
-		unsigned short index;
-		TEntry() {}
-		TEntry(const TIDString& _name, unsigned short _index = 0) : name(_name), index(_index) {}
-		bool operator<(const TEntry& other) const { return name.m_CRC < other.name.m_CRC; }
+		TIDString key;
+		unsigned short boneIndex;
+		TEntry(const TIDString& _key, unsigned short _boneIndex = 0) : key(_key), boneIndex(_boneIndex) {}
+		bool operator<(const TEntry& other) const { return key.m_CRC < other.key.m_CRC; }
 	};
 	TArray<TEntry> m_BoneNames;
 	TArray<unsigned short> m_BoneIndex;
@@ -68,7 +68,7 @@ void TMBoneName::Init(TTextReader* pText) // NONMATCHING: needs int TTextReader:
 	for (int i = 0; i < (int)pText->nLines; i++)
 		if (pText->dLine[i].indexFirstString >= 0 && pText->dLine[i].indexStringCount != 0)
 			n++;
-	if (pDst->m_BoneNames.AllocLength() < (int)n) pDst->m_BoneNames.SetAllocLength(n);
+	pDst->m_BoneNames.Reserve(n);
 	pDst->m_BoneIndex.SetLength(n, 0);
 
 
@@ -93,9 +93,9 @@ void TMBoneName::Init(TTextReader* pText) // NONMATCHING: needs int TTextReader:
 			//
 			//
 			//
-			//
 
-			pDst->m_BoneNames.Add(TEntry(strLine, boneIndex));
+			TEntry temp(strLine, boneIndex);
+			pDst->m_BoneNames.Add(temp);
 			boneIndex++;
 		}
 	}
@@ -108,18 +108,18 @@ void TMBoneName::Init(TTextReader* pText) // NONMATCHING: needs int TTextReader:
 	for (int iScan = 0; iScan < nItem; )
 	{
 		int iNext = iScan + 1;
-		while (iNext < nItem && pDst->m_BoneNames[iNext].name == pDst->m_BoneNames[iScan].name)
+		while (iNext < nItem && pDst->m_BoneNames[iNext].key == pDst->m_BoneNames[iScan].key)
 			iNext++;
 		for (int i = iScan; i < iNext - 1; i++)
 			for (int j = i + 1; j < iNext; j++)
-				if (pDst->m_BoneNames[j].index < pDst->m_BoneNames[i].index)
+				if (pDst->m_BoneNames[j].boneIndex < pDst->m_BoneNames[i].boneIndex)
 				{
 					TEntry temp = pDst->m_BoneNames[i];
 					pDst->m_BoneNames[i] = pDst->m_BoneNames[j];
 					pDst->m_BoneNames[j] = temp;
 				}
 		for (int i = iScan; i < iNext; i++)
-			pDst->m_BoneIndex[pDst->m_BoneNames[i].index] = (unsigned short)i;
+			pDst->m_BoneIndex[pDst->m_BoneNames[i].boneIndex] = (unsigned short)i;
 		iScan = iNext;
 	}
 
@@ -154,7 +154,7 @@ TIDString& TMBoneName::GetName(unsigned short index)
 
 
 
-	return s_pSingleton->m_BoneNames[s_pSingleton->m_BoneIndex[index]].name;
+	return s_pSingleton->m_BoneNames[s_pSingleton->m_BoneIndex[index]].key;
 }
 
 unsigned char TMBoneName::IsNameInList(const TIDString& name)
@@ -169,14 +169,14 @@ unsigned short TMBoneName::GetIndex(const TIDString& name)
 	TMBoneName& bn = *s_pSingleton;
 
 	TEntry* e = std::lower_bound(bn.m_BoneNames.Begin(), bn.m_BoneNames.End(), TEntry(name));
-	if (bn.m_BoneNames.End() == e || e->name != name)
+	if (bn.m_BoneNames.End() == e || e->key != name)
 		return 0xffff;
 
 
 	int idx = e - bn.m_BoneNames.Begin();
-	while (idx > 0 && bn.m_BoneNames[idx - 1].name == bn.m_BoneNames[idx].name)
+	while (idx > 0 && bn.m_BoneNames[idx - 1].key == bn.m_BoneNames[idx].key)
 		idx--;
-	return bn.m_BoneNames[idx].index;
+	return bn.m_BoneNames[idx].boneIndex;
 
 }
 

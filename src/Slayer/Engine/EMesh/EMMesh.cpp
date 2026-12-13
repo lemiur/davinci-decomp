@@ -1,5 +1,5 @@
-// Line table: StdDynArray.hpp, StdDynArray.h
-
+// EMMesh.cpp -- the mesh-instance texture and customization helpers.
+#include "SceneMeshModelInstance.h"
 
 
 
@@ -382,7 +382,7 @@
 
 // }
 
-// UNWRITTEN: TMMesh* TEMMeshInst::Template()
-// {
-
-// }
+TMMesh* TEMMeshInst::Template()
+{
+	return m_pTemplate->QueryMesh(m_indexMesh);
+}

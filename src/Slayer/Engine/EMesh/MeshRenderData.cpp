@@ -1,9 +1,9 @@
-// Line table: StdStringTable.h, StdDynArray.hpp, StdSequenceOptimizers.hpp
+// MeshRenderData.cpp -- the platform render-data dispatch shared by the mesh renderers.
 
+#include "MeshRenderData.h"
 
-
-
-
+namespace TPlatformRenderData
+{
 
 
 
@@ -869,12 +869,10 @@
 
 
 
-// UNWRITTEN: /* static */ void* TPlatformRenderData::BindMeshLight(int id, const TMMesh* pMesh, int iMaterial, TColor& ambientIfFail)
-// {
-
-// }
-
-
+void* BindMeshLight(int id, const TMMesh* pMesh, int iMaterial, TColor& ambientIfFail)
+{
+	return PS2_BindMeshLight(id, pMesh, iMaterial, ambientIfFail);
+}
 
 
 
@@ -882,12 +880,14 @@
 
 
 
-// UNWRITTEN: /* static */ void TPlatformRenderData::ReleaseMeshLight(TMeshLightInfo*) { }
 
-// UNWRITTEN: /* static */ int TPlatformRenderData::TriangleCount(const TMaterial& material)
-// {
 
-// }
+void ReleaseMeshLight(TMeshLightInfo*) { }
+
+int TriangleCount(const TMaterial& material)
+{
+	return PS2_TriangleCount(material);
+}
 
 
 
@@ -952,7 +952,7 @@
 
 
 
-// UNWRITTEN: /* static */ void TPlatformRenderData::RenderCachedScreenDistortionMeshes() { }
+void RenderCachedScreenDistortionMeshes() { }
 
 
 
@@ -960,7 +960,7 @@
 
 
 
-// UNWRITTEN: /* static */ void TPlatformRenderData::RenderCachedHeatHazeMeshes() { }
+void RenderCachedHeatHazeMeshes() { }
 
 
 
@@ -1005,3 +1005,4 @@
 
 
 // }
+}

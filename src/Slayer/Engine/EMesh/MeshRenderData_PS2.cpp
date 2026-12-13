@@ -1,4 +1,9 @@
-// Line table: StdDynArray.hpp, MeshRenderData_PS2.h, StdDynArray.h
+// MeshRenderData_PS2.cpp -- the PS2 platform render-data implementation.
+
+#include "MeshRenderData.h"
+
+namespace TPlatformRenderData
+{
 
 
 
@@ -35,17 +40,12 @@
 
 
 
+void PS2_InitializeRenderableData(void*) { }
 
 
 
 
-
-// UNWRITTEN: /* static */ void TPlatformRenderData::PS2_InitializeRenderableData(void*) { }
-
-
-
-
-// UNWRITTEN: /* static */ void TPlatformRenderData::PS2_UninitializeRenderableData(void*) { }
+void PS2_UninitializeRenderableData(void*) { }
 
 
 
@@ -634,7 +634,7 @@
 
 
 
-// UNWRITTEN: /* static */ int TPlatformRenderData::PS2_TriangleCount(const TMaterial&) { }
+int PS2_TriangleCount(const TMaterial&) { return 0; }
 
 
 
@@ -664,3 +664,4 @@
 
 
 // }
+}
