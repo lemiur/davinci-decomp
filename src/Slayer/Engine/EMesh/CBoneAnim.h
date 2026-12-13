@@ -29,25 +29,60 @@ public:
 	float m_invKeyIntervalDuration;
 	unsigned char m_bSet;
 	unsigned short m_nKey;
-	unsigned char pad[sizeof(T)]; // DWARF: recorded sizes 0x20 (T=float) and 0x50 (T=TVector, T= TQuat) leave this tail unrecorded
+
+	TKeyFrameSearch()
+	{
+		m_bSet = 0;
+		m_nKey = 0;
+	}
+	virtual T GetDefaultValue() = 0;
+	virtual void CheckValid(T& value) = 0;
+	virtual unsigned short GetKeyTime(unsigned short tick) = 0;
+	virtual T GetKeyVal(unsigned short tick) = 0;
+	virtual void Interpolate(T&, T&, float) = 0;
+	virtual void Close(T&, T&) = 0;
 };
 
 class TBoneRotKeyFrameSearch : public TKeyFrameSearch<TQuat>
 {
 public:
 	TCBoneNodeAnim* pCurrAnim;
+
+	TBoneRotKeyFrameSearch() { pCurrAnim = 0; }
+	TQuat GetDefaultValue();
+	void CheckValid(TQuat& value);
+	unsigned short GetKeyTime(unsigned short tick);
+	TQuat GetKeyVal(unsigned short tick);
+	void Interpolate(TQuat&, TQuat&, float);
+	void Close(TQuat&, TQuat&);
+	void SetCurrAnim(TCBoneNodeAnim* pAnim);
 };
 
 class TBoneTranKeyFrameSearch : public TKeyFrameSearch<TVector>
 {
 public:
 	TCBoneNodeAnim* pCurrAnim;
+	TBoneTranKeyFrameSearch() { pCurrAnim = 0; }
+	TVector GetDefaultValue();
+	void CheckValid(TVector& value);
+	unsigned short GetKeyTime(unsigned short tick);
+	TVector GetKeyVal(unsigned short tick);
+	void Interpolate(TVector&, TVector&, float);
+	void Close(TVector&, TVector&);
+	void SetCurrAnim(TCBoneNodeAnim* pAnim);
 };
 
 class TBoundHeightKeyFrameSearch : public TKeyFrameSearch<float>
 {
 public:
 	TCBoundBoneAnim* m_pTemplateAnim;
+	float GetDefaultValue();
+	void CheckValid(float& value);
+	unsigned short GetKeyTime(unsigned short tick);
+	float GetKeyVal(unsigned short tick);
+	void Interpolate(float&, float&, float);
+	void Close(float&, float&);
+	void SetCurrAnim(TCBoundBoneAnim* pAnim);
 };
 
 class TCSecondaryAnim
@@ -64,41 +99,6 @@ public:
 	int offsetRotKeys;
 
 	// The key values follow the structure, at the offsets above.
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
 	//
 	//
 	//
@@ -265,6 +265,8 @@ public:
 	int offsetAHO;
 
 	// The bone offsets and secondary animations follow the structure.
+	//
+	//
 	//
 	//
 	//

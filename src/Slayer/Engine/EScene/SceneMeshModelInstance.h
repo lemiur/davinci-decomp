@@ -201,6 +201,13 @@ public:
 	T* pParent;
 	T* pChild;
 	T* pSibling;
+
+	THierarchy()
+	{
+		pSibling = 0;
+		pChild = 0;
+		pParent = 0;
+	}
 };
 
 class TCBone : public THierarchy<TCBone>
@@ -237,6 +244,7 @@ public:
 	bool m_interpLocked;
 	const TIDString& GetName() const { return pTemplateBone->pNodeName; }
 	short GetID() const { return pTemplateBone->id; }
+	TCIBone();
 	virtual ~TCIBone();
 };
 class TRTKey
