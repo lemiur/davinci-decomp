@@ -20,18 +20,13 @@
 
 
 
-// UNWRITTEN: TEMMeshInst::TEMMeshInst()
-// {
+TEMMeshInst::TEMMeshInst()
+{
+	m_pTemplate = 0;
+	m_indexMesh = -1;
+	m_hasModifiedTexture = false;
 
-
-
-
-// }
-
-
-
-
-
+	m_pCustomized = 0; }
 
 
 
@@ -40,24 +35,29 @@
 
 
 
-// UNWRITTEN: TEMMeshInst::~TEMMeshInst()
-// {
-
-
-// }
-
-
-// UNWRITTEN: void TEMMeshInst::Set(const TMeshModel* pModel, short iMesh)
-// {
-//   TVector center;
-//   float radius;
 
 
 
 
 
+TEMMeshInst::~TEMMeshInst()
+{
+	TexturesRelease();
+	delete m_pCustomized;
+}
 
-// }
+
+void TEMMeshInst::Set(const TMeshModel* pModel, short iMesh)
+{
+	m_pTemplate = const_cast<TMeshModel*>(pModel);
+	m_indexMesh = iMesh;
+	TVector center;
+	float radius;
+
+	pModel->m_basis.Mesh_BoundSphere(iMesh, center, radius);
+	m_boundSphereCenter = center;
+	m_boundSphereRadius = radius;
+}
 
 // UNWRITTEN: /* static */ void TEMMeshInst::GenerateTexturePath(TFileName& output, const TString& inputPath, const TFileName& meshFilePath, bool)
 // {
@@ -302,16 +302,16 @@
 
 // }
 
-// UNWRITTEN: unsigned char TEMMeshInst::IsThereACustomizedMaterial(int index)
-// {
+unsigned char TEMMeshInst::IsThereACustomizedMaterial(int index)
+{
+	if (!m_pCustomized)
+		return 0;
 
+	if (!GetCustomized()->m_dModifiedMaterial.Length())
+		return 0;
 
-
-
-
-
-
-// }
+	return GetCustomized()->m_dModifiedMaterial[index] != 0;
+}
 
 // UNWRITTEN: TMaterial* TEMMeshInst::GetCustomizedMaterial(int index)
 // {

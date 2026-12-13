@@ -167,6 +167,11 @@ public:
 			m_dModifiedTexture = 0;
 			m_pLinkRenderNext = 0;
 		}
+
+		~TCustomized()
+		{
+			delete[] m_dModifiedTexture;
+		}
 	};
 
 	TCustomized* m_pCustomized;
@@ -186,29 +191,22 @@ public:
 	}
 
 	TMMesh* Template();
+	void TemplateWasStreamed();
 	TMaterial* GetCustomizedMaterial(int index);
-	bool IsThereACustomizedMaterial(int index);
+	unsigned char IsThereACustomizedMaterial(int index);
+	void TexturesRelease();
+	unsigned char TexturesConstruct(bool (*callback_ModifyTextureName)(const TString&, TString&, const char*), TETexture* (*callback_GetTexture)(const TFileName&), TETexture* (*callback_GetDefaultTexture)());
+	static void GenerateTexturePath(TFileName& output, const TString& inputPath, const TFileName& meshFilePath, bool);
+	void Set(const TMeshModel* pModel, short iMesh);
+	~TEMMeshInst();
+	TEMMeshInst();
 };
 
 
 
 #include "StdMathQuat.h"
 
-template<class T>
-class THierarchy
-{
-public:
-	T* pParent;
-	T* pChild;
-	T* pSibling;
-
-	THierarchy()
-	{
-		pSibling = 0;
-		pChild = 0;
-		pParent = 0;
-	}
-};
+#include "StdHierarchy.h"
 
 class TCBone : public THierarchy<TCBone>
 {
@@ -222,6 +220,8 @@ public:
 	TMeshModel* pOwner;
 	TCBoneNodeAnim* GetBoneNodeAnim(short anim);
 };
+
+class TBoneUpdateContext;
 
 class TCIBone : public THierarchy<TCIBone>
 {
@@ -242,10 +242,29 @@ public:
 	TMatrix4* rotationTM;
 	bool m_bCurrentChanged;
 	bool m_interpLocked;
+	class TStackEntry
+	{
+	public:
+		TCIBone* pParent;
+		TCIBone* pThis;
+		TCIBone* pProcessChild;
+		TMatrix4* parentTM;
+		TMatrix4 thisBoneTM;
+
+		TStackEntry() {}
+	};
 	const TIDString& GetName() const { return pTemplateBone->pNodeName; }
 	short GetID() const { return pTemplateBone->id; }
 	TCIBone();
 	virtual ~TCIBone();
+	static void DefineHierarchy(const TCBone* pBone, TCIBone* bones);
+	static void UpdateBoneAnimation(int NumberOfBones, TCIBone* pRoot);
+	static void UpdateBoneMatrix(TCIBone* pBoneToUpdate, TMatrix4* pBoneMatrices, const TMatrix4& parent, bool bCalcingRenderMatrices, const TMatrix4& modelToWhateverTM, const TMatrix4& worldToCameraTM, const TMatrix4* scaleTM, unsigned int UpdateCount);
+	static void UpdateMatrices(int, TCIBone* pRoot, TMatrix4* pBoneMatrices, const TMatrix4& parent, bool bCalcingRenderMatrices, const TMatrix4& modelToWhateverTM, const TMatrix4& worldToCameraTM, const TMatrix4* scaleTM, unsigned int UpdateCount);
+	void UpdateCustomBoneData(const TBoneUpdateContext& context);
+	void SetDst();
+	static TCAnimElapsedState* s_dDirtyAnim[16];
+	static int s_nDirtyAnim;
 };
 class TRTKey
 {
@@ -274,6 +293,35 @@ class TBoneSnapshot
 public:
 	TVector transCur;
 	TQuat rotCur;
+};
+
+// DWARF: recorded in the animation units (GMAnimMesh, GAAnimState, CIBone and others);
+// no header names them, so they live here with their recorded layout.
+class TCAnimTime
+{
+public:
+	short tickTime0;
+	short tickTime1;
+	float t;
+};
+
+class TCAnimElapsedState
+{
+public:
+	TCAnimTime m_time;
+	TCAnimTime m_preTransTime;
+	short m_anim;
+	int m_dirtySetCount;
+	unsigned char m_modeTrans;
+	float m_remainderInterp;
+	float m_interpReturn;
+	float m_interpReturnTrans;
+	unsigned char m_dirtyDst;
+	unsigned char m_dirtyInterp;
+	unsigned char m_transitioned;
+	unsigned char m_waitingToBeCleared;
+	unsigned char m_inUpdateList;
+	float m_interpElapsed;
 };
 
 #include "ESMModelAnimInst.h"
