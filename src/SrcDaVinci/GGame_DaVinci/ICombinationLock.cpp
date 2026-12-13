@@ -1,0 +1,930 @@
+// Line table: ICombinationLock.h, StdColor.h, ps2_vu0.h, InstanceManager.h
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: char* ICombinationLockPuzzleTrigger::GetScriptName() const { }
+// UNWRITTEN: ICombinationLockPuzzleTrigger::ICombinationLockPuzzleTrigger()
+// {
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void ICombinationLockPuzzleTrigger::Prop_Serialize()
+// {
+//   TScriptDef* pScript;
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char ICombinationLockPuzzleTrigger::Init()
+// {
+
+
+// }
+
+// UNWRITTEN: void ICombinationLockPuzzleTrigger::TumblerSound(const int&)
+// {
+
+// }
+
+// UNWRITTEN: void ICombinationLockPuzzleTrigger::Trigger()
+// {
+//   unsigned char buf[32];
+//   int i;
+//   int i;
+
+
+
+
+
+// }
+
+// UNWRITTEN: void ICombinationLockPuzzleTrigger::OnSolved()
+// {
+
+// }
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void ICombinationLockPuzzleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
+
+// UNWRITTEN: char* IBronzePlacardTrigger::GetScriptName() const { }
+// UNWRITTEN: IBronzePlacardTrigger::IBronzePlacardTrigger()
+// {
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void IBronzePlacardTrigger::Prop_Serialize()
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char IBronzePlacardTrigger::Init()
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void IBronzePlacardTrigger::TumblerSound(const int& tumbler)
+// {
+
+
+
+
+// }
+
+// UNWRITTEN: void IBronzePlacardTrigger::InitInLevel()
+// {
+//   ICombinationLockPuzzle* puzzle;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+// UNWRITTEN: void IBronzePlacardTrigger::Trigger()
+// {
+//   unsigned char buf[2];
+
+
+
+
+
+// }
+
+// UNWRITTEN: char* ICombinationLockPuzzle::GetScriptName() const { }
+
+// UNWRITTEN: ICombinationLockPuzzle::ICombinationLockPuzzle()
+// {
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char ICombinationLockPuzzle::Init()
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void ICombinationLockPuzzle::InitInLevel()
+// {
+//   TArray list;
+//   TGMMeshSpec spec;
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: PuzzleControllerDirection ICombinationLockPuzzle::GetControllerDirection(TVector2 controller)
+// {
+//   float angle;
+//   float temp;
+//   PuzzleControllerDirection direction;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+// UNWRITTEN: void ICombinationLockPuzzle::Tick(const TGTickParams& params)
+// {
+//   INPUT_STREAM stream;
+//   IPuzzleHint* hint;
+//   unsigned char valid;
+//   TButtonPrompt* hintPrompt;
+//   TButtonPrompt* hintPrompt;
+//   float sensitvity;
+//   TVector2 vControl;
+//   PuzzleControllerDirection direction;
+//   unsigned char rotating;
+//   int i;
+//   int i;
+//   TMatrix4& cameraMatrix;
+//   TMatrix4 world;
+//   float modT;
+//   TIDString hudName;
+//   signed char @36705;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void ICombinationLockPuzzle::SetTumbler(int index, int sides, IMesh* mesh, const TMatrix4& tm, IObject* pHandle, TMatrix4* handleMat, IObject* pTrigger)
+// {
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void ICombinationLockPuzzle::TTumbler::Tick(float elapsed)
+// {
+//   TMatrix4 mat;
+//   float t;
+//   TRotation rot;
+//   TMatrix4 hMat;
+//   TRotation hRot;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void ICombinationLockPuzzle::TTumbler::OnSelect(bool selected, int cameraID)
+// {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void ICombinationLockPuzzle::PostRender(const TGRenderParams& params)
+// {
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void ICombinationLockPuzzle::Trigger(bool useCombinationLock, unsigned char* solution, ICombinationLockPuzzleTrigger* trigger)
+// {
+//   int numTumblers;
+//   int i;
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void ICombinationLockPuzzle::UnTrigger()
+// {
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
