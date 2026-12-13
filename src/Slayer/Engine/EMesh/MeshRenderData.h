@@ -39,6 +39,7 @@ namespace TPlatformRenderData
 	extern int s_platform;
 	extern TMeshWorld* s_pWorld;
 	extern TMeshAttributes s_defaultMeshAttributes;
+	extern unsigned char s_bRenderAsOjectGlow;
 
 	int __Util_BinarySearch(TArray<TMeshLightInstanceRef>& dRef, int handle);
 

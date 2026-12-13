@@ -1,5 +1,5 @@
 // Line table: RenderInterface.h, StdDynArray.hpp, StdSequenceOptimizers.hpp
-
+#include "GameAPIRender.h"
 
 
 
@@ -398,6 +398,7 @@
 
 
 
+void TMMesh::ComputeTriWeights() { }
 // UNWRITTEN: /* static */ void TMMesh::ComputeTriWeights() { }
 
 

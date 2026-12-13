@@ -115,8 +115,8 @@ public:
 	TProjectorLightCache m_staticProjectorMask;
 	unsigned char unk114[0x2c]; // dTriWeight, m_dEmissionData
 	bool GetRandomEmission(bool weightByArea, TVector&, TVector&, unsigned int&, unsigned int&, unsigned int&, float&, float&) const;
+	void ComputeTriWeights();
 };
-
 class TMMeshSector : public TMMesh
 {
 public:
