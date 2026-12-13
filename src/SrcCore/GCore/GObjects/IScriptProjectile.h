@@ -18,14 +18,13 @@ class TReactionTable;
 class TGMAttachment;
 class TRegisterCapsule;
 class IScriptProjectile;
-class TDynLightParams;
-class TGRenderParams;
-class TScriptProjectileCallBack;
-
-// DWARF records TStripFXTemplate in ICharacterDaVinci.cpp; no recorded header exists.
 class TStripFXTemplate
 {
 public:
+	TStripFXTemplate()
+		: useStrip(false), lifetimeFade(true), texFrames(0), texFrameTicks(10), width(4.0f), segLen(12.0f), segLifeSecs(0.25f), texLen(12.0f), uScrollSpeed(0.0f), vScrollSpeed(0.0f), fadeInRatio(0.0f), fadeOutRatio(0.0f), color(1.0f, 1.0f, 1.0f, 1.0f)
+	{
+	}
 	bool useStrip; // +0x0
 	bool lifetimeFade; // +0x1
 	int texFrames; // +0x4
@@ -42,9 +41,128 @@ public:
 	TString texture; // +0x3c
 };
 
+class TDynLightParams;
+class TGRenderParams;
+class TScriptProjectileCallBack;
+
 class TProjectileTemplateScript : public TProjectileTemplate
 {
 public:
+	TProjectileTemplateScript()
+	{
+		templateId = 0;
+		lifeTicks = 1200.0f;
+		speed = 500.0f;
+		effectId = 0;
+		effectVariation = 0;
+		type = 2;
+		radius = 48.0f;
+		length = 30.0f;
+		finalRadius = 120.0f;
+		finalLength = 300.0f;
+		gravity = 1.0f;
+		bumpObjects = false;
+		growTicks = 0.0f;
+		growRadiusTicks = 0.0f;
+		growLengthTicks = 0.0f;
+		impactAfterLife = false;
+		impactGrowTicks = 0.0f;
+		impactGrowRadiusTicks = 0.0f;
+		impactGrowLengthTicks = 0.0f;
+		impactRadius = 60.0f;
+		impactLength = 30.0f;
+		impactFinalRadius = 50.0f;
+		impactFinalLength = 20.0f;
+		impactLifeTicks = 1.0f;
+		maxHits = 0;
+		dieAfterHits = false;
+		maxHitsPerTarget = 1;
+		hitDelayTicks = 30.0f;
+		impactWalls = true;
+		impactWater = false;
+		impactOnHit = false;
+		impactLocksToTarget = false;
+		impactThruCharacters = false;
+		hitTargets = true;
+		hitObjects = false;
+		hitCharacters = true;
+		hitPlayerOnly = false;
+		bCollideWithObjects = false;
+		largeProjectile = false;
+		waitExistTicks = 0;
+		waitGrowTicks = 0.0f;
+		waitMoveTicks = 0.0f;
+		// QUIRK: waitGravityTicks is left uninitialised (the constructor has no store for it)
+		blockedByWalls = true;
+		wallCollisionRadius = 0.0f;
+		hitPickups = false;
+		hitProjectiles = false;
+		powerLevel = 1;
+		homing = false;
+		homingTicks = 0.0f;
+		homingAcceleration = 600.0f;
+		homingLockSpeed = false;
+		lockSource = false;
+		damage = 0.0f;
+		damageType = 0;
+		damageEffect = 0;
+		damageObjectEffect = 0;
+		damageEffectTicks = 0;
+		damageOverride = false;
+		renderCollision = false;
+		meshRenderScale = 1.0f;
+		deleteMeshOnImpact = false;
+		maxHomingAngle = 0;
+		bounce = false;
+		bounceMinAngleOfIncidence = 0.785398185f;
+		bounceThenImpact = false;
+		bounceMax = 0;
+		soundRange = 1000.0f;
+		damageBrushes = false;
+		checkSphereCenterToObjectTrace = true;
+		minRampDamagePercent = 1.0f;
+		burnSaturationPercent = 0.4f;
+		burnType = 0;
+		noHitReactingCharacter = false;
+		dontCauseReactionOnReactingCharacter = false;
+		range = 1200.0f;
+		bLockOrientation = false;
+		m_bWaterBased = false;
+		hoverHeight = -1.0f;
+		hoverAccelScale = 1.0f;
+		m_DontTakeDamage = false;
+		bAddBlendMode = false;
+		bNoCollisionTillImpact = false;
+		ringHeight = 12.0f;
+		ringWidth = 12.0f;
+		light = false;
+		lightLifetime = 0.0f;
+		lightRange = 500.0f;
+		lightColor = TRGB(1.0f, 1.0f, 1.0f);
+		lightIntensity = 1.0f;
+		lightFadeInTicks = 0;
+		lightFadeOutTicks = 0;
+		impactLight = false;
+		impactLightRange = 500.0f;
+		impactLightColor = TRGB(1.0f, 1.0f, 1.0f);
+		impactLightIntensity = 1.0f;
+		impactLightFadeInTicks = 0;
+		impactLightFadeOutTicks = 0;
+		impactLightIdleTicks = 0;
+		impactByMngr = false;
+		magicOrb = false;
+		bRandomSpeedNeverExceedsMax = true;
+		minRandomNoise = 0.0f;
+		maxRandomNoise = 0.0f;
+		randomNoiseSpacing = 1.0f;
+		randomNoiseDuration = 1.0f;
+		controlAcceleration = 1000.0f;
+		controlDeceleration = 0.0f;
+		bControlConstantSpeed = true;
+		controlMinSpeed = 0.0f;
+		bControlFixedDirection = false;
+		controlMaxFixedDirectionSlideSpeed = 800.0f;
+	}
 	unsigned int templateId; // +0x24
 	float lifeTicks; // +0x28
 	float speed; // +0x2c
@@ -204,124 +322,6 @@ class TScriptProjectileCallBack
 {
 public:
 	TScriptProjectileCallBack() : m_pProjectile(0) { }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

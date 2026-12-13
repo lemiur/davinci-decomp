@@ -3,7 +3,7 @@
 #include "StdDynArray.h"
 #include "GO.h"
 #include "ICharacter.h"
-
+#include "IFXHandleManager.h"
 
 
 
@@ -924,8 +924,9 @@ IMPLEMENT_OBJECT(IScriptProjectile, IEntity)
 
 
 // }
-// UNWRITTEN: IScriptProjectile::IScriptProjectile() // note: the m_data default block (TProjectileTemplateScript has no symbol; its initialisers sit at .cpp 954-967) is not yet reconstructed
-// {
+IScriptProjectile::IScriptProjectile() // NONMATCHING: needs TRGB::operator=(const TRGB&) in StdColor.h (retail calls it from the TRGB(1,1,1) assignments)
+	: m_pAttackerSequence(0), m_data(), m_owner(0), m_victim(0), m_pReactionTable(0), m_length(0.0f), m_bImpacting(false), m_stickOffset(0.0f, 0.0f, 0.0f), m_stickID(0), m_bDeleteMe(false), m_pMesh(0), m_scaleTime(1.0f), m_originalPath(0.0f, 0.0f, 0.0f), m_pSourceAttachment(0), m_pushVector(0.0f, 0.0f, 0.0f), m_bProjectileIsControlled(false), m_pIdleLight(0), m_pImpactLight(0), m_pFXEvent(0), m_stripID(0), m_controlRandomNoiseSpacingTrack(0.0f), m_controlRandomNoiseDurationTrack(0.0f), m_controlRandomNoise(0.0f, 0.0f, 0.0f), m_pScriptProjectileCallBack(0), m_applyFixedDirectionVelocity(0.0f, 0.0f, 0.0f)
+{
 
 
 
@@ -950,21 +951,20 @@ IMPLEMENT_OBJECT(IScriptProjectile, IEntity)
 
 
 
+	m_lastVelocity.Set(0.0f, 0.0f, 0.0f);
 
+	m_ownerclassid = TTypeInfoPrim();
+	m_bIsInWater = false;
+	m_timerGroup = 8;
 
+	managerFlags |= 0x8;
+	managerFlags |= 0x40;
+	managerFlags |= 0x1;
 
+	managerFlags |= 0x100;
 
-
-
-
-
-
-
-
-
-
-
-// }
+	Sleep_Allow(false);
+}
 
 // IScriptProjectile::~IScriptProjectile() // NONMATCHING: needs TReactionTable::Uncache in the reaction-table header
 // {
@@ -990,41 +990,41 @@ IMPLEMENT_OBJECT(IScriptProjectile, IEntity)
 
 
 
-// UNWRITTEN: void IScriptProjectile::Event_Delete()
-// {
-//   IObject* pObj;
+void IScriptProjectile::Event_Delete() // NONMATCHING: idle-light state block keeps an extra branch and another register colour (32/81 words)
+{
+	if (m_pMesh)
+	{
+		if (!m_pMesh->m_disabled)
+			TGO::Object_Destroy(m_pMesh, 0, TGDamage(), false);
+		m_pMesh = 0;
+	}
+
+	if (m_pIdleLight)
+	{
+		m_pIdleLight->m_fadeOutTimeLeft = m_pIdleLight->m_fadeOutTime; m_pIdleLight->m_state = (m_pIdleLight->m_fadeOutTime > 0.0f) ? 2 : 3; // RULE-EXCEPTION: R35, this block records one line; DWARF: TProjectileLight::State enumerator names unknown
+	}
+
+	if (m_pScriptProjectileCallBack)
+
+		m_pScriptProjectileCallBack->Event_Delete();
 
 
+	if (m_pFXEvent)
+
+		IFXHandleManager::ReleaseHandle(m_pFXEvent, false);
 
 
+	if (m_stripID)
+	{
+		IObject* pObj = TGO::GetObject(m_stripID);
+		if (pObj)
+			pObj->UnTrigger();
+		if (pObj)
+			TGO::Object_Delete(pObj);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	IObject::Event_Delete();
+}
 
 
 void IScriptProjectile::Event_TakeDamage(TEventParams_TakeDamage& params)
@@ -2085,18 +2085,18 @@ bool IScriptProjectile::QueryAttackerClassify(TArray<TString>& dList) const
 // }
 
 
-// UNWRITTEN: TMatrix4 IScriptProjectile::MeshMatrix()
-// {
-//   TMatrix4 m;
+TMatrix4 IScriptProjectile::MeshMatrix() // NONMATCHING: register colour of the two row-address registers (a2/a3); 52/59 words match, lines ok
+{
+	if (m_data.type == 1)
+	{
+		TMatrix4 m;
+		m = Mtx_GetWorld();
+		m.rl += m.rz * m_length;
+		return m;
+	}
 
-
-
-
-
-
-
-
-// }
+	return Mtx_GetWorld();
+}
 
 
 // UNWRITTEN: void IScriptProjectile::LoadMesh()
@@ -2123,13 +2123,13 @@ bool IScriptProjectile::QueryAttackerClassify(TArray<TString>& dList) const
 // }
 
 
-// UNWRITTEN: void IScriptProjectile::AttachMesh(IObject* pMesh)
-// {
+void IScriptProjectile::AttachMesh(IObject* pMesh) // NONMATCHING: the compiler expands MeshMatrix here; retail calls it (256 against 68 bytes)
+{
 
 
-
-
-// }
+	m_pMesh = pMesh;
+	m_pMesh->Mtx_SetWorld(MeshMatrix());
+}
 
 // UNWRITTEN: TVector IScriptProjectile::GetSourcePosition()
 // {
@@ -2597,7 +2597,7 @@ bool IScriptProjectile::QueryAttackerClassify(TArray<TString>& dList) const
 
 void IScriptProjectile::Event_ChangeSector(const ISectorInfo*, const ISectorInfo*) { }
 
-// UNWRITTEN: unsigned char IScriptProjectile::Ignores(IObject* pObject)
+// UNWRITTEN: unsigned char IScriptProjectile::Ignores(IObject* pObject) // needs ICharacterCapsules in ICharacterCapsules.h
 // {
 
 
@@ -3277,13 +3277,13 @@ ICharacter* IScriptProjectile::GetAttackOwningCharacter() const
 // }
 
 
-// UNWRITTEN: void IScriptProjectile::Render(const TGRenderParams& params)
-// {
+void IScriptProjectile::Render(const TGRenderParams& params)
+{
+	if (!m_bDeleteMe)
 
 
 
 
-
-
-
-// }
+		if (m_pScriptProjectileCallBack)
+			m_pScriptProjectileCallBack->Render(params);
+}

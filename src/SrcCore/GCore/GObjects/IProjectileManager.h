@@ -14,6 +14,7 @@ class TGMAttachment;
 class TProjectileInfo
 {
 public:
+	TProjectileInfo();
 	TVector offset; // +0x0
 	float pan; // +0x10
 	float tilt; // +0x14
@@ -25,7 +26,6 @@ public:
 	unsigned char m_bWorldDirection; // +0x35
 	unsigned int m_specialFlags; // +0x38
 };
-
 class TEventParams_ProjImpact
 {
 public:
@@ -76,5 +76,18 @@ public:
 
 	TProjectileManager();
 };
+
+inline TProjectileInfo::TProjectileInfo()
+{
+	offset.Set(0.0f, 0.0f, 0.0f);
+	pan = 0.0f;
+	tilt = 0.0f;
+	bAngledShot = false;
+	vDirection.Set(0.0f, 0.0f, 1.0f);
+	m_pAttach = 0;
+	bUseDirection = false;
+	m_bWorldDirection = false;
+	m_specialFlags = 0;
+}
 
 #endif
