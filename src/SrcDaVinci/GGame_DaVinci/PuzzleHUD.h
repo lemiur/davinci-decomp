@@ -1,14 +1,14 @@
 #ifndef PUZZLEHUD_H
 #define PUZZLEHUD_H
 
-#include "ShellCommonScreenItems.h"
-
-
-
+#include "INewGuiManager.h"
 
 class TPuzzleHUD : public TGuiScreen
 {
 public:
+
+
+
 	GUI_XML_NAME("PuzzleHUD")
 	PROPERTY_RTTI(TPuzzleHUD, TGuiScreen)
 	virtual void Init();
@@ -28,6 +28,17 @@ public:
 	void Hide(bool modal);
 	void Show(const char* puzzleName, bool modal, bool pauseGame, bool ignorePauseScan, bool disableControllerInput);
 	TPuzzleHUD(TNewGui* gui, TNewScreenItem* parent);
+};
+
+class TPuzzleHUDManager
+{
+public:
+	static bool Initialize();
+	static TPuzzleHUDManager* m_instance;
+	static TPuzzleHUD* GetHUD() { return m_instance->m_hud; }
+
+	TNewGui* m_gui;
+	TPuzzleHUD* m_hud;
 };
 
 #endif // PUZZLEHUD_H
