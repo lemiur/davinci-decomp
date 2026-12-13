@@ -134,7 +134,7 @@ void TPuzzleHUD::OnTransitionInCompleted()
 
 void TPuzzleHUD::OnTransitionOutCompleted()
 {
-	IDaVinciGameShell* shell = IDaVinciGameShell::m_instance; shell->HideForegroundGui(TIDStringLiteral("puzzle_hud"));
+	IDaVinciGameShell::GetInstance()->HideForegroundGui(TIDStringLiteral("puzzle_hud"));
 }
 
 void TPuzzleHUD::TransitionTick(float elapsed) // NONMATCHING: FP allocation rotated (transitionTime/totalElapsed swap), 8 stall nops follow; same CFG, calls and constants
