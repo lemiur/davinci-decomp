@@ -5,7 +5,7 @@
 namespace TPlatformRenderData
 {
 	int s_platform;
-
+	TMeshWorld* s_pWorld;
 
 
 
@@ -525,17 +525,17 @@ int IsNoSortMaterial(TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride) // NO
 
 
 
-// UNWRITTEN: /* static */ void TPlatformRenderData::Generic_Render(const TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride, const TMeshAttributes* pAttributes, bool wireframe, unsigned int materialVisibility, int partialRenderData, bool bSectorMesh, unsigned char* sectorMaterialTest)
-// {
-//   unsigned char firstMaterial;
-//   int i;
-//   int iStartIndex;
-//   int iEndIndex;
-//   int i;
+void Generic_Render(const TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride, const TMeshAttributes* pAttributes, bool wireframe, unsigned int materialVisibility, int partialRenderData, bool bSectorMesh, unsigned char* sectorMaterialTest) // NONMATCHING: retail keeps one more `sltu` per visibility test when normalising the sectorMaterialTest ternary to bool (ours 588 bytes, retail 596)
+{
 
+	if (!s_platform) s_platform = 2;
 
 
+	if (!pAttributes)
+	{
 
+		pAttributes = &s_defaultMeshAttributes;
+	}
 
 
 
@@ -549,6 +549,7 @@ int IsNoSortMaterial(TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride) // NO
 
 
 
+	bool firstMaterial = 1;
 
 
 
@@ -577,6 +578,10 @@ int IsNoSortMaterial(TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride) // NO
 
 
 
+	if (dMaterialOverride && dMaterialOverride->Length())
+	{
+		for (int i = 0; i < dMaterialOverride->Length(); i++)
+		{
 
 
 
@@ -585,20 +590,45 @@ int IsNoSortMaterial(TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride) // NO
 
 
 
+			if (!(bool)(sectorMaterialTest ? (sectorMaterialTest[i] != 0) : ((materialVisibility & (1 << i)) != 0)))
+				continue;
+			TMaterial* pMaterial = (*dMaterialOverride)[i] ? (*dMaterialOverride)[i] : (TMaterial*)&pMesh->m_dMaterial[i];
 
+			if (bSectorMesh)
+			{
+				if (!pMaterial->m_bIsVisible)
+					continue;
+				PS2_Render(*pMaterial, pAttributes, wireframe, pMesh, i, firstMaterial, bSectorMesh);
 
 
 
 
 
+				firstMaterial = 0;
+			}
+			else
+				PS2_Render(*pMaterial, pAttributes, wireframe, pMesh, i, firstMaterial, bSectorMesh);
+			firstMaterial = 0;
 
 
 
 
 
 
+		}
+	}
+	else
+	{
 
+		int iStartIndex = 0, iEndIndex = pMesh->m_dMaterial.Length();
+		if (partialRenderData)
+		{
+			iStartIndex = partialRenderData & 0xffff;
+			iEndIndex = partialRenderData >> 16;
+		}
 
+		for (int i = iStartIndex; i < iEndIndex; i++)
+		{
 
 
 
@@ -607,64 +637,34 @@ int IsNoSortMaterial(TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride) // NO
 
 
 
+				if (!(bool)(sectorMaterialTest ? (sectorMaterialTest[i] != 0) : ((materialVisibility & (1 << i)) != 0)))
+				continue;
+			TMaterial* pMaterial = (TMaterial*)&pMesh->m_dMaterial[i];
 
+			if (bSectorMesh)
+			{
+				if (!pMaterial->m_bIsVisible)
+					continue;
+				PS2_Render(*pMaterial, pAttributes, wireframe, pMesh, i, firstMaterial, bSectorMesh);
 
 
 
 
 
+				firstMaterial = 0;
+			}
+			else
+				PS2_Render(*pMaterial, pAttributes, wireframe, pMesh, i, firstMaterial, bSectorMesh);
+			firstMaterial = 0;
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		}
+	}
+}
 
 
 

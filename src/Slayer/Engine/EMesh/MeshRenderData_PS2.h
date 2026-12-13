@@ -3,6 +3,7 @@
 
 #include "StdDynArray.h"
 #include "MeshRenderData.h"
+#include "GameAPIScene.h"
 #include "sifdev.h"
 #include "stdMemory.h"
 

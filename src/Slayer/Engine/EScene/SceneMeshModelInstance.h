@@ -6,6 +6,7 @@
 #include "StdFileName.h"
 #include "StdIDString.h"
 #include "TProperty.h"
+#include "CBoneAnim.h"
 class TEMMeshInst;
 class TMMesh;
 class TTrivialMeshRenderList;
@@ -223,7 +224,8 @@ public:
 	TVector transSrc;
 	TVector transCur;
 	TVector transDst;
-	unsigned char unk70[0xc0]; // m_rotSearch, m_tranSearch
+	TBoneRotKeyFrameSearch m_rotSearch;
+	TBoneTranKeyFrameSearch m_tranSearch;
 	class TCAnimElapsedState* pTimeState;
 	TCBone* pTemplateBone;
 	unsigned int m_LastUpdate;

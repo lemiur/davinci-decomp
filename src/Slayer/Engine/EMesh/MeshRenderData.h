@@ -5,6 +5,7 @@
 
 class TArchive;
 class TPS2ColorStreamTable;
+class TMeshWorld;
 
 class TMeshLightInfo
 {
@@ -36,6 +37,10 @@ public:
 namespace TPlatformRenderData
 {
 	extern int s_platform;
+	extern TMeshWorld* s_pWorld;
+	extern TMeshAttributes s_defaultMeshAttributes;
+
+	int __Util_BinarySearch(TArray<TMeshLightInstanceRef>& dRef, int handle);
 
 	void ReleaseMeshLight(TMeshLightInfo* pLight);
 	int TriangleCount(const TMaterial& material);
@@ -50,7 +55,7 @@ namespace TPlatformRenderData
 	int PS2_TriangleCount(const TMaterial& material);
 	void PS2_Delete(void*& handle);
 	void* PS2_BindMeshLight(int id, const TMMesh* pMesh, int iMaterial, TColor& ambientIfFail);
-	void PS2_Render(const TMaterial& material, const TMeshAttributes* pAttributes, bool wireframe, const TMMesh* pMesh, int partialRenderData, bool bSectorMesh, bool bShadow);
+	void PS2_Render(const TMaterial& material, const TMeshAttributes* pAttributes, bool wireframe, const TMMesh* pMesh, int iMaterial, bool, bool bSectorMesh);
 }
 
 #endif

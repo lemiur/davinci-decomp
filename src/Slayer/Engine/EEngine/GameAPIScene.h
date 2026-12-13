@@ -2,6 +2,7 @@
 #define GAMEAPISCENE_H
 
 #include "GameAPIRender.h"
+#include "MeshRenderData.h"
 #include "StdIDString.h"
 #include "StdRtti.h"
 #include "StdCollide.h"
@@ -266,16 +267,21 @@ public:
 class TMeshWorld
 {
 public:
-	// dBspTree_Bound, dBspTree_Bound_Moveable, dBspTree_Unbound, m_dMeshLightRef
-	unsigned char unk0[0x30];
+	TArray<int> dBspTree_Bound; // DWARF: element type not recorded
+	TArray<int> dBspTree_Bound_Moveable; // DWARF: element type not recorded
+	TArray<int> dBspTree_Unbound; // DWARF: element type not recorded
+	TArray<TMeshLightInstanceRef> m_dMeshLightRef;
 	TArray<TCollisionInterface*> dCollision;
-	// m_dCollisionRegistrationGhosted, m_dCollisionRegistrationOfType, m_collisionRegistrationRender,
-	// m_dDisabledPortalHandle
-	unsigned char unk3C[0x28];
+	TArray<int> m_dCollisionRegistrationGhosted; // DWARF: element type not recorded
+	TArray<int> m_dCollisionRegistrationOfType; // DWARF: element type not recorded
+	unsigned int m_collisionRegistrationRender;
+	TArray<int> m_dDisabledPortalHandle; // DWARF: element type not recorded
 	TArray<TOctTreeNode*> m_dOctTreeNodes;
-	// m_dSectorPrimInfo, m_dVisibilityMap,
-	// m_filePositionStartOctree, m_bObjectsVisibleInSector, m_visibleSectors
-	unsigned char unk70[0x2c];
+	TArray<int> m_dSectorPrimInfo; // DWARF: element type not recorded
+	TArray<int> m_dVisibilityMap; // DWARF: element type not recorded
+	int m_filePositionStartOctree;
+	unsigned char m_bObjectsVisibleInSector;
+	TArray<int> m_visibleSectors; // DWARF: element type not recorded
 	TBspTree* pBsp;
 	TFogMode fogMode;
 	float fogScale;
