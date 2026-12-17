@@ -1588,10 +1588,10 @@ inline TMaterial::TMaterial()
 
 
 
-inline TMaterial::~TMaterial()
-{
+inline TMaterial::~TMaterial() {
 
 }
+
 
 #include "StdMathBound.h"
 #include "StdString.h"

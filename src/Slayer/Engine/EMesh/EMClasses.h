@@ -60,6 +60,7 @@ public:
 	void* hndIndexStripChain; // +0x2c
 	int dmaPacketSize;        // +0x30
 	int nPrim;                // +0x34
+	~TMGroup() { ClearAndDelete(dTriStrips); if (hndIndex && dmaPacketSize) delete[] hndIndex; else hndIndex = 0; }
 };
 
 class TMeshVertexGroup // size 0x30
@@ -85,7 +86,6 @@ public:
 	TString materialName;                     // +0xfc, char* pData string wrapper
 	TMMaterialShadowData* pShadowData;        // +0x100
 };
-
 
 
 

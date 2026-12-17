@@ -937,7 +937,6 @@ namespace detail
 		TArrayImplPOD() { }
 
 
-
 		TArrayImplPOD(const TArrayImplPOD& other) : Base(other) { }
 		TArrayImplPOD& operator=(const TArrayImplPOD& other) { Base::operator=(other); return *this; }
 
@@ -985,6 +984,7 @@ namespace detail
 		bool FindItem(const T& value, int& index) const { return Base::FindItem(reinterpret_cast<const Storage&>(value), index); }
 		bool Contains(const T& value) const { return Base::Contains(reinterpret_cast<const Storage&>(value)); }
 	};
+
 
 	// The selector's name does not appear in the debug info.
 	template <class T, bool = opt::IsPOD<T>::value> struct UsePODStorage { static const bool value = false; };
@@ -1163,8 +1163,7 @@ namespace detail
 
 
 
-template <class T> void TrivialSerialize(TArchive& archive, TArray<T>& array)
-{
+template <class T> void TrivialSerialize(TArchive& archive, TArray<T>& array) {
 	if (archive.IsReading())
 	{
 		array.SetLength(detail::ReadArrayHeader(archive));
@@ -1180,6 +1179,7 @@ template <class T> void TrivialSerialize(TArchive& archive, TArray<T>& array)
 		archive.LabelEnd();
 	}
 }
+
 
 
 

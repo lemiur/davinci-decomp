@@ -9,7 +9,7 @@
 TArray<TMNewRenderableMaterial*> s_dLegacyMaterial;
 unsigned char TMMesh::s_serializingScenery;
 int TMMesh::s_serializingSegmentIndex = -1;
-
+TMeshVertexGroup s_dLegacyVertex;
 
 
 
@@ -830,46 +830,199 @@ TArchive& operator<<(TArchive& archive, TMeshVertexGroup& V)
 
 
 
-// UNWRITTEN: TArchive& operator<<(TArchive& archive, TMMesh& V)
-// {
-//   TString _name;
-//   TArray dUseless;
-//   TArray dDummy;
-//   TArray dDummy;
-//   TArray dRTOList;
-//   unsigned char whatever;
-//   TString appearanceName;
-//   unsigned short dummyGroupSource;
-//   unsigned int i;
-//   unsigned char bPresent;
-//   TLegacy_VertexDataChannel temp;
-//   unsigned char present;
-//   TArray dLegacy;
-//   TArray dPS2EmissionData;
-//   TBoundBox PS2EmissionData_boundbox;
-//   int count;
-//   int i;
+TArchive& operator<<(TArchive& archive, TMMesh& V)
+{
+	if (archive.version >= 0x80006)
+	{
+		archive.Serialize(V.name, 32);
+	}
+	else
+	{
+		TString _name;
+		archive << _name;
+		StrNCpy(V.name, *_name, 32);
+		V.name[31] = 0;
+	}
+
+	archive.Serialize(&V.boundSphereCenter, 12);
+	archive << V.boundSphereRadius;
+	if (archive.version < 0x5203c)
+	{
+		TArray<bool> dUseless;
+		archive << dUseless;
+	}
+
+	archive << V.bShadowMesh;
+
+
+	if (archive.IsReading() && StrIStr(V.name, "shadow"))
+		V.bShadowMesh = V.bFullShadowMeshData = true;
+
+	if (archive.version >= 0x48008)
+		archive << V.bParticleChannel;
+
+	if (archive.version >= 0x52037)
+		archive << V.bAlphaChannel;
+
+	if (archive.version < 0x48004)
+		V.bFullShadowMeshData = false;
+	else
+	archive << V.bFullShadowMeshData;
+
+
+	if (archive.version >= 0x52044)
+	{
+		archive << V.averageStaticLighting;
+	}
+
+	if (archive.version < 0x80007)
+	{
+		if (archive.IsReading() && archive.version < 0x48000)
+		{
+
+			TArray<bool> dDummy;
+			archive << dDummy; if (dDummy.Length()) Abort(TString("Mesh '%s' contains shadow edge data, a long-since obsolete format!  Please re-process", archive.GetName()));
+			archive << dDummy; if (dDummy.Length()) Abort(TString("Mesh '%s' contains shadow edge data, a long-since obsolete format!  Please re-process", archive.GetName()));
+		}
+		else
+		{
+			TArray<bool> dDummy;
+			archive << dDummy; if (dDummy.Length()) Abort(TString("Mesh '%s' contains shadow edge data, a long-since obsolete format!  Please re-process", archive.GetName()));
+		}
+	}
+
+	if (archive.version < 0x5202b)
+	{
+		TArray<bool> dRTOList;
+		archive << dRTOList;
+	}
+
+
+
+
+	if (archive.version < 0x80007)
+	{
+		bool whatever;
+
+
+
+
+		archive << whatever;
+
+		TString appearanceName;
+		archive << appearanceName;
+	}
+	if (archive.version < 0x48004)
+		V.origTriangleCount = -1;
+	else
+		archive << V.origTriangleCount;
+
+	if (archive.version < 0x80007)
+	{
+		unsigned short dummyGroupSource;
+		archive << dummyGroupSource;
+	}
+	bool bPresent;
+	if (archive.version < 0x52024)
+	{
+		unsigned int i = 0;
+		do {
+			bPresent = false;
+
+			if (archive.IsReading())
+			{
+				archive << bPresent;
 
+				if (bPresent)
+				{
+					TLegacy_VertexDataChannel temp;
+					archive << temp.dData;
+				}
+			}
+		} while (++i < 3);
+	}
 
+	if (archive.version >= 0x52025)
+	{
+		archive << V.relativeTexturePaths;
+	}
 
+	SerializeMaterials(archive, V);
+	bool present;
+	if (archive.version < 0x80007)
+	{
+		present = false;
+		archive << present;
+	}
 
+	if (archive.version < 0x90001)
+	{
+		TArray<TMMeshAnim_Legacy*> dLegacy;
+		archive << dLegacy;
+		ClearAndDelete(dLegacy);
+	}
 
+	if (archive.version < 0x90002)
+	{
+		archive << s_dLegacyVertex;
+	}
+	if (archive.version >= 0x52028)
+	{
+		archive.Serialize(&V.boundBox.m_vMin, 12);
+		archive.Serialize(&V.boundBox.m_vMax, 12);
+	}
 
+	if (archive.version >= 0x48006)
+		archive << V.bPs2Format;
 
+	if (archive.version >= 0x52049)
+	{
+		if (V.bPs2Format)
+		{
+			if (archive.version < 0xa0044)
+			{
 
+				TArray<TPS2EmissionData_Legacy> dPS2EmissionData;
+				TBoundBox PS2EmissionData_boundbox;
 
+				archive << dPS2EmissionData;
+				archive.Serialize(&PS2EmissionData_boundbox.m_vMin, 12);
+				archive.Serialize(&PS2EmissionData_boundbox.m_vMax, 12);
 
 
+				dPS2EmissionData.Reset();
+			}
+		}
 
 
+	if (archive.version >= 0xa0044)
+	{
 
 
+		archive << V.m_dEmissionData[0];
+	}
+	}
 
 
 
+	if (archive.version >= 0x5203b)
+		archive << V.bUnlit;
 
+	if (archive.version < 0x90002)
+	{
 
+		V.GlobalVertsToLocalVerts(s_dLegacyVertex);
+		L_ResetVertexGroup(s_dLegacyVertex);
+	}
 
+	if (archive.version >= 0x90007)
+	{
+		archive << V.bMaterialDescriptorFormat;
+	}
+	if (archive.IsReading() && archive.version < 0x52028 || !archive.IsReading() && !L_IsBoundBoxValid(V.boundBox))
+	{
+		V.boundBox.Reset();
+	}
 
 
 
@@ -893,171 +1046,18 @@ TArchive& operator<<(TArchive& archive, TMeshVertexGroup& V)
 
 
 
+	if (archive.IsReading())
+	{
+		int count = 0;
+		for (int i = 0; i < V.m_dMaterial.Length(); i++)
+		{
+			count += TPlatformRenderData::TriangleCount(V.m_dMaterial[i]);
+		}
+		V.triangleCount = count;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return archive;
+}
 
 
 

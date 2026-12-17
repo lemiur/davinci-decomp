@@ -284,16 +284,16 @@ void TMMesh::StripData()
 
 
 unsigned char TMMesh::CheckDrawPrimitiveCalls() // NONMATCHING: register colouring only, 21/30 words, same 120 B/CFG/lines: retail colours mat=t0, pMaterial=t1 and emits the nItem>=2 compare as slti at,v0,2 (blt temp); ours colours mat=t1, pMaterial=t0 and slti v0,v0,2; permuter unavailable
-{
+{ TMSlayerShaderMaterial* pMaterial;
 	for (int mat = 0; mat < materialList.Length(); mat++)
 	{
-		TMSlayerShaderMaterial* pMaterial = materialList[mat];
+		pMaterial = materialList[mat];
 
 		for (int grp = 0; grp < pMaterial->dGroupList.Length(); grp++)
 		{
 
 
-			if (pMaterial->dGroupList[grp]->dTriStrips.Length() >= 2)
+			if (2 <= pMaterial->dGroupList[grp]->dTriStrips.Length())
 				return 1;
 		}
 	}

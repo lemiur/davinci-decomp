@@ -11,6 +11,79 @@ void L_ConvertLegacyBones(TArray<TMBone>& dOut, TArray<TMBone_Legacy*>& dIn);
 TArchive& operator<<(TArchive& archive, TMOldRenderableMaterial& V);
 TArchive& operator<<(TArchive& archive, TMNewRenderableMaterial& V);
 
+// DWARF places these legacy types in EMClasses.cpp; they live here so the archive templates see them before the mesh serializer.
+class TPS2EmissionData_Legacy
+{
+public:
+	unsigned int m_uiPacked0;
+	unsigned int m_uiPacked1;
+	TPS2EmissionData_Legacy() {}
+};
+
+class TMMeshAnim_Legacy
+{
+public:
+	TString name;
+	float length;
+	TArray<TMMeshFrame_Legacy*> dFrames;
+	TArray<unsigned short> dClusterToVertMapping;
+	~TMMeshAnim_Legacy() { ClearAndDelete(dFrames); }
+};
+
+class TLegacy_VertexDataChannel
+{
+public:
+	TArray<unsigned char> dData;
+};
+
+inline TArchive& operator<<(TArchive& archive, TPS2EmissionData_Legacy& V)
+{
+	archive << V.m_uiPacked0;
+	archive << V.m_uiPacked1;
+	return archive;
+}
+
+inline TArchive& operator<<(TArchive& archive, TMMesh::TEmissionData& V)
+{
+	archive << V.m_pos_x;
+	archive << V.m_pos_y;
+	archive << V.m_pos_z;
+	return archive;
+}
+
+inline TArchive& operator<<(TArchive& archive, TMMeshAnim_Legacy& V)
+{
+	archive << V.name;
+	archive << V.length;
+	archive << V.dFrames;
+	archive << V.dClusterToVertMapping;
+	return archive;
+}
+
+inline TArchive& operator<<(TArchive& archive, TMMeshAnim_Legacy*& V)
+{
+	if (archive.IsReading())
+		V = new TMMeshAnim_Legacy;
+	archive << *V;
+	return archive;
+}
+
+inline void L_ResetVertexGroup(TMeshVertexGroup& V)
+{
+	V.dVertex.Reset();
+	V.dVertexRigid.Reset();
+	delete[] V.dSecondaryUV;
+	V.dSecondaryUV = 0;
+	V.nTotalVertex = 0;
+	V.dBoneAssoc.Reset();
+	V.hndStaticVertex = 0;
+}
+
+inline bool L_IsBoundBoxValid(const TBoundBox& box)
+{
+	return box.m_vMin.x <= box.m_vMax.x && box.m_vMin.y <= box.m_vMax.y && box.m_vMin.z <= box.m_vMax.z;
+}
+
 inline TArchive& operator<<(TArchive& archive, TMOldRenderableMaterial*& V)
 {
 	if (archive.IsReading())

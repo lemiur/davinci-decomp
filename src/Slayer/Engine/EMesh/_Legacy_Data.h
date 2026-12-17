@@ -168,6 +168,7 @@ public:
 	int lightmapIndex;
 	TArray<TMGroup*> dGroupList;
 	TMeshVertexGroup vertexGroup;
+	~TMOldRenderableMaterial() { ClearAndDelete(dGroupList); delete pOverrideMaterial; }
 	TMOldRenderableMaterial();
 };
 #include "Std3DGeneric.h"
@@ -204,7 +205,6 @@ inline TArchive& operator<<(TArchive& archive, TMBone_Legacy*& V)
 	archive << V->dChildIndices;
 	return archive;
 }
-
 
 
 
@@ -1103,7 +1103,7 @@ inline float TNewMaterialAttributes::GetAlphaCutoff() const { return alphaCutoff
 
 inline void TNewMaterialAttributes::SetAmbient(const TRGB& newAmbient)
 {
-	if (!(ambient == newAmbient))
+	if (ambient != newAmbient)
 	{
 		ambient = newAmbient;
 		dirty = true;
@@ -1529,7 +1529,7 @@ inline TArchive& operator<<(TArchive& archive, TMGroup*& V)
 	archive << *V;
 	return archive;
 }
-inline TArchive& operator<<(TArchive& archive, TMeshVertexGroup& V);
+TArchive& operator<<(TArchive& archive, TMeshVertexGroup& V);
 TArchive& operator<<(TArchive& archive, TMOldRenderableMaterial& V)
 {
 	if (archive.version < 0x48005)

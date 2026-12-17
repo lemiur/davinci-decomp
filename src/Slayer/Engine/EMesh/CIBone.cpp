@@ -194,25 +194,25 @@ TCIBone::~TCIBone()
 }
 
 
-/* static */ void TCIBone::DefineHierarchy(const TCBone* pBone, TCIBone* bones) // NONMATCHING: CodeWarrior inlines TQuat/TVector assignments and AddChild at the child sites; retail emits calls at the same sites, 416 bytes against retail's 412
+/* static */ void TCIBone::DefineHierarchy(const TCBone* pBone, TCIBone* bones)
 {
 	TCIBone* pIBone = &bones[pBone->id];
 	TCBone* pScan;
-
 	pIBone->pTemplateBone = const_cast<TCBone*>(pBone);
+
+
 	pIBone->rotCur = pBone->baseRelRotation;
 	pIBone->transCur.Zero();
+
 	pIBone->rotSrc = pIBone->rotDst = pIBone->rotCur;
 	pIBone->transSrc = pIBone->transDst = pIBone->transCur;
 
 	for (pScan = pBone->pChild; pScan; pScan = pScan->pSibling)
 	{
-		TCIBone* pScanIBone = &bones[pScan->id];
-		pScanIBone->pTemplateBone = const_cast<TCBone*>(pScan);
-		pScanIBone->rotCur = pScan->baseRelRotation;
-		pScanIBone->transCur.Zero();
-		pScanIBone->rotSrc = pScanIBone->rotDst = pScanIBone->rotCur; pScanIBone->transSrc = pScanIBone->transDst = pScanIBone->transCur;
-		for (TCBone* pChild = pScan->pChild; pChild; pChild = pChild->pSibling) { DefineHierarchy(pChild, bones); pScanIBone->AddChild(&bones[pChild->id]); } pIBone->AddChild(pScanIBone); }
+
+		DefineHierarchy(pScan, bones);
+		pIBone->AddChild(&bones[pScan->id]);
+	}
 }
 
 // UNWRITTEN: void TCIBone::UpdateCustomBoneData(const TBoneUpdateContext& context)

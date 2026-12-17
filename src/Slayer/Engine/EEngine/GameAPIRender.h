@@ -104,7 +104,7 @@ public:
 	public:
 		unsigned int m_pos_x;
 		unsigned int m_pos_y;
-		unsigned int m_pos_z;
+		unsigned int m_pos_z; TEmissionData() {}
 	};
 
 	char name[32];

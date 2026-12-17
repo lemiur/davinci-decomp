@@ -129,7 +129,7 @@ public:
 	TRGB(const TRGB& source) : r(source.r), g(source.g), b(source.b) {}
 	TRGB(const TRGBA& source);
 	TRGB(float _r, float _g, float _b) : r(_r), g(_g), b(_b) {}
-	bool operator==(const TRGB& other) const { return r == other.r && g == other.g && b == other.b; }
+	bool operator==(const TRGB& other) const { return r == other.r && g == other.g && b == other.b; } bool operator!=(const TRGB& other) const { return r != other.r || g != other.g || b != other.b; }
 	void Set(float red, float green, float blue) { r = red; g = green; b = blue; }
 };
 
@@ -178,7 +178,7 @@ public:
 
 
 
-inline TArchive& operator<<(TArchive& archive, TRGB& color) { return archive << color.r << color.g << color.b; }
+inline TArchive& operator<<(TArchive& archive, TRGB& color) { archive << color.r << color.g << color.b; return archive; }
 
 
 
@@ -457,6 +457,5 @@ inline TColor::TColor(const TRGBA& pSrc)
 
 inline TRGB::TRGB(const TRGBA& source)
 	: r(source.r), g(source.g), b(source.b)
-{
-}
+{}
 #endif
