@@ -22,7 +22,7 @@ IStreamSegment::IStreamSegment()
 
 
 
-IStreamSegment::~IStreamSegment() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h and matching base inlining
+IStreamSegment::~IStreamSegment()
 {
 }
 

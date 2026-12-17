@@ -48,7 +48,7 @@ ITriggerSequence::ITriggerSequence()
 	Sleep_Allow(false);
 }
 
-ITriggerSequence::~ITriggerSequence() // NONMATCHING: empty body is correct (SHH 53-55, rows 52/53); implicit teardown codegen differs - retail calls IEntity::~IEntity and inlines TArray<TAnimationEvent> cleanup, ours inlines the IObject base-dtor chain and emits out-of-line array/controller dtors (292 vs 272 bytes); needs destructor/inlining alignment in IEntity.h and GotoPt.h (TSequenceController/TAnimationEvent)
+ITriggerSequence::~ITriggerSequence()
 {
 }
 

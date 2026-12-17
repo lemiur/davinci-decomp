@@ -57,7 +57,7 @@ public:
 	virtual class TAnimPreview* GetAnimPreview();
 	TDebugRender* pDebugRender;
 	IEntity();
-
+	virtual ~IEntity();
 	virtual TScriptDef* GetScriptDef();
 	virtual unsigned int GetScriptSize();
 	virtual const char* GetScriptName() const;

@@ -32,7 +32,7 @@
 
 
 FX_IMPLEMENT_SCRIPT(IBloomEnabler, IEntity)
-IBloomEnabler::IBloomEnabler() // NONMATCHING: needs out-of-line constructor in IEntity.h
+IBloomEnabler::IBloomEnabler()
 	: m_enabled(false), m_tweenInTime(0.0f), m_tweenOutTime(0.0f), m_lifetime(0.0f)
 {
 

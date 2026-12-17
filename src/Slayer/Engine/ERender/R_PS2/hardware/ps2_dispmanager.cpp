@@ -107,7 +107,7 @@ static inline int SurfaceAddress(PS2Surface* surface)
 
 
 
-bool DisplayManagerClass::InitVideo(bool clearEntireVram) // NONMATCHING: needs sceGsSyncPath timeout corrected in StdMoviePS2.h to include libgraph.h
+bool DisplayManagerClass::InitVideo(bool clearEntireVram)
 {
 
 

@@ -192,7 +192,7 @@ IMPLEMENT_INSTANCE(ISectorInfo, "IEntity")
 
 
 // }
-ISectorInfo::~ISectorInfo() // NONMATCHING: needs out-of-line IEntity::~IEntity in IEntity.cpp
+ISectorInfo::~ISectorInfo()
 {
 }
 bool ISectorInfo::Init()
@@ -300,7 +300,7 @@ ISectorSkybox::ISectorSkybox()
 	disableFog = true;
 	applyRenderRotation = false;
 }
-ISectorSkybox::~ISectorSkybox() // NONMATCHING: needs out-of-line IEntity::~IEntity in IEntity.cpp
+ISectorSkybox::~ISectorSkybox()
 {
 }
 

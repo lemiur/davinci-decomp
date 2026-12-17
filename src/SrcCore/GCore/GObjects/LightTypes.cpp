@@ -99,7 +99,7 @@
 
 
 
-TLightDef::TLightDef() // NONMATCHING: TLightUpdateMode::SetTrait inlines into construction
+TLightDef::TLightDef()
 {
 	intensity = 1.0f;
 	range = 256;
@@ -136,7 +136,7 @@ TLightDef::TLightDef() // NONMATCHING: TLightUpdateMode::SetTrait inlines into c
 
 	m_bStop = false;
 }
-TLightDef::~TLightDef() // NONMATCHING: TLightUpdateMode::SetTrait inlines into destruction
+TLightDef::~TLightDef()
 {
 	TGOLight::Light_Free(m_handle);
 	SetTrait(-1);
@@ -729,7 +729,7 @@ TLightDescriptor* TLightDef::Get()
 
 
 
-bool LightBoundCheck(TLightDescriptor* pLight, const TVector& center, float radius, float* getScore, float minScore) // NONMATCHING: score calculation starts one instruction late in the line table
+bool LightBoundCheck(TLightDescriptor* pLight, const TVector& center, float radius, float* getScore, float minScore)
 {
 	if (pLight->type == LIGHT_PARALLEL)
 	{

@@ -41,7 +41,7 @@ enum { PROJECTOR_TICK = 0x8 };
 
 PROJECTOR_IMPLEMENT_SCRIPT(IDynamicProjector, IEntity)
 
-IDynamicProjector::IDynamicProjector() // NONMATCHING: needs out-of-line constructor in IEntity.h
+IDynamicProjector::IDynamicProjector()
 {
 	managerFlags |= PROJECTOR_TICK;
 
@@ -68,7 +68,7 @@ IDynamicProjector::IDynamicProjector() // NONMATCHING: needs out-of-line constru
 
 	Ghost();
 }
-IDynamicProjector::~IDynamicProjector() // NONMATCHING: needs out-of-line destructor in IEntity.h
+IDynamicProjector::~IDynamicProjector()
 {
 }
 // UNWRITTEN: unsigned char IDynamicProjector::Init()
@@ -327,7 +327,7 @@ void IDynamicProjector::Tick(const TGTickParams& params)
 
 
 FX_IMPLEMENT_SCRIPT(IDynamicProjectorEffect, IEntity)
-IDynamicProjectorEffect::IDynamicProjectorEffect() : m_projector(0) // NONMATCHING: needs out-of-line constructor in IEntity.h
+IDynamicProjectorEffect::IDynamicProjectorEffect() : m_projector(0)
 {
 }
 

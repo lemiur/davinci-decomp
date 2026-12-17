@@ -502,7 +502,7 @@ void* TIF_Render_Ext_Implement::Font_CreateFixedWidth(TETexture* pImage, float k
 	return font;
 }
 
-void* TIF_Render_Ext_Implement::Font_CreateFromFile(TETexture* pImage, TTextReader* pReader, float masterScale) // NONMATCHING: needs strtol in stdlib.h
+void* TIF_Render_Ext_Implement::Font_CreateFromFile(TETexture* pImage, TTextReader* pReader, float masterScale)
 {
 	if (!pReader)
 		return 0;

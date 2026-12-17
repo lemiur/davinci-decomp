@@ -360,7 +360,7 @@ void TVIFDMAStream::Submit(unsigned int dmaAddress) // MATCH-PENDING: R18, needs
 }
 
 
-void TGIFDMAStream::CloseStream() // NONMATCHING: needs _sceDmaTag in include/libdma.h
+void TGIFDMAStream::CloseStream()
 {
 	DmaRefClass* dmaTagPtr = (DmaRefClass*)m_dmaCurrentBucket->m_dmaPCurBuffer;
 	qwd128* gsData = (qwd128*)(dmaTagPtr + 1);

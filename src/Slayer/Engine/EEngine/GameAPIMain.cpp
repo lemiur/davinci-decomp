@@ -171,7 +171,7 @@ TIF_EngineAPI_Implement::TIF_EngineAPI_Implement()
 
 
 }
-TIF_EngineAPI_Implement::~TIF_EngineAPI_Implement() // NONMATCHING: the plane and filter array destructors each lack a base destructor null check
+TIF_EngineAPI_Implement::~TIF_EngineAPI_Implement()
 {
 	if (m_dTGACaptureName.Length())
 	{

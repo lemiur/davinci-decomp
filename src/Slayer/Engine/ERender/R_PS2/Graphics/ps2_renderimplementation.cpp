@@ -606,7 +606,7 @@ void RenderImplementParticle(const TMaterialSortUnit* unit)
 
 
 
-void PS2Shadow_RenderMesh(const TMaterialSortUnit* unit) // NONMATCHING: skinned group inlining
+void PS2Shadow_RenderMesh(const TMaterialSortUnit* unit)
 {
 	TMMesh* pMesh = (TMMesh*)unit->m_mesh;
 

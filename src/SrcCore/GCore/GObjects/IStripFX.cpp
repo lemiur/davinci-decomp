@@ -32,7 +32,7 @@ FX_IMPLEMENT_SCRIPT(IStripFX, IEntity)
 
 
 
-IStripFX::~IStripFX() // NONMATCHING: needs out-of-line destructor in IEntity.h
+IStripFX::~IStripFX()
 {
 	DumpData();
 }

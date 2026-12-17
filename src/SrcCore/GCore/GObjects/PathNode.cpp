@@ -1335,7 +1335,7 @@ TPathSystem* TPathSystem::GetDummy()
 
 TArray<TPathConnectionUtility::TPathConnectionUtilitySet> TPathConnectionUtility::s_dObjectSets;
 
-void TPathConnectionUtility::ResetStatics() // NONMATCHING: needs matching Reset and Destroy inlining in StdDynArray.hpp and StdSequenceOptimizers.h
+void TPathConnectionUtility::ResetStatics()
 {
 	s_dObjectSets.Reset();
 }

@@ -98,7 +98,7 @@ static inline void RemoveIf(TArray<T>& list, Predicate pred)
 
 
 
-IBackupManager::IBackupManager() // NONMATCHING: needs out-of-line IEntity constructor in IEntity.h
+IBackupManager::IBackupManager()
 	: m_OnlyOnce(true),
 	  m_BackupWasCalled(false),
 	  m_PlayersPositionIsKnown(false),
@@ -120,7 +120,7 @@ IBackupManager::IBackupManager() // NONMATCHING: needs out-of-line IEntity const
 
 
 
-IBackupManager::~IBackupManager() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h and backup array cleanup inlining
+IBackupManager::~IBackupManager()
 {
 }
 

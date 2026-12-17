@@ -2165,7 +2165,7 @@ TNewScreenItem* TNewGui::FindItem(const TIDString& name)
 
 
 GUI_IMPLEMENT_SCRIPT(INewGuiManager, IEntity)
-INewGuiManager::INewGuiManager() // NONMATCHING: needs the out-of-line IEntity constructor in IEntity.h
+INewGuiManager::INewGuiManager()
 	: m_timeBetweenInputScans(0.3f), m_timeSinceLastInput(0.0f),
 	  m_bDisableRenderDuringCinematics(true), m_bDisableForegroundRendering(false), m_pCurrentGui(0),
 	  m_lastCommand(COMMAND_INVALID)

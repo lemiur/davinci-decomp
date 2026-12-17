@@ -63,7 +63,7 @@ IMapIndexer::IMapIndexer()
 	m_ignoreSequencer = false;
 }
 
-IMapIndexer::~IMapIndexer() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h and matching base inlining
+IMapIndexer::~IMapIndexer()
 {
 }
 

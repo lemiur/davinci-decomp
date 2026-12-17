@@ -215,7 +215,7 @@ static inline unsigned long BloomXYZ(int x, int y)
 
 
 
-PS2FSBloom::PS2FSBloom() // NONMATCHING: needs sceGifTag in include/libgifpk.h
+PS2FSBloom::PS2FSBloom()
 {
 
 

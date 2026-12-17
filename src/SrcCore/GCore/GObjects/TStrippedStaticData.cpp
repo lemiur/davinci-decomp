@@ -232,7 +232,7 @@ TStrippedStaticData_Serialized::~TStrippedStaticData_Serialized()
 
 
 
-TStrippedStaticData::TStrippedStaticData() // NONMATCHING: needs TProjectorLightCache default constructor in GameAPIRender.h
+TStrippedStaticData::TStrippedStaticData()
 	: m_fFadeOutStart(400.0f),
 	  m_fFadeOutEnd(600.0f),
 	  m_bFirstRenderPass(true),

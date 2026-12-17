@@ -156,7 +156,7 @@ ILight::ILight() // NONMATCHING: needs out-of-line IEntity constructor in IEntit
 	m_FadeDuration = 1.0f;
 }
 
-ILight::~ILight() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h
+ILight::~ILight()
 {
 }
 
@@ -422,7 +422,7 @@ ILightStatic::ILightStatic()
 {
 }
 
-ILightStatic::~ILightStatic() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h
+ILightStatic::~ILightStatic()
 {
 }
 
@@ -443,6 +443,6 @@ ISunlight::ISunlight()
 
 	static_cast<TLightDefParallel*>(def.m_pData)->planarRadius = 100000;
 }
-ISunlight::~ISunlight() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h
+ISunlight::~ISunlight()
 {
 }

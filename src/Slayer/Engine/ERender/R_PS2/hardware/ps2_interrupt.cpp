@@ -14,7 +14,7 @@ enum { MAX_WAKEUPS = 7 };
 
 
 
-void TPS2Interrupt::DisableInterrupt(unsigned int interruptID, int interruptHandleID) // NONMATCHING: needs DisableIntc and RemoveIntcHandler in include/kernel.h
+void TPS2Interrupt::DisableInterrupt(unsigned int interruptID, int interruptHandleID)
 {
 	if (interruptHandleID < 0)
 		return;
@@ -24,7 +24,7 @@ void TPS2Interrupt::DisableInterrupt(unsigned int interruptID, int interruptHand
 }
 
 
-int TPS2Interrupt::EnableInterrupt(unsigned int interruptID, int (*callback)(int)) // NONMATCHING: needs AddIntcHandler and EnableIntc in include/kernel.h
+int TPS2Interrupt::EnableInterrupt(unsigned int interruptID, int (*callback)(int))
 {
 	int interruptHandle = -1;
 
@@ -45,7 +45,7 @@ int TPS2Interrupt::EnableInterrupt(unsigned int interruptID, int (*callback)(int
 
 
 
-void TThreadManager::InitMainThread() // NONMATCHING: needs CancelWakeupThread in include/kernel.h
+void TThreadManager::InitMainThread()
 {
 	sMainThreadId = GetThreadId();
 
@@ -72,7 +72,7 @@ void TThreadManager::InitMainThread() // NONMATCHING: needs CancelWakeupThread i
 
 
 
-void TThreadManager::WakeupMainThread(unsigned int interrupt) // NONMATCHING: needs ReferThreadStatus in include/kernel.h
+void TThreadManager::WakeupMainThread(unsigned int interrupt)
 {
 	if (sMainThreadId < 0)
 		return;
@@ -127,7 +127,7 @@ void TThreadManager::WakeupMainThread(unsigned int interrupt) // NONMATCHING: ne
 }
 
 
-void TThreadManager::SleepOurThread(int threadID, unsigned int calledFromInterrupt) // NONMATCHING: needs CancelWakeupThread and iCancelWakeupThread in include/kernel.h
+void TThreadManager::SleepOurThread(int threadID, unsigned int calledFromInterrupt)
 {
 	if (threadID >= 0)
 	{
@@ -145,7 +145,7 @@ void TThreadManager::SleepOurThread(int threadID, unsigned int calledFromInterru
 }
 
 
-void TThreadManager::WakeupOurThread(int threadID, unsigned int calledFromInterrupt) // NONMATCHING: needs ReferThreadStatus in include/kernel.h
+void TThreadManager::WakeupOurThread(int threadID, unsigned int calledFromInterrupt)
 {
 	if (threadID < 0)
 		return;

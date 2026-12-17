@@ -21,7 +21,7 @@ enum { BLUR_MANAGER_FLAGS = MANAGER_SINGLETON | 0x8, BLUR_TICK_FLAG = 0x400 };
 FX_IMPLEMENT_SCRIPT(IBlurManager, IEntity)
 
 
-IBlurManager::IBlurManager() // NONMATCHING: needs out-of-line constructor in IEntity.h
+IBlurManager::IBlurManager()
 	: m_motionBlur(0.0f),
 	  m_focusBlur(0.0f)
 
@@ -35,7 +35,7 @@ IBlurManager::IBlurManager() // NONMATCHING: needs out-of-line constructor in IE
 
 
 
-IBlurManager::~IBlurManager() // NONMATCHING: needs out-of-line destructor in IEntity.h
+IBlurManager::~IBlurManager()
 {
 	CleanupSingleton();
 }

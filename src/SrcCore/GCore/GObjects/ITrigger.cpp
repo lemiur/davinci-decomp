@@ -92,7 +92,7 @@ ITrigger::ITrigger()
 
 
 }
-ITrigger::~ITrigger() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h and matching base inlining
+ITrigger::~ITrigger()
 {
 }
 // UNWRITTEN: unsigned char ITrigger::Init()
@@ -794,7 +794,7 @@ ITriggerBound::ITriggerBound()
 }
 
 
-ITriggerBound::~ITriggerBound() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h and matching base inlining
+ITriggerBound::~ITriggerBound()
 {
 }
 
@@ -1666,7 +1666,7 @@ IFilterCounter::IFilterCounter()
 	m_bLogCount = false;
 	m_bNumericMode = true;
 }
-IFilterCounter::~IFilterCounter() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h and matching base inlining
+IFilterCounter::~IFilterCounter()
 {
 }
 // UNWRITTEN: void IFilterCounter::Prop_Serialize()
@@ -2106,7 +2106,7 @@ ITriggerCinematics::ITriggerCinematics()
 
 }
 
-ITriggerCinematics::~ITriggerCinematics() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h and matching base inlining
+ITriggerCinematics::~ITriggerCinematics()
 {
 }
 

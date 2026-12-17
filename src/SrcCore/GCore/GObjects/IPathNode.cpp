@@ -31,7 +31,7 @@ IMPLEMENT_INSTANCE(IPathNodeBase, "IEntity")
 IPathNodeBase::IPathNodeBase()
 {
 }
-IPathNodeBase::~IPathNodeBase() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h and matching base inlining
+IPathNodeBase::~IPathNodeBase()
 {
 }
 void IPathNodeBase::Prop_Serialize()
@@ -150,7 +150,7 @@ IPatrolNode::IPatrolNode() // NONMATCHING: needs TSequenceController default tra
 	m_bTurnInPlace = false;
 }
 
-IPatrolNode::~IPatrolNode() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h and matching base inlining
+IPatrolNode::~IPatrolNode()
 {
 }
 

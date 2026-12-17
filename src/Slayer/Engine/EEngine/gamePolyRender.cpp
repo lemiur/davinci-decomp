@@ -85,7 +85,7 @@ void TIF_EngineAPI_Implement::Draw_DeletePolyRenderer(TPolyRenderer_Implement* p
 void TPolyRenderer_Implement::SetMaterialDescriptor(void* hDescriptor) { m_material.m_renderLayer.m_descriptor = hDescriptor; }
 
 
-TPolyRenderer_Implement::TPolyRenderer_Implement() // NONMATCHING: member initialization and the UV bias stores differ
+TPolyRenderer_Implement::TPolyRenderer_Implement()
 {
 	m_pVertexData = 0;
 

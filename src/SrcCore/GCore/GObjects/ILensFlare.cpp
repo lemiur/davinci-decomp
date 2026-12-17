@@ -1065,7 +1065,7 @@ void TLensFlare::CalculateTextureFrameCounts()
 
 
 FX_IMPLEMENT_SCRIPT(ILensFlare, IEntity)
-ILensFlare::ILensFlare() // NONMATCHING: needs out-of-line constructor in IEntity.h
+ILensFlare::ILensFlare()
 	: m_fLength(0.0f), m_nQuantity(1), m_bLockToWorld(true), m_washOutColor(1.0f, 1.0f, 1.0f, 1.0f)
 {
 
@@ -1077,7 +1077,7 @@ ILensFlare::ILensFlare() // NONMATCHING: needs out-of-line constructor in IEntit
 	m_renderClassify = FLARE_CLASSIFY;
 }
 
-ILensFlare::~ILensFlare() // NONMATCHING: needs out-of-line destructor in IEntity.h
+ILensFlare::~ILensFlare()
 {
 	Cleanup();
 }

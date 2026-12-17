@@ -622,7 +622,7 @@ void TMaterialManager_Creator::Serialize(TArchive& archive)
 
 
 
-TArchive& operator<<(TArchive& archive, TMaterialManager_Creator::TCreatorMaterial*& material) // NONMATCHING: CodeWarrior inlines TMaterial and TArray constructors
+TArchive& operator<<(TArchive& archive, TMaterialManager_Creator::TCreatorMaterial*& material)
 {
 	bool valid = material != 0;
 	archive << valid;

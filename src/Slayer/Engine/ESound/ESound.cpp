@@ -24,7 +24,7 @@
 
 
 
-void TUpdateThrottle::Init(float delaySecs) // NONMATCHING: needs nonstatic GetClocks in StdTimer.h
+void TUpdateThrottle::Init(float delaySecs)
 {
 	m_delaySecs = delaySecs;
 	m_oldClocks = IStandard->base.pIF->pTimer->GetClocks();
@@ -32,7 +32,7 @@ void TUpdateThrottle::Init(float delaySecs) // NONMATCHING: needs nonstatic GetC
 
 
 
-float TUpdateThrottle::QueryElapsed() // NONMATCHING: needs nonstatic GetClocks in StdTimer.h
+float TUpdateThrottle::QueryElapsed()
 {
 	float delta = m_delaySecs;
 	unsigned int newClocks = IStandard->base.pIF->pTimer->GetClocks();

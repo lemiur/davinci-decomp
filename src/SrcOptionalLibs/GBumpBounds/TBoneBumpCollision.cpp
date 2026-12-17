@@ -266,7 +266,7 @@ bool TBoneBumpCollision::AttachBoundToBone()
 
 
 
-bool TBoneBumpCollision::TickBumpAlignment(const TGTickParams&) // NONMATCHING: needs inline TVector subtraction and LengthSquared in StdMathVector.h
+bool TBoneBumpCollision::TickBumpAlignment(const TGTickParams&)
 {
 	bool retVal = false;
 	if (m_alignWithBone)

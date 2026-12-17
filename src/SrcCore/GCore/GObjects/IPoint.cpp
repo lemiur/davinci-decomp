@@ -33,7 +33,7 @@ IPoint::IPoint()
 {
 	m_bShowDirection = false;
 }
-IPoint::~IPoint() // NONMATCHING: needs out-of-line IEntity::~IEntity in IEntity.cpp
+IPoint::~IPoint()
 {
 }
 
@@ -69,7 +69,7 @@ IPointWarp::IPointWarp()
 {
 	m_index = -1;
 }
-IPointWarp::~IPointWarp() // NONMATCHING: needs out-of-line IEntity::~IEntity in IEntity.cpp
+IPointWarp::~IPointWarp()
 {
 }
 
@@ -244,7 +244,7 @@ IPointSpawnPlayer::IPointSpawnPlayer()
 	m_bPutItemsAway = false;
 	m_execTriggers = StrICmp("Wrath", TGO::Interface_GetGameName()) == 0;
 }
-IPointSpawnPlayer::~IPointSpawnPlayer() // NONMATCHING: needs out-of-line IEntity::~IEntity in IEntity.cpp
+IPointSpawnPlayer::~IPointSpawnPlayer()
 {
 }
 

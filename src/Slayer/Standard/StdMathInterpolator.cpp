@@ -144,7 +144,7 @@ TTrajectory::TTrajectory()
 {
 	m_active = false;
 }
-TTrajectory::~TTrajectory() // NONMATCHING: needs trivial TVector destruction in StdSequenceOptimizers.hpp
+TTrajectory::~TTrajectory()
 {
 	m_dDeltas.Clear();
 }
