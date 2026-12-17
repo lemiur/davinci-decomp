@@ -2,6 +2,7 @@
 #define EMCLASSES_H
 
 #include "GameAPIRender.h"
+#include "StdString.h"
 
 class TRDefIndex;
 class TVector2;
@@ -11,12 +12,51 @@ class TMMaterialShadowData;
 // C:\Slayer\DVC\Slayer\Engine\EMesh\EMClasses.cpp and EMClasses_Process.cpp;
 // EMClasses.h is the shared header EMClasses.cpp's line table records.
 
+class TMTriStrip // size 0x14
+{
+public:
+	TArray<unsigned short> dVertexList; // +0x00
+	TRDefIndex* pDefIndex;              // +0x0c
+	void* hndIndex;                     // +0x10
+	TMTriStrip() : pDefIndex(0), hndIndex(0) {}
+};
+
+class TMMSHModelHeader // size 0x10
+{
+public:
+	TString modelName;
+	TArray<TString> dMeshNames;
+};
+
+inline TArchive& operator<<(TArchive& archive, TMMSHModelHeader& V)
+{
+	archive << V.modelName;
+	archive << V.dMeshNames;
+	return archive;
+}
+
+class TMMSHFileHeader // size 0x0c
+{
+public:
+	TArray<TMMSHModelHeader> dModels;
+	void Serialize(TArchive& archive);
+};
+
+class TMMSHFile // size 0x1c
+{
+public:
+	TMMSHFileHeader Header;
+	TArray<TMModel*> ModelList;
+	TString errorMessage;
+	void Serialize(TArchive& archive);
+};
+
 class TMGroup // size 0x38
 {
 public:
-	TArray<int> dTriIndices;  // +0x00 DWARF: TArray arg not recorded (unsigned short indices)
-	TArray<int> dTriStrips;   // +0x0c DWARF: TArray arg not recorded; Length() is the strip count CheckDraw tests
-	TArray<int> dBoneIndices; // +0x18 DWARF: TArray arg not recorded
+	TArray<unsigned short> dTriIndices; // +0x00
+	TArray<TMTriStrip*> dTriStrips;     // +0x0c
+	TArray<unsigned short> dBoneIndices; // +0x18 DWARF: TArray arg not recorded
 	TRDefIndex* pDefIndex;    // +0x24
 	void* hndIndex;           // +0x28
 	void* hndIndexStripChain; // +0x2c

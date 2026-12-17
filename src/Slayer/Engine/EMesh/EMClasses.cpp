@@ -1,8 +1,8 @@
 // Line table: StdDynArray.h, StdMathMatrix.h, StdDynArray.hpp, StdFileName.h, StdStringTable.h, EMClasses.h, _Legacy_Data.h, StdColor.h, stdGlobalProjectorLight.h, StdMathBound.h, StdNormal.h, StdMathVector.h, Std3DGeneric.h, StdPlacementNew.h, StdSequenceOptimizers.hpp
-
-
-
-
+#include "EMClasses.h"
+#include "_Legacy_Data.h"
+#include "StdString.h"
+#include "StdSimple.h"
 
 
 
@@ -356,14 +356,18 @@
 
 
 
-// UNWRITTEN: TArchive& operator<<(TArchive& archive, TMTriStrip*& V)
-// {
+TArchive& operator<<(TArchive& archive, TMTriStrip*& V)
+{
+	if (archive.IsReading())
+		V = new TMTriStrip;
 
+	TrivialSerialize(archive, V->dVertexList);
+	return archive;
+}
 
 
 
 
-// }
 
 
 
@@ -451,44 +455,40 @@
 
 
 
+TArchive& operator<<(TArchive& archive, TMGroup& V)
+{
+	TrivialSerialize(archive, V.dTriIndices);
+	archive << V.dTriStrips;
+	TrivialSerialize(archive, V.dBoneIndices);
+	int i;
+	if (archive.version >= 0x48007)
+	{
+		archive << V.dmaPacketSize;
 
+		if (archive.IsReading())
+			V.hndIndex = new char[V.dmaPacketSize];
 
+		if (V.dmaPacketSize)
+			archive.Serialize(V.hndIndex, V.dmaPacketSize);
 
+	}
+	for (i = V.dTriStrips.Length() - 1; i >= 0; i--)
+		if (V.dTriStrips[i]->dVertexList.Length() <= 0)
+			V.dTriStrips.Remove(i);
 
-// UNWRITTEN: TArchive& operator<<(TArchive& archive, TMGroup& V)
-// {
-//   int i;
 
 
 
 
 
 
+	if (archive.IsReading())
+	{
+		V.nPrim = V.dTriStrips.Length() + (V.dTriIndices.Length() != 0);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return archive;
+}
 
 
 
@@ -1461,48 +1461,48 @@
 
 
 
-// UNWRITTEN: void TMMSHFileHeader::Serialize(TArchive& archive)
-// {
-//   unsigned int magicNumber;
-//   unsigned int versionNum;
-//   unsigned int tmp;
+void TMMSHFileHeader::Serialize(TArchive& archive)
+{
+	if (archive.IsReading())
+	{
+		unsigned int magicNumber;
+		unsigned int versionNum;
+		archive << magicNumber;
+
+		if (magicNumber != 0xf8c203a1)
+		{
+
+			archive.errorMessage = new TString("Obsolete msh file format.");
+			return;
+		}
 
 
 
+		archive << versionNum;
+
+		archive.version = versionNum;
+		if (archive.version > Version_GetTech())
+		{
+
+			archive.errorMessage = new TString("This file has a newer version number than this build. Get the latest build.");
 
 
+			IStandard->base.pAbort(*TString("Attempting to load mesh '%s' which is newer than the engine tech version!  You need a newer build, or to get an older mesh asset!", archive.GetName()));
 
+			return;
+		}
+	}
+	else
+	{
+		unsigned int tmp;
+		tmp = 0xf8c203a1;
+		archive << tmp;
 
+		tmp = Version_GetTech();
+		archive << tmp;
 
+		archive.version = tmp;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	archive << dModels;
+}
