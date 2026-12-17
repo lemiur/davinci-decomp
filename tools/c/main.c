@@ -203,7 +203,7 @@ static int cmd_defs(int argc, char **argv)
 	Def *defs = NULL;
 	int n = 0, i, j;
 	if (argc < 3)
-		die("usage: dvc defs <File.h | File.cpp>");
+		die("usage: dvc defs <File.h | File.cpp> (a path is matched by its file name)");
 	t = target_load();
 	dwarf_init(&dw, t);
 	while (off + 4 <= dw.n) {
@@ -212,7 +212,7 @@ static int cmd_defs(int argc, char **argv)
 			break;
 		if (d.tag == 0x11)
 			cu = die_name(&d);
-		else if ((d.tag == 0x06 || d.tag == 0x14) && !_stricmp(path_base(cu), argv[2])) {
+		else if ((d.tag == 0x06 || d.tag == 0x14) && !_stricmp(path_base(cu), path_base(argv[2]))) {
 			const Attr *lo = die_attr(&d, 0x0111);
 			const Func *f = lo ? target_func_at(t, lo->val) : NULL;
 			if (f) {
