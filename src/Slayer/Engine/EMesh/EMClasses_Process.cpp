@@ -1,5 +1,9 @@
 // Line table: RenderInterface.h, StdDynArray.hpp, StdSequenceOptimizers.hpp
 #include "EMClasses.h"
+#include "EGInterface.h"
+#include "StdSimple.h"
+bool (*s_callback_ReleaseTexture)(TETexture*);
+#include "GameAPIScene.h"
 
 
 
@@ -82,44 +86,40 @@
 
 
 
+unsigned char TMMesh::TexturesConstruct(TETexture* (*callback_GetTexture)(const TFileName&), TETexture* (*callback_GetDefaultTexture)(), bool (*callback_ReleaseTexture)(TETexture*))
+{
+	if (m_buffersLocked)
+		return 1;
 
+	if (IStandard->base.pIF->bSlayEd)
+		return 1;
 
 
+	m_buffersLocked = 1;
+	ConvertIndicesToHandles(callback_GetTexture, callback_GetDefaultTexture);
+	s_callback_ReleaseTexture = callback_ReleaseTexture;
 
-// UNWRITTEN: unsigned char TMMesh::TexturesConstruct(TETexture* (*callback_GetTexture)(const TFileName&), TETexture* (*callback_GetDefaultTexture)(), bool (*callback_ReleaseTexture)(TETexture*))
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-// UNWRITTEN: void TMMesh::TexturesRelease()
-// {
-//   int i;
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return 1;
+}
+
+
+void TMMesh::TexturesRelease()
+{
+	for (int i = 0; i < m_materialManager.m_dTexture.Length(); i++)
+	{
+		if (i < m_materialManager.m_strTextures.m_dString.Length())
+		{
+			if (s_callback_ReleaseTexture)
+				s_callback_ReleaseTexture(m_materialManager.m_dTextureToUnlock[i]);
+			else
+				IStandard->base.pIF->pRes->Unlock(m_materialManager.m_dTextureToUnlock[i]);
+		}
+		else
+			IStandard->base.pIF->pRender->Mipmap_Destroy(m_materialManager.m_dTexture[i]);
+	}
+
+	m_buffersLocked = 0;
+}
 
 
 
@@ -251,14 +251,28 @@ void TMMesh::StripData()
 
 
 
-// UNWRITTEN: /* static */ void TMMesh::ComputeTangentVectorFromVertices(TMVertex& v1, TMVertex& v2, TMVertex& v3, TVector& tangent)
-// {
-//   TVector vector1;
-//   TVector vector2;
-//   float du1;
-//   float du2;
-//   TVector normal;
-//   TVector binormal;
+
+void TMMesh::ComputeTangentVectorFromVertices(TMVertex& v1, TMVertex& v2, TMVertex& v3, TVector& tangent)
+{
+	TVector vector1; TVector vector2;
+	float du1; float du2;
+	TVector normal;
+	TVector binormal;
+	normal = (TVector)v1.m_normal + (TVector)v2.m_normal + (TVector)v3.m_normal;
+	normal.Normalize();
+
+	vector1 = v3.position - v2.position;
+	vector2 = v1.position - v2.position;
+
+	du1 = v3.uv.x - v2.uv.x;
+	du2 = v1.uv.x - v2.uv.x;
+
+	binormal = vector1 * du2 - vector2 * du1;
+	binormal.Normalize();
+
+	tangent = Cross(binormal, normal);
+	tangent.Normalize();
+}
 
 
 
@@ -269,21 +283,7 @@ void TMMesh::StripData()
 
 
 
-
-
-
-// }
-
-
-
-
-
-
-
-
-
-
-unsigned char TMMesh::CheckDrawPrimitiveCalls() // NONMATCHING: register colouring only, 21/30 words, same 120 B/CFG/lines: retail colours mat=t0, pMaterial=t1 and emits the nItem>=2 compare as slti at,v0,2 (blt temp); ours colours mat=t1, pMaterial=t0 and slti v0,v0,2; permuter unavailable
+unsigned char TMMesh::CheckDrawPrimitiveCalls()
 { TMSlayerShaderMaterial* pMaterial;
 	for (int mat = 0; mat < materialList.Length(); mat++)
 	{
@@ -293,7 +293,7 @@ unsigned char TMMesh::CheckDrawPrimitiveCalls() // NONMATCHING: register colouri
 		{
 
 
-			if (2 <= pMaterial->dGroupList[grp]->dTriStrips.Length())
+			if (pMaterial->dGroupList[grp]->dTriStrips.Length() > 1)
 				return 1;
 		}
 	}
@@ -399,7 +399,6 @@ unsigned char TMMesh::CheckDrawPrimitiveCalls() // NONMATCHING: register colouri
 
 
 void TMMesh::ComputeTriWeights() { }
-// UNWRITTEN: /* static */ void TMMesh::ComputeTriWeights() { }
 
 
 
@@ -464,10 +463,8 @@ void TMMesh::ComputeTriWeights() { }
 
 
 
-// UNWRITTEN: unsigned char TMMesh::GetRandomEmission(bool, TVector& modelSpacePosition, TVector& modelSpaceNormal, unsigned int& numWeights, unsigned int& idBone1, unsigned int& idBone2, float& weight1, float& weight2) const
-// {
-//   TArray& emissionData;
-//   int idx;
+unsigned char TMMesh::GetRandomEmission(bool weightByArea, TVector& modelSpacePosition, TVector& modelSpaceNormal, unsigned int& numWeights, unsigned int& idBone1, unsigned int& idBone2, float& weight1, float& weight2) const
+{
 
 
 
@@ -582,13 +579,24 @@ void TMMesh::ComputeTriWeights() { }
 
 
 
+	const TArray<TEmissionData>& emissionData = m_dEmissionData[0];
+	int count = emissionData.Length();
 
+	if (count <= 0) return 0;
 
+	int idx = rand() % count;
+	const TEmissionData& emission = emissionData[idx];
+	unsigned int w;
 
+	modelSpacePosition.x = emission.m_data.m_x * 0.125f; modelSpacePosition.y = emission.m_data.m_y * 0.125f; modelSpacePosition.z = emission.m_data.m_z * 0.125f;
+	modelSpaceNormal.x = emission.m_data.m_nx * (1.0f / 15.0f); modelSpaceNormal.y = emission.m_data.m_ny * (1.0f / 15.0f); modelSpaceNormal.z = emission.m_data.m_nz * (1.0f / 15.0f);
 
+	if (emission.m_data.m_weightCount) { idBone1 = emission.m_data.m_bone1; weight1 = (1.0f / 255.0f) * emission.m_data.m_weight1; idBone2 = emission.m_data.m_bone2; weight2 = 1.0f - weight1; w = emission.m_data.m_weightCount; } else w = 0; numWeights = w;
 
 
 
+	return 1;
+}
 
 
 
@@ -597,7 +605,6 @@ void TMMesh::ComputeTriWeights() { }
 
 
 
-// }
 
 
 
@@ -763,100 +770,92 @@ void TMMesh::ComputeTriWeights() { }
 
 
 
+void TMMesh::ComputeTangentVectors()
+{
+	TMSlayerShaderMaterial* pMaterial;
+	int mat;
+	TMGroup* pGroup;
+	int grp;
+	TVector tangent;
+	TVector* dVertexTangent;
+	int i;
+	unsigned short i1;
+	unsigned short i2;
+	unsigned short i3;
+	TMTriStrip* pStrip;
+	int str;
+	unsigned short idx;
+	unsigned short pidx;
+	unsigned short ppidx;
+	int nverts;
 
 
 
+	for (mat = 0; mat < materialList.Length(); mat++)
+	{
+		pMaterial = materialList[mat];
+		if (!pMaterial->vertexGroup.dVertex.Length()) continue;
 
 
+		nverts = pMaterial->vertexGroup.nTotalVertex; dVertexTangent = new TVector[nverts];
+		for (i = 0; i < pMaterial->vertexGroup.nTotalVertex; i++)
+			dVertexTangent[i].Set(0.0f, 0.0f, 0.0f);
 
 
 
-// UNWRITTEN: void TMMesh::ComputeTangentVectors()
-// {
-//   TMSlayerShaderMaterial* pMaterial;
-//   int mat;
-//   TMGroup* pGroup;
-//   int grp;
-//   TVector tangent;
-//   TVector* dVertexTangent;
-//   int i;
-//   unsigned short i1;
-//   unsigned short i2;
-//   unsigned short i3;
-//   TMTriStrip* pStrip;
-//   int str;
-//   unsigned short idx;
-//   unsigned short pidx;
-//   unsigned short ppidx;
-//   int nverts;
+		for (grp = 0; grp < pMaterial->dGroupList.Length(); grp++)
+		{
+			pGroup = pMaterial->dGroupList[grp];
 
+			for (i = 0; i < pGroup->dTriIndices.Length() / 3; i++)
+			{
+				i1 = pGroup->dTriIndices[i * 3];
+				i2 = pGroup->dTriIndices[i * 3 + 1];
+				i3 = pGroup->dTriIndices[i * 3 + 2];
 
 
 
 
+				ComputeTangentVectorFromVertices(pMaterial->vertexGroup.dVertex[i1], pMaterial->vertexGroup.dVertex[i2], pMaterial->vertexGroup.dVertex[i3], tangent);
 
 
+				dVertexTangent[i1] += tangent;
+				dVertexTangent[i2] += tangent;
+				dVertexTangent[i3] += tangent;
+			}
 
 
+			for (str = 0; str < pGroup->dTriStrips.Length(); str++)
+			{
+				pStrip = pGroup->dTriStrips[str];
 
+				ppidx = pStrip->dVertexList[0];
+				pidx = pStrip->dVertexList[1];
+				for (i = 2; i < pStrip->dVertexList.Length(); i++)
+				{
+					idx = pStrip->dVertexList[i];
 
+					if ((i & 1) == 0)
+						ComputeTangentVectorFromVertices(pMaterial->vertexGroup.dVertex[ppidx], pMaterial->vertexGroup.dVertex[pidx], pMaterial->vertexGroup.dVertex[idx], tangent);
+					else
+						ComputeTangentVectorFromVertices(pMaterial->vertexGroup.dVertex[idx], pMaterial->vertexGroup.dVertex[pidx], pMaterial->vertexGroup.dVertex[ppidx], tangent);
 
+					dVertexTangent[idx] += tangent;
+					dVertexTangent[pidx] += tangent;
+					dVertexTangent[ppidx] += tangent;
 
+					ppidx = pidx;
+					pidx = idx;
+				}
+			}
+		}
 
+		for (i = 0; i < pMaterial->vertexGroup.nTotalVertex; i++)
+			pMaterial->vertexGroup.dVertex[i].bump_tangent = TRFNormal(dVertexTangent[i]);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		delete[] dVertexTangent;
+	}
+}
 
 
 

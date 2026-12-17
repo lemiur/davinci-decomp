@@ -1107,7 +1107,7 @@ TCIBone::~TCIBone()
 
 
 
-/* static */ void TCIBone::UpdateBoneAnimation(int NumberOfBones, TCIBone* pRoot) // NONMATCHING: retail reserves one extra 16-byte stack slot (sp+0x60) left by an eliminated TQuat temporary in the lock branch; every other instruction aligns, 139/143 words
+/* static */ void TCIBone::UpdateBoneAnimation(int NumberOfBones, TCIBone* pRoot) // NONMATCHING: inline/call set under bottom-up inlining: retail inlines TQuat/TVector assignments and the VU interpolation, ours calls them
 {
 	TCIBone* pBone;
 	g_pSPRMem->m_id = 0;

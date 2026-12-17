@@ -6,7 +6,7 @@
 
 class TStrTable
 {
-public:
+public: friend class TMMesh;
 	TStrTable(int defaultSize = 2048);
 	~TStrTable();
 	unsigned short Insert(const char* pData, bool useDuplicateIfAvail);

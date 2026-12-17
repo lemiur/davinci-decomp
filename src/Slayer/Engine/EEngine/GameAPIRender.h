@@ -102,9 +102,24 @@ public:
 	class TEmissionData
 	{
 	public:
-		unsigned int m_pos_x;
-		unsigned int m_pos_y;
-		unsigned int m_pos_z; TEmissionData() {}
+		union
+		{
+			struct
+			{
+				short m_x;
+				short m_y;
+				short m_z;
+				signed short m_nx : 5;
+				signed short m_ny : 5;
+				signed short m_nz : 5;
+				unsigned int m_weightCount : 8;
+				unsigned int m_bone1 : 8;
+				unsigned int m_weight1 : 8;
+				unsigned int m_bone2 : 8;
+			} m_data;
+			unsigned int m_ui[3];
+		};
+		TEmissionData() {}
 	};
 
 	char name[32];
@@ -143,7 +158,7 @@ public:
 	unsigned char GetRandomEmission(bool weightByArea, TVector& modelSpacePosition, TVector& modelSpaceNormal, unsigned int& numWeights, unsigned int& idBone1, unsigned int& idBone2, float& weight1, float& weight2) const;
 	void ComputeTriWeights();
 	unsigned char CheckDrawPrimitiveCalls();
-	static void ComputeTangentVectorFromVertices(TMVertex& v1, TMVertex& v2, TMVertex& v3, TVector& tangent);
+	void ComputeTangentVectorFromVertices(TMVertex& v1, TMVertex& v2, TMVertex& v3, TVector& tangent);
 	void StripData();
 	unsigned char RequiresPolygonEmissionData(TMModel* pFullModel);
 	void TexturesRelease();
