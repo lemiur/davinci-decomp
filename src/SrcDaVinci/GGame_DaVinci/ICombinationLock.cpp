@@ -104,13 +104,13 @@ void IBronzePlacardTrigger::Prop_Serialize()
 	__s_IBronzePlacardTriggerScriptDef.Prop_AddInt("Month", m_month, 0, 1, 12);
 	__s_IBronzePlacardTriggerScriptDef.Prop_AddInt("Day", m_day, 0, 1, 31);
 
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IMesh::GetRTTI()); p = __s_IBronzePlacardTriggerScriptDef.__Prop_AddInst("Month Tumbler", *(int*)&m_monthTumbler, false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = __s_IBronzePlacardTriggerScriptDef.__Prop_AddInst("Month Tumbler Handle", *(int*)&m_monthTumblerHandle, false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = __s_IBronzePlacardTriggerScriptDef.__Prop_AddInst("Month Tumbler Trigger", *(int*)&m_monthTumblerTrigger, false, 0, aTypes); } p->nSlayEdPropType = 2; }
+	__s_IBronzePlacardTriggerScriptDef.Prop_AddInst("Month Tumbler", m_monthTumbler, 0)->nSlayEdPropType = 2;
+	__s_IBronzePlacardTriggerScriptDef.Prop_AddInst("Month Tumbler Handle", m_monthTumblerHandle, 0)->nSlayEdPropType = 2;
+	__s_IBronzePlacardTriggerScriptDef.Prop_AddInst("Month Tumbler Trigger", m_monthTumblerTrigger, 0)->nSlayEdPropType = 2;
 
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IMesh::GetRTTI()); p = __s_IBronzePlacardTriggerScriptDef.__Prop_AddInst("Day Tumbler", *(int*)&m_dayTumbler, false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = __s_IBronzePlacardTriggerScriptDef.__Prop_AddInst("Day Tumbler Handle", *(int*)&m_dayTumblerHandle, false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = __s_IBronzePlacardTriggerScriptDef.__Prop_AddInst("Day Tumbler Trigger", *(int*)&m_dayTumblerTrigger, false, 0, aTypes); } p->nSlayEdPropType = 2; }
+	__s_IBronzePlacardTriggerScriptDef.Prop_AddInst("Day Tumbler", m_dayTumbler, 0)->nSlayEdPropType = 2;
+	__s_IBronzePlacardTriggerScriptDef.Prop_AddInst("Day Tumbler Handle", m_dayTumblerHandle, 0)->nSlayEdPropType = 2;
+	__s_IBronzePlacardTriggerScriptDef.Prop_AddInst("Day Tumbler Trigger", m_dayTumblerTrigger, 0)->nSlayEdPropType = 2;
 }
 
 bool IBronzePlacardTrigger::Init()
@@ -256,38 +256,38 @@ bool ICombinationLockPuzzle::Init()
 
 // }
 
-// UNWRITTEN: PuzzleControllerDirection ICombinationLockPuzzle::GetControllerDirection(TVector2 controller)
-// {
-//   float angle;
-//   float temp;
-//   PuzzleControllerDirection direction;
+PuzzleControllerDirection ICombinationLockPuzzle::GetControllerDirection(TVector2 controller) // NONMATCHING: retail materializes four anonymous TVector2 temporaries on the stack (frame 80); with the inline Dot helper the compiler scalarizes them (frame 48)
+{
+	float angle;
+	float temp;
+	controller.Normalize();
+	PuzzleControllerDirection direction;
+	temp = MACos(controller.Dot(TVector2(0.0f, 1.0f)));
+	direction = PUZZLE_CONTROL_UP;
+
+	angle = MACos(controller.Dot(TVector2(0.0f, -1.0f)));
+	if (angle < temp)
+	{
+		direction = PUZZLE_CONTROL_DOWN;
+		temp = angle;
+	}
+
+	angle = MACos(controller.Dot(TVector2(-1.0f, 0.0f)));
+	if (angle < temp)
+	{
+		direction = PUZZLE_CONTROL_LEFT;
+		temp = angle;
+	}
+
+	angle = MACos(controller.Dot(TVector2(1.0f, 0.0f)));
+	if (angle < temp)
+	{
+		direction = PUZZLE_CONTROL_RIGHT;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 

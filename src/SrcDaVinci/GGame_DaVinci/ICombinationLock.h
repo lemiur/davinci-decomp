@@ -115,7 +115,7 @@ public:
 	TObjectLightingState* m_lightState; // +0x8f8
 	void Trigger(bool useCombinationLock, unsigned char* solution, ICombinationLockPuzzleTrigger* trigger);
 	void SetTumbler(int index, int sides, IMesh* mesh, const TMatrix4& tm, IObject* pHandle, TMatrix4* handleMat, IObject* pTrigger);
-	static PuzzleControllerDirection GetControllerDirection(TVector2 controller);
+	PuzzleControllerDirection GetControllerDirection(TVector2 controller);
 	static inline IInstance* GetSingleton();
 	ICombinationLockPuzzle();
 };

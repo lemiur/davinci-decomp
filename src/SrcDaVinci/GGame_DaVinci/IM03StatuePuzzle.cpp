@@ -12,17 +12,17 @@ extern const int LAST_POS;
 #include "Manager_Object.h"
 #include "EGInterface.h"
 #include "StdGlobalParams.h"
-inline TProperty* Prop_AddInstList(TScriptDef& def, const char* name, TArray<int>& field)
-{
-	TArray<TTypeInfoPrim> aTypes;
-	return def.__Prop_AddInstList(name, field, false, 16, 0, aTypes);
-}
-template <class T> inline TProperty* Prop_AddInst(TScriptDef& def, const char* name, int& field)
-{
-	TArray<TTypeInfoPrim> aTypes;
-	aTypes.Add(T::GetRTTI());
-	return def.__Prop_AddInst(name, field, false, 0, aTypes);
-}
+
+
+
+
+
+
+
+
+
+
+
 
 IStaticStatue::IStaticStatue()
 {
@@ -245,11 +245,11 @@ bool IM03StatuePuzzle::Init()
 void IM03StatuePuzzle::Prop_Serialize()
 {
 	IObject::Prop_Serialize();
-	Prop_AddInstList(__s_IM03StatuePuzzleScriptDef, "Statues", *(TArray<int>*)&m_statueList)->nSlayEdPropType = 2;
-	Prop_AddInstList(__s_IM03StatuePuzzleScriptDef, "Slots", *(TArray<int>*)&m_slotList)->nSlayEdPropType = 2;
-	Prop_AddInst<IObject>(__s_IM03StatuePuzzleScriptDef, "Trigger On Complete", *(int*)&m_triggerOnComplete)->nSlayEdPropType = 2;
-	Prop_AddInst<IObject>(__s_IM03StatuePuzzleScriptDef, "Camera Control", *(int*)&m_cameraControl)->nSlayEdPropType = 2;
-	Prop_AddInst<IPuzzleHint>(__s_IM03StatuePuzzleScriptDef, "Puzzle Hint Object", *(int*)&m_pPuzzleHint);
+	__s_IM03StatuePuzzleScriptDef.Prop_AddInstList("Statues", m_statueList, 16, 0)->nSlayEdPropType = 2;
+	__s_IM03StatuePuzzleScriptDef.Prop_AddInstList("Slots", m_slotList, 16, 0)->nSlayEdPropType = 2;
+	__s_IM03StatuePuzzleScriptDef.Prop_AddInst("Trigger On Complete", m_triggerOnComplete, 0)->nSlayEdPropType = 2;
+	__s_IM03StatuePuzzleScriptDef.Prop_AddInst("Camera Control", m_cameraControl, 0)->nSlayEdPropType = 2;
+	__s_IM03StatuePuzzleScriptDef.Prop_AddInst("Puzzle Hint Object", m_pPuzzleHint, 0);
 }
 
 
@@ -509,18 +509,18 @@ void IM03StatuePuzzle::UnTrigger()
 
 
 
-void IM03StatuePuzzle::SortClosestSlots(TVector2 current) // NONMATCHING: needs the TVector2 subtraction and length-squared inline helpers in StdMathVector.h; retail keeps two anonymous TVector2 temporaries (frame 160, ours 144)
+void IM03StatuePuzzle::SortClosestSlots(TVector2 current)
 {
 	for (int i = 0; i < m_closestSlots.Length(); i++)
 	{
 		TVector2 slotVector;
 		TGO::WorldToScreen(slotVector, m_closestSlots[i]->Mtx_GetWorld().rl);
-		float dist = (current.x - slotVector.x) * (current.x - slotVector.x) + (current.y - slotVector.y) * (current.y - slotVector.y);
+		float dist = (current - slotVector).LengthSquared();
 		for (int j = i; j < m_closestSlots.Length(); j++)
 		{
 			TVector2 slot2Vector;
 			TGO::WorldToScreen(slot2Vector, m_closestSlots[j]->Mtx_GetWorld().rl);
-			float dist2 = (current.x - slot2Vector.x) * (current.x - slot2Vector.x) + (current.y - slot2Vector.y) * (current.y - slot2Vector.y);
+			float dist2 = (current - slot2Vector).LengthSquared();
 			if (dist2 < dist)
 			{
 				IStatueSlot* t = m_closestSlots[j];
@@ -531,18 +531,18 @@ void IM03StatuePuzzle::SortClosestSlots(TVector2 current) // NONMATCHING: needs 
 	}
 }
 
-void IM03StatuePuzzle::SortClosestStatues(TVector2 current) // NONMATCHING: needs the TVector2 subtraction and length-squared inline helpers in StdMathVector.h; retail keeps two anonymous TVector2 temporaries (frame 160, ours 144)
+void IM03StatuePuzzle::SortClosestStatues(TVector2 current)
 {
 	for (int i = 0; i < m_closestStatues.Length(); i++)
 	{
 		TVector2 statueVector;
 		TGO::WorldToScreen(statueVector, m_closestStatues[i]->Mtx_GetWorld().rl);
-		float dist = (current.x - statueVector.x) * (current.x - statueVector.x) + (current.y - statueVector.y) * (current.y - statueVector.y);
+		float dist = (current - statueVector).LengthSquared();
 		for (int j = i; j < m_closestStatues.Length(); j++)
 		{
 			TVector2 statue2Vector;
 			TGO::WorldToScreen(statue2Vector, m_closestStatues[j]->Mtx_GetWorld().rl);
-			float dist2 = (current.x - statue2Vector.x) * (current.x - statue2Vector.x) + (current.y - statue2Vector.y) * (current.y - statue2Vector.y);
+			float dist2 = (current - statue2Vector).LengthSquared();
 			if (dist2 < dist)
 			{
 				IStaticStatue* t = m_closestStatues[j];

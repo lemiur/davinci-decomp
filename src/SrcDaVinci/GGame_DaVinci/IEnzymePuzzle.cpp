@@ -9,7 +9,7 @@
 #include "StdMathTrig.h"
 #include "TGDaVinciInterface.h"
 #include "IMesh.h"
-static inline void Prop_AddEnzymeHint(TScriptDef& def, const char* name, int& field) { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IPuzzleHint::GetRTTI()); def.__Prop_AddInst(name, field, false, 0, aTypes); }
+
 
 
 
@@ -53,31 +53,31 @@ IEnzymePuzzle::IEnzymePuzzle()
 void IEnzymePuzzle::Prop_Serialize()
 {
 	IObject::Prop_Serialize();
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("Camera", *(int*)&m_camera, false, 0, aTypes); } p->nSlayEdPropType = 2; }
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Camera", m_camera, 0)->nSlayEdPropType = 2;
 
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IMesh::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("Stopper 1", *(int*)&m_stoppers[0].m_mesh, false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("Trigger 1", *(int*)&m_triggerOnUse[0], false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IMesh::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("Stopper 2", *(int*)&m_stoppers[1].m_mesh, false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("Trigger 2", *(int*)&m_triggerOnUse[1], false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IMesh::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("Stopper 3", *(int*)&m_stoppers[2].m_mesh, false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("Trigger 3", *(int*)&m_triggerOnUse[2], false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IMesh::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("Stopper 4", *(int*)&m_stoppers[3].m_mesh, false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("Trigger 4", *(int*)&m_triggerOnUse[3], false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IMesh::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("Stopper 5", *(int*)&m_stoppers[4].m_mesh, false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("Trigger 5", *(int*)&m_triggerOnUse[4], false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ Prop_AddEnzymeHint(__s_IEnzymePuzzleScriptDef, "Puzzle Hint Object", *(int*)&m_pPuzzleHint); }
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Stopper 1", m_stoppers[0].m_mesh, 0)->nSlayEdPropType = 2;
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Trigger 1", m_triggerOnUse[0], 0)->nSlayEdPropType = 2;
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Stopper 2", m_stoppers[1].m_mesh, 0)->nSlayEdPropType = 2;
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Trigger 2", m_triggerOnUse[1], 0)->nSlayEdPropType = 2;
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Stopper 3", m_stoppers[2].m_mesh, 0)->nSlayEdPropType = 2;
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Trigger 3", m_triggerOnUse[2], 0)->nSlayEdPropType = 2;
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Stopper 4", m_stoppers[3].m_mesh, 0)->nSlayEdPropType = 2;
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Trigger 4", m_triggerOnUse[3], 0)->nSlayEdPropType = 2;
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Stopper 5", m_stoppers[4].m_mesh, 0)->nSlayEdPropType = 2;
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Trigger 5", m_triggerOnUse[4], 0)->nSlayEdPropType = 2;
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Puzzle Hint Object", m_pPuzzleHint, 0);
 
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IMesh::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("Empty Beaker", *(int*)&m_beakers[0], false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IMesh::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("1/3 Full Beaker", *(int*)&m_beakers[1], false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IMesh::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("2/3 Full Beaker", *(int*)&m_beakers[2], false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IMesh::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("Full Beaker", *(int*)&m_beakers[3], false, 0, aTypes); } p->nSlayEdPropType = 2; }
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Empty Beaker", m_beakers[0], 0)->nSlayEdPropType = 2;
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("1/3 Full Beaker", m_beakers[1], 0)->nSlayEdPropType = 2;
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("2/3 Full Beaker", m_beakers[2], 0)->nSlayEdPropType = 2;
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Full Beaker", m_beakers[3], 0)->nSlayEdPropType = 2;
 
 	__s_IEnzymePuzzleScriptDef.Prop_AddInt("First Enzyme", m_enzymeOrder[0], 0, 0, 4);
 	__s_IEnzymePuzzleScriptDef.Prop_AddInt("Second Enzyme", m_enzymeOrder[1], 0, 0, 4);
 	__s_IEnzymePuzzleScriptDef.Prop_AddInt("Third Enzyme", m_enzymeOrder[2], 0, 0, 4);
 
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("Trigger When Completed", *(int*)&m_completedTrigger, false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = __s_IEnzymePuzzleScriptDef.__Prop_AddInst("Trigger When Exited", *(int*)&m_exitTrigger, false, 0, aTypes); } p->nSlayEdPropType = 2; }
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Trigger When Completed", m_completedTrigger, 0)->nSlayEdPropType = 2;
+	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Trigger When Exited", m_exitTrigger, 0)->nSlayEdPropType = 2;
 }
 
 // bool IEnzymePuzzle::Init() // NONMATCHING: needs TGDaVinciInterface::SpawnPickup declaration in TGDaVinciInterface.h

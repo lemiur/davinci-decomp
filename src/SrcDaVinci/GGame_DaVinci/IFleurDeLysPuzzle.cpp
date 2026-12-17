@@ -244,9 +244,9 @@ void IFleurDeLysDisc::Prop_Serialize()
 	pScriptDef->Prop_AddInt("Start Position", m_startPos, 0, INT_MIN, INT_MAX)->nSlayEdPropType = 2;
 	pScriptDef->Prop_AddInt("Solved Position", m_solvePos, 0, INT_MIN, INT_MAX)->nSlayEdPropType = 2;
 
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = pScriptDef->__Prop_AddInst("Activate Trigger", *(int*)&m_activateTrigger, false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = pScriptDef->__Prop_AddInst("Handle Object", *(int*)&m_pHandle, false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = pScriptDef->__Prop_AddInst("Trigger When Rotated", *(int*)&m_triggerWhenRotated, false, 0, aTypes); } p->nSlayEdPropType = 2; }
+	pScriptDef->Prop_AddInst("Activate Trigger", m_activateTrigger, 0)->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddInst("Handle Object", m_pHandle, 0)->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddInst("Trigger When Rotated", m_triggerWhenRotated, 0)->nSlayEdPropType = 2;
 }
 
 
@@ -469,39 +469,39 @@ bool IFleurDeLysPuzzle::Init()
 
 // }
 
+PuzzleControllerDirection IFleurDeLysPuzzle::GetControllerDirection(TVector2 controller) // NONMATCHING: retail materializes four anonymous TVector2 temporaries on the stack (frame 80); with the inline Dot helper the compiler scalarizes them (frame 48)
+{
+	float angle;
+	float temp;
+	controller.Normalize();
+	PuzzleControllerDirection direction;
+	temp = MACos(controller.Dot(TVector2(0.0f, 1.0f)));
+	direction = PUZZLE_CONTROL_UP;
 
-// UNWRITTEN: PuzzleControllerDirection IFleurDeLysPuzzle::GetControllerDirection(TVector2 controller)
-// {
-//   float angle;
-//   float temp;
-//   PuzzleControllerDirection direction;
+	angle = MACos(controller.Dot(TVector2(0.0f, -1.0f)));
+	if (angle < temp)
+	{
+		direction = PUZZLE_CONTROL_DOWN;
+		temp = angle;
+	}
 
+	angle = MACos(controller.Dot(TVector2(-1.0f, 0.0f)));
+	if (angle < temp)
+	{
+		direction = PUZZLE_CONTROL_LEFT;
+		temp = angle;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	angle = MACos(controller.Dot(TVector2(1.0f, 0.0f)));
+	if (angle < temp)
+	{
+		direction = PUZZLE_CONTROL_RIGHT;
+	}
 
 
-// }
+
+}
+
 
 // UNWRITTEN: void IFleurDeLysPuzzle::Tick(const TGTickParams& params)
 // {
@@ -730,7 +730,7 @@ bool IFleurDeLysPuzzle::Init()
 void IFleurDeLysPuzzle::Prop_Serialize()
 {
 	IInvestigationMode::Prop_Serialize();
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; p = __s_IFleurDeLysPuzzleScriptDef.__Prop_AddInstList("Puzzle Discs", m_discList, false, 16, 0, aTypes); } p->nSlayEdPropType = 2; }
+	__s_IFleurDeLysPuzzleScriptDef.Prop_AddInstList("Puzzle Discs", m_discList, 16, 0)->nSlayEdPropType = 2;
 	__s_IFleurDeLysPuzzleScriptDef.Prop_AddFlt("Rotation Angle", m_rotationAngle, 0, 0.0f, 1.0e38f);
 	__s_IFleurDeLysPuzzleScriptDef.Prop_AddBool("Override Camera", m_overrideCamera, 0);
 }

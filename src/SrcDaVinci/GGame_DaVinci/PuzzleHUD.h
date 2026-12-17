@@ -1,8 +1,8 @@
 #ifndef PUZZLEHUD_H
 #define PUZZLEHUD_H
-
+#include "InstanceManager.h"
 #include "INewGuiManager.h"
-
+#include "ShellCommonScreenItems.h"
 class TPuzzleHUD : public TGuiScreen
 {
 public:
@@ -40,5 +40,10 @@ public:
 	TNewGui* m_gui;
 	TPuzzleHUD* m_hud;
 };
+
+inline TProperty* TScriptDef::Prop_AddInst(const char* pFieldName, IPuzzleHint*& field, unsigned short flags) // reconstructed name: hint overload
+{
+	return Prop_AddInst<IPuzzleHint>(pFieldName, field, flags);
+}
 
 #endif // PUZZLEHUD_H

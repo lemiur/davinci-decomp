@@ -56,31 +56,31 @@ public:
 	TVector2() {}
 	TVector2(const TVector2& v) : x(v.x), y(v.y) {}
 	TVector2(float ix, float iy) : x(ix), y(iy) {}
-
-
-
+	TVector2 operator-(const TVector2& source) const;
+	void Set(float ix, float iy) { x = ix; y = iy; }
+	float LengthSquared() const;
 	float Normalize();
 	float Length() const;
-
+	float Dot(const TVector2& v) const;
 	float x;
 	float y;
 };
 
 TVector2 Normal(const TVector2& source);
+inline TVector2 TVector2::operator-(const TVector2& source) const
+{
+	return TVector2(x - source.x, y - source.y);
+}
 
+inline float TVector2::LengthSquared() const
+{
+	return x * x + y * y;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
+inline float TVector2::Dot(const TVector2& v) const
+{
+	return x * v.x + y * v.y;
+}
 
 
 

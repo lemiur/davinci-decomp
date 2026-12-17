@@ -71,7 +71,7 @@ public:
 	virtual void UnTrigger();
 	virtual void Tick(const TGTickParams& params);
 	virtual void InitInLevel();
-	static PuzzleControllerDirection GetControllerDirection(TVector2 controller);
+	PuzzleControllerDirection GetControllerDirection(TVector2 controller);
 	TArray<int> m_discList; // +0x2b0 DWARF: element type not recorded
 	int m_currentDisc; // +0x2bc
 	float m_selectionTime; // +0x2c0

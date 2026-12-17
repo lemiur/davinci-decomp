@@ -7,7 +7,7 @@
 template <class T> class THash; class TProperty;
 class IObject;
 class TScriptDef;
-class IInstance;
+class IInstance; class IPuzzleHint;
 class TInstanceManager
 {
 public:
@@ -59,10 +59,10 @@ public:
 	static bool ForEachScriptDef(bool (*callback)(TScriptDef*, int, void*), void* pAppData, TScriptDef* pRoot = 0, int depth = 0);
 	TProperty* __Prop_AddInst(const char* pFieldName, int& field, bool bID, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList);
 	TProperty* __Prop_AddInstList(const char* pFieldName, TArray<int>& field, bool bID, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList);
-
-
-
-
+	template <class T> TProperty* Prop_AddInst(const char* pFieldName, T*& field, unsigned short flags); // reconstructed name: SHH Prop_AddInstPtr
+	template <class T> TProperty* Prop_AddInstList(const char* pFieldName, TArray<T*>& field, short nMaxItems, unsigned short flags); // reconstructed name: SHH Prop_AddInstPtrList
+	TProperty* Prop_AddInstList(const char* pFieldName, TArray<int>& field, short nMaxItems, unsigned short flags); // reconstructed name: raw int list wrapper
+	TProperty* Prop_AddInst(const char* pFieldName, IPuzzleHint*& field, unsigned short flags); // reconstructed name: hint overload
 
 
 
@@ -422,26 +422,26 @@ public:
 		return _fl_Prop_Controller_Add(pszDesc, field, T::PropConstructor, T::Destructor, pFile, line);
 	}
 };
+template <class T> inline
+TProperty* TScriptDef::Prop_AddInst(const char* pFieldName, T*& field, unsigned short flags) // reconstructed name: SHH Prop_AddInstPtr
+{
+	TArray<TTypeInfoPrim> aRuntimeIDList;
+	aRuntimeIDList.Add(T::GetRTTI());
+	return __Prop_AddInst(pFieldName, (int&)field, false, flags, aRuntimeIDList);
+}
 
+template <class T> inline
+TProperty* TScriptDef::Prop_AddInstList(const char* pFieldName, TArray<T*>& field, short nMaxItems, unsigned short flags) // reconstructed name: SHH Prop_AddInstPtrList
+{
+	TArray<TTypeInfoPrim> aRuntimeIDList;
+	return __Prop_AddInstList(pFieldName, (TArray<int>&)field, false, nMaxItems, flags, aRuntimeIDList);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline TProperty* TScriptDef::Prop_AddInstList(const char* pFieldName, TArray<int>& field, short nMaxItems, unsigned short flags) // reconstructed name: raw int list wrapper
+{
+	TArray<TTypeInfoPrim> aRuntimeIDList;
+	return __Prop_AddInstList(pFieldName, field, false, nMaxItems, flags, aRuntimeIDList);
+}
 
 
 

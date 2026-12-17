@@ -7,8 +7,8 @@
 #include "GMMesh.h"
 #include "ShellCommonScreenItems.h"
 #include <limits.h>
-#define PROP_ADD_INST(DEF, NAME, MEMBER, TYPE) \
-	{ TArray<TTypeInfoPrim> aTypes; aTypes.Add(TYPE::GetRTTI()); (DEF).__Prop_AddInst(NAME, *(int*)&(MEMBER), false, 0, aTypes); } // macro name invented: the recorded home of this property macro is not reconstructed
+
+
 
 GUI_IMPLEMENT_SCRIPT(IClockPuzzle, IEntity)
 
@@ -67,15 +67,15 @@ void IClockPuzzle::Prop_Serialize() // NONMATCHING: temp-array stack slots diffe
 {
 	IObject::Prop_Serialize();
 
-	PROP_ADD_INST(__s_IClockPuzzleScriptDef, "Puzzle camera", m_camera, IObject)
-	PROP_ADD_INST(__s_IClockPuzzleScriptDef, "Puzzle Hint Object", m_pPuzzleHint, IPuzzleHint)
+	__s_IClockPuzzleScriptDef.Prop_AddInst("Puzzle camera", m_camera, 0);
+	__s_IClockPuzzleScriptDef.Prop_AddInst("Puzzle Hint Object", m_pPuzzleHint, 0);
 
-	PROP_ADD_INST(__s_IClockPuzzleScriptDef, "Hour hand", m_hourHand, IObject)
-	PROP_ADD_INST(__s_IClockPuzzleScriptDef, "Minute hand", m_minuteHand, IObject)
+	__s_IClockPuzzleScriptDef.Prop_AddInst("Hour hand", m_hourHand, 0);
+	__s_IClockPuzzleScriptDef.Prop_AddInst("Minute hand", m_minuteHand, 0);
 
 	__s_IClockPuzzleScriptDef.Prop_AddInt("Solution hour", m_solutionHours, 0, INT_MIN, INT_MAX);
 	__s_IClockPuzzleScriptDef.Prop_AddInt("Solution minutes", m_solutionMinutes, 0, INT_MIN, INT_MAX);
-	PROP_ADD_INST(__s_IClockPuzzleScriptDef, "Solve trigger", m_solveTrigger, IObject)
+	__s_IClockPuzzleScriptDef.Prop_AddInst("Solve trigger", m_solveTrigger, 0);
 }
 
 void IClockPuzzle::Trigger() // NONMATCHING: line 93's in-place VU normalize (vmulq.xyz + sqc2, no float result) has no reconstructed helper; Cross temporaries and frame differ
