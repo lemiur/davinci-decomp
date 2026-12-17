@@ -6,7 +6,7 @@
 #include "IFXHandleManager.h"
 #include "IFXGroup.h"
 #include "Standard.h"
-
+#include "ICharacterCapsules.h"
 // Move value toward target by step (clamped); true when it moved.
 // name reconstructed: the debug info records no symbol for this inline helper
 static inline bool MoveTowards(float& value, float target, float step)
@@ -35,9 +35,9 @@ static inline bool MoveTowards(float& value, float target, float step)
 #include "GMMesh.h"
 #include "EGlobalMeshRenderTypes.h"
 #include "stdcollision.h"
-
-
-
+#include "Manager_Object.h"
+// flags: -inline bottomup
+// evidence: bottomup keeps MeshMatrix out-of-line in AttachMesh/LoadMesh and fully inlines the unit's header constructors/operators
 
 
 
@@ -1317,21 +1317,14 @@ unsigned char IScriptProjectile::DeleteIfCinematicStarts()
 
 
 
-// UNWRITTEN: void IScriptProjectile::Tick(const TGTickParams& params)
-// {
-//   float deltaTime;
-//   float ticks;
-//   TMatrix4 m;
-//   IObject* pObject;
-//   TMatrix4 m;
-//   IObject* pVictim;
-//   ICharacter* pCharVictim;
-//   float percentAccel;
-//   TVector deltaToTarget;
-//   TVector useDelta;
-//   TVector delta;
-//   IObject* pObj;
-//   TMatrix4 m;
+void IScriptProjectile::Tick(const TGTickParams& params) // NONMATCHING: stack temp-slot ordering differs (401/428 words, lines ok)
+{
+	if (m_data.waitExistTicks-- > 0) return;
+	float deltaTime;
+	float ticks;
+	if (m_pScriptProjectileCallBack)
+		m_pScriptProjectileCallBack->Tick(params.elapsed);
+	
 
 
 
@@ -1344,36 +1337,126 @@ unsigned char IScriptProjectile::DeleteIfCinematicStarts()
 
 
 
+	deltaTime = params.elapsed * m_scaleTime;
 
+	m_lastVelocity = m_velocity;
 
 
+	m_oldPosition = m_matrix.rl;
 
+	ticks = 60.0f * deltaTime;
 
+	m_data.waitGrowTicks -= ticks;
+	m_data.waitMoveTicks -= ticks;
+	m_data.waitGravityTicks -= ticks;
 
+	if (m_data.lockSource)
+	{
+		TMatrix4 m = Mtx_GetWorld();
+		m.rl = GetSourcePosition();
+		Mtx_SetWorld(m);
+	}
+	else if (m_stickID)
+	{
+		IObject* pObject = TGO::GetObject(m_stickID);
+		if (pObject)
+		{
+			TMatrix4 m = Mtx_GetWorld();
+			m.rl = pObject->m_matrix.rl + m_stickOffset;
+			Mtx_SetWorld(m);
+		}
+		else
+		{
+			m_stickID = 0; } }
+	else if (m_data.waitMoveTicks < 0.0f)
+	{
+		TickProjectileControl(deltaTime);
+		HandleHover(deltaTime);
 
 
+		TGO::MoveRelative(this, deltaTime, m_applyFixedDirectionVelocity * deltaTime, 0, true);
+	}
 
+	if (m_data.homing && m_data.homingTicks > 0.0f)
+	{
+		m_data.homingTicks -= ticks;
+		if (m_data.homingTicks <= 0.0f)
+			m_data.homing = false;
+	}
 
+	if (m_data.homing && m_victim)
+	{
+		IObject* pVictim = TGO::GetObject(m_victim);
+		ICharacter* pCharVictim = rtti_cast<ICharacter>(pVictim); if (pCharVictim) (void)pCharVictim;
 
 
+		float percentAccel = 1.0f;
 
+		TVector deltaToTarget = GetTargetPosition() - m_matrix.rl;
 
+		if (m_data.bNoCollisionTillImpact)
+		{
 
+			TVector useDelta = deltaToTarget;
+			if (m_data.hoverHeight > 0.0f)
+				useDelta.y = 0.0f;
 
+			if (useDelta.Length() < m_radius && Dot(useDelta, m_velocity) > 0.0f)
+			{
+				percentAccel = useDelta.Length() / m_radius;
+				if (percentAccel > 1.0f)
+					percentAccel = 1.0f;
+			}
+		}
 
+		TVector delta = deltaToTarget.Normal() * m_data.homingAcceleration * percentAccel * deltaTime;
+		SetVelocity(m_velocity + delta);
 
 
+		if (m_data.homingLockSpeed || m_velocity.Length() > m_data.speed)
+		{
+			SetVelocity(Normal(m_velocity) * m_data.speed);
+		}
 
+	}
 
 
+	if (m_data.waitGravityTicks < 0.0f)
+		m_scaleGravity = m_data.gravity;
+	else
+		m_scaleGravity = 0.0f;
 
+	HandleLife(deltaTime);
+	HandleGrowth(deltaTime);
+	for (int i = 0; i < m_dHits.Length(); i++) if (m_dHits[i].waitHit > 0.0f) m_dHits[i].waitHit -= deltaTime;
 
+	IObject::Tick(params);
 
+	Orientate(m_velocity, false);
 
+	TGO::UpdateTouchList(this);
 
 
+	if (m_bDeleteMe)
+	{
+		if (!m_impactSound.IsPlaying())
+		{
+			if (m_pFXEvent)
+			{
+				m_pFXEvent->ProcEvent(TFXEvent((EParticleEventMsg)5));
+			}
 
+			if (m_stripID)
+			{
+				IObject* pObj = TGO::GetObject(m_stripID); if (pObj)
+				{
+					pObj->UnTrigger();
+				}
+			}
 
+			TGO::Object_Delete(this);
+		}
+	}
 
 
 
@@ -1384,8 +1467,14 @@ unsigned char IScriptProjectile::DeleteIfCinematicStarts()
 
 
 
+	if (m_pFXEvent && m_pFXEvent->m_active) m_pFXEvent->UpdatePosition(Mtx_GetWorld());
 
+	if (m_pMesh)
+	{
+		TMatrix4 m = MeshMatrix();
 
+		if (m_data.meshRenderScale != 1.0f)
+		{ m.InsertScale(TVector(m_data.meshRenderScale, m_data.meshRenderScale, m_data.meshRenderScale)); }
 
 
 
@@ -1400,100 +1489,11 @@ unsigned char IScriptProjectile::DeleteIfCinematicStarts()
 
 
 
+		m_pMesh->Mtx_SetWorld(m);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 void IScriptProjectile::HandleHover(float deltaTime) // NONMATCHING: inlined TCollision/arg scheduling differs (98/115 words)
 {
@@ -2099,7 +2099,7 @@ TMatrix4 IScriptProjectile::MeshMatrix()
 }
 
 
-void IScriptProjectile::LoadMesh() // NONMATCHING: compiler inlines MeshMatrix here (484 against 252 bytes)
+void IScriptProjectile::LoadMesh()
 {
 	if (m_data.meshName.IsEmpty()) return;
 	TScriptDef* pDef;
@@ -2108,7 +2108,7 @@ void IScriptProjectile::LoadMesh() // NONMATCHING: compiler inlines MeshMatrix h
 
 
 
-	TTypeInfoPrim meshType = pDef->GetTypeInfo(); m_pMesh = TGO::Object_Spawn(meshType, 0, MeshMatrix());
+	m_pMesh = TGO::Object_Spawn(pDef->GetTypeInfo(), 0, MeshMatrix());
 
 	if (!m_pMesh->IsTypeOf(IMesh::GetRTTI())) return;
 
@@ -2123,7 +2123,7 @@ void IScriptProjectile::LoadMesh() // NONMATCHING: compiler inlines MeshMatrix h
 }
 
 
-void IScriptProjectile::AttachMesh(IObject* pMesh) // NONMATCHING: compiler inlines MeshMatrix here (256 against 68 bytes)
+void IScriptProjectile::AttachMesh(IObject* pMesh)
 {
 
 
@@ -2597,8 +2597,18 @@ void IScriptProjectile::Event_PostPhysics(TEventParams_PostPhysics&) // NONMATCH
 
 void IScriptProjectile::Event_ChangeSector(const ISectorInfo*, const ISectorInfo*) { }
 
-// UNWRITTEN: unsigned char IScriptProjectile::Ignores(IObject* pObject) // needs ICharacterCapsules in ICharacterCapsules.h
-// {
+unsigned char IScriptProjectile::Ignores(IObject* pObject)
+{
+	if (m_data.bNoCollisionTillImpact && !m_bImpacting)
+		return true;
+
+	if (!pObject)
+		return false;
+
+	if (pObject->GetID() == m_owner)
+		return true;
+	if (pObject->GetID() == m_secondaryOwner)
+		return true;
 
 
 
@@ -2607,25 +2617,15 @@ void IScriptProjectile::Event_ChangeSector(const ISectorInfo*, const ISectorInfo
 
 
 
+	ICharacterCapsules* pCapsules = rtti_cast<ICharacterCapsules>(pObject);
 
+	if (pCapsules && pCapsules->m_pOwner->GetID() == m_owner)
+		return true;
+	if (pCapsules && pCapsules->m_pOwner->GetID() == m_secondaryOwner)
+		return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return false;
+}
 
 // UNWRITTEN: void IScriptProjectile::HitTarget(const TMatrix4& collMat, const TVector& collNormal, IObject* pobjTarget, TRegisterCapsule* pCapsule, TTextureMaterialType materialType, int SubIndex)
 // {

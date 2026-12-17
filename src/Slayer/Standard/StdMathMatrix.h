@@ -15,7 +15,7 @@ public:
 	TVector rx;
 	TVector ry;
 	TVector rz;
-
+	void InsertScale(const TVector& vSrc) { rx *= vSrc.x; ry *= vSrc.y; rz *= vSrc.z; }
 	TMatrix3() {}
 	TMatrix3(const TVector& x, const TVector& y, const TVector& z) : rx(x), ry(y), rz(z) {}
 
@@ -118,7 +118,7 @@ public:
 	u_long128 Row1() const { return ry.vec; }
 	u_long128 Row2() const { return rz.vec; }
 	u_long128 Row3() const { return rl.vec; }
-
+	void InsertScale(const TVector& vSrc) { Get_Matrix3()->InsertScale(vSrc); }
 	bool operator==(const TMatrix4& other) const;
 	// TMatrix4::operator* -- Apply the affine transform to a point.
 	TVector operator*(const TVector& p) const { TVector ret; Matrix4Transform(&ret, this, &p); return ret; }

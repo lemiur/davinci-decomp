@@ -8,9 +8,9 @@
 #include "GMMesh.h"
 #include "MeshProperties.h"
 #include "TGCoreInterface.h"
-
-
-
+#include "IStreamedCinematicManager.h"
+#include "EGInterface.h"
+#include "EngineMain.h"
 
 
 
@@ -360,22 +360,22 @@ void IMesh::Event_Delete()
 	IObject::Event_Delete();
 }
 
-// UNWRITTEN: void IMesh::Object_Remove()
-// {
+void IMesh::Object_Remove()
+{
+	if (IStandard->base.pIF->pStaticParams->dumpData && m_pMesh)
+	{
+		if (!m_fPlayingCinematic)
+		{
+			delete m_pMesh;
+		}
+		else
+			IStreamedCinematicManager::s_dpMeshesToDelete.Add((int)m_pMesh);
 
+		m_pMesh = 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-// }
+	IObject::Object_Remove();
+}
 
 // UNWRITTEN: void IMesh::InitProperties()
 // {
