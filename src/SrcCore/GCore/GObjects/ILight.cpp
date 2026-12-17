@@ -5,8 +5,8 @@
 	TScriptDef* Type::GetScriptDef() { return &__s_##Type##ScriptDef; } \
 	unsigned int Type::GetScriptSize() { return sizeof(Type); } \
 	const char* Type::GetScriptName() const { return #Type; }
-inline bool operator!=(const TVector& a, const TVector& b) { return !(a.x == b.x && a.y == b.y && a.z == b.z); }
-inline bool operator!=(const TMatrix4& a, const TMatrix4& b) { if (a.rx != b.rx) return true; if (a.ry != b.ry) return true; if (a.rz != b.rz) return true; if (a.rl != b.rl) return true; return false; }
+
+
 
 
 
@@ -122,7 +122,7 @@ void ILight::UnTrigger()
 {
 	if (m_bFade)
 	{
-	if (m_State == State_Inactive || m_State == State_FadingIn)
+		if (m_State == State_Inactive || m_State == State_FadingIn)
 		{
 			if (m_State == State_Inactive)
 				m_FadeTimer = m_FadeDuration;

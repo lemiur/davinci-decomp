@@ -120,13 +120,9 @@ public:
 	u_long128 Row3() const { return rl.vec; }
 	void InsertScale(const TVector& vSrc) { Get_Matrix3()->InsertScale(vSrc); }
 	bool operator==(const TMatrix4& other) const;
-	// TMatrix4::operator* -- Apply the affine transform to a point.
-	TVector operator*(const TVector& p) const { TVector ret; Matrix4Transform(&ret, this, &p); return ret; }
+	bool operator!=(const TMatrix4& src) const;
+	TVector operator*(const TVector& p) const { TVector ret; Matrix4Transform(&ret, this, &p); return ret; } // Apply the affine transform to a point.
 };
-
-
-
-
 
 bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t);
 bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t);
@@ -134,10 +130,14 @@ inline bool TMatrix4::operator==(const TMatrix4& other) const
 {
 	return rx == other.rx && ry == other.ry && rz == other.rz && rl == other.rl;
 }
-
-
-
-
+inline bool TMatrix4::operator!=(const TMatrix4& src) const
+{
+	if (rx != src.rx) return true;
+	if (ry != src.ry) return true;
+	if (rz != src.rz) return true;
+	if (rl != src.rl) return true;
+	return false;
+}
 
 // operator<<
 inline TArchive& operator<<(TArchive& archive, TMatrix4& matrix) { matrix.Serialize(archive); return archive; }
