@@ -335,5 +335,12 @@ bytes and the debug info, like every other function.
   Node 22 or newer (run its `dist/index.mjs` with `C:\Program Files\nodejs\node.exe`). Every tool call is
   logged (`--output-format json`) and audited; a write outside the slot, a git write, a download or install, a web
   tool or a read of the CodeWarrior install stops the lane. The orchestrator commits for these lanes too.
+- **DeepSeek Harness lanes (owner request 2026-12-17):** DeepSeek-V4.1-Flash through the DeepSeek Harness's own
+  headless CLI (`dsh --profile headless`, distinct from CommandCode), route `deepseek-official`, model
+  `deepseek-flash`, reasoning effort `max`, key from `DEEPSEEK_API_KEY`. They run in the harness's workspace-write
+  sandbox, which needs the user to have full control of the worktree root: on this drive that holds only for fresh
+  worktrees `E:\davinci-decomp-wt\dsh1` to `dsh3` with an explicit full-control grant, not for `slot1` to `slot3`.
+  The sandbox confines writes only; git metadata lies outside the worktree, so the orchestrator commits. Web tools
+  and subagents are disabled for workers; every tool call is logged and audited as for CommandCode lanes.
 - The compile service is shared by every slot. When `dvc` reports that cromper is not answering, stop and report
   it; don't work around it.
