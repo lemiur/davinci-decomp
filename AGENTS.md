@@ -187,6 +187,9 @@ The text that was sent is kept beside each object as `.i`.
   Typedefs are not recorded. Only files that define a function appear in `dvc files`.
 - **Mangling:** a `bool` template argument mangles as `<0>`/`<1>`, as retail's `IsPODTag<0>` shows.
 - **Inline assembly:** `asm { sqrt.s retVal, value }` in `MSqrt` reproduces retail's `sqrt.s` plus two nops.
+  `asm volatile { }` keeps the code around a block in source order: the VU0 blocks in `ps2StdMathVector.h` are
+  volatile, which matched 23 functions at once and lost none. Without it the scheduler moves loads and stores
+  across them.
 - **Line rows:** most functions' first row is the `{` line and the last is the `}` line. Some put the first
   row on the first statement instead (`Normal`). A one-line function has a single row. `dvc func` prints the
   recorded rows; trust them over these patterns.
