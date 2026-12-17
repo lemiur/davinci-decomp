@@ -47,8 +47,8 @@ public:
 	void* m_crystalGlowTexture;
 	unsigned char m_dirty;
 	void* m_materialCache;
-	unsigned char m_bEnableLightBloom;
-
+	bool m_bEnableLightBloom;
+	TOldMaterialAttributes();
 	const char* GetName() const;
 	void* GetTexture() const;
 	void* GetSecondaryTextureMipmap() const;
@@ -63,7 +63,7 @@ public:
 	const TVector2& GetUVBias() const;
 	unsigned char GetApplyCrystalGlow() const;
 	void* GetCrystalGlowTexture() const;
-	unsigned char GetLightBloom() const;
+	bool GetLightBloom() const;
 };
 
 class TNewMaterialAttributes
@@ -93,7 +93,7 @@ public:
 	void* driverInfo;
 	unsigned int effect;
 	TRenderingEffectData effectData;
-	unsigned char m_bEnableLightBloom;
+	bool m_bEnableLightBloom;
 
 	TNewMaterialAttributes();
 	char* GetName();
@@ -138,9 +138,72 @@ public:
 	void SetLightBloom(bool lightBloom);
 };
 
-#endif
 
+class TRDefMaterial;
+class TMMaterialShadowData;
+#include "StdString.h"
+#include "StdDynArray.h"
+#include "EMClasses.h"
+class TMNewRenderableMaterial
+{
+public:
+	TString textureMapName;
+	int lightmapIndex;
+	TRDefMaterial* pOverrideMaterial;
+	TArray<TMGroup*> dGroupList;
+	TMeshVertexGroup vertexGroup;
+	TMMaterialShadowData* pShadowData;
+	unsigned char tmpIsACopy;
+	TNewMaterialAttributes defaultAttributes;
+	TMNewRenderableMaterial();
+};
+class TMOldRenderableMaterial : public TOldMaterialAttributes
+{
+public:
+	TString textureMapName;
+	unsigned char multitexture;
+	unsigned char reverseTextureOrder;
+	TColor referenceColor;
+	TRDefMaterial* pOverrideMaterial;
+	int lightmapIndex;
+	TArray<TMGroup*> dGroupList;
+	TMeshVertexGroup vertexGroup;
+	TMOldRenderableMaterial();
+};
+#include "Std3DGeneric.h"
+class TMMeshFrame_Legacy
+{
+public:
+	float time;
+	TArray<TCompVector> dVectors;
+	TBoundBox range;
 
+	void SetVectors(TArray<TVector>& vects, float t)
+	{
+		range.Reset();
+		range.Add(vects.Data(), vects.Length());
+		dVectors.SetLength(vects.Length(), TCompVector());
+		for (int i = 0; i < dVectors.Length(); i++)
+			dVectors[i].Set(vects[i], range);
+		time = t;
+	}
+};
+class TMBone_Legacy
+{
+public:
+	TString name;
+	TMatrix4 baseTMInv;
+	TArray<unsigned short> dChildIndices;
+};
+inline TArchive& operator<<(TArchive& archive, TMBone_Legacy*& V)
+{
+	if (archive.IsReading())
+		V = new TMBone_Legacy;
+	archive << V->name;
+	archive << V->baseTMInv;
+	archive << V->dChildIndices;
+	return archive;
+}
 
 
 
@@ -782,70 +845,7 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline TOldMaterialAttributes::TOldMaterialAttributes() { MemSet(m_materialName, 0, sizeof(m_materialName)); m_texture = 0; m_secondaryTexture = 0; m_flags = 0; m_noDepthWrite = 0; m_depthCompare = 0; m_combine = 0; m_unlit = 0; m_ambientAmnt = 0.0f; m_diffuseAmnt = 1.0f; m_specularAmnt = 0.0f; m_specularExponent = 0.0f; m_alphaCutoff = 0.0f; m_selfIllumAmnt = 0.0f; m_opacityAmnt = 0.0f; m_bumpAmnt = 0.0f; m_reflectionAmnt = 0.0f; m_uvScale.Set(1.0f, 1.0f); m_uvBias.Set(0.0f, 0.0f); m_uvVelocity.Set(0.0f, 0.0f); m_silhouetteAngle1 = 0.0f; m_silhouetteAngle2 = 0.0f; m_hasGlossMap = 0; m_applyCrystalGlow = 0; m_dirty = 1; m_materialCache = 0; m_bEnableLightBloom = 0; }
 inline const char* TOldMaterialAttributes::GetName() const { return m_materialName; }
 
 
@@ -949,7 +949,7 @@ inline void* TOldMaterialAttributes::GetCrystalGlowTexture() const { return m_cr
 
 
 
-inline unsigned char TOldMaterialAttributes::GetLightBloom() const { return m_bEnableLightBloom; }
+inline bool TOldMaterialAttributes::GetLightBloom() const { return m_bEnableLightBloom; }
 
 
 
@@ -1010,7 +1010,7 @@ inline unsigned char TOldMaterialAttributes::GetLightBloom() const { return m_bE
 
 
 
-TNewMaterialAttributes::TNewMaterialAttributes()
+inline TNewMaterialAttributes::TNewMaterialAttributes()
 {
 	MemSet(name, 0, sizeof(name));
 
@@ -1029,8 +1029,8 @@ TNewMaterialAttributes::TNewMaterialAttributes()
 	unlit = 0;
 	twoSided = 0;
 
-	uvVelocity = TVector2(0.0f, 0.0f);
-	uvBias = TVector2(0.0f, 0.0f);
+	uvVelocity.Set(0.0f, 0.0f);
+	uvBias.Set(0.0f, 0.0f);
 
 
 	depthCompare = 0;
@@ -1327,20 +1327,14 @@ inline void TNewMaterialAttributes::SetLightBloom(bool lightBloom) { m_bEnableLi
 
 
 
-// UNWRITTEN: TMNewRenderableMaterial::TMNewRenderableMaterial()
-// {
+inline TMNewRenderableMaterial::TMNewRenderableMaterial()
+{
+	lightmapIndex = -1;
+	pOverrideMaterial = 0;
+	tmpIsACopy = 0;
 
-
-
-
-
-// }
-
-
-
-
-
-
+	pShadowData = 0;
+}
 
 
 
@@ -1384,13 +1378,19 @@ inline void TNewMaterialAttributes::SetLightBloom(bool lightBloom) { m_bEnableLi
 
 
 
-// UNWRITTEN: TMOldRenderableMaterial::TMOldRenderableMaterial()
-// {
 
 
 
 
-// }
+
+
+inline TMOldRenderableMaterial::TMOldRenderableMaterial()
+{
+	referenceColor.Set(255, 255, 255, 255);
+	reverseTextureOrder = 0; multitexture = 0;
+	pOverrideMaterial = 0;
+	lightmapIndex = -1;
+}
 
 
 
@@ -1645,3 +1645,4 @@ inline void TNewMaterialAttributes::SetLightBloom(bool lightBloom) { m_bEnableLi
 
 
 // }
+#endif

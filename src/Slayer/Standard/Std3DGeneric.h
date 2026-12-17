@@ -19,7 +19,19 @@ extern TDecodeRot g_DecodeRot[16];
 extern TDecodeTran g_DecodeTran[16];
 // Translation key strides indexed by precision minus two. Zero marks an unsupported format.
 static const unsigned char ByteTable[] = { 2, 3, 0, 5, 0, 0, 8, 9, 0, 0, 0, 0, 0, 14 };
+class TCompVector
+{
+public:
+	unsigned char bits[4];
+	void Set(TVector& v, TBoundBox& range);
+};
+// TCompVector::Set
 
+inline TArchive& operator<<(TArchive& archive, TCompVector& V)
+{
+	archive.Serialize(&V, sizeof(V));
+	return archive;
+}
 
 
 
@@ -64,48 +76,36 @@ static const unsigned char ByteTable[] = { 2, 3, 0, 5, 0, 0, 8, 9, 0, 0, 0, 0, 0
 
 
 
+void TCompVector::Set(TVector& v, TBoundBox& range)
+{
+	int val;
 
 
 
+	val = (range.m_vMax.x != range.m_vMin.x) ? (int)((v.x - range.m_vMin.x) * 2047.0f / (range.m_vMax.x - range.m_vMin.x)) : 0;
 
+	val = (val < 0) ? 0 : val;
 
+	SetBits(bits, 0, 11, val > 2047 ? 2047 : val);
 
 
 
 
+	val = (range.m_vMax.y != range.m_vMin.y) ? (int)((v.y - range.m_vMin.y) * 1023.0f / (range.m_vMax.y - range.m_vMin.y)) : 0;
 
+	val = (val < 0) ? 0 : val;
 
+	SetBits(bits, 11, 10, val > 1023 ? 1023 : val);
 
 
 
 
+	val = (range.m_vMax.z != range.m_vMin.z) ? (int)((v.z - range.m_vMin.z) * 2047.0f / (range.m_vMax.z - range.m_vMin.z)) : 0;
 
+	val = (val < 0) ? 0 : val;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	SetBits(bits, 21, 11, val > 2047 ? 2047 : val);
+}
 
 
 

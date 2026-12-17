@@ -1,11 +1,12 @@
 #ifndef STDGLOBALMATERIAL_HPP
 #define STDGLOBALMATERIAL_HPP
 
+#include "StdStringTable.h"
 #include "StdColor.h"
 #include "StdMathVector.h"
 #include "stdMemory.h"
 #include "EGlobalMeshRenderTypes.h"
-
+class TImage; class TETexture;
 class TMaterialDescriptor
 {
 public:
@@ -43,9 +44,12 @@ public:
 class TMaterialManager
 {
 public:
-	unsigned char unk0[0x60]; // m_strTextures, m_strMaterials, m_dLightmap, m_dTexture
+	TStrTable m_strTextures;
+	TStrTable m_strMaterials;
+	TArray<TImage*> m_dLightmap;
+	TArray<void*> m_dTexture;
 	TArray<TMaterialDescriptor> m_dDescriptor;
-	unsigned char unk6C[0xc]; // m_dTextureToUnlock
+	TArray<TETexture*> m_dTextureToUnlock;
 };
 
 class TMaterialRenderLayer
@@ -109,9 +113,6 @@ public:
 		m_flags = 0;
 	}
 };
-
-
-
 
 
 
@@ -1676,5 +1677,7 @@ TArchive& operator<<(TArchive&, TMaterialManager_Creator::TVertex&);
 TArchive& operator<<(TArchive&, TMaterialManager_Creator::TTexture&);
 TArchive& operator<<(TArchive&, TMaterialManager_Creator::TCreatorMaterial*&);
 TArchive& operator<<(TArchive&, TMaterialManager_Creator::TPortal*&);
+TArchive& operator<<(TArchive&, TMaterialManager&);
+TArchive& operator<<(TArchive&, TMaterial&);
 
 #endif

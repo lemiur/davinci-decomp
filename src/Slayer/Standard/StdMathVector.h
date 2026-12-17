@@ -111,10 +111,10 @@ inline float TVector2::Dot(const TVector2& v) const
 
 
 
-
-
-
-
+inline TArchive& operator<<(TArchive& archive, TVector2& V)
+{
+	archive.Serialize(&V, 8); return archive;
+}
 
 
 

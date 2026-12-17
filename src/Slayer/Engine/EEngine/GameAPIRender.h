@@ -4,8 +4,13 @@
 #include "RenderInterface.h"
 #include "StdDynArray.h"
 #include "StdColor.h"
+#include "StdMathBound.h"
 #include "StdMathMatrix.h"
+#include "StdFileName.h"
+#include "StdString.h"
 #include "StdGlobalMaterial.hpp"
+#include "stdGlobalProjectorLight.h"
+#include "SceneResStream.h"
 class TTextureVertexInfo
 {
 public:
@@ -66,32 +71,47 @@ public:
 };
 class TMMesh;
 class TMSlayerShaderMaterial;
+class TETexture;
+class TMeshVertexGroup;
+class TMVertex;
+class TOctTreeVisibilityMap;
+class TMBone;
 class TMModel
 {
 public:
-	unsigned char unk0[0x5c]; // useCount, name, filename
+	int useCount;
+	TString name;
+	TFileName filename;
 	bool isDeleting;
 	bool bUseRigidVertexLists;
 	TArray<TMMesh*> dMeshes;
-	TArray<int> dBones; // +0x6c DWARF: element type not recorded (the model's bones; DefineHierarchy reads them as TCBone*)
+	TArray<TMBone> dBones; // +0x6c DWARF: element type not recorded
 	TMatrix4 OrigRootTM;
 	TMatrix4 m_tmInstancedMesh;
-};
-class TProjectorLightCache
-{
-public:
-	unsigned short m_version;
-	short m_numLights;
-	unsigned int m_lightMask;
+	TMModel() : filename(LOWERCASE), m_tmInstancedMesh(true) { bUseRigidVertexLists = 0; useCount = 0; isDeleting = 0; }
+	~TMModel()
+	{
+		isDeleting = 1;
+		ClearAndDelete(dMeshes);
+		isDeleting = 0;
+	}
 };
 class TMMesh
 {
 public:
+	class TEmissionData
+	{
+	public:
+		unsigned int m_pos_x;
+		unsigned int m_pos_y;
+		unsigned int m_pos_z;
+	};
+
 	char name[32];
 	class TMModel* m_pModel;
 	TVector boundSphereCenter;
 	float boundSphereRadius;
-	unsigned char unk44[0x18]; // boundBox
+	TBoundBox boundBox;
 	bool bParticleChannel;
 	bool bAlphaChannel;
 	bool bShadowMesh;
@@ -113,17 +133,29 @@ public:
 	bool m_buffersLocked;
 	TColor averageStaticLighting;
 	TProjectorLightCache m_staticProjectorMask;
-	unsigned char unk114[0x2c]; // dTriWeight, m_dEmissionData
-	bool GetRandomEmission(bool weightByArea, TVector&, TVector&, unsigned int&, unsigned int&, unsigned int&, float&, float&) const;
+	TArray<unsigned short> dTriWeight;
+	TArray<TEmissionData> m_dEmissionData[2];
+	static unsigned char s_serializingScenery;
+	static int s_serializingSegmentIndex;
+	void ConvertIndicesToHandles(TETexture* (*callback_GetTexture)(const TFileName&), TETexture* (*callback_GetDefaultTexture)());
+	void GlobalVertsToLocalVerts(TMeshVertexGroup& src);
+	void ComputeTangentVectors();
+	unsigned char GetRandomEmission(bool weightByArea, TVector& modelSpacePosition, TVector& modelSpaceNormal, unsigned int& numWeights, unsigned int& idBone1, unsigned int& idBone2, float& weight1, float& weight2) const;
 	void ComputeTriWeights();
-	unsigned char RequiresPolygonEmissionData(TMModel* pFullModel);
-	void StripData();
 	unsigned char CheckDrawPrimitiveCalls();
+	static void ComputeTangentVectorFromVertices(TMVertex& v1, TMVertex& v2, TMVertex& v3, TVector& tangent);
+	void StripData();
+	unsigned char RequiresPolygonEmissionData(TMModel* pFullModel);
+	void TexturesRelease();
+	unsigned char TexturesConstruct(TETexture* (*callback_GetTexture)(const TFileName&), TETexture* (*callback_GetDefaultTexture)(), bool (*callback_ReleaseTexture)(TETexture*));
+	~TMMesh();
+	TMMesh();
 };
 class TMMeshSector : public TMMesh
 {
 public:
-	unsigned char unk140[0x18]; // dPortal, dPortalReflection
+	TArray<int> dPortal; // DWARF: element type not recorded
+	TArray<int> dPortalReflection; // DWARF: element type not recorded
 	int m_nOpaqueMaterial;
 	int m_portalTraceDepth;
 	class TOctTreeVisibilityMap* m_pVisibilityMap;

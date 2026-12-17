@@ -1,8 +1,10 @@
 #ifndef STDGLOBALPROJECTORLIGHT_H
 #define STDGLOBALPROJECTORLIGHT_H
 
-#include "gamePolyRender.h"
+#include "StdColor.h"
+#include "StdMathMatrix.h"
 #include "StdMathPlane.h"
+#include "ps2_vu0.h"
 
 class TEResInterface;
 class TFileName;
@@ -21,6 +23,44 @@ public:
 	TFastClipPlanes m_fastClipPlane;
 	TPlane m_clipPlane[6];
 };
+
+class TProjectorLightCache
+{
+public:
+	unsigned short m_version;
+	short m_numLights;
+	unsigned int m_lightMask;
+
+	TProjectorLightCache();
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline TProjectorLightCache::TProjectorLightCache()
+{
+	m_version = 0;
+	m_numLights = -1;
+	m_lightMask = 0;
+}
 
 class TProjectorLight
 {
@@ -62,6 +102,5 @@ public:
 	~TProjectorLight();
 	TProjectorLight(const TFileName& texture, TEResInterface* resourceManager);
 };
-
 
 #endif

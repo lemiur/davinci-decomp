@@ -2,6 +2,59 @@
 #define MESHRENDERDATA_H
 
 #include "GameAPIRender.h"
+#include "StdNormal.h"
+
+class TRTriplet
+{
+public:
+	unsigned char dValue[3];
+	unsigned char pad; // DWARF: unsigned char pad at +0x3.
+};
+
+class TVertexMatrixAssoc
+{
+public:
+	unsigned char boneIndex[3];
+	unsigned char pad; // DWARF: unsigned char pad at +0x3.
+};
+
+inline TArchive& operator<<(TArchive& archive, TVertexMatrixAssoc& V)
+{
+	archive.Serialize(&V, 3);
+	return archive;
+}
+
+class TRFVertex_Skinned
+{
+public:
+	TVectorP position;
+	TRFNormal m_normal;
+	TVector2 uv;
+	TRTriplet weight;
+	TRTriplet index;
+	TRFNormal bump_tangent;
+};
+
+class TRFVertex_Rigid
+{
+public:
+	TVectorP position;
+	TRFNormal m_normal;
+	TVector2 uv;
+	TColor color;
+};
+
+class TMVertex : public TRFVertex_Skinned
+{
+public:
+	TMVertex();
+};
+
+class TMVertexRigid : public TRFVertex_Rigid
+{
+public:
+	TMVertexRigid();
+};
 
 class TArchive;
 class TPS2ColorStreamTable;

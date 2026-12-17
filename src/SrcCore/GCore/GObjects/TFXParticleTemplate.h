@@ -5,12 +5,12 @@
 #include "StdColor.h"
 #include "stdMemory.h"
 class TParticleSynthBasic;
-struct TRFNormal // Shared particle data has no separate recorded inline header.
-{
-	unsigned char x, y, z, w;
-	operator TVector() const;
-	void Set(float X, float Y, float Z);
-};
+#include "StdNormal.h"
+
+
+
+
+
 struct TParticleSynthBasic_Base
 {
 	TVectorP wsPt __attribute__((aligned(64)));

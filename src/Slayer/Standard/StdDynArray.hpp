@@ -915,10 +915,11 @@ namespace detail
 
 
 	// The shared implementation uses signed storage of the same width.
-	template <int Size> struct PODStorage;
-	template <> struct PODStorage<1> { typedef char Type; };
-	template <> struct PODStorage<2> { typedef short Type; };
-	template <> struct PODStorage<4> { typedef int Type; };
+	template <class T, int Size = sizeof(T)> struct PODStorage { typedef T Type; };
+	template <class T> struct PODStorage<T, 1> { typedef char Type; };
+	template <class T> struct PODStorage<T, 2> { typedef short Type; };
+	template <class T> struct PODStorage<T, 4> { typedef int Type; };
+	template <class T> struct PODStorage<T, 8> { typedef double Type; };
 
 
 
@@ -927,9 +928,9 @@ namespace detail
 
 
 
-	template <class T> class TArrayImplPOD : public TArrayImpl<typename PODStorage<sizeof(T)>::Type>
+	template <class T> class TArrayImplPOD : public TArrayImpl<typename PODStorage<T>::Type>
 	{
-		typedef typename PODStorage<sizeof(T)>::Type Storage;
+		typedef typename PODStorage<T>::Type Storage;
 		typedef TArrayImpl<Storage> Base;
 
 	public:
@@ -987,7 +988,7 @@ namespace detail
 
 	// The selector's name does not appear in the debug info.
 	template <class T, bool = opt::IsPOD<T>::value> struct UsePODStorage { static const bool value = false; };
-	template <class T> struct UsePODStorage<T, true> { static const bool value = sizeof(T) == 1 || sizeof(T) == 2 || sizeof(T) == 4; };
+	template <class T> struct UsePODStorage<T, true> { static const bool value = true; };
 	template <class T, bool = UsePODStorage<T>::value> struct ArrayBase { typedef TArrayImpl<T> Type; };
 	template <class T> struct ArrayBase<T, true> { typedef TArrayImplPOD<T> Type; };
 

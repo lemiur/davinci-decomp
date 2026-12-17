@@ -187,7 +187,7 @@ public:
 		m_vMin = bb.m_vMin;
 		m_vMax = bb.m_vMax;
 	}
-
+	void Add(const TVector* pVector, int nVector);
 	void Reset();
 	void AddPoint(const TVector& point);
 	TVectorP m_vMin;
@@ -263,24 +263,24 @@ inline void TBoundBox::AddPoint(const TVector& point)
 
 
 
+void TBoundBox::Add(const TVector* pVector, int nVector)
+{
+	while (nVector)
+	{
+		m_vMin.x = MMin(m_vMin.x, pVector->x);
+		m_vMin.y = MMin(m_vMin.y, pVector->y);
+		m_vMin.z = MMin(m_vMin.z, pVector->z);
 
+		m_vMax.x = MMax(m_vMax.x, pVector->x);
+		m_vMax.y = MMax(m_vMax.y, pVector->y);
+		m_vMax.z = MMax(m_vMax.z, pVector->z);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		nVector--;
+		pVector++;
+	}
+}
 // TBoundBox::Reset -- Start with inverted bounds so the first point establishes both limits.
-inline void TBoundBox::Reset()
+void TBoundBox::Reset()
 {
 	m_vMin = TVectorP(1.0e38f, 1.0e38f, 1.0e38f);
 	m_vMax = TVectorP(-1.0e38f, -1.0e38f, -1.0e38f);

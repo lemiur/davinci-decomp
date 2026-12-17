@@ -3,6 +3,7 @@
 #define ISPOD_H
 
 class TVector;
+class TVector2;
 class TRGB;
 namespace opt
 {
@@ -24,9 +25,11 @@ namespace opt
 	template <> struct IsPOD<int> { static const bool value = true; };
 	template <> struct IsPOD<unsigned int> { static const bool value = true; };
 	template <> struct IsPOD<float> { static const bool value = true; };
+	template <> struct IsPOD<double> { static const bool value = true; };
 	// TRGB arrays use MemCpy for relocation and skip destruction.
 	template <> struct IsPOD<TRGB> { static const bool value = true; };
 	template <> struct IsPOD<TVector> { static const bool value = true; };
+	template <> struct IsPOD<TVector2> { static const bool value = true; };
 }
 
 #endif

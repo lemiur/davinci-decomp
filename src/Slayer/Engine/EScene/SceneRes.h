@@ -1,6 +1,6 @@
 #ifndef SCENERES_H
 #define SCENERES_H
-
+enum ECustomTrackType { EMEMTYPE_DEFAULT = 0, EMEMTYPE_GEOMETRY, EMEMTYPE_LIGHTMAPS, EMEMTYPE_INSTLIGHTING, EMEMTYPE_CUSTOM };
 class TResourceInstance;
 
 class TResourceManager : public TEResInterface
@@ -416,7 +416,8 @@ public:
 
 	virtual void SystemMemorySetBase(int memory) { m_baseMemory = memory; }
 
-
+	int BeginTrackMemoryAllocation(const char* pName, int stage, int id, ECustomTrackType type);
+	void EndTrackMemoryAllocation();
 
 
 
@@ -435,4 +436,3 @@ public:
 	// Remaining resource loading virtual methods are not declared yet.
 };
 #endif
-

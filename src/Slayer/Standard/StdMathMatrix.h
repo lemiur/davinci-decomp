@@ -91,7 +91,7 @@ public:
 	TVector rl;
 	// TMatrix4::TMatrix4
 	TMatrix4() {}
-	TMatrix4(bool bInit) { if (bInit) Identity(); }
+	TMatrix4(bool bInit) { if (bInit) Vu0Identity(this); }
 	TMatrix4(const TVector& x, const TVector& y, const TVector& z, const TVector& l) : rx(x), ry(y), rz(z), rl(l) {}
 	// TMatrix4::TMatrix4
 	TMatrix4(const TMatrix4& copy) : rx(copy.rx), ry(copy.ry), rz(copy.rz), rl(copy.rl) {}

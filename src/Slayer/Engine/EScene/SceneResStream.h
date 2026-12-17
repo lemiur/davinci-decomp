@@ -2,8 +2,31 @@
 #define SCENERESSTREAM_H
 
 #include "StdDynArray.h"
+#include "StdIDString.h"
+#include "StdMathMatrix.h"
 
 class TResourceManager;
+
+class TMBone
+{
+public:
+	TIDString name;
+	TMatrix4 baseTMInv;
+	short parentIndex;
+};
+
+inline TArchive& operator<<(TArchive& archive, TMBone& V)
+{
+	if (archive.IsReading())
+	{
+		char buffer[32];
+		archive.Serialize(buffer, 32);
+		V.name = TIDString(buffer);
+	}
+	archive << V.baseTMInv;
+	archive << V.parentIndex;
+	return archive;
+}
 
 // Members are named and placed as the debug info records them. The unk spans stand for members whose types
 // are not reconstructed yet, named in the comments; the members after m_dStreamSegmentRegistration
