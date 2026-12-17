@@ -62,7 +62,7 @@ TStrippedStaticDataBase::TStrippedStaticDataBase()
 
 
 
-void TStrippedStaticDataBase::ComputeRenderMatrix(TMatrix4& output) const // NONMATCHING: vector scaling reuses the scale instead of reloading after each axis
+void TStrippedStaticDataBase::ComputeRenderMatrix(TMatrix4& output) const
 {
 	output = m_worldMat;
 	if (m_objectScale != 1.0f) {

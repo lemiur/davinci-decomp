@@ -3589,7 +3589,7 @@ ICharacter* TGame::GetPrimaryCharacter()
 	return pPlayer;
 }
 
-ICharacter* TGame::GetSecondaryCharacter() // NONMATCHING: extra register saves around distance calculation
+ICharacter* TGame::GetSecondaryCharacter()
 {
 	ICharacter* pPrimary = GetPrimaryCharacter();
 

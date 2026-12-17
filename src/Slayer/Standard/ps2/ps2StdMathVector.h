@@ -59,7 +59,7 @@
 
 inline TVector& TVector::operator*=(float f) // ORIGINAL-ASM
 {
-	asm
+	asm volatile
 	{
 		.set noreorder
 		lqc2 vf4, 0(this)
@@ -128,7 +128,7 @@ inline TVector& TVector::operator*=(float f) // ORIGINAL-ASM
 inline TVector TVector::operator*(float f) const // ORIGINAL-ASM
 {
 	u_long128 result;
-	asm
+	asm volatile
 	{
 		.set noreorder
 		lqc2 vf4, 0(this)
@@ -149,7 +149,7 @@ inline TVector TVector::operator*(float f) const // ORIGINAL-ASM
 inline TVector TVector::operator-() const // ORIGINAL-ASM
 {
 	u_long128 v;
-	asm
+	asm volatile
 	{
 		.set noreorder
 		lqc2 vf4, 0(this)
@@ -165,7 +165,7 @@ inline TVector TVector::operator+(const TVector& v1) const // ORIGINAL-ASM
 {
 	u_long128 v;
 	const TVector* ptr_v1 = &v1;
-	asm
+	asm volatile
 	{
 		.set noreorder
 		lqc2 vf4, 0(this)
@@ -181,7 +181,7 @@ inline TVector TVector::operator-(const TVector& v1) const // ORIGINAL-ASM
 {
 	u_long128 v;
 	const TVector* ptr_v1 = &v1;
-	asm
+	asm volatile
 	{
 		.set noreorder
 		lqc2 vf4, 0(this)
@@ -266,7 +266,7 @@ inline TVector TVector::operator-(const TVector& v1) const // ORIGINAL-ASM
 inline TVector& TVector::operator+=(const TVector& v1) // ORIGINAL-ASM
 {
 	const TVector* ptr_v1 = &v1;
-	asm
+	asm volatile
 	{
 		.set noreorder
 		lqc2 vf4, 0(this)
@@ -281,7 +281,7 @@ inline TVector& TVector::operator+=(const TVector& v1) // ORIGINAL-ASM
 inline TVector& TVector::operator-=(const TVector& v1) // ORIGINAL-ASM
 {
 	const TVector* ptr_v1 = &v1;
-	asm
+	asm volatile
 	{
 		.set noreorder
 		lqc2 vf4, 0(this)
@@ -395,7 +395,7 @@ inline TVector& TVector::operator-=(const TVector& v1) // ORIGINAL-ASM
 inline float TVector::LengthSquared() const // ORIGINAL-ASM
 {
 	float result;
-	asm
+	asm volatile
 	{
 		.set noreorder
 		lqc2 vf4, 0(this)
@@ -490,7 +490,7 @@ inline float Dot(const TVector& v1, const TVector& v2) // ORIGINAL-ASM
 	float result;
 	const TVector* ptr_v1 = &v1;
 	const TVector* ptr_v2 = &v2;
-	asm
+	asm volatile
 	{
 		.set noreorder
 		lqc2 vf4, 0(ptr_v1)
@@ -509,7 +509,7 @@ inline TVector Cross(const TVector& p1, const TVector& p2) // ORIGINAL-ASM
 	u_long128 result;
 	const TVector* ptr_p1 = &p1;
 	const TVector* ptr_p2 = &p2;
-	asm
+	asm volatile
 	{
 		.set noreorder
 		lqc2 vf4, 0(ptr_p1)
@@ -555,7 +555,7 @@ inline TVector Cross(const TVector& p1, const TVector& p2) // ORIGINAL-ASM
 inline float TVector::Normalize() // ORIGINAL-ASM
 {
 	float result;
-	asm
+	asm volatile
 	{
 		.set noreorder
 		lqc2 vf4, 0(this)
@@ -580,7 +580,7 @@ inline float TVector::Normalize() // ORIGINAL-ASM
 inline TVector TVector::Normal() const // ORIGINAL-ASM
 {
 	u_long128 v;
-	asm
+	asm volatile
 	{
 		.set noreorder
 		lqc2 vf4, 0(this)
@@ -662,7 +662,7 @@ inline TVector TVector::Normal() const // ORIGINAL-ASM
 inline float TVector::Length() const // ORIGINAL-ASM
 {
 	float result;
-	asm
+	asm volatile
 	{
 		.set noreorder
 		lqc2 vf4, 0(this)

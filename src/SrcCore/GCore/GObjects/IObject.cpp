@@ -2551,7 +2551,7 @@ void IObject::SetAverageVelocity(const TVector& v)
 
 
 // }
-void IObject::MatrixNormalize(TMatrix4& matrix) // NONMATCHING: Cross results copied directly without stack temporaries
+void IObject::MatrixNormalize(TMatrix4& matrix)
 {
 	matrix.rx.Normalize();
 	matrix.rz = Cross(matrix.rx, matrix.ry);

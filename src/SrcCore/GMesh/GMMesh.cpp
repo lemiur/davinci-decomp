@@ -466,10 +466,10 @@ void TGMMesh::CoreLight(signed char mesh, TArray<unsigned int>& dLight, bool rem
 }
 
 
-void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale) // NONMATCHING: shared ps2StdMathVector.h inline asm blocks need volatile (bytes match under a local volatile copy)
+void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale)
 {
 	int nCount;
-	if (modelToWorld.rl == m_IF->Mesh_GetModel2World().rl) { (void)0; } // RULE-EXCEPTION: R17, empty if keeps the comparison on recorded line 472
+	if (modelToWorld.rl == m_IF->Mesh_GetModel2World().rl) { } // QUIRK: retail makes this call and comparison (row 472) and does nothing with the result; the body was compiled out
 	int ii;
 	TVector center;
 
@@ -526,7 +526,7 @@ void TGMMesh::Update_BoundSphereOnly(const TMatrix4& modelToWorld, float scale)
 
 
 
-unsigned char TGMMesh::OccludeFromCollisions(TLightDescriptor* pDesc, const TVector& point, TArray<TTraceEntry>& dTraceEntry) // NONMATCHING: shared ps2StdMathVector.h inline asm blocks need volatile (bytes match under a local volatile copy)
+unsigned char TGMMesh::OccludeFromCollisions(TLightDescriptor* pDesc, const TVector& point, TArray<TTraceEntry>& dTraceEntry)
 {
 	bool performTrace = false;
 	TVector tracePointA;

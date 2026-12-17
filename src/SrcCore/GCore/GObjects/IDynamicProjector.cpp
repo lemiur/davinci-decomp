@@ -129,7 +129,7 @@ void IDynamicProjector::UnTrigger()
 	if (m_pLight)
 		m_pLight->m_bIsActive = false;
 }
-void IDynamicProjector::Tick(const TGTickParams& params) // NONMATCHING: offset vector and translation addresses scheduled in reverse order
+void IDynamicProjector::Tick(const TGTickParams& params)
 {
 
 

@@ -2023,7 +2023,7 @@ TVector2 TGO::RandNormal2()
 	}
 }
 
-TVector TGO::RandNormal() // NONMATCHING: random component arithmetic scheduled across rand calls
+TVector TGO::RandNormal()
 {
 	for (;;)
 	{
@@ -2103,7 +2103,7 @@ TVector TGO::InterpolateNormal(const TVector& normal1, const TVector& normal2, f
 }
 
 
-void TGO::Transform_GetDelta(const TMatrix4& matrixFrom, const TMatrix4& matrixTo, TVector& output_delta, TRotation& output_rotation) // NONMATCHING: rotation temporaries differ and the delta result loses its stack store
+void TGO::Transform_GetDelta(const TMatrix4& matrixFrom, const TMatrix4& matrixTo, TVector& output_delta, TRotation& output_rotation)
 {
 	TMatrix3 matrix3Current = *matrixTo.Get_Matrix3();
 	TMatrix3 matrix3PrevInverse;
@@ -2116,7 +2116,7 @@ void TGO::Transform_GetDelta(const TMatrix4& matrixFrom, const TMatrix4& matrixT
 
 
 
-TVector TGO::L_ReboundVelocity(const TVector& velocity, const TVector& normal) // NONMATCHING: stripped diagnostic loses the final squared length comparison
+TVector TGO::L_ReboundVelocity(const TVector& velocity, const TVector& normal)
 {
 
 	if (!normal.IsValid())
@@ -4142,7 +4142,7 @@ bool TGO::TestCollision_LongLineTrace(TCollision& coll, const TVector& p1, const
 // }
 
 
-bool TGO::TestCollision_NearGround(TEventParams_Bump* dst, IObject* pObject, float distance, const TMatrix4* pModifyStartingPosition) // NONMATCHING: IsTypeOf arguments are scheduled in the opposite order
+bool TGO::TestCollision_NearGround(TEventParams_Bump* dst, IObject* pObject, float distance, const TMatrix4* pModifyStartingPosition)
 {
 
 
@@ -4222,7 +4222,7 @@ bool TGO::TestCollision_NearGround(TEventParams_Bump* dst, IObject* pObject, flo
 
 
 
-bool TGO::TestCollision_ObjectInSolid(IObject* pObject, unsigned int type, TVector* pAdjustment) // NONMATCHING: compiler hoists both RTTI addresses out of the bound loop
+bool TGO::TestCollision_ObjectInSolid(IObject* pObject, unsigned int type, TVector* pAdjustment)
 {
 
 
@@ -5139,7 +5139,7 @@ void TGO::MoveRotatePan(IObject* pObject, float angle)
 }
 
 
-bool TGO::MovePush(IObject* pObject, const TVector& delta, float borrowTime, const TEventParams_Bump* pAssociatedBump) // NONMATCHING: compiler keeps the address of the push flag in s3
+bool TGO::MovePush(IObject* pObject, const TVector& delta, float borrowTime, const TEventParams_Bump* pAssociatedBump)
 {
 
 
@@ -5405,7 +5405,7 @@ void TGO::SetPortalBlockState(IObject* pObject, int portalId, bool isBlocked)
 
 
 
-void TGO::List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximity, TScriptDef* pScriptDef, bool includeChildren, unsigned int requiredManagerFlags, bool bIncludeGhosted) // NONMATCHING: cylinder XZ products use opposite FP registers, first load rows differ
+void TGO::List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximity, TScriptDef* pScriptDef, bool includeChildren, unsigned int requiredManagerFlags, bool bIncludeGhosted)
 {
 	s_dDummyList.Clear();
 	IObject::Object_QueryList(s_dDummyList, pScriptDef, includeChildren);
@@ -5450,7 +5450,7 @@ void TGO::List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximit
 
 
 
-void TGO::List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximity, unsigned int managerFlag) // NONMATCHING: cylinder XZ products use opposite FP registers, first load rows differ
+void TGO::List_GetNearObject(TArray<IObject*>& dList, const TProximity& proximity, unsigned int managerFlag)
 {
 	TArray<IObject*>& dSource = gGame->m_pManagerObject->QueryGroup(managerFlag);
 

@@ -2042,7 +2042,7 @@ bool TPartialHedron::Construct(TPartialHedron* pDst, const TBspPolyhedron* pHedr
 
 
 
-void TPartialHedron::NarrowStaticFaceCandidates(const TArray<TVector>& dHedronVectors, const TPartialHedron* pStatic, const TVector& motionToCollision, short* pFaceIndices, int& nFaceIndices) // NONMATCHING: needs VU0 vector addition and Dot
+void TPartialHedron::NarrowStaticFaceCandidates(const TArray<TVector>& dHedronVectors, const TPartialHedron* pStatic, const TVector& motionToCollision, short* pFaceIndices, int& nFaceIndices)
 {
 	for (int i = 0; i < nFaceIndices; i++)
 	{

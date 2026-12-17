@@ -998,7 +998,7 @@ void Matrix3Transform(TVector* pDst, const TMatrix3* pM1, const TVector* pVector
 
 
 
-bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t) // NONMATCHING: needs ps2/ps2StdMathVector.h operators
+bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t)
 {
 
 	TVector pos = from.rl * (1.0f - t) + to.rl * t;

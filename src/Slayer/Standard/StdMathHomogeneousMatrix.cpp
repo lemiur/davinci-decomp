@@ -49,7 +49,7 @@ static const float DET_EPSILON = 1.0e-7f;
 
 
 
-void TMatrix4x4::SetToRotation(const TVector& _axis, float rad) // NONMATCHING: needs TVector::Normalize in ps2/ps2StdMathVector.h
+void TMatrix4x4::SetToRotation(const TVector& _axis, float rad)
 {
 	TVector axis(_axis);
 	float s, c, t;

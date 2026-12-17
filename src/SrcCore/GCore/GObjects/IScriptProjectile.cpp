@@ -2085,7 +2085,7 @@ bool IScriptProjectile::QueryAttackerClassify(TArray<TString>& dList) const
 // }
 
 
-TMatrix4 IScriptProjectile::MeshMatrix() // NONMATCHING: register colour of the two row-address registers (a2/a3); 52/59 words match, lines ok
+TMatrix4 IScriptProjectile::MeshMatrix()
 {
 	if (m_data.type == 1)
 	{
@@ -2274,7 +2274,7 @@ TVector IScriptProjectile::GetTargetPosition() // NONMATCHING: the hidden return
 
 
 
-void IScriptProjectile::Orientate(const TVector& path, bool bFirst) // NONMATCHING: stack frame 128 against 192 — retail keeps the three TVector arm temporaries in separate slots (sp+64/80/96) with pos at sp+128; here one slot is reused and pos sits at sp+64 (22/124 words)
+void IScriptProjectile::Orientate(const TVector& path, bool bFirst)
 {
 	if (m_data.bLockOrientation && !bFirst)
 		return;

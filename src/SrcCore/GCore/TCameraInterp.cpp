@@ -149,7 +149,7 @@ void TInterpTime::XML_Serialize(TXMLPropertyFormatter& formatter) // NONMATCHING
 
 
 
-void TCameraPFF::Interp(TCameraPFF& to, float t, TCameraPFF& out) // NONMATCHING: vector store order differs at line 159
+void TCameraPFF::Interp(TCameraPFF& to, float t, TCameraPFF& out)
 {
 
 
@@ -166,7 +166,7 @@ void TCameraPFF::Interp(TCameraPFF& to, float t, TCameraPFF& out) // NONMATCHING
 
 
 
-void TCameraPFF::GetMat(TMatrix4& out) const // NONMATCHING: missing matrix construction temporary stores
+void TCameraPFF::GetMat(TMatrix4& out) const
 {
 
 

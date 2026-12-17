@@ -334,7 +334,7 @@ TCollisionBound::TCollisionBound()
 }
 
 
-void TCollisionBound::Init(IObject* owner, unsigned int myClass, unsigned int myTestAgainstClass, const TVector& offset) // NONMATCHING: extra instructions in vector initialization and point generation
+void TCollisionBound::Init(IObject* owner, unsigned int myClass, unsigned int myTestAgainstClass, const TVector& offset)
 {
 	TGO::Collision_SetParams(owner, 2, 0);
 	switch (m_type)
@@ -482,7 +482,7 @@ bool TCollisionBound::ContainsWorldPoint(const TVector& v) const // NONMATCHING:
 
 
 
-bool TCollisionBound::ContainsPoint(const TVector& v) const // NONMATCHING: horizontal length and box comparison scheduling
+bool TCollisionBound::ContainsPoint(const TVector& v) const
 {
 	switch (m_type)
 	{
