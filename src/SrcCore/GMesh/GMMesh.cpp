@@ -1043,13 +1043,13 @@ void TGMMesh::GetLocalBounds(signed char mesh, TBoundBox& bbLocal) { m_IF->GetLo
 void TGMMesh::ResetIntoNewLevel() { m_nFader = 0; }
 
 
-TMeshPrecache TGMMesh::Precache(const TFileName& fileName, bool (*callback)(const TString&, TString&, const char*)) // NONMATCHING: the returned struct is copied through a stack temporary instead of being built in the return slot
+TMeshPrecache TGMMesh::Precache(const TFileName& fileName, bool (*callback)(const TString&, TString&, const char*))
 {
-	TMeshPrecache data;
-
-	data.resource = IStandard->base.pIF->pRes->Lock(fileName, 4, 0); // 4: mesh resource type
-	data.pInterface = data.resource ? IStandard->base.pIF->pEngine->MeshModel_Instance(data.resource, callback, false) : 0;
-	return data;
+	
+	
+	void* resource; TMeshModelInterface* pInterface = 0; if (resource = IStandard->base.pIF->pRes->Lock(fileName, 4, 0))
+	pInterface = IStandard->base.pIF->pEngine->MeshModel_Instance(resource, callback, false);
+	return TMeshPrecache(resource, pInterface);
 }
 void TGMMesh::Uncache(TMeshPrecache& data)
 {

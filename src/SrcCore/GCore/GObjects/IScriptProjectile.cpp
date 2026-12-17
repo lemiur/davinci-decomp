@@ -31,10 +31,10 @@ static inline bool MoveTowards(float& value, float target, float step)
 	}
 	return moved;
 }
-
-
-
-
+#include "IMesh.h"
+#include "GMMesh.h"
+#include "EGlobalMeshRenderTypes.h"
+#include "stdcollision.h"
 
 
 
@@ -1495,50 +1495,50 @@ unsigned char IScriptProjectile::DeleteIfCinematicStarts()
 
 // }
 
-// UNWRITTEN: void IScriptProjectile::HandleHover(float deltaTime) // needs TCollision::TCollision() inline in stdcollision.h (retail expands its point/normal/t/hedron/surfaceId/handle/detected/flags stores in place; our header only declares it)
-// {
-//   TCollision coll;
-//   float dy;
-//   float maxVelY;
-//   float targetVel;
-//   float deltaVel;
-//   TVector velocity;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void IScriptProjectile::HandleHover(float deltaTime) // NONMATCHING: inlined TCollision/arg scheduling differs (98/115 words)
+{
+	if (m_data.hoverHeight < 0.0f) return;
+	
+	
+	
+	TCollision coll; float dy, maxVelY, targetVel, deltaVel; TVector velocity;
+	if (!TGO::TestCollision_LineTrace(coll, m_matrix.rl + TVector(0.0f, 50.0f, 0.0f), m_matrix.rl - TVector(0.0f, 10000, 0.0f), 0.0f, 5, 0, 0, 0, 0, true)) return;
+	
+	dy = coll.point.y + m_data.hoverHeight - m_matrix.rl.y;
+	
+	if (m_data.hoverAccelScale <= 0.0f)
+	{
+		
+		m_data.hoverAccelScale = 1.0f;
+	}
+	
+	maxVelY = dy / deltaTime;
+	
+	targetVel = dy * m_data.hoverAccelScale;
+	
+	deltaVel = targetVel - m_velocity.y;
+	
+	velocity = m_velocity;
+	velocity.y += deltaTime * deltaVel * 50.0f;
+	
+	
+	
+	
+	
+	velocity.y = targetVel; if (maxVelY > 0.0f && velocity.y > maxVelY)
+	{
+		velocity.y = maxVelY;
+	}
+	
+	
+	if (maxVelY < 0.0f && velocity.y < maxVelY)
+	{
+		velocity.y = maxVelY;
+	}
+	
+	SetVelocity(velocity);
+	
+}
 
 
 
@@ -2099,31 +2099,31 @@ TMatrix4 IScriptProjectile::MeshMatrix()
 }
 
 
-// UNWRITTEN: void IScriptProjectile::LoadMesh()
-// {
-//   TScriptDef* pDef;
+void IScriptProjectile::LoadMesh() // NONMATCHING: compiler inlines MeshMatrix here (484 against 252 bytes)
+{
+	if (m_data.meshName.IsEmpty()) return;
+	TScriptDef* pDef;
+
+	pDef = TInstanceManager::FindScriptDef(*m_data.meshName);
 
 
 
+	TTypeInfoPrim meshType = pDef->GetTypeInfo(); m_pMesh = TGO::Object_Spawn(meshType, 0, MeshMatrix());
+
+	if (!m_pMesh->IsTypeOf(IMesh::GetRTTI())) return;
+
+	static_cast<IMesh*>(m_pMesh)->m_bIgnoreDistanceFade = 1;
+	static_cast<IMesh*>(m_pMesh)->m_ambient.Set(1.0f, 1.0f, 1.0f, 1.0f);
+	if (m_data.bAddBlendMode)
+	{
+
+		static_cast<IMesh*>(m_pMesh)->m_pMesh->m_IF->Material_SetAllToDescriptor(-1, R_MATERIAL_ADD_SINGLETEXTURE);
+	}
+
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-void IScriptProjectile::AttachMesh(IObject* pMesh) // NONMATCHING: the compiler expands MeshMatrix here; retail calls it (256 against 68 bytes)
+void IScriptProjectile::AttachMesh(IObject* pMesh) // NONMATCHING: compiler inlines MeshMatrix here (256 against 68 bytes)
 {
 
 
@@ -2463,44 +2463,44 @@ void IScriptProjectile::Orientate(const TVector& path, bool bFirst)
 
 
 // }
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: void IScriptProjectile::Event_PostPhysics(TEventParams_PostPhysics&)
-// {
-//   float rDepth;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+#define L_HANDLE_WATER() \
+	if (!m_data.impactWater) return; \
+	if (m_data.impactOnHit) { \
+		if (!m_bIsInWater && m_data.m_bWaterBased) { \
+			SetVelocity(TVector(0.0f, 0.0f, 0.0f)); \
+			TEventParams_ProjImpact params(MATERIAL_WATER); InitImpact(params); } return; } \
+	if (m_data.bounce) return; \
+	if (m_bIsInWater) return; if (!m_data.m_bWaterBased) return; \
+	m_bDeleteMe = true;
+void IScriptProjectile::Event_PostPhysics(TEventParams_PostPhysics&) // NONMATCHING: four branch delay slots stay nop where retail fills them (456 against 440 bytes)
+{
+	if (!m_data.impactWater) return;
+	
+	float rDepth;
+	rDepth = TGO::InWater(m_matrix.rl, 0, 0);
+	if ((m_data.type == 1 && rDepth > m_length) || (m_data.type == 2 && rDepth > m_radius))
+	{
+		
+		if (m_bIsInWater) return;
+		
+		m_bIsInWater = true;
+		
+		L_HANDLE_WATER()
+		
+	}
+	else
+	{
+		if (!m_bIsInWater) return;
+		
+		m_bIsInWater = false;
+		
+		L_HANDLE_WATER()
+		
+		
+		
+		
+	}
+}
 
 
 // UNWRITTEN: void IScriptProjectile::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output)

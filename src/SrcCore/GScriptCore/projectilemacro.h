@@ -42,6 +42,7 @@ class TMeshPrecache
 public:
 	void* resource; // +0x0
 	TMeshModelInterface* pInterface; // +0x4
+	TMeshPrecache(void* pResource, TMeshModelInterface* pInterfaceValue) : resource(pResource), pInterface(pInterfaceValue) {}
 };
 
 // One impact-effect name set, serialized as XML attributes.
@@ -52,7 +53,6 @@ public:
 	TString m_strSoundImpact; // +0x4
 	TString m_strSoundRicochet; // +0x8
 	TString m_strFX; // +0xc
-
 
 
 

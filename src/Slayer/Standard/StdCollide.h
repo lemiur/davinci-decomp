@@ -2,6 +2,7 @@
 #define STDCOLLIDE_H
 
 #include "StdMathBound.h"
+#include "stdcollision.h"
 // A face refers to a plane and a run of vertex indices in its polyhedron.
 class TBspFace
 {
@@ -34,21 +35,6 @@ public:
 	const unsigned short* Planes() const { return reinterpret_cast<const unsigned short*>(Faces() + nFace); }
 	const unsigned char* Indices() const { return reinterpret_cast<const unsigned char*>(Planes() + nPlane); }
 };
-// Contact point, normal, time and the surface that produced the hit.
-class TCollision
-{
-public:
-	TCollision();
-	TVector point;
-	TVector normal;
-	float t;
-	const TBspPolyhedron* hedron;
-	int surfaceId;
-	short physicsEngineHandle;
-	bool detected;
-	unsigned char flags;
-};
-
 class TSphere
 {
 public:
@@ -84,4 +70,3 @@ public:
 extern TSPRMem* g_pSPRMem;
 
 #endif
-

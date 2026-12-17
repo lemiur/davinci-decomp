@@ -1472,10 +1472,10 @@ bool IMesh::Cine_IsEventTypeSupported(int nType)
 
 // }
 
-unsigned char IMesh::Breakable() // NONMATCHING: TBreakTrait::Breakable returns bool in BreakProperties.h; retail converts its result with andi 0xff (unsigned char)
+unsigned char IMesh::Breakable() // NONMATCHING: retail builds the short-circuit result through s0/s1 branches; this spelling materialises the bool conversions with sltu (same 144 bytes, lines ok)
 {
-	bool breakable = m_aBreakController.CanBreak() || (m_breakController.m_pData != 0 && m_breakController.m_pData->Breakable());
-	return breakable && m_bAllowBreak; }
+	bool breakable = m_aBreakController.CanBreak() || (m_breakController.m_pData != 0 && m_breakController.m_pData->Breakable() != 0); return breakable && m_bAllowBreak;
+}
 
 // UNWRITTEN: void IMesh::Trigger()
 // {
@@ -1587,19 +1587,19 @@ float IMesh::GetGridPathRadius()
 	return pCylinder ? pCylinder->m_radius : 0.0f;
 }
 
-TTextureMaterialType IMesh::GetTextureMaterialType(int) // NONMATCHING: retail tests m_pMesh and m_pProperties with two beq-to-exit checks (v0=0); ours materialises the default return with bne/beq/daddu (108 vs 108 bytes, 5 words differ)
+TTextureMaterialType IMesh::GetTextureMaterialType(int)
 {
-	if (m_pMesh == 0) return MATERIAL_DEFAULT;
-
-	switch (m_pMesh->m_pProperties->m_soundMaterial)
+	if (m_pMesh && m_pMesh->m_pProperties)
 	{
-	case 1: return MATERIAL_WOOD;
-	case 2: return MATERIAL_METALSOLID;
-	case 3: return MATERIAL_CONCRETE;
+		switch (m_pMesh->m_pProperties->m_soundMaterial)
+		{
+		case 1: return MATERIAL_WOOD;
+		case 2: return MATERIAL_METALSOLID;
+		case 3: return MATERIAL_CONCRETE;
+		}
+	}
 
-
-
-	default: return MATERIAL_DEFAULT; }
+	return MATERIAL_DEFAULT;
 }
 
 // UNWRITTEN: void IMesh::MirroredRender(const TMatrix4& reflectMtx, const TGRenderParams& params)

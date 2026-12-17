@@ -28,7 +28,7 @@ public:
 class TEventParams_ProjImpact
 {
 public:
-	TEventParams_ProjImpact() : impactMaterialType(MATERIAL_IGNORE) { }
+	TEventParams_ProjImpact(TTextureMaterialType materialType = MATERIAL_IGNORE) : impactMaterialType(materialType) { }
 	unsigned int typeId; // +0x0
 	TTextureMaterialType impactMaterialType; // +0x4
 	TVector impactLocation; // +0x10
