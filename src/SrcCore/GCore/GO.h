@@ -83,6 +83,14 @@ public:
 	int m_otherHandle;
 	int m_otherSubIndex;
 };
+class TEventParams_UnTouch
+{
+public:
+	bool m_myTick;
+	IObject* m_pObject;
+	int m_handle;
+	int m_subIndex;
+};
 class TEventParams_PhysicsPush
 {
 public:
