@@ -66,8 +66,15 @@ public:
 	virtual void PostRender(const TGRenderParams& params);
 	virtual bool SerializeSaveGame(TArchive& archive);
 	virtual bool Init();
-	virtual void Prop_Serialize(); virtual void UnTrigger(); virtual void InitInLevel();
+	virtual void Prop_Serialize(); virtual void UnTrigger(); virtual void InitInLevel(); virtual void Trigger();
 	IInvestigationMode();
+};
+// Partial declaration reconstructed for IFleurDeLysPuzzle::Trigger; the complete recorded class also has its camera-component base layout.
+class TCamComInvestigationMode
+{
+public:
+	void SetFocalPoint(float x, float y, float z);
+	void SetPos(float x, float y, float z);
 };
 
 #endif // IINVESTIGATIONMODE_H

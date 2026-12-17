@@ -227,16 +227,16 @@ bool IM03StatuePuzzle::Init()
 {
 	for (int i = 0; i < m_statueList.Length(); i++)
 	{
-		m_statueList[i]->m_index = i;
+		((IStaticStatue*)m_statueList[i])->m_index = i;
 		m_closestStatues.Add(m_statueList[i]);
-		m_closestStatues[i]->m_index = i;
+		((IStaticStatue*)m_closestStatues[i])->m_index = i;
 	}
 
 	for (int i = 0; i < m_slotList.Length(); i++)
 	{
-		m_slotList[i]->m_index = i;
+		((IStatueSlot*)m_slotList[i])->m_index = i;
 		m_closestSlots.Add(m_slotList[i]);
-		m_closestSlots[i]->m_index = i;
+		((IStatueSlot*)m_closestSlots[i])->m_index = i;
 	}
 
 	return IObject::Init();
@@ -289,7 +289,7 @@ void IM03StatuePuzzle::Trigger()
 		m_statueName->SetVisible(true);
 	}
 	if (m_statueList.Length() > 0)
-		m_statueList[m_currentStatue]->m_isSelected = true;
+		((IStaticStatue*)m_statueList[m_currentStatue])->m_isSelected = true;
 	if (m_cameraControl)
 		SendTrigger(m_cameraControl, false);
 
@@ -299,7 +299,7 @@ void IM03StatuePuzzle::Trigger()
 void IM03StatuePuzzle::UnTrigger()
 {
 	m_isActive = false;
-	m_statueList[m_currentStatue]->m_isSelected = false;
+	((IStaticStatue*)m_statueList[m_currentStatue])->m_isSelected = false;
 	if (m_cameraControl)
 	{
 		SendTrigger(m_cameraControl, true);
@@ -514,18 +514,18 @@ void IM03StatuePuzzle::SortClosestSlots(TVector2 current)
 	for (int i = 0; i < m_closestSlots.Length(); i++)
 	{
 		TVector2 slotVector;
-		TGO::WorldToScreen(slotVector, m_closestSlots[i]->Mtx_GetWorld().rl);
+		TGO::WorldToScreen(slotVector, ((IStatueSlot*)m_closestSlots[i])->Mtx_GetWorld().rl);
 		float dist = (current - slotVector).LengthSquared();
 		for (int j = i; j < m_closestSlots.Length(); j++)
 		{
 			TVector2 slot2Vector;
-			TGO::WorldToScreen(slot2Vector, m_closestSlots[j]->Mtx_GetWorld().rl);
+			TGO::WorldToScreen(slot2Vector, ((IStatueSlot*)m_closestSlots[j])->Mtx_GetWorld().rl);
 			float dist2 = (current - slot2Vector).LengthSquared();
 			if (dist2 < dist)
 			{
-				IStatueSlot* t = m_closestSlots[j];
+				IStatueSlot* t = (IStatueSlot*)m_closestSlots[j];
 				m_closestSlots[j] = m_closestSlots[i];
-				m_closestSlots[i] = t;
+				m_closestSlots[i] = (int)t;
 			}
 		}
 	}
@@ -536,18 +536,18 @@ void IM03StatuePuzzle::SortClosestStatues(TVector2 current)
 	for (int i = 0; i < m_closestStatues.Length(); i++)
 	{
 		TVector2 statueVector;
-		TGO::WorldToScreen(statueVector, m_closestStatues[i]->Mtx_GetWorld().rl);
+		TGO::WorldToScreen(statueVector, ((IStaticStatue*)m_closestStatues[i])->Mtx_GetWorld().rl);
 		float dist = (current - statueVector).LengthSquared();
 		for (int j = i; j < m_closestStatues.Length(); j++)
 		{
 			TVector2 statue2Vector;
-			TGO::WorldToScreen(statue2Vector, m_closestStatues[j]->Mtx_GetWorld().rl);
+			TGO::WorldToScreen(statue2Vector, ((IStaticStatue*)m_closestStatues[j])->Mtx_GetWorld().rl);
 			float dist2 = (current - statue2Vector).LengthSquared();
 			if (dist2 < dist)
 			{
-				IStaticStatue* t = m_closestStatues[j];
+				IStaticStatue* t = (IStaticStatue*)m_closestStatues[j];
 				m_closestStatues[j] = m_closestStatues[i];
-				m_closestStatues[i] = t;
+				m_closestStatues[i] = (int)t;
 			}
 		}
 	}
@@ -583,19 +583,19 @@ void IM03StatuePuzzle::SortClosestStatues(TVector2 current)
 
 
 
-void IM03StatuePuzzle::PlaceStatueInSlot(int slotNumber) // NONMATCHING: IStaticStatue::RotateY is inlined here (ours 428 bytes, retail calls it out-of-line for 300 bytes); the body matches byte-for-byte when RotateY is not inlined
+void IM03StatuePuzzle::PlaceStatueInSlot(int slotNumber)
 {
 	if (slotNumber < 0 || slotNumber > m_slotList.Length())
 		return;
 	m_currentSlot = slotNumber;
-	m_statueList[m_currentStatue]->m_currentSlot = slotNumber;
-	TMatrix4 slotMatrix = m_slotList[m_currentSlot]->Mtx_GetWorld();
-	slotMatrix.rl.y += 2.0f;
-	IStaticStatue* statue = m_statueList[m_currentStatue];
+	((IStaticStatue*)m_statueList[m_currentStatue])->m_currentSlot = slotNumber;
+	TMatrix4 slotMatrix = ((IStatueSlot*)m_slotList[m_currentSlot])->Mtx_GetWorld();
+	slotMatrix.rl.y += 2.0f; IStaticStatue* statue = (IStaticStatue*)m_statueList[m_currentStatue];
+
 	float angle = statue->m_currentAngle;
-	statue->Mtx_SetWorld(slotMatrix);
-	statue->m_startMatrix = slotMatrix;
-	m_statueList[m_currentStatue]->RotateY(angle);
+
+	statue->Mtx_SetWorld(slotMatrix); statue->m_startMatrix = slotMatrix;
+	((IStaticStatue*)m_statueList[m_currentStatue])->RotateY(angle);
 
 }
 
@@ -604,11 +604,11 @@ unsigned char IM03StatuePuzzle::IsPuzzleSolved()
 	unsigned char isAllSolved = true;
 	for (int i = 0; i < m_statueList.Length(); i++)
 	{
-		if (m_statueList[i]->m_isPickedUp)
+		if (((IStaticStatue*)m_statueList[i])->m_isPickedUp)
 			isAllSolved = false;
-		if (m_statueList[i]->m_currentSlot < 0)
+		if (((IStaticStatue*)m_statueList[i])->m_currentSlot < 0)
 			isAllSolved = false;
-		if (!m_statueList[i]->m_isSolved)
+		if (!((IStaticStatue*)m_statueList[i])->m_isSolved)
 			isAllSolved = false;
 	}
 	if (isAllSolved || AutoSolvePuzzle())

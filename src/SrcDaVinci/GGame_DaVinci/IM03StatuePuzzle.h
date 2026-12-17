@@ -79,10 +79,10 @@ public:
 	IObject* m_cameraControl; // +0x1e0
 	IObject* m_triggerOnComplete; // +0x1e4
 	IPuzzleHint* m_pPuzzleHint; // +0x1e8
-	TArray<IStaticStatue*> m_statueList; // +0x1ec evidence: IM03StatuePuzzle::UnTrigger indexes m_statueList[m_currentStatue] and writes ->m_isSelected, so elements are IStaticStatue*
-	TArray<IStatueSlot*> m_slotList; // +0x1f8 evidence: PlaceStatueInSlot indexes m_slotList[m_currentSlot] and calls ->Mtx_GetWorld()
-	TArray<IStaticStatue*> m_closestStatues; // +0x204 evidence: SortClosestStatues passes m_closestStatues[i] to IObject::Mtx_GetWorld()
-	TArray<IStatueSlot*> m_closestSlots; // +0x210 evidence: SortClosestSlots passes m_closestSlots[i] to IObject::Mtx_GetWorld()
+	TArray<int> m_statueList; // +0x1ec evidence: script instance lists register through the TArray<int>& API and target emits TArray<int>::~TArray; elements cast to IStaticStatue*
+	TArray<int> m_slotList; // +0x1f8 evidence: script instance lists register through the TArray<int>& API; elements cast to IStatueSlot*
+	TArray<int> m_closestStatues; // +0x204 evidence: script instance-list storage; elements cast to IStaticStatue*
+	TArray<int> m_closestSlots; // +0x210 evidence: script instance-list storage; elements cast to IStatueSlot*
 	unsigned char m_buttonThroughTextActive; // +0x21c
 	unsigned char m_isActive; // +0x21d
 	int m_currentStatue; // +0x220

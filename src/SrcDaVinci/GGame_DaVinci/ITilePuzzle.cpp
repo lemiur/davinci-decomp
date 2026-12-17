@@ -742,7 +742,7 @@ ITileMesh* ITilePuzzle::FindTileAt(int row, int col, TTileDirection dir) // NONM
 {
 	int i = 0; while (i < m_tiles.Length())
 	{
-		ITileMesh* t = m_tiles[i]; if (t->m_pos.m_row != row || t->m_pos.m_col != col)
+		ITileMesh* t = (ITileMesh*)m_tiles[i]; if (t->m_pos.m_row != row || t->m_pos.m_col != col)
 			continue;
 
 

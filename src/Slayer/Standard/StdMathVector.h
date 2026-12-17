@@ -110,10 +110,10 @@ inline float TVector2::Dot(const TVector2& v) const
 
 
 
-
 inline TArchive& operator<<(TArchive& archive, TVector2& V)
 {
-	archive.Serialize(&V, 8); return archive;
+	archive.Serialize(&V, 8);
+	return archive;
 }
 
 
@@ -619,7 +619,7 @@ public:
 	TVector operator-(const TVector& v1) const;
 	TVector& operator+=(const TVector& v1);
 	TVector& operator-=(const TVector& v1);
-
+	TVector operator/(float f) const;
 	bool IsZero() const { return 0.0f == x && 0.0f == y && 0.0f == z; }
 	bool IsValid() const { return MIsValid(x) && MIsValid(y) && MIsValid(z); }
 	TVector operator-() const;

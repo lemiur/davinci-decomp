@@ -80,7 +80,7 @@ public:
 	virtual void Untrigger();
 	virtual void Tick(const TGTickParams& params);
 	virtual void InitInLevel();
-	TArray<ITileMesh*> m_tiles; // +0x1e0
+	TArray<int> m_tiles; // +0x1e0 evidence: script list API registers through TArray<int>& and target emits TArray<int>::~TArray; elements cast to ITileMesh*
 	IObject* m_cameraControl; // +0x1ec
 	IObject* m_triggerOnComplete; // +0x1f0
 	IObject* m_triggerOnExit; // +0x1f4

@@ -9,10 +9,10 @@
 #include "GMMesh.h"
 #include "PuzzleHUD.h"
 #include <limits.h>
-
-
-
-
+#include "Manager_Object.h"
+#include "EGInterface.h"
+#include "StdGlobalParams.h"
+#include "IM03StatuePuzzle.h"
 
 GUI_IMPLEMENT_SCRIPT(IFleurDeLysDisc, IStatic)
 GUI_IMPLEMENT_SCRIPT(IFleurDeLysPuzzle, IInvestigationMode)
@@ -73,12 +73,16 @@ void IFleurDeLysDisc::UnGhost()
 
 
 
-// UNWRITTEN: void IFleurDeLysDisc::Tick(const TGTickParams& params)
-// {
-//   INPUT_STREAM stream;
-//   float t;
+void IFleurDeLysDisc::Tick(const TGTickParams& params)
+{
+	INPUT_STREAM stream;
+	float t;
+	stream = (INPUT_STREAM)IStandard->base.pIF->pDynamicParams->inputstream;
 
 
+	IStatic::Tick(params);
+	if (m_isSelected)
+	{
 
 
 
@@ -91,66 +95,62 @@ void IFleurDeLysDisc::UnGhost()
 
 
 
+		if (m_rotTime > 0.0f)
+		{
+			m_rotTime -= params.elapsed;
 
+			t = 1.0f - 0.5f * (1.0f + Vu0Cosine(3.14159274f * (1.0f - m_rotTime / m_totalRotTime)));
+			if (m_rotTime <= 0.0f)
+			{
+				t = 1.0f;
+				m_currentPos = m_nextPos;
 
+				m_isRotating = false; m_soundRotateDisc.Stop();
 
 
+				while (m_currentPos < 0)
+					m_currentPos += m_lastPost + 1;
+				while (m_currentPos > m_lastPost)
+					m_currentPos -= m_lastPost + 1;
+			}
+			else
+			{
+				m_isRotating = true;
+				if (!m_soundRotateDisc.IsPlaying())
+					m_soundRotateDisc.Play(0, 1, 100.0f, 1.0f, true, 0);
+			}
 
 
+			RotateZ(m_startAngle * (1.0f - t) + m_endAngle * t);
+		}
+		else
+		{
+			if (TGO::GetButton(COMMAND_UI_DOWN, stream, false))
+			{
+				m_rotTime = 0.5f; m_totalRotTime = 0.5f;
+				m_startAngle = m_angle;
+				m_endAngle = m_startAngle + m_rotationAngle;
+				m_nextPos = m_currentPos + 1;
+				if (m_nextPos > m_lastPost)
 
+					m_nextPos = 0; }
+			else if (TGO::GetButton(COMMAND_UI_UP, stream, false))
+			{
+				m_rotTime = 0.5f; m_totalRotTime = 0.5f;
+				m_startAngle = m_angle;
+				m_endAngle = m_startAngle - m_rotationAngle;
+				m_nextPos = m_currentPos - 1;
+				if (m_nextPos < 0)
+					m_nextPos = m_lastPost;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (m_currentPos == m_solvePos || AutoSolvePuzzle())
+		m_isSolved = true;
+	else
+		m_isSolved = false;
+}
 
 void IFleurDeLysDisc::Render(const TGRenderParams& params)
 {
@@ -348,7 +348,7 @@ bool IFleurDeLysPuzzle::Init()
 	return IInvestigationMode::Init();
 }
 
-void IFleurDeLysPuzzle::InitInLevel() // MATCH-PENDING: R17, TArray<int> with casts; typed TArray<IFleurDeLysDisc*> costs the TArray<int>::~TArray template match (pointer-storage destructor symbols are absent from target)
+void IFleurDeLysPuzzle::InitInLevel()
 {
 	IInvestigationMode::InitInLevel();
 
@@ -368,31 +368,71 @@ void IFleurDeLysPuzzle::InitInLevel() // MATCH-PENDING: R17, TArray<int> with ca
 
 }
 
+void IFleurDeLysPuzzle::Trigger()
+{
+	int i;
+	for (i = 0; i < m_discList.Length(); i++)
+	{
+		((IFleurDeLysDisc*)m_discList[i])->m_isSelected = false;
+		if (((IFleurDeLysDisc*)m_discList[i])->m_pHandle && !((IFleurDeLysDisc*)m_discList[i])->m_pHandle->m_ghosted) ((IFleurDeLysDisc*)m_discList[i])->m_pHandle->Ghost();
+	}
 
-// UNWRITTEN: void IFleurDeLysPuzzle::Trigger()
-// {
-//   int i;
-//   unsigned char valid;
-//   TButtonPrompt* hintPrompt;
-//   TVector firstDiscPos;
-//   TVector lastDiscPos;
-//   TVector foc;
-//   TVector world;
+	if (m_discList.Length() > 0)
+	{
+		m_currentDisc = 0;
+		((IFleurDeLysDisc*)m_discList[0])->m_isSelected = true;
+		((IFleurDeLysDisc*)m_discList[0])->Trigger();
+	}
 
+	m_overrideHUD = true;
 
+	TPuzzleHUDManager::GetHUD()->Show("IFleurDeLysPuzzle", true, false, false, false);
 
+	unsigned char valid = 0; if (m_pPuzzleHint)
+	{
+		valid = m_pPuzzleHint->IsHintValid();
+	}
 
+	if (!valid)
+	{
+		TButtonPrompt* hintPrompt = rtti_cast<TButtonPrompt>(TPuzzleHUDManager::GetGui()->FindItem(TIDStringLiteral("fHint")));
+		if (hintPrompt)
+			hintPrompt->SetHierarchyVisible(false);
+	}
 
+	if (!m_overrideCamera)
+	{
+		TVector firstDiscPos = ((IFleurDeLysDisc*)m_discList[0])->Mtx_GetWorld().rl;
+		TVector lastDiscPos = ((IFleurDeLysDisc*)m_discList[m_discList.Length() - 1])->Mtx_GetWorld().rl;
 
+		TVector foc = (firstDiscPos + lastDiscPos) / 2.0f;
 
+		m_cameraComponent->SetFocalPoint(foc.x, foc.y, foc.z);
 
+		TVector world = Mtx_GetWorld().rl;
+		m_cameraComponent->SetPos(world.x, world.y, world.z);
+	}
 
+	if (m_hoverTextItem)
+		m_hoverTextItem->SetHierarchyVisible(false);
 
+	if (m_backScreenItem)
+		m_backScreenItem->SetHierarchyVisible(false);
 
+	if (m_takeScreenItem)
+		m_takeScreenItem->SetHierarchyVisible(false);
 
+	if (m_examineScreenItem)
+		m_examineScreenItem->SetHierarchyVisible(false);
 
+	if (m_exitScreenItem)
+		m_exitScreenItem->SetHierarchyVisible(false);
 
+	if (m_resetScreenItem)
+		m_resetScreenItem->SetHierarchyVisible(false);
 
+	if (m_panScreenItem)
+		m_panScreenItem->SetHierarchyVisible(false);
 
 
 
@@ -406,50 +446,10 @@ void IFleurDeLysPuzzle::InitInLevel() // MATCH-PENDING: R17, TArray<int> with ca
 
 
 
+	IInvestigationMode::Trigger();
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-void IFleurDeLysPuzzle::UnTrigger() // MATCH-PENDING: R17, TArray<int> with casts; typed TArray<IFleurDeLysDisc*> costs the TArray<int>::~TArray template match (pointer-storage destructor symbols are absent from target)
+void IFleurDeLysPuzzle::UnTrigger()
 {
 	for (int i = 0; i < m_discList.Length(); i++)
 		((IFleurDeLysDisc*)m_discList[i])->m_isSelected = false;
