@@ -84,6 +84,7 @@ public:
 	static TMeshPrecache Precache(const TFileName& fileName, bool (*callback)(const TString&, TString&, const char*));
 	static void Uncache(TMeshPrecache& data);
 	PROPERTY_RTTI(TGMMesh, TRTTI)
+	TGMMesh();
 	virtual ~TGMMesh();
 	virtual void CoreLight(signed char mesh, int nLight, const unsigned int* dLight);
 	virtual void CoreLight(signed char mesh, TArray<unsigned int>& dLight, bool removeDeleted);

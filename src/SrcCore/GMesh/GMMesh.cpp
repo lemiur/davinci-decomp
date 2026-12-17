@@ -114,48 +114,48 @@ void TGMMeshSpec::GetResourceLockName(TFileName& name) const
 
 
 
-// UNWRITTEN: TGMMesh::TGMMesh()
-// {
+TGMMesh::TGMMesh()
+	: m_IsSimpleMesh(0)
+	, m_dynamicLightIntensityFactor(1.0f)
+{
 
+	m_pBoundInfo = 0;
+	m_pAttachmentInfo = 0;
+	m_pManagerNext = 0;
+	m_managerData = 0;
+	m_useFixedDirectionLight = 0;
 
+	m_initialized = 0;
+	m_ginFileOverride = 0;
 
+	m_scaleCache = 1.0f;
 
+	m_nofailMessage = 0;
 
+	m_nFader = 0;
 
+	m_texnameCallback = 0;
 
+	m_anySuitable = 0;
 
+	m_acceptDefaultGin = 0;
 
+	m_fFirstLightPass = 1;
 
+	m_IF = 0;
+	m_resource = 0;
+	m_hAnim = 0;
+	m_pProperties = 0;
 
+	m_baseMesh = 0;
 
+	m_nMaxApplyLight = 4;
 
+	m_meshGlow = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_IsHoloGraph = 0;
+	m_pNextToDestroy = 0;
+}
 
 // UNWRITTEN: TGMMesh::~TGMMesh()
 // {
