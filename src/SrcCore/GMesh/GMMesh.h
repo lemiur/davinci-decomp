@@ -143,7 +143,7 @@ public:
 #include "StdHashString.h"
 class TGMAnimMesh : public TGMMesh
 {
-public:
+public: PROPERTY_RTTI(TGMAnimMesh, TGMMesh)
 	TGAAnimState* m_pAnimState; // +0x100
 	int m_baseAnimNameLength; // +0x104
 	TArray<int> m_dAnim_Action; // +0x108 DWARF: element type not recorded

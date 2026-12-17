@@ -62,6 +62,27 @@ public:
 	TWorldParams m_world;
 	unsigned int m_eOtherClass;
 };
+class TEventOutput_Bump
+{
+public:
+	unsigned char m_ignoreCollision;
+	unsigned char m_continueProcessingThisTick;
+	TVector m_newVelocity;
+	TVector m_newDelta;
+	unsigned char m_modifyMatrix;
+	TMatrix4 m_matrixToChangeTo;
+	unsigned char m_makeChildOf;
+};
+class TEventParams_Touch
+{
+public:
+	bool m_myTick;
+	IObject* m_pObject;
+	int m_handle;
+	int m_subIndex;
+	int m_otherHandle;
+	int m_otherSubIndex;
+};
 class TEventParams_PhysicsPush
 {
 public:

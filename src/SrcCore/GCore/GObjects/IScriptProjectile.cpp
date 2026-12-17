@@ -38,9 +38,9 @@ static inline bool MoveTowards(float& value, float target, float step)
 #include "Manager_Object.h"
 // flags: -inline bottomup
 // evidence: bottomup keeps MeshMatrix out-of-line in AttachMesh/LoadMesh and fully inlines the unit's header constructors/operators
-
-
-
+#include "EGInterface.h"
+#include "SceneMeshModelInstance.h"
+#include "IBrushPersistent.h"
 
 
 
@@ -2131,85 +2131,85 @@ void IScriptProjectile::AttachMesh(IObject* pMesh)
 	m_pMesh->Mtx_SetWorld(MeshMatrix());
 }
 
-// UNWRITTEN: TVector IScriptProjectile::GetSourcePosition()
-// {
-//   IObject* pOwner;
-//   TVector sourcePosition;
-//   unsigned char GotPosition;
-//   TMatrix4 mBone;
-//   TVector offset;
-//   IObject* pVictim;
-//   ICharacter* pCharacterVictim;
-//   TMatrix4 relMatrix;
-//   ICharacter* pCharacterOwner;
+TVector IScriptProjectile::GetSourcePosition()
+{
+	IObject* pOwner = TGO::GetObject(m_owner);
 
+	if (!pOwner)
+		return m_matrix.rl;
+	TVector sourcePosition;
 
+	IObject* pVictim; unsigned char GotPosition;
+	ICharacter* pCharacterVictim; ICharacter* pCharacterOwner;
+	GotPosition = 0; if (m_origin.boneName.m_CRC)
+	{
+		if (GetBonePosition(pOwner, m_origin.boneName, sourcePosition) != 0)
+		{
 
 
 
 
 
+			GotPosition = 1; TMatrix4 mBone = pOwner->Mtx_GetWorld();
+			mBone.rl = sourcePosition;
+			sourcePosition = mBone * m_origin.offset;
+		}
+	}
 
+	if (!GotPosition)
+	{
+		if (m_pSourceAttachment)
+		{
+			sourcePosition = m_pSourceAttachment->GetWorld().rl;
 
+			sourcePosition += m_origin.offset;
+		}
+		else
+		{
+		TVector offset; offset.Set(0.0f, 0.0f, 0.0f);
+		if (m_origin.m_specialFlags & 1)
+		{
+			pVictim = TGO::GetObject(m_victim);
 
 
 
+			if (pVictim)
+			{
+				if (pVictim->IsTypeOf(ICharacter::GetRTTI()))
+				{
+					pCharacterVictim = (ICharacter*)pVictim;
+					offset.y = pCharacterVictim->GetPrimaryBound() ? pCharacterVictim->GetPrimaryBoundHeight() * 0.5f : 36.0f;
+				}
 
 
 
 
+				TMatrix4 relMatrix; if (m_origin.m_specialFlags & 2)
+					relMatrix = pVictim->Mtx_GetWorld();
+				else
+				{
+					relMatrix = pOwner->Mtx_GetWorld();
+					relMatrix.rl = pVictim->m_matrix.rl;
+				}
 
+				sourcePosition = relMatrix * (m_origin.offset + offset);
 
+			} }
 
+		else {
+			if (pOwner->IsTypeOf(ICharacter::GetRTTI()))
+			{
+				pCharacterOwner = (ICharacter*)pOwner;
+				offset.y = pCharacterOwner->GetPrimaryBound() ? pCharacterOwner->GetPrimaryBoundHeight() * 0.5f : 36.0f;
+			}
 
+			sourcePosition = pOwner->Mtx_GetWorld() * (m_origin.offset + offset);
+		}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return sourcePosition;
+}
 
 
 
@@ -2307,74 +2307,136 @@ void IScriptProjectile::Orientate(const TVector& path, bool bFirst)
 	Mtx_SetWorld(pos);
 }
 
-// UNWRITTEN: unsigned char IScriptProjectile::GetBonePosition(IObject* pObject, const TIDString& boneName, TVector& position)
-// {
-//   ICharacter* pCharacter;
-//   ICharacterCapsules* pCapsules;
-//   int i;
-//   int nBones;
-//   TGMMeshSpec* pSpec;
-//   TGMMesh* pMesh;
-//   TGMAnimMesh* pAnimMesh;
-//   short BoneIndex;
-//   TMatrix4& BoneMatrix;
+unsigned char IScriptProjectile::GetBonePosition(IObject* pObject, const TIDString& boneName, TVector& position) // NONMATCHING: branch delay/scheduler residue at false return (120/123 words, lines ok)
+{
+	ICharacter* pCharacter; ICharacterCapsules* pCapsules; int i; int nBones;
+	TGMMeshSpec* pSpec; TGMMesh* pMesh; TGMAnimMesh* pAnimMesh; short BoneIndex;
 
 
+	if (pObject->IsTypeOf(ICharacter::GetRTTI()))
+	{
 
 
 
+		pCharacter = (ICharacter*)pObject; pCapsules = pCharacter->pCapsules;
 
+		for (i = 0; i < pCapsules->m_dList.Length(); i++)
+		{
+			TRegisterCapsule& capsule = pCapsules->m_dList[i];
 
+			if (capsule.pCreatedFrom->m_boneName == boneName)
+			{
+				nBones = 0;
+				IStandard->base.pIF->pBoneAnim->Model_GetNumBones(((TGMMesh*)pCharacter->m_pMesh)->m_hAnim, nBones);
 
 
 
+				position = IStandard->base.pIF->pBoneAnim->Model_GetBoneMatrix(((TGMMesh*)pCharacter->m_pMesh)->m_hAnim, capsule.boneIndex).rl;
+				return true;
+			}
+		}
+		return false;
+	}
+	if (pObject->IsTypeOf(IMesh::GetRTTI()))
+	{
 
 
 
+		if (pObject->Mesh_Get(pSpec, pMesh) && pMesh->IsTypeOf(TGMAnimMesh::GetRTTI()))
+		{
+			pAnimMesh = (TGMAnimMesh*)pMesh;
 
 
+			if (IStandard->base.pIF->pBoneAnim->Model_GetBone(pAnimMesh->m_hAnim, boneName, BoneIndex))
+			{
+				TMatrix4& BoneMatrix = IStandard->base.pIF->pBoneAnim->Model_GetBoneMatrix(pAnimMesh->m_hAnim, BoneIndex);
+				position = BoneMatrix.rl;
+				return true;
+			}
+		}
+	}
 
+	return false;
+}
 
+void IScriptProjectile::Event_Touch(const TEventParams_Touch& params) // NONMATCHING: register allocation and evaluation-order residue (8/255 words, size 1020)
+{
+	float dist;
+	float innerRadius;
+	IBrushPersistent* pBrush;
+	TRegisterCapsule* pCapsule;
+	ICharacterCapsules* pCapsules;
+	TTextureMaterialType materialType;
+	IBrushPersistent* pBrushPersistent;
+	TMatrix4 nMat;
 
 
 
 
+	if (m_bDeleteMe)
+		return;
 
+	if (m_data.waitExistTicks > 0)
+		return;
 
+	if (Ignores(params.m_pObject))
+		return;
 
 
+	if (m_data.type == 4 && params.m_pObject)
+	{
+		dist = (Mtx_GetWorld().rl - params.m_pObject->Mtx_GetWorld().rl).LengthSquared();
+		innerRadius = m_radius - m_data.ringWidth;
+		if (dist < innerRadius * innerRadius)
+			return;
+	}
 
 
 
+	pBrush = rtti_cast<IBrushPersistent>(params.m_pObject);
+	if (pBrush && !pBrush->m_bBlockProjectiles)
+		return;
 
 
 
 
+	pCapsule = 0;
 
+	if (pCapsules = rtti_cast<ICharacterCapsules>(params.m_pObject))
+	{
+		if (m_data.hitPlayerOnly && pCapsules->m_pOwner != TGO::GetPlayer())
+			return;
 
 
 
+		if (params.m_subIndex >= 0)
+		{
+			pCapsule = &pCapsules->m_dList[params.m_otherSubIndex];
+		}
+	}
 
 
 
-// }
 
-// UNWRITTEN: void IScriptProjectile::Event_Touch(const TEventParams_Touch& params)
-// {
-//   float dist;
-//   float innerRadius;
-//   IBrushPersistent* pBrush;
-//   TRegisterCapsule* pCapsule;
-//   ICharacterCapsules* pCapsules;
-//   TTextureMaterialType materialType;
-//   IBrushPersistent* pBrushPersistent;
-//   TMatrix4 nMat;
+	materialType = IObject::GetTextureMaterialType(params);
 
+	pBrushPersistent = rtti_cast<IBrushPersistent>(params.m_pObject);
+	if (pBrushPersistent)
+	{
 
+		if (pBrushPersistent->invisible)
+			return;
 
 
 
+		if (m_data.type == 1)
+		{
+			HitWall(pBrushPersistent->m_matrix.rl, Normal(m_velocity) * -1.0f, m_velocity, materialType);
+		} else
+		{
 
+			HitWall(m_matrix.rl, Normal(m_velocity) * -1.0f, m_velocity, materialType);
+		}
 
 
 
@@ -2382,8 +2444,13 @@ void IScriptProjectile::Orientate(const TVector& path, bool bFirst)
 
 
 
+		if (m_data.waitExistTicks > 0) return; if (!m_pReactionTable) return; ICharacter* pCharacter = rtti_cast<ICharacter>(pBrushPersistent); if (pCharacter) ExecuteHitCharacter(pCharacter, 0, 0); else ExecuteHitObject(pBrushPersistent);
 
+		return;
+	}
 
+	nMat = Mtx_GetWorld();
+	HitTarget(nMat, -nMat.rz, params.m_pObject, pCapsule, materialType, params.m_otherHandle);
 
 
 
@@ -2395,74 +2462,7 @@ void IScriptProjectile::Orientate(const TVector& path, bool bFirst)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 #define L_HANDLE_WATER() \
 	if (!m_data.impactWater) return; \
 	if (m_data.impactOnHit) { \
@@ -2503,35 +2503,82 @@ void IScriptProjectile::Event_PostPhysics(TEventParams_PostPhysics&) // NONMATCH
 }
 
 
-// UNWRITTEN: void IScriptProjectile::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output)
-// {
-//   float dist;
-//   float innerRadius;
-//   TRegisterCapsule* pCapsule;
-//   IBrushPersistent* pBrush;
-//   TTextureMaterialType materialType;
-//   TMatrix4* HitMatrix;
-//   ICharacterCapsules* pCapsules;
+void IScriptProjectile::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output)
+{
+	if (m_bDeleteMe)
+		return;
 
+	if (m_data.waitExistTicks > 0)
+		return;
 
+	if (Ignores(params.m_pTouched))
+	{
+		output.m_ignoreCollision = 1;
+		return;
+	}
 
+	float dist; float innerRadius; TRegisterCapsule* pCapsule; IBrushPersistent* pBrush; TTextureMaterialType materialType; const TMatrix4* HitMatrix;
+	if (m_data.type == 4)
+	{
+		dist = (Mtx_GetWorld().rl - params.m_matrixAtCollisionTime.rl).LengthSquared();
+		innerRadius = m_radius - m_data.ringWidth;
+		if (dist < innerRadius * innerRadius)
+		{
+			output.m_ignoreCollision = 1;
+			return;
+		}
+	}
 
+	if (m_pMesh)
+		m_pMesh->Event_Bump(params, output);
 
+	pCapsule = 0;
 
+	pBrush = rtti_cast<IBrushPersistent>(params.m_pTouched);
 
 
 
 
+	if (pBrush && !pBrush->m_bBlockProjectiles)
+	{
 
+		output.m_ignoreCollision = 1;
+		return;
+	}
 
+	materialType = IObject::GetTextureMaterialType(params);
 
+	HitMatrix = &params.m_matrixAtCollisionTime;
 
+	if (ICharacterCapsules* pCapsules = rtti_cast<ICharacterCapsules>(params.m_pTouched))
+	{
+		if (pCapsules->m_pOwner->GetID() == m_secondaryOwner)
+		{
 
+			output.m_ignoreCollision = 1;
+			return;
+		}
 
+		if (m_data.hitPlayerOnly && pCapsules->m_pOwner != TGO::GetPlayer())
+		{
+			output.m_ignoreCollision = 1;
+			return;
+		}
 
+		pCapsule = &pCapsules->m_dList[params.m_otherSubIndex];
+		HitMatrix = &IStandard->base.pIF->pBoneAnim->Model_GetBoneMatrix(((TGMMesh*)pCapsules->m_pOwner->m_pMesh)->m_hAnim, pCapsule->boneIndex);
+	}
 
+	if (params.m_pTouched)
+		HitTarget(*HitMatrix, params.m_normal, params.m_pTouched, pCapsule, materialType, params.m_otherHandle);
 
+	if (params.m_hitWorld)
+		HitWall(params.m_matrixAtCollisionTime.rl, params.m_normal, params.m_incomingVelocity, materialType);
+	else if (!m_data.bumpObjects)
+		output.m_ignoreCollision = 1;
 
+	if (m_bImpacting)
+		output.m_newVelocity.Set(0.0f, 0.0f, 0.0f);
 
 
 
@@ -2541,54 +2588,7 @@ void IScriptProjectile::Event_PostPhysics(TEventParams_PostPhysics&) // NONMATCH
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 

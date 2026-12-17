@@ -21,6 +21,7 @@ public:
 	TGMAttachment(const TIDString& strName, const TMatrix4& mOffset, const TMatrix4* pmBase, bool bMayaTransform);
 	TGMAttachment(const TIDString& strName, const TIDString& strBoneName, const TMatrix4& mOffset, const TMatrix4* pmBase, bool bMayaTransform);
 	void SetupBone(void* hAnim, TIDString boneName);
+	TMatrix4 GetWorld() const;
 };
 
 #endif

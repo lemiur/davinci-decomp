@@ -5,7 +5,7 @@
 class TCharScriptData;
 class TAI;
 class TCollisionParams;
-
+class ICharacterCapsules; class TGMCharMesh;
 class TMeshReference
 {
 public:
@@ -392,7 +392,9 @@ public:
 	// m_scriptInterpTarget, m_scriptInterpCurrent, m_scriptInterpDelta, m_nTicksInSequence, m_nTicksInLayeredSequence
 	// m_castShadow, m_lightSourceShadow, m_pShadowInfo, initialized, m_className, m_meshSpec, m_pMesh
 	// m_neverUpdateMesh
-	unsigned char unk1EC[0x390 - 0x1ec];
+	unsigned char unk1EC[0x388 - 0x1ec];
+	TGMCharMesh* m_pMesh; // +0x388
+	unsigned char unk38C[0x390 - 0x38c];
 	unsigned int m_aObjectGroup;
 	// m_excludeCombatAnims, m_disallowNearFade, m_amITicking, m_firstFixedTickPassTimeElapse, m_bShutDownOptimization
 	// m_shutDownOptimizeTimer, m_bShutDownWasBehindCamera, DLG, pState
@@ -420,7 +422,9 @@ public:
 	// m_bCinematicApplySpeedScale, m_bInvincible, m_deathCountdown, m_delayDestroy, m_percentDestroyWipe
 	// m_ticksSinceInit, m_lastAppliedMomentum, m_onSceneGeometryLastFrame, m_pLocalBrushStandingOn
 	// m_localBrushStandingOnIndex
-	unsigned char unk4C5[0x560 - 0x4c5];
+	unsigned char unk4C5[0x540 - 0x4c5];
+	ICharacterCapsules* pCapsules; // +0x540
+	unsigned char unk544[0x560 - 0x544];
 	TMatrix4 m_unconvertedMomentumAttackerMatrix;
 	unsigned char unk5A0[0x610 - 0x5a0];
 	TVector m_floorNormal;

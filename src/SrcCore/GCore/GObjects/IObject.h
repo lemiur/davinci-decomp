@@ -507,8 +507,8 @@ public:
 	virtual bool Reaction_IsBreakable() const { return false; }
 	virtual TTextureMaterialType GetTextureMaterialType(int);
 
-
-
+	static TTextureMaterialType GetTextureMaterialType(const TEventParams_Bump& params);
+	static TTextureMaterialType GetTextureMaterialType(const TEventParams_Touch& params);
 
 
 
