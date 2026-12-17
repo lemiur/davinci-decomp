@@ -168,15 +168,15 @@ void IStaticStatue::Render(const TGRenderParams& params)
 
 
 
-// UNWRITTEN: void IStaticStatue::RotateY(float angle)
-// {
-//   TMatrix4 mat;
-//   TRotation rot;
+void IStaticStatue::RotateY(float angle)
+{
+	m_angle = angle;
+	TMatrix4 mat = m_startMatrix;
+	TRotation rot(TVector(0, 1, 0), angle);
 
-
-
-
-// }
+	*mat.Get_Matrix3() *= rot.ToMatrix();
+	Mtx_SetWorld(mat);
+}
 
 
 
@@ -599,23 +599,23 @@ void IM03StatuePuzzle::UnTrigger()
 
 // }
 
-// UNWRITTEN: unsigned char IM03StatuePuzzle::IsPuzzleSolved()
-// {
-//   unsigned char isAllSolved;
-//   int i;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+unsigned char IM03StatuePuzzle::IsPuzzleSolved()
+{
+	unsigned char isAllSolved = true;
+	for (int i = 0; i < m_statueList.Length(); i++)
+	{
+		if (m_statueList[i]->m_isPickedUp)
+			isAllSolved = false;
+		if (m_statueList[i]->m_currentSlot < 0)
+			isAllSolved = false;
+		if (!m_statueList[i]->m_isSolved)
+			isAllSolved = false;
+	}
+	if (isAllSolved || AutoSolvePuzzle())
+	{
+		UnTrigger();
+		SendTrigger(m_triggerOnComplete, false);
+		Ghost();
+	}
+	return isAllSolved;
+}

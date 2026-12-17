@@ -102,4 +102,7 @@ public:
 	IM03StatuePuzzle();
 };
 
+// Defined in TDaVinciGameOptions.cpp; the puzzle completion query invokes the game-options auto-solve helper.
+unsigned char AutoSolvePuzzle();
+
 #endif // IM03STATUEPUZZLE_H

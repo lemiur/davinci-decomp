@@ -9,7 +9,7 @@
 #include "IMesh.h"
 #include "ShellCommonScreenItems.h"
 #include "StdColor.h"
-
+#include "Main.h"
 
 
 
@@ -46,11 +46,11 @@ GUI_IMPLEMENT_SCRIPT(ICombinationLockPuzzleTrigger, IEntity)
 
 // }
 
-// UNWRITTEN: unsigned char ICombinationLockPuzzleTrigger::Init()
-// {
-
-
-// }
+bool ICombinationLockPuzzleTrigger::Init()
+{
+	m_soundTumbler.Init(GetID());
+	return IObject::Init();
+}
 
 // UNWRITTEN: void ICombinationLockPuzzleTrigger::TumblerSound(const int&)
 // {
@@ -69,12 +69,10 @@ GUI_IMPLEMENT_SCRIPT(ICombinationLockPuzzleTrigger, IEntity)
 
 // }
 
-// UNWRITTEN: void ICombinationLockPuzzleTrigger::OnSolved()
-// {
-
-// }
-
-
+void ICombinationLockPuzzleTrigger::OnSolved()
+{
+	SendTrigger(m_triggerWhenComplete, false);
+}
 
 
 
@@ -82,7 +80,9 @@ GUI_IMPLEMENT_SCRIPT(ICombinationLockPuzzleTrigger, IEntity)
 
 
 
-// UNWRITTEN: void ICombinationLockPuzzleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
+
+
+void ICombinationLockPuzzleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
 
 GUI_IMPLEMENT_SCRIPT(IBronzePlacardTrigger, ICombinationLockPuzzleTrigger)
 // UNWRITTEN: IBronzePlacardTrigger::IBronzePlacardTrigger()
@@ -207,21 +207,21 @@ GUI_IMPLEMENT_SCRIPT(ICombinationLockPuzzle, IEntity)
 
 // }
 
-// UNWRITTEN: unsigned char ICombinationLockPuzzle::Init()
-// {
+bool ICombinationLockPuzzle::Init()
+{
+	if (TManager_DaVinci::m_gameMode == 0)
+		return 0;
+
+	if (!IObject::Init())
+		return 0;
+
+	Ghost();
 
 
+	m_soundSwitchTumbler.Init(GetID());
 
-
-
-
-
-
-
-
-
-
-// }
+	return 1;
+}
 
 // UNWRITTEN: void ICombinationLockPuzzle::InitInLevel()
 // {
