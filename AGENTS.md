@@ -85,9 +85,8 @@ one-off check while investigating is fine, but nothing that others depend on.
 
 ## Toolchain
 
-- **Compiler:** Metrowerks CodeWarrior for PS2, "3.0 build 50" (May 2003) or "build 52" (July 2003). They emit
-  identical code for every function tested; `config/target.tsv` uses build 52 (`mwcps2-3.0b52-030722`). The
-  evidence:
+- **Compiler:** Metrowerks CodeWarrior for PS2, "3.0 build 52" (July 2003), `mwcps2-3.0b52-030722` in
+  `config/target.tsv`. The evidence:
   - The 3.0.1 line (builds 44 to 210), 3.0, 3.0.1, 3.0.3, 2.4 and 2.3 fail functions that match on 3.0 builds
     22–52: `RemoveCharacter`, `TVector2::Normalize`, `Normal`.
   - Build 22 calls `__clear(&tmp, 1)` to value-initialise an empty temporary. Later builds store
@@ -95,7 +94,15 @@ one-off check while investigating is fine, but nothing that others depend on.
   - Build 38 keeps the loop-invariant stack address `&data.m_dSpheres.pData` in `fp` in
     `TXMLPropertyTextStreamReader::XML_ElementList<TBumpCollection>`; retail and builds 50 and 52 recompute it
     in the loop. That function matches on 50 and 52 under every flag set tried, and never on 38.
-  - Builds 50 and 52 differ only in a counter inside local-class names (`TInline$1453` against `$1445`).
+  - Build 50 (May 2003) emits the same code as 52 almost everywhere, but six functions match only on 52 and none
+    only on 50: `TMaterial::TMaterial`, `TPolyRenderer_Implement::TPolyRenderer_Implement`, `TSFXManager::Init`,
+    `TIF_Render_Ext_Implement::Font_CreateFromFile` and `Font_CreateFixedWidth`, and
+    `TCinematicSubtitleInstance::DoCreate`. In `TMaterial::TMaterial` build 50 converts the float to unsigned once
+    and stores the result four times; retail and build 52 repeat the conversion for each store. The two builds
+    also number local classes differently (`TInline$1453` against `$1445`).
+  - Star Wars: Episode III (PS2, 2005, same engine) has build 52's form of `TMaterial::TMaterial` and was built
+    with build 52 too, but with `-O4,p` instead of `-O4` (see "Flags"). No other build reproduces any of its
+    functions that build 52 misses.
 - **Flags** (`cflags`): `-O4 -char unsigned -inline auto,level=8 -Cpp_exceptions off -RTTI off -str pool -g -lang=c++`.
   - `-g`: retail was compiled with debug info (its DWARF names `C:\Slayer\DVC\...` sources). It leaves the code
     of every matched function unchanged and gives each function a line table to compare. It also makes the
@@ -115,7 +122,9 @@ one-off check while investigating is fine, but nothing that others depend on.
     `XML_ElementList<TBumpCollection>` needs the destroy loop inlined 5 levels down. Levels 5 to 8 give the same
     output on every function so far.
   - `-O4`: scheduling and tail calls. `-O3` and `-O4,s` give the same output on every function tried;
-    `-O4,p` changes `XML_ElementList<TBumpCollection>` and no longer matches.
+    `-O4,p` changes `XML_ElementList<TBumpCollection>` and no longer matches. Star Wars: Episode III was built
+    with `-O4,p`, which leaves more branch delay slots as `nop`. Compile with `// flags: -O4,p` before comparing a
+    function with its bytes.
   - Enums are 4 bytes with no enum option, even when every value fits in a byte: a compile probe shows it, and the
     debug info records `TTextureMaterialType` (values -1 to 25) as 4 bytes. Not settled yet: anything no matched
     function exercises.
