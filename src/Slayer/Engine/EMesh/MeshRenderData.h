@@ -24,6 +24,31 @@ inline TArchive& operator<<(TArchive& archive, TVertexMatrixAssoc& V)
 	return archive;
 }
 
+class TLayer
+{
+public:
+	unsigned char textureColor;
+	unsigned char textureAlpha;
+	unsigned char useOffsetTextureCoordinate;
+	unsigned char bTextureClamp;
+	unsigned char textureTransformMode;
+};
+
+class TRDefMaterial
+{
+public:
+	unsigned char depthRead;
+	unsigned char depthWrite;
+	unsigned char srcBlend;
+	unsigned char dstBlend;
+	unsigned char colorSource;
+	unsigned char alphaSource;
+	TLayer dTextureLayer[4];
+	unsigned int flags;
+	unsigned char nTextureLayer;
+	unsigned char referenceAlpha;
+};
+
 class TRFVertex_Skinned
 {
 public:

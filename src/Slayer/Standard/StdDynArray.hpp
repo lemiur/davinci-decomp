@@ -1202,7 +1202,6 @@ namespace detail
 
 
 
-
 namespace detail
 {
 	template <class T> void WriteArrayHeader(TArchive& archive, const TArray<T>& array)

@@ -263,7 +263,7 @@ inline void TBoundBox::AddPoint(const TVector& point)
 
 
 
-void TBoundBox::Add(const TVector* pVector, int nVector)
+inline void TBoundBox::Add(const TVector* pVector, int nVector)
 {
 	while (nVector)
 	{
@@ -280,7 +280,7 @@ void TBoundBox::Add(const TVector* pVector, int nVector)
 	}
 }
 // TBoundBox::Reset -- Start with inverted bounds so the first point establishes both limits.
-void TBoundBox::Reset()
+inline void TBoundBox::Reset()
 {
 	m_vMin = TVectorP(1.0e38f, 1.0e38f, 1.0e38f);
 	m_vMax = TVectorP(-1.0e38f, -1.0e38f, -1.0e38f);

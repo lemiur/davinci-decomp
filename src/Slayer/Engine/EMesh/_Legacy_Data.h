@@ -78,14 +78,14 @@ public:
 	float shininess;
 	float alphaCutoff;
 	signed char combine;
-	unsigned char unlit;
-	unsigned char twoSided;
+	bool unlit;
+	bool twoSided;
 	TVector2 uvVelocity;
 	TVector2 uvBias;
 	signed char depthCompare;
-	unsigned char depthWrite;
+	bool depthWrite;
 	signed char textureClamp;
-	unsigned char wireframe;
+	bool wireframe;
 	unsigned char dirty;
 	void* texture;
 	void* secondaryTextureMipmap;
@@ -115,9 +115,9 @@ public:
 	void SetCombine(signed char newCombine);
 	signed char GetCombine() const;
 	void SetUnlit(bool newUnlit);
-	unsigned char GetUnlit() const;
+	bool GetUnlit() const;
 	void SetTwoSided(bool newTwoSided);
-	unsigned char GetTwoSided();
+	bool GetTwoSided();
 	void SetUVVelocity(const TVector2& newUVVelocity);
 	const TVector2& GetUVVelocity() const;
 	void SetUVBias(const TVector2& newUVBias);
@@ -125,16 +125,16 @@ public:
 	void SetDepthCompare(signed char newDepthCompare);
 	signed char GetDepthCompare() const;
 	void SetDepthWrite(bool newDepthWrite);
-	unsigned char GetDepthWrite() const;
+	bool GetDepthWrite() const;
 	void SetTextureClamp(signed char newTextureClamp);
 	signed char GetTextureClamp();
 	void SetWireframe(bool newWireframe);
-	unsigned char GetWireframe() const;
+	bool GetWireframe() const;
 	void SetRenderingEffect(unsigned int newEffect);
 	unsigned int GetRenderingEffect() const;
 	void SetRenderingEffectData(const TRenderingEffectData* newData);
 	void SetSecondaryTextureMipmap(void* newTextureMipmap);
-	unsigned char GetLightBloom() const;
+	bool GetLightBloom() const;
 	void SetLightBloom(bool lightBloom);
 };
 
@@ -1103,11 +1103,11 @@ inline float TNewMaterialAttributes::GetAlphaCutoff() const { return alphaCutoff
 
 inline void TNewMaterialAttributes::SetAmbient(const TRGB& newAmbient)
 {
-	if (ambient == newAmbient)
-		return;
-	ambient = newAmbient;
-	dirty = true;
-
+	if (!(ambient == newAmbient))
+	{
+		ambient = newAmbient;
+		dirty = true;
+	}
 }
 
 inline TRGB TNewMaterialAttributes::GetAmbient() const { return ambient; }
@@ -1203,10 +1203,10 @@ inline signed char TNewMaterialAttributes::GetCombine() const { return combine; 
 
 
 inline void TNewMaterialAttributes::SetUnlit(bool newUnlit) { unlit = newUnlit; dirty = true; }
-inline unsigned char TNewMaterialAttributes::GetUnlit() const { return unlit; }
+inline bool TNewMaterialAttributes::GetUnlit() const { return unlit; }
 
 inline void TNewMaterialAttributes::SetTwoSided(bool newTwoSided) { twoSided = newTwoSided; dirty = true; }
-inline unsigned char TNewMaterialAttributes::GetTwoSided() { return twoSided; }
+inline bool TNewMaterialAttributes::GetTwoSided() { return twoSided; }
 
 inline void TNewMaterialAttributes::SetUVVelocity(const TVector2& newUVVelocity) { uvVelocity = newUVVelocity; dirty = true; }
 inline const TVector2& TNewMaterialAttributes::GetUVVelocity() const { return uvVelocity; }
@@ -1242,7 +1242,7 @@ inline void TNewMaterialAttributes::SetDepthWrite(bool newDepthWrite)
 	dirty = true;
 }
 
-inline unsigned char TNewMaterialAttributes::GetDepthWrite() const { return depthWrite; }
+inline bool TNewMaterialAttributes::GetDepthWrite() const { return depthWrite; }
 
 
 
@@ -1266,7 +1266,7 @@ inline void TNewMaterialAttributes::SetWireframe(bool newWireframe)
 
 }
 
-inline unsigned char TNewMaterialAttributes::GetWireframe() const { return wireframe; }
+inline bool TNewMaterialAttributes::GetWireframe() const { return wireframe; }
 
 
 inline void TNewMaterialAttributes::SetRenderingEffect(unsigned int newEffect) { effect = newEffect; dirty = true; }
@@ -1294,7 +1294,7 @@ inline void TNewMaterialAttributes::SetSecondaryTextureMipmap(void* newTextureMi
 
 
 
-inline unsigned char TNewMaterialAttributes::GetLightBloom() const { return m_bEnableLightBloom; }
+inline bool TNewMaterialAttributes::GetLightBloom() const { return m_bEnableLightBloom; }
 inline void TNewMaterialAttributes::SetLightBloom(bool lightBloom) { m_bEnableLightBloom = lightBloom; }
 
 
@@ -1521,128 +1521,128 @@ inline TMOldRenderableMaterial::TMOldRenderableMaterial()
 
 
 
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: TArchive& operator<<(TArchive& archive, TMOldRenderableMaterial& V)
-// {
-//   TString str;
-//   TArray dDynamicGroup;
-//   unsigned char secondaryMaterial;
-//   int size;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: TArchive& operator<<(TArchive& archive, TMNewRenderableMaterial& V)
-// {
-//   TArray dDynamicGroup;
-//   unsigned char secondaryMaterial;
-//   int size;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+TArchive& operator<<(TArchive& archive, TMGroup& V);
+inline TArchive& operator<<(TArchive& archive, TMGroup*& V)
+{
+	if (archive.IsReading())
+		V = new TMGroup;
+	archive << *V;
+	return archive;
+}
+inline TArchive& operator<<(TArchive& archive, TMeshVertexGroup& V);
+TArchive& operator<<(TArchive& archive, TMOldRenderableMaterial& V)
+{
+	if (archive.version < 0x48005)
+	{
+		TString str;
+		archive << str;
+		StrCpy(V.m_materialName, *str);
+	}
+	else
+		archive.Serialize(V.m_materialName, 32);
+
+	V.m_unlit = StrNICmp(V.m_materialName, "Unlit", 5) == 0;
+
+	archive << V.m_flags;
+	archive << (unsigned char&)V.m_combine;
+	archive << V.m_noDepthWrite;
+	archive << V.m_mixAmount;
+
+	archive << V.m_ambientAmnt;
+	archive << V.m_ambientColor;
+	archive << V.m_diffuseAmnt;
+	archive << V.m_diffuseColor;
+	archive << V.m_specularAmnt;
+	archive << V.m_specularColor;
+	archive << V.m_specularExponent;
+	archive << V.m_selfIllumAmnt;
+	archive << V.m_opacityAmnt;
+	archive << V.m_bumpAmnt;
+	archive << V.m_reflectionAmnt;
+
+	archive << V.textureMapName;
+
+	if (archive.IsReading())
+		V.textureMapName.ReplaceCharacter(':', '\\');
+
+	if (archive.version < 0x90001)
+	{
+		TArray<TMGroup*> dDynamicGroup;
+		archive << dDynamicGroup;
+		ClearAndDelete(dDynamicGroup);
+	}
+	archive << V.dGroupList;
+	if (archive.version >= 0x90002)
+		archive << V.vertexGroup;
+
+	if (archive.IsReading())
+	{
+		if (V.m_diffuseAmnt == -1.0f)
+			V.m_diffuseAmnt = 1.0f;
+	}
+
+	if (archive.version >= 0x52025)
+	{
+		bool secondaryMaterial = V.pOverrideMaterial != 0;
+		archive << secondaryMaterial;
+		if (secondaryMaterial)
+		{
+			int size = 36;
+			archive << size;
+
+			archive << V.lightmapIndex;
+			if (archive.IsReading())
+				V.pOverrideMaterial = new TRDefMaterial;
+			archive.Serialize(V.pOverrideMaterial, size);
+		}
+	}
+
+	V.m_diffuseColor = TRGB(1.0f, 1.0f, 1.0f);
+	V.m_mixAmount = 0.0f;
+
+	V.m_hasGlossMap = 0;
+
+	return archive;
+}
+#include "EMClasses_Serialization.h"
+TArchive& operator<<(TArchive& archive, TMNewRenderableMaterial& V)
+{
+	TNewMaterialAttributes& attrs = V.defaultAttributes;
+
+
+
+	archive << attrs;
+
+
+	archive << V.textureMapName;
+	if (archive.IsReading())
+		V.textureMapName.ReplaceCharacter(':', '\\');
+	if (archive.version < 0x90001)
+	{
+		TArray<TMGroup*> dDynamicGroup;
+		archive << dDynamicGroup;
+		ClearAndDelete(dDynamicGroup);
+	}
+	archive << V.dGroupList;
+	if (archive.version >= 0x90002)
+		archive << V.vertexGroup;
+
+	if (archive.version >= 0x52025)
+	{
+		bool secondaryMaterial = V.pOverrideMaterial != 0;
+		archive << secondaryMaterial;
+		if (secondaryMaterial)
+		{
+			int size = 36;
+			archive << size;
+
+			archive << V.lightmapIndex;
+			if (archive.IsReading())
+				V.pOverrideMaterial = new TRDefMaterial;
+			archive.Serialize(V.pOverrideMaterial, size);
+		}
+	}
+
+	return archive;
+}
 #endif

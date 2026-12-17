@@ -67,6 +67,99 @@ inline void L_TempConvertMaterialAttributes(const TOldMaterialAttributes& oldMat
 	newMat.SetLightBloom(oldMat.GetLightBloom());
 }
 
+inline TArchive& operator<<(TArchive& archive, TNewMaterialAttributes& A)
+{
+	TVector2 tempVector;
+	TRGBA tempColorA;
+	TRGB tempColor;
+	float value;
+	unsigned int effectValue;
+	unsigned char charValue;
+	bool boolValue;
+
+	if (archive.version < 0x48005)
+	{
+		TString str;
+		archive << str;
+		StrCpy(A.name, str.GetBufPtr());
+	}
+	else
+		archive.Serialize(A.name, 32);
+
+	if (archive.IsReading())
+	{
+		if (archive.version >= 0x5203e)
+		{
+			if (archive.version >= 0x52043)
+				archive << tempColor;
+			else
+			{
+				archive << tempColorA;
+				tempColor = tempColorA;
+			}
+			A.SetAmbient(tempColor);
+		}
+		archive << value; A.SetDiffuse(value);
+		archive << value; A.SetSpecular(value);
+		archive << value; A.SetRim(value);
+		archive << value; A.SetEnvironment(value);
+		archive << value; A.SetShininess(value);
+		archive << value; A.SetAlphaCutoff(value);
+		archive << charValue; A.SetCombine(charValue);
+		archive << boolValue; A.SetTwoSided(boolValue);
+		if (archive.version >= 0x52045)
+		{
+			archive << boolValue;
+			bool unlit = true;
+			if (!boolValue)
+			{
+				bool found = StrIStr(A.name, "unlit") != 0;
+				if (!found)
+					unlit = false;
+			}
+			A.SetUnlit(unlit);
+		}
+		else
+			A.SetUnlit((int)(StrIStr(A.name, "unlit") != 0));
+		archive << tempVector; A.SetUVVelocity(tempVector);
+		archive << tempVector; A.SetUVBias(tempVector);
+		archive << charValue; A.SetDepthCompare(charValue);
+		archive << boolValue; A.SetDepthWrite(boolValue);
+		archive << charValue; A.SetTextureClamp(charValue);
+		archive << boolValue; A.SetWireframe(boolValue);
+		archive << effectValue; A.SetRenderingEffect(effectValue);
+		if (archive.version >= 0x80002)
+		{
+			archive << boolValue;
+			A.SetLightBloom(boolValue);
+		}
+		else
+			A.SetLightBloom(false);
+	}
+	else
+	{
+		tempColor = A.GetAmbient(); archive << tempColor;
+		value = A.GetDiffuse(); archive << value;
+		value = A.GetSpecular(); archive << value;
+		value = A.GetRim(); archive << value;
+		value = A.GetEnvironment(); archive << value;
+		value = A.GetShininess(); archive << value;
+		value = A.GetAlphaCutoff(); archive << value;
+		charValue = A.GetCombine(); archive << charValue;
+		boolValue = A.GetTwoSided(); archive << boolValue;
+		boolValue = A.GetUnlit(); archive << boolValue;
+		tempVector = A.GetUVVelocity(); archive << tempVector;
+		tempVector = A.GetUVBias(); archive << tempVector;
+		charValue = A.GetDepthCompare(); archive << charValue;
+		boolValue = A.GetDepthWrite(); archive << boolValue;
+		charValue = A.GetTextureClamp(); archive << charValue;
+		boolValue = A.GetWireframe(); archive << boolValue;
+		effectValue = A.GetRenderingEffect(); archive << effectValue;
+		boolValue = A.GetLightBloom(); archive << boolValue;
+	}
+	return archive;
+}
+
 inline TArchive& operator<<(TArchive& archive, TMModel& V)
 {
 	archive << V.name;
