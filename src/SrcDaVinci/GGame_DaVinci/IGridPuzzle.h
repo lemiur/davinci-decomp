@@ -52,8 +52,8 @@ public:
 	float m_elasped; // +0x230
 	IObject* m_triggerOnComplete; // +0x234
 	IPuzzleHint* m_pPuzzleHint; // +0x238
-	unsigned char m_bTopTriggered; // +0x23c
-	unsigned char m_bBottomTriggered; // +0x23d
+	bool m_bTopTriggered; // +0x23c
+	bool m_bBottomTriggered; // +0x23d
 	int SelectKey();
 	void LoadGridText();
 	IGridPuzzle();

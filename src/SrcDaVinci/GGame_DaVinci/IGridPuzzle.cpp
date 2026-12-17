@@ -168,8 +168,8 @@ bool IGridPuzzle::Init()
 
 bool IGridPuzzle::SerializeSaveGame(TArchive& archive)
 {
-	unsigned char bTop = m_bTopTriggered || (m_bTopTriggered = (m_topTrigger->m_triggerFlags & 0x8000) != 0);
-	unsigned char bBottom = m_bBottomTriggered || (m_bBottomTriggered = (m_bottomTrigger->m_triggerFlags & 0x8000) != 0);
+	if (!m_bTopTriggered) m_bTopTriggered = (m_topTrigger->m_triggerFlags & 0x80000000) != 0; bool bTop = m_bTopTriggered;
+	if (!m_bBottomTriggered) m_bBottomTriggered = (m_bottomTrigger->m_triggerFlags & 0x80000000) != 0; bool bBottom = m_bBottomTriggered;
 
 	archive << bTop;
 	archive << bBottom;

@@ -1,6 +1,6 @@
 #include "ITriggerAlertness.h"
 #include "InstanceManager.h"
-
+#include "ICharacter.h"
 
 
 IMPLEMENT_INSTANCE(ITriggerAlertness, "IEntity")
@@ -13,9 +13,12 @@ ITriggerAlertness::~ITriggerAlertness() // NONMATCHING: needs out-of-line IEntit
 {
 }
 
-// UNWRITTEN: void ITriggerAlertness::Prop_Serialize()
-// {
-//   char* pDescAlertness[8];
+void ITriggerAlertness::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
+
+
+	char* pDescAlertness[8] = { "None", "Look", "Inquire", "Inquire Area", "Defensive", "Threaten", "Attack", 0 };
 
 
 
@@ -27,22 +30,19 @@ ITriggerAlertness::~ITriggerAlertness() // NONMATCHING: needs out-of-line IEntit
 
 
 
+	__s_ITriggerAlertnessScriptDef.Prop_AddInstList("Characters", m_TargetCharacters, 8, 0);
+	__s_ITriggerAlertnessScriptDef.Prop_AddDrp("Alertness Level", m_DesiredAlertness, 0, pDescAlertness);
+}
 
-
-
-
-
-// }
-
-// UNWRITTEN: void ITriggerAlertness::Trigger()
-// {
-//   int i;
-
-
-
-
-
-// }
+void ITriggerAlertness::Trigger()
+{
+	IObject::Trigger();
+	int i;
+	for (i = 0; i < m_TargetCharacters.Length(); i++)
+	{
+		m_TargetCharacters[i]->SetAlertLevel(m_DesiredAlertness);
+	}
+}
 
 void ITriggerAlertness::UnTrigger()
 {

@@ -125,6 +125,7 @@ public:
 class TStruggleHUDManager
 {
 public:
+	TStruggleHUDManager() : m_gui(0), m_hud(0) {}
 	static TStruggleHUDManager* m_instance;
 	static bool Initialize();
 	static void Tick(float);

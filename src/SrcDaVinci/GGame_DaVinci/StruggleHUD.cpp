@@ -1258,9 +1258,9 @@ void TStruggleHUD::DisplayDefendButton(float time, int cmd) // NONMATCHING: bran
 {
 	m_currentCmd = 0;
 	m_modeTime = time;
-	TDefendButtonIcon* button = m_defendButton; if (cmd == COMMAND_KICK) button->SetTextureIndex(3); else if (cmd == COMMAND_USE) button->SetTextureIndex(2); else if (cmd == COMMAND_JUMP) button->SetTextureIndex(1); else if (cmd == COMMAND_PUNCH) button->SetTextureIndex(0); button->SetVisible(true); button->m_buttonGlow->SetHierarchyVisible(false);
+	TDefendButtonIcon* button = m_defendButton; switch (cmd) { case COMMAND_PUNCH: button->SetTextureIndex(0); break; case COMMAND_JUMP: button->SetTextureIndex(1); break; case COMMAND_USE: button->SetTextureIndex(2); break; case COMMAND_KICK: button->SetTextureIndex(3); break; } button->SetVisible(true); button->m_buttonGlow->SetHierarchyVisible(false);
 
-	m_currentDefenseButton = cmd;
+	m_cmdString.m_commands[0] = cmd;
 }
 
 
@@ -1313,8 +1313,8 @@ void TStruggleHUD::LeaveMode()
 bool TStruggleHUDManager::Initialize() // NONMATCHING: 7/66 words; manager temporary/frame differs (240 vs 264 bytes)
 {
 
-	TStruggleHUDManager* manager = new TStruggleHUDManager; m_instance = manager;
-	manager->m_gui = IDaVinciGameShell::m_instance->GetGui("struggle_hud"); if (manager->m_gui) manager->m_hud = rtti_cast<TStruggleHUD>(manager->m_gui->FindItem("struggle_hud")); bool success = manager->m_hud != 0; if (success) manager->m_hud->SetHierarchyVisible(false);
+	TStruggleHUDManager* manager = new TStruggleHUDManager(); m_instance = manager;
+	manager->m_gui = IDaVinciGameShell::m_instance->GetGui("struggle_hud"); if (manager->m_gui) manager->m_hud = rtti_cast<TStruggleHUD>(manager->m_gui->FindItem("struggle_hud")); bool success = manager->m_hud; if (success) manager->m_hud->SetHierarchyVisible(false);
 
 	if (!success) { delete m_instance;
 		m_instance = 0; }

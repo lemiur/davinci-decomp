@@ -1,7 +1,7 @@
 #include "ITriggerInfo.h"
 #include "InstanceManager.h"
-
-
+#include "GO.h"
+#include "INewGuiManager.h"
 
 
 
@@ -67,13 +67,13 @@ ITriggerInfo::ITriggerInfo()
 
 // }
 
-// UNWRITTEN: void ITriggerInfo::Prop_Serialize()
-// {
-
-
-
-
-// }
+void ITriggerInfo::Prop_Serialize()
+{
+	ITriggerBound::Prop_Serialize();
+	__s_ITriggerInfoScriptDef.Prop_AddInst<IObject>("Trigger When Complete", m_triggerWhenComplete, 0)->nSlayEdPropType = 2;
+	__s_ITriggerInfoScriptDef.Prop_AddInst<IObject>("Trigger When Cancelled", m_triggerWhenCancelled, 0)->nSlayEdPropType = 2;
+	__s_ITriggerInfoScriptDef.Prop_AddStr("Information name base", m_InfoTextIDBase, 0)->nSlayEdPropType = 2;
+}
 
 
 
@@ -183,39 +183,39 @@ ITriggerInfo::ITriggerInfo()
 // }
 
 
-// UNWRITTEN: void ITriggerInfo::Trigger()
-// {
+void ITriggerInfo::Trigger()
+{
+	if (TGO::Cine_IsCutsceneRunning()) return;
+
+	if (m_infoTextList.Length() > 1)
+	{
+		m_NextButton->SetVisible(true);
+		m_NextButtonText->SetVisible(true);
+	}
+	m_fadeTime = 0.0f;
+
+	m_InfoCounter = 0;
+	m_headerText->SetText(m_infoTextList[0]);
+	m_headerText->SetVisible(true);
+
+	m_IsActive = true;
+}
 
 
+void ITriggerInfo::UnTrigger()
+{
 
+	m_TextItem->SetVisible(false);
+	m_NextButton->SetVisible(false);
+	m_ExitButton->SetVisible(false);
+	m_NextButtonText->SetVisible(false);
+	m_ExitButtonText->SetVisible(false);
+	m_headerText->SetVisible(false);
 
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-// UNWRITTEN: void ITriggerInfo::UnTrigger()
-// {
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_InfoCounter = 0;
+	m_headerAlphaFadeAmount = -2.0f;
+	m_IsActive = false;
+}
 
 // UNWRITTEN: void ITriggerInfo::Event_UnTouch(const TEventParams_UnTouch& params)
 // {

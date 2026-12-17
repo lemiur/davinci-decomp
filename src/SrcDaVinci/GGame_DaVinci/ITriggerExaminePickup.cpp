@@ -24,13 +24,13 @@ void ITriggerExaminePickup::UnTrigger()
 	ITrigger::UnTrigger();
 }
 
-// UNWRITTEN: void ITriggerExaminePickup::Prop_Serialize()
-// {
+void ITriggerExaminePickup::Prop_Serialize()
+{
+	ITrigger::Prop_Serialize();
 
-
-
-
-// }
+	__s_ITriggerExaminePickupScriptDef.Prop_AddDrp("Pickup", m_pickupId, 0, TGCoreInterface::GetGCoreInterface()->GetEntityIDPickupNames());
+	__s_ITriggerExaminePickupScriptDef.Prop_AddBool("Trigger on open?", m_triggerOnOpen, 0);
+}
 
 
 

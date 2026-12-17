@@ -348,7 +348,7 @@ bool IFleurDeLysPuzzle::Init()
 	return IInvestigationMode::Init();
 }
 
-void IFleurDeLysPuzzle::InitInLevel()
+void IFleurDeLysPuzzle::InitInLevel() // MATCH-PENDING: R17, TArray<int> with casts; typed TArray<IFleurDeLysDisc*> costs the TArray<int>::~TArray template match (pointer-storage destructor symbols are absent from target)
 {
 	IInvestigationMode::InitInLevel();
 
@@ -356,7 +356,7 @@ void IFleurDeLysPuzzle::InitInLevel()
 	{
 		((IFleurDeLysDisc*)m_discList[i])->m_rotationAngle = m_rotationAngle;
 		((IFleurDeLysDisc*)m_discList[i])->m_endAngle = m_rotationAngle;
-		{ IFleurDeLysDisc* disc = (IFleurDeLysDisc*)m_discList[i]; disc->Reset(); TGMMesh::SetGlowParams(TRGB(1.0f, 0.0f, 1.0f)); disc->m_lastPost = (int)(360.0f / disc->m_rotationAngle - 1.0f); }
+		((IFleurDeLysDisc*)m_discList[i])->Reset();
 		((IFleurDeLysDisc*)m_discList[i])->m_isSelected = false;
 		((IFleurDeLysDisc*)m_discList[i])->DisableGlow();
 	}
@@ -449,7 +449,7 @@ void IFleurDeLysPuzzle::InitInLevel()
 
 
 // }
-void IFleurDeLysPuzzle::UnTrigger()
+void IFleurDeLysPuzzle::UnTrigger() // MATCH-PENDING: R17, TArray<int> with casts; typed TArray<IFleurDeLysDisc*> costs the TArray<int>::~TArray template match (pointer-storage destructor symbols are absent from target)
 {
 	for (int i = 0; i < m_discList.Length(); i++)
 		((IFleurDeLysDisc*)m_discList[i])->m_isSelected = false;

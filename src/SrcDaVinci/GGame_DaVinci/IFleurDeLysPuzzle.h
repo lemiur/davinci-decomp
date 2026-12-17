@@ -7,7 +7,7 @@
 #include "StdDynArray.h"
 #include "StdString.h"
 enum PuzzleControllerDirection { PUZZLE_CONTROL_NULL = 0, PUZZLE_CONTROL_UP = 1, PUZZLE_CONTROL_DOWN = 2, PUZZLE_CONTROL_LEFT = 3, PUZZLE_CONTROL_RIGHT = 4 }; // the debug info places this enum in IFleurDeLysPuzzle.cpp; the class prototype needs it here
-
+#include "GMMesh.h"
 class IFleurDeLysDisc : public IStatic
 {
 public:
@@ -23,7 +23,8 @@ public:
 	virtual void Tick(const TGTickParams& params);
 	virtual void Render(const TGRenderParams& params);
 	virtual void RotateZ(float angle);
-	virtual void DisableGlow(); void Reset();
+	virtual void DisableGlow();
+	void Reset(); // reconstructed name
 	bool m_isSelected; // +0x3f0
 	bool m_isRotating; // +0x3f1
 	bool m_isSolved; // +0x3f2
@@ -52,12 +53,11 @@ inline void IFleurDeLysDisc::Reset()
 {
 	m_startMatrix = Mtx_GetWorld();
 	m_currentPos = m_startPos;
-	if (m_pHandle)
-		m_handleMatrix = m_pHandle->Mtx_GetWorld();
-	if (m_startPos > 0)
-		RotateZ(m_startPos * m_rotationAngle);
+	if (m_pHandle) m_handleMatrix = m_pHandle->Mtx_GetWorld();
+	if (m_startPos > 0) RotateZ(m_startPos * m_rotationAngle);
+	TGMMesh::SetGlowParams(TRGB(1.0f, 0.0f, 1.0f));
+	m_lastPost = (int)(360.0f / m_rotationAngle - 1.0f);
 }
-
 class IFleurDeLysPuzzle : public IInvestigationMode
 {
 public:

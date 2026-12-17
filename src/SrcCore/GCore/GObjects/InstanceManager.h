@@ -148,7 +148,7 @@ public:
 
 	virtual void SetPersistent(bool bPersistent) { m_bIsPersistent = bPersistent; }
 	virtual IInstance* CreateDefaultInstance() = 0;
-
+	TProperty* Prop_AddDrp(const char* pFieldName, unsigned int& field, unsigned short flags, const TArray<const char*>& aDropList);
 	TProperty* Prop_AddDrp(const char* pFieldName, unsigned int& field, unsigned short flags, const char* const* pDropList);
 	TProperty* Prop_AddFlt(const char* pFieldName, float& field, unsigned short flags, float min, float max);
 	TProperty* _fl_Prop_AddFlg_Begin(const char* pFieldName, unsigned int& field, unsigned short flags, const char* file, int line);

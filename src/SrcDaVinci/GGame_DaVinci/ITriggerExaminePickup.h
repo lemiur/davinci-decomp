@@ -1,7 +1,7 @@
 #ifndef ITRIGGEREXAMINEPICKUP_H
 #define ITRIGGEREXAMINEPICKUP_H
 #include "ITrigger.h"
-
+#include "TGCoreInterface.h"
 
 class ITriggerExaminePickup : public ITrigger
 {

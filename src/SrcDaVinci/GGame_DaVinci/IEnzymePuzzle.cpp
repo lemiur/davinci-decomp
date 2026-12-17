@@ -9,7 +9,7 @@
 #include "StdMathTrig.h"
 #include "TGDaVinciInterface.h"
 #include "IMesh.h"
-
+#include "IFXGroup.h"
 
 
 
@@ -147,57 +147,172 @@ void IEnzymePuzzle::Prop_Serialize()
 //     IPickup* p;
 // }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void IEnzymePuzzle::PostRender(const TGRenderParams& params) { (void)params; }
 
-void IEnzymePuzzle::ResetPuzzle() // NONMATCHING: needs complete IMesh type in its header
+void IEnzymePuzzle::ResetPuzzle()
 {
-	/*
-	int i;
-	TMatrix4 world;
-
 	m_currentDispenser = 0;
 	m_selectDelay = 0.0f;
 	m_failNextTime = false;
 	m_solved = false;
 	m_failed = false;
+	int i;
 	for (i = 0; i < 5; i++)
 	{
 		m_stoppers[i].m_used = false;
-		world = m_stoppers[i].m_mesh->Mtx_GetWorld();
-		m_stoppers[i].m_startPosition = world.rl;
-		m_stoppers[i].m_endPosition = world.rl;
+		TMatrix4 world = m_stoppers[i].m_mesh->Mtx_GetWorld();
+		world.rl = m_stoppers[i].m_startPosition;
 		m_stoppers[i].m_mesh->Mtx_SetWorld(world);
 		m_stoppers[i].m_moveTime = 0.0f;
 	}
-	m_currentBeakerType = BEAKER_Empty;
-	IMesh* mesh = 0;
-	for (i = 0; i < 4; i++)
-	{
-		if (i == m_currentBeakerType)
-		{
-			m_beakers[i]->UnGhost();
-			mesh = m_beakers[i];
-		}
-		else
-			m_beakers[i]->Ghost();
-	}
-	if (m_currentBeaker)
-		mesh->Mtx_SetWorld(m_currentBeaker->Mtx_GetWorld());
-	m_currentBeaker = mesh;
-	m_beakerMoveTime = 0.25f;
-	m_beakerStartPosition = m_currentBeaker->Mtx_GetWorld().rl;
-	m_beakerEndPosition = m_beakerPositions[m_currentBeakerType];
-	SetEnzymeText();
-	m_currentDispenser = 0;
-	*/
+
+	SelectBeaker(BEAKER_Empty);
+	InitBeakerMove(BEAKER_Empty);
 }
 
-void IEnzymePuzzle::DispenseEnzyme() // NONMATCHING: needs complete IMesh and TFXEvent types
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IEnzymePuzzle::DispenseEnzyme()
 {
-	/*
+	if (m_stoppers[m_currentDispenser].m_used) return;
 	TFXHandle* fx;
 
-	if (!m_stoppers[m_currentDispenser].m_used && m_currentBeakerType == BEAKER_Empty)
+	if (m_currentBeakerType == BEAKER_Empty)
 	{
 		m_stoppers[m_currentDispenser].m_used = true;
 		if (m_triggerOnUse[m_currentDispenser])
@@ -205,75 +320,118 @@ void IEnzymePuzzle::DispenseEnzyme() // NONMATCHING: needs complete IMesh and TF
 		m_stoppers[m_currentDispenser].m_moveTime = 1.0f;
 		if (m_enzymeOrder[m_currentBeakerType] != m_currentDispenser)
 			m_failNextTime = true;
-		m_currentBeakerType = Beaker(m_currentBeakerType + 1);
-		IMesh* mesh = 0;
-		for (int i = 0; i < 4; i++)
-		{
-			if (i == m_currentBeakerType)
-			{
-				m_beakers[i]->UnGhost();
-				mesh = m_beakers[i];
-			}
-			else
-				m_beakers[i]->Ghost();
-		}
-		if (m_currentBeaker)
-			mesh->Mtx_SetWorld(m_currentBeaker->Mtx_GetWorld());
-		m_currentBeaker = mesh;
+		SelectBeaker(Beaker(m_currentBeakerType + 1));
 	}
 	else if (!m_failNextTime && m_enzymeOrder[m_currentBeakerType] == m_currentDispenser)
 	{
+
 		if (m_currentBeakerType == BEAKER_2_3)
 			m_solved = true;
 		if (m_triggerOnUse[m_currentDispenser])
 			SendTrigger(m_triggerOnUse[m_currentDispenser], false);
 		m_stoppers[m_currentDispenser].m_used = true;
 		m_stoppers[m_currentDispenser].m_moveTime = 1.0f;
-		m_currentBeakerType = Beaker(m_currentBeakerType + 1);
-		IMesh* mesh = 0;
-		for (int i = 0; i < 4; i++)
-		{
-			if (i == m_currentBeakerType)
-			{
-				m_beakers[i]->UnGhost();
-				mesh = m_beakers[i];
-			}
-			else
-				m_beakers[i]->Ghost();
-		}
-		if (m_currentBeaker)
-			mesh->Mtx_SetWorld(m_currentBeaker->Mtx_GetWorld());
-		m_currentBeaker = mesh;
+		SelectBeaker(Beaker(m_currentBeakerType + 1));
 	}
 	else
 	{
 		m_failed = true;
 		m_stoppers[m_currentDispenser].m_used = true;
 		m_stoppers[m_currentDispenser].m_moveTime = 1.0f;
-		fx = IFXHandleManager::SpawnTransientEffect(TIDStringLiteral("IDS_FX_ENZYME_FIZZ"));
-		if (fx)
+		fx = IFXHandleManager::SpawnTransientEffect(TIDStringLiteral("IDS_FX_ENZYME_FIZZ")); if (fx)
 		{
 			fx->SetPosition(m_currentBeaker->Mtx_GetWorld());
-			TFXEvent event;
-			event.m_eventID = 4;
-			fx->ProcEvent(event);
+			fx->ProcEvent(TFXEvent(PEM_TRIGGER));
 		}
 	}
-	*/
+
 }
 
 // void IEnzymePuzzle::SetEnzymeText() // NONMATCHING: reconstruction incomplete
 // {
 //     TIDString enzymeDescription;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // }
 
-// void IEnzymePuzzle::Trigger() // NONMATCHING: needs TGMMesh::SetGlowParams and TGMMesh::m_meshGlow in GMMesh.h
-// {
-//     unsigned char valid;
-// }
 
-// void IEnzymePuzzle::UnTrigger() // NONMATCHING: needs IMesh::m_pMesh and TGMMesh::m_meshGlow declarations
-// {
-// }
+
+
+
+
+
+
+
+
+
+void IEnzymePuzzle::Trigger()
+{
+	TPuzzleHUDManager::GetHUD()->Show("Enzyme", true, false, false, false);
+	unsigned char valid = 0;
+	if (m_pPuzzleHint)
+	{
+		valid = m_pPuzzleHint->IsHintValid();
+	}
+
+	if (!valid)
+	{
+		TButtonPrompt* prompt = rtti_cast<TButtonPrompt>(TPuzzleHUDManager::GetGui()->FindItem(TIDStringLiteral("HintButton")));
+		if (prompt)
+			prompt->SetHierarchyVisible(false);
+	}
+	ResetPuzzle();
+	UnGhost();
+	SendTrigger(m_camera, false);
+
+	m_elapsed = 0.0f;
+
+}
+
+void IEnzymePuzzle::UnTrigger()
+{
+	SendTrigger(m_camera, true);
+	SendTrigger(m_exitTrigger, false);
+	Ghost();
+
+	TTextScreenItem* text = rtti_cast<TTextScreenItem>(TPuzzleHUDManager::GetHUD()->FindChild(TIDStringLiteral("EnzymeInfo")));
+	if (text)
+		text->SetVisible(false);
+	if (m_currentBeaker)
+	{
+		if (m_currentBeaker->m_pMesh)
+			m_currentBeaker->m_pMesh->m_meshGlow = false;
+	}
+	TPuzzleHUDManager::GetHUD()->Hide(true);
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void IEnzymePuzzle::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }

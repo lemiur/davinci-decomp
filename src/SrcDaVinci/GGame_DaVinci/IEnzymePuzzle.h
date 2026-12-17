@@ -1,6 +1,6 @@
 #ifndef IENZYMEPUZZLE_H
 #define IENZYMEPUZZLE_H
-
+#include "IMesh.h"
 #include "IEntity.h"
 #include "Types_Instance.h"
 #include "INewGuiManager.h"
@@ -61,6 +61,36 @@ public:
 	void SetEnzymeText();
 	void DispenseEnzyme();
 	void ResetPuzzle();
+	void SelectBeaker(Beaker beakerType); // reconstructed name: inline beaker ghost/current-mesh selection
+	void InitBeakerMove(Beaker beakerType); // reconstructed name: inline beaker move start and text refresh
 };
+
+inline void IEnzymePuzzle::SelectBeaker(Beaker beakerType)
+{
+	IMesh* mesh = 0;
+	for (int i = 0; i < 4; i++)
+	{
+		if (i == beakerType)
+		{
+			m_beakers[i]->UnGhost();
+			mesh = m_beakers[i];
+		}
+		else
+			m_beakers[i]->Ghost();
+	}
+	if (m_currentBeaker)
+		mesh->Mtx_SetWorld(m_currentBeaker->Mtx_GetWorld());
+	m_currentBeaker = mesh;
+	m_currentBeakerType = beakerType;
+}
+
+inline void IEnzymePuzzle::InitBeakerMove(Beaker beakerType)
+{
+	m_beakerMoveTime = 0.25f;
+	m_beakerStartPosition = m_currentBeaker->Mtx_GetWorld().rl;
+	m_beakerEndPosition = m_beakerPositions[beakerType];
+	m_currentDispenser = 0;
+	SetEnzymeText();
+}
 
 #endif // IENZYMEPUZZLE_H
