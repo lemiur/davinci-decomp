@@ -348,26 +348,26 @@ bool IFleurDeLysPuzzle::Init()
 	return IInvestigationMode::Init();
 }
 
+void IFleurDeLysPuzzle::InitInLevel()
+{
+	IInvestigationMode::InitInLevel();
 
-// UNWRITTEN: void IFleurDeLysPuzzle::InitInLevel()
-// {
-//   int i;
+	for (int i = 0; i < m_discList.Length(); i++)
+	{
+		((IFleurDeLysDisc*)m_discList[i])->m_rotationAngle = m_rotationAngle;
+		((IFleurDeLysDisc*)m_discList[i])->m_endAngle = m_rotationAngle;
+		{ IFleurDeLysDisc* disc = (IFleurDeLysDisc*)m_discList[i]; disc->Reset(); TGMMesh::SetGlowParams(TRGB(1.0f, 0.0f, 1.0f)); disc->m_lastPost = (int)(360.0f / disc->m_rotationAngle - 1.0f); }
+		((IFleurDeLysDisc*)m_discList[i])->m_isSelected = false;
+		((IFleurDeLysDisc*)m_discList[i])->DisableGlow();
+	}
 
+	m_isCameraStationary = true;
+	m_overrideHUD = true;
+	m_overrideSolve = true;
+	m_overrideCamera = false;
 
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
 
 // UNWRITTEN: void IFleurDeLysPuzzle::Trigger()
 // {
@@ -449,25 +449,25 @@ bool IFleurDeLysPuzzle::Init()
 
 
 // }
+void IFleurDeLysPuzzle::UnTrigger()
+{
+	for (int i = 0; i < m_discList.Length(); i++)
+		((IFleurDeLysDisc*)m_discList[i])->m_isSelected = false;
 
-// UNWRITTEN: void IFleurDeLysPuzzle::UnTrigger()
-// {
-//   int i;
+	IInvestigationMode::UnTrigger();
 
-
-
-
-
-
+	TPuzzleHUDManager::GetHUD()->Hide(true);
 
 
-
-
+	if (m_currentDisc && ((IFleurDeLysDisc*)m_discList[m_currentDisc])->m_isSelected)
+		((IFleurDeLysDisc*)m_discList[m_currentDisc])->UnTrigger();
 
 
 
 
-// }
+
+}
+
 
 PuzzleControllerDirection IFleurDeLysPuzzle::GetControllerDirection(TVector2 controller) // NONMATCHING: retail materializes four anonymous TVector2 temporaries on the stack (frame 80); with the inline Dot helper the compiler scalarizes them (frame 48)
 {

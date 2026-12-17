@@ -55,7 +55,7 @@ void IPianoPuzzle::Prop_Serialize()
 	__s_IPianoPuzzleScriptDef.Prop_AddInst("Camera", m_camera, 0)->nSlayEdPropType = 2;
 	__s_IPianoPuzzleScriptDef.Prop_AddInst("Trigger When Completed", m_completedTrigger, 0)->nSlayEdPropType = 2;
 	__s_IPianoPuzzleScriptDef.Prop_AddInst("Trigger When Exited", m_exitTrigger, 0)->nSlayEdPropType = 2;
-	__s_IPianoPuzzleScriptDef.Prop_AddInst("Puzzle Hint Object", m_pPuzzleHint, 0);
+	Prop_AddPuzzleHint(__s_IPianoPuzzleScriptDef, m_pPuzzleHint);
 	__s_IPianoPuzzleScriptDef.Prop_AddStr("Music Sheet XML", m_musicSheet, 0);
 
 
@@ -349,10 +349,10 @@ void IPianoPuzzle::ResetPiano()
 
 	m_currentNote = 0;
 
-	m_score = 0;
-
-	for (int i = 0; i < m_sheetNotes.Length(); i++)
+	m_score = 0; for (int i = 0; i < m_sheetNotes.Length(); i++)
+	{
 		m_sheetNotes[i].m_screenItem->m_color.m_trgba = TRGBA(1.0f, 0.0f, 0.0f, 0.0f);
+	}
 	if (m_currentNote < m_sheetNotes.Length())
 		m_timer = m_sheetNotes[m_currentNote].m_time;
 	m_failed = 0;
@@ -371,7 +371,7 @@ void IPianoPuzzle::ResetPiano()
 	}
 }
 
-void IPianoPuzzle::Trigger() // NONMATCHING: FindItem receiver not held in a callee-saved register (72/79 words, 312 vs 316 bytes)
+void IPianoPuzzle::Trigger()
 {
 	IDaVinciGameShell::GetInstance()->ShowForegroundGui(TIDStringLiteral(*m_musicSheet));
 	TPuzzleHUDManager::GetHUD()->Show("PianoPuzzle", true, false, false, false);
@@ -384,7 +384,7 @@ void IPianoPuzzle::Trigger() // NONMATCHING: FindItem receiver not held in a cal
 
 	if (!valid)
 	{
-		TButtonPrompt* prompt = rtti_cast<TButtonPrompt>(TPuzzleHUDManager::m_instance->m_gui->FindItem(TIDStringLiteral("ppHint")));
+		TButtonPrompt* prompt = rtti_cast<TButtonPrompt>(TPuzzleHUDManager::GetGui()->FindItem(TIDStringLiteral("ppHint")));
 		if (prompt)
 			prompt->SetHierarchyVisible(false);
 	}
@@ -401,15 +401,15 @@ void IPianoPuzzle::UnTrigger()
 	SendTrigger(m_exitTrigger, false);
 	Ghost();
 
-	IDaVinciGameShell* shell = IDaVinciGameShell::m_instance;
-	shell->HideForegroundGui(TIDStringLiteral(*m_musicSheet));
-
-
+	IDaVinciGameShell::GetInstance()->HideForegroundGui(TIDStringLiteral(*m_musicSheet));
 	TPuzzleHUDManager::GetHUD()->Hide(true);
 
+
 	for (int i = 0; i < 8; i++)
+	{
 		if (m_note[i].m_trigger)
 			m_note[i].m_trigger->Mtx_SetWorld(m_note[i].m_matrix);
+	}
 }
 
 

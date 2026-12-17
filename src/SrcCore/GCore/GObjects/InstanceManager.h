@@ -7,7 +7,7 @@
 template <class T> class THash; class TProperty;
 class IObject;
 class TScriptDef;
-class IInstance; class IPuzzleHint;
+class IInstance;
 class TInstanceManager
 {
 public:
@@ -62,7 +62,7 @@ public:
 	template <class T> TProperty* Prop_AddInst(const char* pFieldName, T*& field, unsigned short flags); // reconstructed name: SHH Prop_AddInstPtr
 	template <class T> TProperty* Prop_AddInstList(const char* pFieldName, TArray<T*>& field, short nMaxItems, unsigned short flags); // reconstructed name: SHH Prop_AddInstPtrList
 	TProperty* Prop_AddInstList(const char* pFieldName, TArray<int>& field, short nMaxItems, unsigned short flags); // reconstructed name: raw int list wrapper
-	TProperty* Prop_AddInst(const char* pFieldName, IPuzzleHint*& field, unsigned short flags); // reconstructed name: hint overload
+
 
 
 

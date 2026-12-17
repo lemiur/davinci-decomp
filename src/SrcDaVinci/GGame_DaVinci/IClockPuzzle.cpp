@@ -68,7 +68,7 @@ void IClockPuzzle::Prop_Serialize() // NONMATCHING: temp-array stack slots diffe
 	IObject::Prop_Serialize();
 
 	__s_IClockPuzzleScriptDef.Prop_AddInst("Puzzle camera", m_camera, 0);
-	__s_IClockPuzzleScriptDef.Prop_AddInst("Puzzle Hint Object", m_pPuzzleHint, 0);
+	Prop_AddPuzzleHint(__s_IClockPuzzleScriptDef, m_pPuzzleHint);
 
 	__s_IClockPuzzleScriptDef.Prop_AddInst("Hour hand", m_hourHand, 0);
 	__s_IClockPuzzleScriptDef.Prop_AddInst("Minute hand", m_minuteHand, 0);

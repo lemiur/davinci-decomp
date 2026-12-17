@@ -249,7 +249,7 @@ void IM03StatuePuzzle::Prop_Serialize()
 	__s_IM03StatuePuzzleScriptDef.Prop_AddInstList("Slots", m_slotList, 16, 0)->nSlayEdPropType = 2;
 	__s_IM03StatuePuzzleScriptDef.Prop_AddInst("Trigger On Complete", m_triggerOnComplete, 0)->nSlayEdPropType = 2;
 	__s_IM03StatuePuzzleScriptDef.Prop_AddInst("Camera Control", m_cameraControl, 0)->nSlayEdPropType = 2;
-	__s_IM03StatuePuzzleScriptDef.Prop_AddInst("Puzzle Hint Object", m_pPuzzleHint, 0);
+	Prop_AddPuzzleHint(__s_IM03StatuePuzzleScriptDef, m_pPuzzleHint);
 }
 
 

@@ -41,9 +41,9 @@ public:
 	TPuzzleHUD* m_hud;
 };
 
-inline TProperty* TScriptDef::Prop_AddInst(const char* pFieldName, IPuzzleHint*& field, unsigned short flags) // reconstructed name: hint overload
+inline TProperty* Prop_AddPuzzleHint(TScriptDef& scriptDef, IPuzzleHint*& field) // reconstructed name: game-side wrapper; every Puzzle Hint Object registration inlines through one layer more than the other properties
 {
-	return Prop_AddInst<IPuzzleHint>(pFieldName, field, flags);
+	return scriptDef.Prop_AddInst<IPuzzleHint>("Puzzle Hint Object", field, 0);
 }
 
 #endif // PUZZLEHUD_H

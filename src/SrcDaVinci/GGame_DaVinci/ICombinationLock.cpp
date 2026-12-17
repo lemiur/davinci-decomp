@@ -36,7 +36,7 @@ ICombinationLockPuzzleTrigger::ICombinationLockPuzzleTrigger()
 	m_soundTumbler.range = 8000.0f;
 }
 
-void ICombinationLockPuzzleTrigger::Prop_Serialize()
+void ICombinationLockPuzzleTrigger::Prop_Serialize() // MATCH-PENDING: R17, three calls open-code Prop_AddInst so the base stays out of line in IBronzePlacardTrigger::Prop_Serialize
 {
 	IObject::Prop_Serialize();
 	TScriptDef* pScript = ICombinationLockPuzzleTrigger::GetScriptDef();

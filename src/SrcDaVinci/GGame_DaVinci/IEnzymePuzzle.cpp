@@ -65,7 +65,7 @@ void IEnzymePuzzle::Prop_Serialize()
 	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Trigger 4", m_triggerOnUse[3], 0)->nSlayEdPropType = 2;
 	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Stopper 5", m_stoppers[4].m_mesh, 0)->nSlayEdPropType = 2;
 	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Trigger 5", m_triggerOnUse[4], 0)->nSlayEdPropType = 2;
-	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Puzzle Hint Object", m_pPuzzleHint, 0);
+	Prop_AddPuzzleHint(__s_IEnzymePuzzleScriptDef, m_pPuzzleHint);
 
 	__s_IEnzymePuzzleScriptDef.Prop_AddInst("Empty Beaker", m_beakers[0], 0)->nSlayEdPropType = 2;
 	__s_IEnzymePuzzleScriptDef.Prop_AddInst("1/3 Full Beaker", m_beakers[1], 0)->nSlayEdPropType = 2;

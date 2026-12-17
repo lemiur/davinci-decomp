@@ -23,7 +23,7 @@ public:
 	virtual void Tick(const TGTickParams& params);
 	virtual void Render(const TGRenderParams& params);
 	virtual void RotateZ(float angle);
-	virtual void DisableGlow();
+	virtual void DisableGlow(); void Reset();
 	bool m_isSelected; // +0x3f0
 	bool m_isRotating; // +0x3f1
 	bool m_isSolved; // +0x3f2
@@ -47,16 +47,16 @@ public:
 	int m_lastPost; // +0x574
 	IFleurDeLysDisc();
 };
-
-
-
-
-
-
-
-
-
-
+// reconstructed name: Reset
+inline void IFleurDeLysDisc::Reset()
+{
+	m_startMatrix = Mtx_GetWorld();
+	m_currentPos = m_startPos;
+	if (m_pHandle)
+		m_handleMatrix = m_pHandle->Mtx_GetWorld();
+	if (m_startPos > 0)
+		RotateZ(m_startPos * m_rotationAngle);
+}
 
 class IFleurDeLysPuzzle : public IInvestigationMode
 {
