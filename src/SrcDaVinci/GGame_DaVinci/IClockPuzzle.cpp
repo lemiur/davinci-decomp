@@ -142,7 +142,6 @@ void IClockPuzzle::Trigger() // NONMATCHING: line 93's in-place VU normalize (vm
 
 }
 
-
 void IClockPuzzle::UnTrigger()
 {
 	m_camera->UnTrigger();

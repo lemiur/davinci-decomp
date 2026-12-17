@@ -8,7 +8,7 @@
 #include "StdMathTrig.h"
 #include "GMMesh.h"
 #include "PuzzleHUD.h"
-
+#include <limits.h>
 
 
 
@@ -41,18 +41,18 @@ IFleurDeLysDisc::IFleurDeLysDisc()
 	m_activateTrigger = 0;
 }
 
-// UNWRITTEN: unsigned char IFleurDeLysDisc::Init()
-// {
-//   TRGB glowColor;
+bool IFleurDeLysDisc::Init()
+{
+	TRGB glowColor(1.0f, 1.0f, 0.0f);
+	TGMMesh::SetGlowParams(glowColor);
 
+	m_soundRotateDisc.name.Set("sfx\\%s", "disk_spin_lp");
+	m_soundRotateDisc.Init(GetID());
+	m_soundUseDisc.name.Set("sfx\\%s", "use_disk");
+	m_soundUseDisc.Init(GetID());
 
-
-
-
-
-
-
-// }
+	return IStatic::Init();
+}
 
 void IFleurDeLysDisc::UnGhost()
 {
@@ -174,38 +174,25 @@ void IFleurDeLysDisc::DisableGlow()
 	m_pMesh->m_meshGlow = false;
 }
 
-// UNWRITTEN: void IFleurDeLysDisc::RotateZ(float angle)
-// {
-//   TMatrix4 mat;
-//   TRotation rot;
-//   TMatrix4 hMat;
-//   TRotation hRot;
+void IFleurDeLysDisc::RotateZ(float angle)
+{
+
+	m_angle = angle;
+	TMatrix4 mat = m_startMatrix;
+	TRotation rot(m_startMatrix.rx, angle);
+
+	*mat.Get_Matrix3() *= rot.ToMatrix();
+	Mtx_SetWorld(mat);
 
 
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pHandle)
+	{
+		TMatrix4 hMat = m_handleMatrix;
+		TRotation hRot(m_handleMatrix.rx, angle);
+		*hMat.Get_Matrix3() *= hRot.ToMatrix();
+		m_pHandle->Mtx_SetWorld(hMat);
+	}
+}
 
 
 
@@ -235,9 +222,6 @@ void IFleurDeLysDisc::DisableGlow()
 
 
 
-// UNWRITTEN: void IFleurDeLysDisc::Prop_Serialize()
-// {
-//   TScriptDef* pScriptDef;
 
 
 
@@ -247,7 +231,23 @@ void IFleurDeLysDisc::DisableGlow()
 
 
 
-// }
+
+
+
+
+void IFleurDeLysDisc::Prop_Serialize()
+{
+	IStatic::Prop_Serialize();
+
+	TScriptDef* pScriptDef = IFleurDeLysDisc::GetScriptDef();
+
+	pScriptDef->Prop_AddInt("Start Position", m_startPos, 0, INT_MIN, INT_MAX)->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddInt("Solved Position", m_solvePos, 0, INT_MIN, INT_MAX)->nSlayEdPropType = 2;
+
+	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = pScriptDef->__Prop_AddInst("Activate Trigger", *(int*)&m_activateTrigger, false, 0, aTypes); } p->nSlayEdPropType = 2; }
+	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = pScriptDef->__Prop_AddInst("Handle Object", *(int*)&m_pHandle, false, 0, aTypes); } p->nSlayEdPropType = 2; }
+	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = pScriptDef->__Prop_AddInst("Trigger When Rotated", *(int*)&m_triggerWhenRotated, false, 0, aTypes); } p->nSlayEdPropType = 2; }
+}
 
 
 
@@ -727,12 +727,10 @@ bool IFleurDeLysPuzzle::Init()
 
 
 
-void IFleurDeLysPuzzle::Prop_Serialize() // NONMATCHING: the property store precedes the block's array destructor (48/61 words, 240 vs 244 bytes)
+void IFleurDeLysPuzzle::Prop_Serialize()
 {
 	IInvestigationMode::Prop_Serialize();
-	{ TArray<TTypeInfoPrim> aTypes; __s_IFleurDeLysPuzzleScriptDef.__Prop_AddInstList("Puzzle Discs", m_discList, false, 16, 0, aTypes)->nSlayEdPropType = 2; }
+	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; p = __s_IFleurDeLysPuzzleScriptDef.__Prop_AddInstList("Puzzle Discs", m_discList, false, 16, 0, aTypes); } p->nSlayEdPropType = 2; }
 	__s_IFleurDeLysPuzzleScriptDef.Prop_AddFlt("Rotation Angle", m_rotationAngle, 0, 0.0f, 1.0e38f);
 	__s_IFleurDeLysPuzzleScriptDef.Prop_AddBool("Override Camera", m_overrideCamera, 0);
 }
-
-

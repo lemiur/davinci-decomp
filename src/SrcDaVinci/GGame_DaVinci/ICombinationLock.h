@@ -6,7 +6,7 @@
 #include "StdString.h"
 #include "IFleurDeLysPuzzle.h"
 class IMesh; class TGMMesh; class TGMAttachment; class TLightDescriptor; class TObjectLightingState; class TInstRenderData;
-
+#include "InstanceManager.h"
 
 
 
@@ -87,6 +87,7 @@ public:
 		TMatrix4 m_handleMat; // +0xa0
 		void OnSelect(bool selected, int cameraID);
 		void Tick(float elapsed);
+		TTumbler() : m_mesh(0), m_meshOverride(0), m_originalMatrix(true), m_ambient(1.0f, 1.0f, 1.0f, 1.0f), m_attachment(0), m_rotationTimer(0.0f), m_startAngle(0.0f), m_endAngle(0.0f), m_angle(0.0f), m_number(0), m_numberOfSides(10), m_rotationScale(1.2f), m_selected(false), m_calcBound(true), m_minCoord(0.0f, 0.0f), m_maxCoord(0.0f, 0.0f), m_pHandle(0), m_trigger(0), m_handleMat(false) {}
 	};
 	virtual TScriptDef* GetScriptDef();
 	virtual unsigned int GetScriptSize();
@@ -115,7 +116,16 @@ public:
 	void Trigger(bool useCombinationLock, unsigned char* solution, ICombinationLockPuzzleTrigger* trigger);
 	void SetTumbler(int index, int sides, IMesh* mesh, const TMatrix4& tm, IObject* pHandle, TMatrix4* handleMat, IObject* pTrigger);
 	static PuzzleControllerDirection GetControllerDirection(TVector2 controller);
+	static inline IInstance* GetSingleton();
 	ICombinationLockPuzzle();
 };
+
+extern TScriptDefTemplate<ICombinationLockPuzzle> __s_ICombinationLockPuzzleScriptDef;
+
+inline IInstance* ICombinationLockPuzzle::GetSingleton()
+{
+	IInstance* pReturn = __s_ICombinationLockPuzzleScriptDef.m_pInstanceDefault;
+	return pReturn && (pReturn->managerFlags & MANAGER_SINGLETON) ? pReturn : 0;
+}
 
 #endif // ICOMBINATIONLOCK_H

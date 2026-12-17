@@ -7,7 +7,7 @@
 #include "GO.h"
 #include "StdMathTrig.h"
 #include "GMMesh.h"
-#define PROP_ADD_INST(DEF, NAME, MEMBER, TYPE) { TArray<TTypeInfoPrim> aTypes; aTypes.Add(TYPE::GetRTTI()); (DEF).__Prop_AddInst(NAME, *(int*)&(MEMBER), false, 0, aTypes)->nSlayEdPropType = 2; } // macro name invented: the recorded home of this property macro is not reconstructed
+#define PROP_ADD_INST(DEF, NAME, MEMBER, TYPE) { TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(TYPE::GetRTTI()); p = (DEF).__Prop_AddInst(NAME, *(int*)&(MEMBER), false, 0, aTypes); } p->nSlayEdPropType = 2; } // macro name invented: the recorded home of this property macro is not reconstructed
 #include "bindstrings.h"
 struct TNoteBinding
 {
@@ -25,7 +25,7 @@ TNoteBinding noteCommands[8] =
 	{ "B", COMMAND_KICK },
 	{ "C+", COMMAND_JUMP },
 };
-
+static inline void Prop_AddPianoHint(TScriptDef& def, const char* name, int& field) { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IPuzzleHint::GetRTTI()); def.__Prop_AddInst(name, field, false, 0, aTypes); }
 
 
 
@@ -49,13 +49,13 @@ IPianoPuzzle::IPianoPuzzle()
 	}
 }
 
-void IPianoPuzzle::Prop_Serialize() // NONMATCHING: property-macro scheduling/line attribution differs; 46/225 words aligned
+void IPianoPuzzle::Prop_Serialize()
 {
 	int i; IObject::Prop_Serialize();
 	PROP_ADD_INST(__s_IPianoPuzzleScriptDef, "Camera", m_camera, IObject)
 	PROP_ADD_INST(__s_IPianoPuzzleScriptDef, "Trigger When Completed", m_completedTrigger, IObject)
 	PROP_ADD_INST(__s_IPianoPuzzleScriptDef, "Trigger When Exited", m_exitTrigger, IObject)
-	PROP_ADD_INST(__s_IPianoPuzzleScriptDef, "Puzzle Hint Object", m_pPuzzleHint, IPuzzleHint)
+	{ Prop_AddPianoHint(__s_IPianoPuzzleScriptDef, "Puzzle Hint Object", *(int*)&m_pPuzzleHint); }
 	__s_IPianoPuzzleScriptDef.Prop_AddStr("Music Sheet XML", m_musicSheet, 0);
 
 
@@ -71,7 +71,7 @@ void IPianoPuzzle::Prop_Serialize() // NONMATCHING: property-macro scheduling/li
 	static char* keyNames[8] = { "Key 1", "Key 2", "Key 3", "Key 4", "Key 5", "Key 6", "Key 7", "Key 8" };
 	for (i = 0; i < 8; i++)
 	{
-		PROP_ADD_INST(__s_IPianoPuzzleScriptDef, keyNames[i], m_note[i].m_trigger, IObject)
+		{ const char* name = keyNames[i]; { TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = __s_IPianoPuzzleScriptDef.__Prop_AddInst(name, *(int*)&m_note[i].m_trigger, false, 0, aTypes); } p->nSlayEdPropType = 2; } }
 	}
 }
 

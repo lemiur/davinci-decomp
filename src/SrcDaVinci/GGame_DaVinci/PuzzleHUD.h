@@ -36,7 +36,7 @@ public:
 	static bool Initialize();
 	static TPuzzleHUDManager* m_instance;
 	static TPuzzleHUD* GetHUD() { return m_instance->m_hud; }
-
+	static TNewGui* GetGui() { return m_instance->m_gui; }
 	TNewGui* m_gui;
 	TPuzzleHUD* m_hud;
 };
