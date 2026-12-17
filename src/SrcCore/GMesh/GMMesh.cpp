@@ -7,6 +7,9 @@
 #include "GameAPIScene.h" // TEResInterface
 #include "GO.h" // TGORender
 #include "ps2_materialsort.h" // TMaterialSortManager
+#include "MeshProperties.h" // TMeshProperties
+#include "LightTypesDef.h"
+#include "SceneMeshModelInstance.h"
 
 
 
@@ -22,23 +25,20 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline void TGMMesh::LoadCaches(const char* filePath)
+{
+	m_pBoundInfo = g_boundInfoCache.Lock(filePath);
+	m_pAttachmentInfo = g_attachmentInfoCache.Lock(filePath);
+	int i;
+	int nCapsuleInfoFiles = m_capsuleInfoFiles.Length();
+	for (i = 0; i < nCapsuleInfoFiles; i++)
+	{
+		TMeshCapsuleInfo* pInfo = g_capsuleInfoCache.Lock(*m_capsuleInfoFiles[i]);
+		if (pInfo)
+			m_meshCapsuleInfoList.Add(pInfo);
+	}
+	m_capsuleInfoFiles.Reset();
+}
 
 
 
@@ -157,10 +157,10 @@ TGMMesh::TGMMesh()
 	m_pNextToDestroy = 0;
 }
 
-// UNWRITTEN: TGMMesh::~TGMMesh()
-// {
-
-// }
+TGMMesh::~TGMMesh()
+{
+	Unload();
+}
 
 
 
@@ -180,161 +180,161 @@ void TGMMesh::TrashBones() { m_IF->MeshModel_TrashBones(); }
 void TGMMesh::AllocateBones() { m_IF->MeshModel_AllocateBones(); }
 
 
-// UNWRITTEN: unsigned char TGMMesh::Load(const TGMMeshSpec& spec, bool, bool, bool)
-// {
-//   TFileName resName;
-//   unsigned int flags;
-//   unsigned char alreadyLoaded;
-//   TFileName fileName;
-//   char filePath[256];
+bool TGMMesh::Load(const TGMMeshSpec& spec, bool, bool, bool)
+{
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	if (s_loadCallback)
+		s_loadCallback(true);
+	
+	
+	if (!m_resource)
+	{
+		TFileName resName;
+		spec.GetResourceLockName(resName);
+		
+		
+		
+		unsigned int flags = 0; if (m_anySuitable) flags |= 2;
+		if (m_nofailMessage) flags |= 4;
+		m_resource = IStandard->base.pIF->pRes->Lock(resName, 4, flags);
+		IStandard->base.pIF->pRes->QueryDidLockLowres();
+	}
+
+	bool alreadyLoaded = m_initialized;
+	
+	if (m_resource && !m_IF)
+	{
+		m_IF = IStandard->base.pIF->pEngine->MeshModel_Instance(m_resource, m_texnameCallback, m_IsSimpleMesh);
+		
+		m_initialized = true;
+		
+		if (spec.m_baseMeshName.m_CRC)
+		{
+			if (!m_IF->GetMesh(spec.m_baseMeshName, m_baseMesh))
+			{
+				
+				
+				
+				m_IF->GetBaseMesh(m_baseMesh);
+			}
+		}
+		else
+			m_IF->GetBaseMesh(m_baseMesh);
+		
+		m_hAnim = m_IF->Bone_GetAnimHdl();
+	}
+	
+	if (s_loadCallback)
+		s_loadCallback(false);
+	
+	if (!m_resource)
+		return false;
+	
+	TFileName fileName;
+	if (m_ginFileOverride)
+		fileName = TFileName(TString(m_ginFileOverride));
+	else
+		spec.GetResourceLockName(fileName);
+	fileName.SetExt(".gin");
+	
+	if (!alreadyLoaded)
+	{
+		
+		char filePath[256];
+		StrCpy(filePath, fileName.GetFilePath(REMOVE_EXT));
+		LoadCaches(filePath);
+		InitProperties();
+	}
+	
+	
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: void TGMMesh::InitProperties()
-// {
-//   int totalBounds;
-//   int i;
-//   int i;
-//   int i;
-//   int i;
-//   TMatrix4* base;
-//   int j;
-//   TMatrix4 offset;
-//   short bone;
-//   TGMAttachment* pAtt;
-//   int caps;
-//   int i;
-//   int i;
-//   int j;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void TGMMesh::InitProperties()
+{
+	int totalBounds;
+	if (m_pBoundInfo)
+	{
+		totalBounds = m_pBoundInfo->m_boundingSpheres.Length() + m_pBoundInfo->m_boundingCylinders.Length() + m_pBoundInfo->m_boundingBoxes.Length() + m_pBoundInfo->m_boundingCapsules.Length();
+		m_meshBounds.Clear();
+		m_meshBounds.Reserve(totalBounds);
+		for (int i = 0; i < m_pBoundInfo->m_boundingSpheres.Length(); i++)
+			m_meshBounds.Add(&m_pBoundInfo->m_boundingSpheres[i]);
+		for (int i = 0; i < m_pBoundInfo->m_boundingCylinders.Length(); i++)
+			m_meshBounds.Add(&m_pBoundInfo->m_boundingCylinders[i]);
+		for (int i = 0; i < m_pBoundInfo->m_boundingBoxes.Length(); i++)
+			m_meshBounds.Add(&m_pBoundInfo->m_boundingBoxes[i]);
+		for (int i = 0; i < m_pBoundInfo->m_boundingCapsules.Length(); i++)
+			m_meshBounds.Add(&m_pBoundInfo->m_boundingCapsules[i]);
+	}
+	
+	TMatrix4* base = &m_IF->Mesh_GetModel2World();
+	
+	
+	if (m_pAttachmentInfo)
+	{
+		for (int j = 0; j < m_pAttachmentInfo->m_attachmentPoints.Length(); j++)
+		{
+			const TMeshAttachmentInfo::TAttachment& att = m_pAttachmentInfo->m_attachmentPoints[j];
+			
+			TMatrix4 offset = MMatrixFromQuat(att.m_rotation);
+			offset.rl = att.m_translation;
+			short bone;
+			
+			if (IStandard->base.pIF->pBoneAnim->Model_GetBone(m_hAnim, att.m_name, bone))
+				base = &IStandard->base.pIF->pBoneAnim->Model_GetBoneMatrix(m_hAnim, bone);
+			
+			
+			TGMAttachment* pAtt = new TGMAttachment(att.m_name, att.m_boneName, offset, base, false);
+			pAtt->SetupBone(m_hAnim, att.m_boneName);
+			m_dAttachment.Add(pAtt);
+			
+		}
+	}
+	
+	
+	int caps = 0;
+	for (int i = 0; i < m_meshCapsuleInfoList.Length(); i++)
+		caps += m_meshCapsuleInfoList[i]->m_capsules.Length();
+	m_meshCapsules.Clear();
+	m_meshCapsules.Reserve(caps);
+	for (int i = 0; i < m_meshCapsuleInfoList.Length(); i++)
+		for (int j = 0; j < m_meshCapsuleInfoList[i]->m_capsules.Length(); j++)
+			m_meshCapsules.Add(&m_meshCapsuleInfoList[i]->m_capsules[j]);
+	
+}
 
 TVector TGMMesh::GetMeshOrigin()
 {
@@ -376,10 +376,19 @@ void TGMMesh::VerifyFaders()
 		}
 	}
 }
-// UNWRITTEN: unsigned char TGMMesh::Unload()
-// {
-//   int i;
-//   int n;
+bool TGMMesh::Unload()
+{
+	delete m_pProperties;
+	ClearAndDelete(m_dAttachment);
+
+	if (m_pBoundInfo)
+		IStandard->base.pIF->pRes->Unlock(m_pBoundInfo);
+
+	if (m_pAttachmentInfo)
+		IStandard->base.pIF->pRes->Unlock(m_pAttachmentInfo);
+
+	int i;
+	int n;
 
 
 
@@ -390,38 +399,29 @@ void TGMMesh::VerifyFaders()
 
 
 
+	for (i = 0; i < m_meshCapsuleInfoList.Length(); i++)
+	{
+		if (IStandard->base.pIF->pRes->QueryIsResourceAddress(m_meshCapsuleInfoList[i]))
+			IStandard->base.pIF->pRes->Unlock(m_meshCapsuleInfoList[i]);
+	}
+
+	if (m_IF)
+	{
+		IStandard->base.pIF->pEngine->MeshModel_DeleteInstance(m_IF);
+		m_IF = 0;
 
 
 
+		IStandard->base.pIF->pRes->Unlock(m_resource);
+		m_resource = 0;
+	}
 
+	for (n = 0; n < m_dAttachment.Length(); n++)
+		delete m_dAttachment[n];
+	m_dAttachment.Clear();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 void TGMMesh::CoreLight(signed char mesh, int nLight, const unsigned int* dLight)
 {
@@ -466,44 +466,44 @@ void TGMMesh::CoreLight(signed char mesh, TArray<unsigned int>& dLight, bool rem
 }
 
 
-// UNWRITTEN: void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale)
-// {
-//   int nCount;
-//   int ii;
-//   TVector center;
+void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale) // NONMATCHING: shared ps2StdMathVector.h inline asm blocks need volatile (bytes match under a local volatile copy)
+{
+	int nCount;
+	if (modelToWorld.rl == m_IF->Mesh_GetModel2World().rl) { (void)0; } // RULE-EXCEPTION: R17, empty if keeps the comparison on recorded line 472
+	int ii;
+	TVector center;
 
 
 
+	if (m_scaleCache != scale)
+	{
+
+		nCount = m_dAttachment.Length();
+		for (ii = 0; ii < nCount; ii++)
+		{
+			if (m_dAttachment[ii]) m_dAttachment[ii]->m_fScale = scale;
+		}
+	}
+
+	if (scale != 1.0f)
+		m_IF->Bone_SetScaleFactor(scale);
+
+	m_IF->Update(modelToWorld, elapsed);
+
+	if (scale != 1.0f)
+		m_IF->Bone_SetScaleFactor(1.0f);
 
 
+	m_IF->Mesh_GetCurrentBoundSphere(center, m_boundSphere.m_currentRadius, m_baseMesh);
+	m_boundSphere.m_currentCenter = center;
+	if (scale != 1.0f)
+	{
+		m_boundSphere.m_currentCenter = modelToWorld.rl + (m_boundSphere.m_currentCenter - modelToWorld.rl) * scale;
+		m_boundSphere.m_currentRadius *= scale;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 void TGMMesh::Update_BoundSphereOnly(const TMatrix4& modelToWorld, float scale)
 {
@@ -526,64 +526,64 @@ void TGMMesh::Update_BoundSphereOnly(const TMatrix4& modelToWorld, float scale)
 
 
 
-// UNWRITTEN: /* static */ unsigned char TGMMesh::OccludeFromCollisions(TLightDescriptor* pDesc, const TVector& point, TArray<TGMMesh::TTraceEntry>& dTraceEntry)
-// {
-//   unsigned char performTrace;
-//   TVector tracePointA;
-//   TVector tracePointB;
-//   TPlane ppl;
-//   float dist;
-//   TVector tLoc;
-//   int i;
-//   unsigned char moved;
-//   TTraceEntry entry;
-//   int lightCounter;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+unsigned char TGMMesh::OccludeFromCollisions(TLightDescriptor* pDesc, const TVector& point, TArray<TTraceEntry>& dTraceEntry) // NONMATCHING: shared ps2StdMathVector.h inline asm blocks need volatile (bytes match under a local volatile copy)
+{
+	bool performTrace = false;
+	TVector tracePointA;
+	TVector tracePointB;
+	
+	if (pDesc->type == LIGHT_PARALLEL)
+	{
+		TPlane ppl;
+		ppl.n = pDesc->direction; ppl.d = Dot(pDesc->direction, pDesc->location);
+		
+		float dist = MAbs(ppl * point);
+		dist = (dist <= 1000.0f) ? dist : 1000.0f;
+		
+		TVector tLoc = point - pDesc->direction * dist;
+		
+		performTrace = true;
+		tracePointA = point;
+		
+		tracePointB = tLoc; }
+	else if (pDesc->stdFlags & 0x400)
+	{
+		performTrace = true;
+		tracePointA = point;
+		tracePointB = pDesc->location;
+	}
+	
+	if (!performTrace)
+		return false;
+	
+	for (int i = 0; i < dTraceEntry.Length(); i++)
+	{
+		if (dTraceEntry[i].m_pDesc == pDesc)
+		{
+			bool moved = (point - dTraceEntry[i].m_positionAtLastTrace).LengthSquared() > 1600.0f;
+			if (moved && dTraceEntry[i].m_timeSinceTraced >= s_collisionTraceDelay)
+			{
+				dTraceEntry[i].m_status = s_collisionTrace(tracePointA, tracePointB);
+				dTraceEntry[i].m_timeSinceTraced = 0.0f;
+				dTraceEntry[i].m_positionAtLastTrace = point;
+			}
+			return dTraceEntry[i].m_status;
+		}
+	}
+	TTraceEntry entry;
+	
+	entry.m_pDesc = pDesc;
+	entry.m_status = s_collisionTrace(tracePointA, tracePointB);
+	
+	
+	
+	static int lightCounter = -1;
+	lightCounter = (lightCounter + 1) % 32;
+	entry.m_timeSinceTraced = (lightCounter / 64.0f) * s_collisionTraceDelay;
+	entry.m_positionAtLastTrace = point;
+	dTraceEntry.Add(entry);
+	return entry.m_status;
+}
 
 // UNWRITTEN: void TGMMesh::UpdateFaders(int nSrcLight, unsigned int* _dSrcLight, float rElapsed)
 // {

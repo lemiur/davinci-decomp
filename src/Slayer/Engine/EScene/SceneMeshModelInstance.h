@@ -326,11 +326,51 @@ public:
 
 #include "ESMModelAnimInst.h"
 
+class TAnimKeyframeQueryData;
+
 class TBoneAnimInterface
 {
 public:
 	virtual void System_GetAnims(const TArray<const char*>&, const TArray<const char*>&, const TArray<bool>*, TArray<const void*>&, TArray<const char*>&, bool) = 0;
-	// Remaining virtual methods not yet reconstructed.
+	virtual unsigned char System_GetAnim(int, const void* const*, const char*, short&) = 0;
+	virtual char* System_GetAnimName(const void*) = 0;
+	virtual char* System_GetAnimName(void*, short) = 0;
+	virtual char* System_GetAnimPackage(const void*) = 0;
+	virtual char* System_GetAnimTransMode(const void*, unsigned int&) = 0;
+	virtual void System_GetAnimStats(const void*, int, int&) = 0;
+	virtual void System_GetAnimStats(void*, short, int, int&) = 0;
+	virtual int System_GetAnimBoneCount(const void*) = 0;
+	virtual TIDString& System_GetAnimBoneName(const void*, int) = 0;
+	virtual void System_FlagAnimForZeroTranslationDuringTween(const void*) = 0;
+	virtual void System_SetCharScriptName(const char*) = 0;
+	virtual void Model_ForceZeroBinding(void*) = 0;
+	virtual unsigned char Model_LockBones(void*, bool) = 0;
+	virtual unsigned char Model_GetPrimaryAnimData(void*, short&, TString&, TCAnimTime&) = 0;
+	virtual void Model_LogAnimState(void*) = 0;
+	virtual unsigned char Model_GetAHOWorldTM(void*, short, TMatrix4*) = 0;
+	virtual unsigned char Model_GetAHORenderData(void*, short, unsigned short&, TVectorP**, unsigned short&, unsigned short**) = 0;
+	virtual void* Model_GetUniqueModelHandle(void*) = 0;
+	virtual short Model_BindAnim(void*, TCBoneAnim*, bool) = 0;
+	virtual unsigned char Model_GetAnimOriginTM(void*, TMatrix4&, short, unsigned int) = 0;
+	virtual void Model_GetAnimRootTM(void*, TMatrix4&, unsigned int) = 0;
+	virtual unsigned char Model_GetAnimRootTM(void*, short, TMatrix4&, unsigned int) = 0;
+	virtual void Model_BindAnims(void*, int, const void**, const TArray<const char*>&, TArray<const char*>*, TArray<const char*>*, float) = 0;
+	virtual void Model_Rebind(void*, bool) = 0;
+	virtual unsigned char Model_GetAnims(void*, TArray<const void*>&) = 0;
+	virtual void Model_FreeAnims(void*) = 0;
+	virtual unsigned char Model_GetAnim(void*, const char*, short&) = 0;
+	virtual void Model_GetAnimStats(void*, short, int, int&) = 0;
+	virtual void Model_GetNumBones(void*, int&) = 0;
+	virtual TMatrix4& Model_GetBoneMatrix(void*, short) = 0;
+	virtual TMatrix4* Model_GetModelToBoneMatrix(void*, short) = 0;
+	virtual unsigned char Model_GetKeyframeInformation(void*, short, short, float, TAnimKeyframeQueryData&) = 0;
+	virtual void Model_GetBoneMatrices(void*, TMatrix4*&, bool) = 0;
+	virtual void Model_GetBoneRenderMatrices(void*, TMatrix4*&) = 0;
+	virtual void Model_GetRender2World(void*, TMatrix4&) = 0;
+	virtual void Model_SetAlternateTransformRenderMatrices(void*, const TArray<TMatrix4>*) = 0;
+	virtual void Model_GetBoneParents(void*, int*&) = 0;
+	virtual TIDString Model_GetBoneName(void*, short) = 0;
+	virtual unsigned char Model_GetBone(void*, const TIDString&, short&) = 0;
 };
 
 class TSceneBoneAnimImp : public TBoneAnimInterface

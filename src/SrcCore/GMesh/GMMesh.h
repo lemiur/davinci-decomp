@@ -13,6 +13,14 @@ class TMeshPrecache;
 class TGMMesh : public TRTTI
 {
 public:
+	class TTraceEntry
+	{
+	public:
+		TVector m_positionAtLastTrace;
+		TLightDescriptor* m_pDesc;
+		unsigned char m_status;
+		float m_timeSinceTraced;
+	};
 	TGMMesh* m_pNextToDestroy;
 	TGMMesh* m_pManagerNext;
 	int m_managerData;
@@ -20,12 +28,12 @@ public:
 	TMeshModelInterface* m_IF;
 	void* m_resource;
 	void* m_hAnim;
-	unsigned char (*m_texnameCallback)(...); // +0x2c
+	bool (*m_texnameCallback)(const TString&, TString&, const char*); // +0x2c
 	TMeshProperties* m_pProperties; // +0x30
 	TArray<TGMAttachment*> m_dAttachment; // +0x34
-	char* m_ginFileOverride; // +0x40
+	const char* m_ginFileOverride; // +0x40
 	signed char m_baseMesh; // +0x44
-	unsigned char m_IsSimpleMesh; // +0x45
+	bool m_IsSimpleMesh; // +0x45
 	unsigned char m_acceptDefaultGin; // +0x46
 	unsigned char m_nofailMessage; // +0x47
 	unsigned char m_anySuitable; // +0x48
@@ -37,39 +45,24 @@ public:
 	short m_nFader; // +0xac
 	short m_nMaxApplyLight; // +0xae
 	float m_dynamicLightIntensityFactor; // +0xb0
-	TArray<int> m_capsuleInfoFiles; // +0xb4 DWARF: element type not recorded
-	TArray<int> m_dTraceEntry; // +0xc0 DWARF: element type not recorded
-	unsigned char m_initialized; // +0xcc
+	TArray<TString> m_capsuleInfoFiles; // +0xb4 evidence: ~TGMMesh destroys each element as TString
+	TArray<TTraceEntry> m_dTraceEntry; // +0xc0
+	bool m_initialized; // +0xcc
 	unsigned char m_fFirstLightPass; // +0xcd
 	float m_scaleCache; // +0xd0
 	TMeshBoundInfo* m_pBoundInfo; // +0xd4
 	TMeshAttachmentInfo* m_pAttachmentInfo; // +0xd8
-	TArray<int> m_meshCapsuleInfoList; // +0xdc DWARF: element type not recorded
-	TArray<int> m_meshCapsules; // +0xe8 DWARF: element type not recorded
+	TArray<TMeshCapsuleInfo*> m_meshCapsuleInfoList; // +0xdc evidence: InitProperties dereferences each element's m_capsules
+	TArray<const TMeshCapsuleInfo::TCapsule*> m_meshCapsules; // +0xe8 evidence: InitProperties adds addresses of TMeshCapsuleInfo::TCapsule elements
 	TArray<const TMeshBoundInfo::TBound*> m_meshBounds; // +0xf4 evidence: IMesh::GetMeshBound binds this as TArray<const TMeshBoundInfo::TBound*>&
 	static TRGB m_meshGlowColor;
 	static TColor s_holoGraphColor;
 	static void SetGlowParams(const TRGB& color);
 	static void SetHoloGraphColor(unsigned char r, unsigned char g, unsigned char b);
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
-	//
+	static unsigned char OccludeFromCollisions(TLightDescriptor* pDesc, const TVector& point, TArray<TTraceEntry>& dTraceEntry);
+	void InitProperties();
+	static void (*s_loadCallback)(bool);
+	void LoadCaches(const char* filePath); // name reconstructed: Load records this inline expansion as one statement (row 254)
 	//
 	//
 	static TLightDescriptor* (*s_verifyLight)(unsigned int);
@@ -130,7 +123,6 @@ public:
 	//
 	//
 	//
-	//
 	virtual bool GetAnimationName(TString&, bool&) const { return false; }
 	virtual void ChangeMesh(const TIDString& name);
 	virtual void GetLocalBounds(signed char mesh, TBoundBox& bbLocal);
@@ -148,7 +140,7 @@ public:
 	virtual void RenderPass(unsigned int flags, const TRGBA& ambient, bool applyTwoPassAlpha);
 	virtual void RenderPassAdditive(unsigned int flags, const TRGBA& ambient);
 };
-
+#include "StdHashString.h"
 class TGMAnimMesh : public TGMMesh
 {
 public:
@@ -174,5 +166,17 @@ public:
 	TString m_playedName; // +0x148
 	unsigned char m_playedLooping; // +0x14c
 };
+
+template <class T, int N, int M>
+class TResourceCache
+{
+public:
+	THashString<T> m_cache;
+	T* Lock(const char* fileName);
+};
+
+extern TResourceCache<TMeshBoundInfo, 34, 4> g_boundInfoCache;
+extern TResourceCache<TMeshAttachmentInfo, 33, 4> g_attachmentInfoCache;
+extern TResourceCache<TMeshCapsuleInfo, 35, 0> g_capsuleInfoCache;
 
 #endif

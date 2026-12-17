@@ -19,6 +19,8 @@ public:
 	bool m_bDelete;
 
 	TGMAttachment(const TIDString& strName, const TMatrix4& mOffset, const TMatrix4* pmBase, bool bMayaTransform);
+	TGMAttachment(const TIDString& strName, const TIDString& strBoneName, const TMatrix4& mOffset, const TMatrix4* pmBase, bool bMayaTransform);
+	void SetupBone(void* hAnim, TIDString boneName);
 };
 
 #endif
