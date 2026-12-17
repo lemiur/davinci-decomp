@@ -1,5 +1,11 @@
 # First matching src-relative pattern. "-" inherits target.tsv. Flags replace cflags.
 # ee-gcc is a placeholder for a service id once the toolchain is available.
+# Top-down inlining (the default is bottom-up): with -inline bottomup these units lose a match they have top-down
+# (TArrayImpl<TBumpSphere>::Length and TArrayImpl<TLineWrappedText::TChunkSpecifier>::Length are inlined away;
+# TFXStripTrailPersistentTemplate::CreateInstance differs). Open: the first two units gain more bottom-up.
+TBoneBumpLibrary.cpp	-	-O4 -char unsigned -inline auto,level=8 -Cpp_exceptions off -RTTI off -str pool -g -lang=c++
+ShellPopupMessages.cpp	-	-O4 -char unsigned -inline auto,level=8 -Cpp_exceptions off -RTTI off -str pool -g -lang=c++
+TFXStripTrail.cpp	-	-O4 -char unsigned -inline auto,level=8 -Cpp_exceptions off -RTTI off -str pool -g -lang=c++
 *.s	-	-lang=c++
 lib/Parsifall.a/*	-	-O4 -char unsigned -str pool -g -lang=c
 lib/local_MSLGCC_PS2.LIB/*	-	-

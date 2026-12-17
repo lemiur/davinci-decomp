@@ -103,7 +103,7 @@ one-off check while investigating is fine, but nothing that others depend on.
   - Star Wars: Episode III (PS2, 2005, same engine) has build 52's form of `TMaterial::TMaterial` and was built
     with build 52 too, but with `-O4,p` instead of `-O4` (see "Flags"). No other build reproduces any of its
     functions that build 52 misses.
-- **Flags** (`cflags`): `-O4 -char unsigned -inline auto,level=8 -Cpp_exceptions off -RTTI off -str pool -g -lang=c++`.
+- **Flags** (`cflags`): `-O4 -char unsigned -inline auto,level=8 -inline bottomup -Cpp_exceptions off -RTTI off -str pool -g -lang=c++`.
   - `-g`: retail was compiled with debug info (its DWARF names `C:\Slayer\DVC\...` sources). It leaves the code
     of every matched function unchanged and gives each function a line table to compare. It also makes the
     compiler emit unreferenced inline functions; retail's linker dead-strips those (`mwldps2 -deadstrip` is its
@@ -121,6 +121,9 @@ one-off check while investigating is fine, but nothing that others depend on.
   - `-inline auto,level=8`: small functions are inlined without the keyword (`Normal` expands `Normalize`), and
     `XML_ElementList<TBumpCollection>` needs the destroy loop inlined 5 levels down. Levels 5 to 8 give the same
     output on every function so far.
+  - `-inline bottomup`: the inliner decides callees before callers. As the default it matched 128 more functions
+    (gensound.cpp, INewGuiManager.cpp, IBloomManager.cpp, PathNode.cpp and others) and lost 3; 32 units had already
+    set it one by one. The three units that lose a match with it keep top-down inlining in `config/units.tsv`.
   - `-O4`: scheduling and tail calls. `-O3` and `-O4,s` give the same output on every function tried;
     `-O4,p` changes `XML_ElementList<TBumpCollection>` and no longer matches. Star Wars: Episode III was built
     with `-O4,p`, which leaves more branch delay slots as `nop`. Compile with `// flags: -O4,p` before comparing a
