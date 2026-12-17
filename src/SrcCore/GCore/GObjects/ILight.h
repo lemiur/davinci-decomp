@@ -6,7 +6,7 @@
 #include "GameAPIScene.h"
 #include "LightTypesDef.h"
 #include "TLensEffectTraitController.h"
-enum FadeTriggerState { State_Normal, State_FadingOut, State_FadedOut, State_FadingIn };
+enum FadeTriggerState { State_Inactive, State_FadingOut, State_FadedOut, State_FadingIn };
 
 
 

@@ -36,8 +36,8 @@ static inline bool MoveTowards(float& value, float target, float step)
 #include "EGlobalMeshRenderTypes.h"
 #include "stdcollision.h"
 #include "Manager_Object.h"
-// flags: -inline bottomup
-// evidence: bottomup keeps MeshMatrix out-of-line in AttachMesh/LoadMesh and fully inlines the unit's header constructors/operators
+#include "GOTypes.h"
+
 #include "EGInterface.h"
 #include "SceneMeshModelInstance.h"
 #include "IBrushPersistent.h"
@@ -2855,104 +2855,104 @@ unsigned char IScriptProjectile::Ignores(IObject* pObject)
 
 // }
 
-// UNWRITTEN: void IScriptProjectile::SetBounds(bool bFirst)
-// {
-//   TCollisionParams_Sphere params;
-//   TCollisionParams_Cylinder params;
-//   TCollisionParams_Capsules params;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void IScriptProjectile::SetBounds(bool bFirst) // NONMATCHING: TCollisionParams base ctor is inlined here where retail calls it, giving 11 extra words and a 544-byte frame against 512
+{
+
+
+
+	TGO::Collision_SetParams(this, 3, 0x10000000);
+
+	m_nTestAgainstFlags = 0;
+
+	if (m_data.hitCharacters)
+		m_nTestAgainstFlags |= 0x40;
+
+	if (m_data.hitObjects)
+		m_nTestAgainstFlags |= 0x82;
+
+	if (m_data.hitPickups)
+		m_nTestAgainstFlags |= 0x10;
+
+	if (m_data.hitProjectiles)
+		m_nTestAgainstFlags |= 0x200;
+
+
+	if (m_data.hitTargets)
+		m_nTestAgainstFlags |= 0x2000;
+
+	if (m_data.blockedByWalls)
+	{
+		m_nTestAgainstFlags |= 0x4;
+		m_nTestAgainstFlags |= 0x1;
+	}
+
+	switch (m_data.type)
+	{
+	case 2:
+	case 3:
+	{
+		if (bFirst)
+		{
+			TCollisionParams_Sphere params(m_data.radius, 512, m_nTestAgainstFlags);
+			params.m_myClass = 512;
+			params.m_testAgainstClass = m_nTestAgainstFlags;
+			TGO::Collision_Create(this, params);
+		}
+		else if (TCollisionParams_Sphere* pParams = rtti_cast<TCollisionParams_Sphere>(TGO::Collision_Get(this, 0)))
+		{
+			pParams->m_radius = m_radius;
+			TGO::Collision_Update(this, *pParams);
+		}
+		break;
+	}
+	case 4:
+	{
+		if (bFirst)
+		{
+			TCollisionParams_Cylinder params(m_data.radius, m_data.ringHeight, TVector(0.0f, 0.0f, 0.0f), 512, m_nTestAgainstFlags);
+			params.m_myClass = 512;
+			params.m_testAgainstClass = m_nTestAgainstFlags;
+			TGO::Collision_Create(this, params);
+		}
+		else if (TCollisionParams_Cylinder* pParams = rtti_cast<TCollisionParams_Cylinder>(TGO::Collision_Get(this, 0)))
+		{
+			pParams->m_radius = m_radius;
+			pParams->m_height = m_data.ringHeight;
+			TGO::Collision_Update(this, *pParams);
+		}
+		break;
+	}
+	case 1: {
+		if (bFirst)
+		{
+			TCollisionParams_Capsules params;
+			params.m_myClass = 512;
+			params.m_testAgainstClass = m_nTestAgainstFlags;
+
+
+			params.m_singleCapsule.m_p1 = TVector(0.0f, 0.0f, 0.0f);
+			params.m_singleCapsule.m_p2 = TVector(0.0f, 0.0f, m_length);
+			params.m_singleCapsule.m_radius = m_data.radius;
+			params.m_singleCapsule.m_priority = 1;
+			params.m_singleCapsule.m_enabled = 1;
+
+			TGO::Collision_Create(this, params);
+		}
+		else if (TCollisionParams_Capsules* pParams = rtti_cast<TCollisionParams_Capsules>(TGO::Collision_Get(this, 0)))
+		{
+			pParams->m_singleCapsule.m_radius = m_radius;
+			pParams->m_singleCapsule.m_p2 = TVector(0.0f, 0.0f, m_length);
+			TGO::Collision_Update(this, *pParams);
+		}
+		break;
+	}
+	}
+
+
+
+
+
+}
 
 // UNWRITTEN: void IScriptProjectile::HitWall(const TVector& hitPoint, const TVector& hitNormal, const TVector& hitVelocity, TTextureMaterialType materialType)
 // {

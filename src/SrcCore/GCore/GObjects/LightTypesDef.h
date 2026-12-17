@@ -413,7 +413,7 @@ class TLightDef : public TControllerInterface<unsigned int, TLightDefBase>, publ
 public:
 	TLightDef();
 	~TLightDef();
-	static void Init();
+	void Init();
 	static unsigned int GetDynFlags(unsigned int flags);
 	TLightDescriptor& Update(const TMatrix4& matrix, bool isDynamic, float intensityScale);
 	void ClearDirtyFlag();

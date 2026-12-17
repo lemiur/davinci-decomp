@@ -1,7 +1,7 @@
 #include "ITrigger.h"
 #include "InstanceManager.h"
 #include "stdlib.h"
-
+#include "GO.h"
 enum
 {
 	TRIGGER_STANDARD,
@@ -1096,7 +1096,7 @@ bool ITriggerBound::Init()
 
 
 
-// UNWRITTEN: void ITriggerBound::Event_Touch(const TEventParams_Touch& params) { }
+void ITriggerBound::Event_Touch(const TEventParams_Touch& params) { HandleTouch(params.m_pObject); }
 
 
 

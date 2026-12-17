@@ -1,6 +1,6 @@
 #ifndef GOTYPES_H
 #define GOTYPES_H
-
+#include "StdCollide.h"
 #include "StdRtti.h"
 #include "StdIDString.h"
 #include "StdMathVector.h"
@@ -140,16 +140,16 @@ namespace CollisionClass
 enum ECollisionParamsType
 {
 	COLLISIONPARAMSTYPE_Undef = 0,
+	COLLISIONPARAMSTYPE_BSP = 1,
 	COLLISIONPARAMSTYPE_Cylinder = 2,
 	COLLISIONPARAMSTYPE_OBB = 3,
-	COLLISIONPARAMSTYPE_Sphere = 4
+	COLLISIONPARAMSTYPE_Sphere = 4,
+	COLLISIONPARAMSTYPE_Capsules = 5,
+	COLLISIONPARAMSTYPE_Count = 6
 };
 class TCollisionParams : public TRTTI
 {
 public:
-
-
-
 
 
 
@@ -250,26 +250,26 @@ public:
 };
 
 
+class TCollisionParams_Capsules : public TCollisionParams
+{
+public:
+
+	PROPERTY_RTTI(TCollisionParams_Capsules, TCollisionParams)
+	TCollisionParams_Capsules()
+	{
+		m_worldSpace = false;
+		m_dCapsule = 0;
+		m_type = COLLISIONPARAMSTYPE_Capsules;
+		m_myClass = 0;
+		m_testAgainstClass = 0;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	virtual TCollisionParams* Duplicate() const { return new TCollisionParams_Capsules(*this); }
+	bool m_worldSpace;
+	TArray<TCapsuleDef>* m_dCapsule;
+	TCapsuleDef m_singleCapsule;
+};
 
 
 

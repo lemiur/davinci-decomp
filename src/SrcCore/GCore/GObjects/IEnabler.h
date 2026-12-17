@@ -35,4 +35,22 @@ public:
 	}
 };
 
+
+
+
+class IRenderDisabler : public IEntity
+{
+public:
+	ENTITY_RTTI(IRenderDisabler, IEntity)
+	virtual ~IRenderDisabler();
+	virtual TScriptDef* GetScriptDef();
+	virtual unsigned int GetScriptSize();
+	virtual const char* GetScriptName() const;
+	virtual void Trigger();
+	virtual void UnTrigger();
+	bool m_enabled;
+	TArray<IObject*> m_objects;
+	IRenderDisabler();
+	virtual void SetEnabled(bool enabled);
+};
 #endif

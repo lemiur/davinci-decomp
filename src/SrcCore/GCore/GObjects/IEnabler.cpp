@@ -1,7 +1,7 @@
 #include "IEnabler.h"
 #include "InstanceManager.h"
 
-
+#include "GO.h"
 
 
 
@@ -105,30 +105,30 @@ void IEnabler::PostSerializeSaveGame()
 
 
 
-// UNWRITTEN: char* IRenderDisabler::GetScriptName() const { }
-// UNWRITTEN: IRenderDisabler::IRenderDisabler() {
+IMPLEMENT_INSTANCE(IRenderDisabler, "IEntity")
+IRenderDisabler::IRenderDisabler() : m_enabled(false)
+{
+}
 
-// }
+void IRenderDisabler::Trigger()
+{
+	IEntity::Trigger();
+	SetEnabled(true);
+}
 
-// UNWRITTEN: void IRenderDisabler::Trigger()
-// {
+void IRenderDisabler::UnTrigger()
+{
+	IEntity::UnTrigger();
+	SetEnabled(false);
+}
 
+void IRenderDisabler::SetEnabled(bool enabled)
+{
+	if (m_enabled == enabled)
+		return;
+	m_enabled = enabled;
+	for (int i = 0; i < m_objects.Length(); ++i)
+		if (m_objects[i]->managerFlags & 0x100001)
+			m_objects[i]->m_renderEnabled = TGO::RenderEnabled(m_objects[i]);
 
-// }
-
-// UNWRITTEN: void IRenderDisabler::UnTrigger()
-// {
-
-
-// }
-
-// UNWRITTEN: void IRenderDisabler::SetEnabled(bool enabled)
-// {
-//   int i;
-
-
-
-
-
-
-// }
+}

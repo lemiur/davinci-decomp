@@ -3,7 +3,7 @@
 #include "StdDynArray.h"
 #include "StdGlobalParams.h"
 #include "EGInterface.h"
-
+#include "ICharacter.h"
 TProjectileManager* TProjectileManager::s_pInstance;
 
 
@@ -129,64 +129,64 @@ TProjectileManager::TProjectileManager()
 
 
 
-
-// /* static */ void TProjectileManager::GetOrigin(TMatrix4* pmOrigin, IObject* pobjOrigin, const TProjectileInfo& origin) // NONMATCHING: needs ICharacter::GetPrimaryBound/GetPrimaryBoundHeight in ICharacter.h
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+void TProjectileManager::GetOrigin(TMatrix4* pmOrigin, IObject* pobjOrigin, const TProjectileInfo& origin) // NONMATCHING: the inlined TMatrix3::operator* call schedules its this argument before the result pointer where retail fills the delay slot with it (67/69 words, lines ok)
+{
 
 
 
-// /* static */ void TProjectileManager::GetAxis(TVector* pvAxis, const TMatrix4& mOrigin, IObject* pobjTarget, const TProjectileInfo& target) // NONMATCHING: needs ICharacter::GetPrimaryBound/GetPrimaryBoundHeight in ICharacter.h
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+	*pmOrigin = pobjOrigin->Mtx_GetWorld();
+
+	if (origin.boneName.m_CRC)
+		GetPosFromBone(&pmOrigin->rl, pobjOrigin, origin.boneName);
+	else if (pobjOrigin->IsTypeOf(ICharacter::GetRTTI()))
+	{
+		ICharacter* pChar = (ICharacter*)pobjOrigin;
+		pmOrigin->rl.y += pChar->GetPrimaryBound() ? pChar->GetPrimaryBoundHeight() * 0.5f : 0.0f;
+	}
+
+	pmOrigin->rl += (*pmOrigin->Get_Matrix3()) * origin.offset;
+}
+
+
+void TProjectileManager::GetAxis(TVector* pvAxis, const TMatrix4& mOrigin, IObject* pobjTarget, const TProjectileInfo& target) // NONMATCHING: the scalar multiply keeps its stack pointers in swapped registers (v0/v1) and the inlined GetOrigin tail has the same operator* delay-slot order as GetOrigin (159/168 words, lines ok)
+{
+	if (target.bAngledShot)
+	{
+		float pan = target.pan * 0.017453292f;
+		float tilt = target.tilt * 0.017453292f;
+		TVector panV;
+		panV.Set(Vu0Sine(pan), 0.0f, Vu0Cosine(pan));
+		float yVal = Vu0Sine(tilt);
+		TVector z = panV * MSqrt(1.0f - yVal * yVal);
+		z.y = yVal;
+		*pvAxis = (*mOrigin.Get_Matrix3()) * z;
+	}
+	else if (target.bUseDirection)
+	{
+		if (target.m_bWorldDirection)
+		{
+			*pvAxis = target.vDirection;
+		}
+		else
+		{
+			*pvAxis = (*mOrigin.Get_Matrix3()) * target.vDirection;
+		}
+	}
+	else if (pobjTarget)
+	{
+		TMatrix4 mTarget;
+
+		GetOrigin(&mTarget, pobjTarget, target);
+
+		*pvAxis = (mTarget.rl - mOrigin.rl).Normal();
+	}
+	else
+	{
+		*pvAxis = mOrigin.rz;
+	}
+}
+
+
 /* static */ void TProjectileManager::Set(TProjectileManager* pInstance)
 {
 	s_pInstance = pInstance;

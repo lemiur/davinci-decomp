@@ -2,7 +2,29 @@
 #define STDCOLLIDE_H
 
 #include "StdMathBound.h"
+#include "StdMathMatrix.h"
 #include "stdcollision.h"
+template <class T> class TArray;
+class TCapsuleDef
+{
+public:
+	TCapsuleDef();
+	TVector m_p1; // +0x0
+	TVector m_p2; // +0x10
+	TVector worldP1; // +0x20
+	TVector worldP2; // +0x30
+	TVector targetP1; // +0x40
+	TVector targetP2; // +0x50
+	TMatrix4 m_lastWorldTransform; // +0x60
+	TMatrix4* m_worldTransform; // +0xa0
+	float length; // +0xa4
+	float m_radius; // +0xa8
+	unsigned char m_priority; // +0xac
+	unsigned char m_enabled; // +0xad
+	unsigned char m_allowSubdivision; // +0xae
+	int debugHighlightCount; // +0xb0
+	unsigned char pad; // DWARF: TCapsuleDef::pad +0xb4
+};
 // A face refers to a plane and a run of vertex indices in its polyhedron.
 class TBspFace
 {
