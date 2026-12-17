@@ -105,7 +105,7 @@ bool TDaVinciMissionEndItem::m_sbCloseGameHud;
 
 
 GUI_IMPLEMENT_SCRIPT(ISecretRevealer, IEntity)
-ISecretRevealer::ISecretRevealer() // NONMATCHING: needs out-of-line IEntity constructor in IEntity.h
+ISecretRevealer::ISecretRevealer()
 	: m_eSecretUnlockType(0), m_pTriggerIfFound(0), m_bIgnoreSecretUnlockType(false), m_missionIndex(0)
 {
 

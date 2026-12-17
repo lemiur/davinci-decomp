@@ -9,7 +9,7 @@ ITriggerAlertness::ITriggerAlertness()
 {
 }
 
-ITriggerAlertness::~ITriggerAlertness() // NONMATCHING: needs out-of-line IEntity destructor in IEntity.h and matching base inlining
+ITriggerAlertness::~ITriggerAlertness()
 {
 }
 

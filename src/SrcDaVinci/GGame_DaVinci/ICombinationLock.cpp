@@ -180,7 +180,7 @@ void IBronzePlacardTrigger::Trigger()
 
 GUI_IMPLEMENT_SCRIPT(ICombinationLockPuzzle, IEntity)
 
-ICombinationLockPuzzle::ICombinationLockPuzzle() // NONMATCHING: the inlined TTumbler constructor expands TMatrix4/TRGBA/TVector2 member constructor calls inline; retail calls them out-of-line (ours 388 vs 412 bytes)
+ICombinationLockPuzzle::ICombinationLockPuzzle()
 {
 	managerFlags |= 0x100408;
 	managerFlags |= MANAGER_SINGLETON;

@@ -16,7 +16,7 @@
 
 
 GUI_IMPLEMENT_SCRIPT(IMemoryPuzzleTrigger, IEntity)
-IMemoryPuzzleTrigger::IMemoryPuzzleTrigger() // NONMATCHING: needs out-of-line IEntity constructor in IEntity.h
+IMemoryPuzzleTrigger::IMemoryPuzzleTrigger()
 	: m_canPuzzleExit(false), m_pObjectToTriggerWhenComplete(0), m_pPuzzleHint(0)
 {
 

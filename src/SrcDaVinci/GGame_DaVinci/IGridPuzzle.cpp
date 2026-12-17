@@ -42,7 +42,7 @@ IGridPuzzle::IGridPuzzle()
 		m_promptItem[i] = 0;
 }
 
-IGridPuzzle::~IGridPuzzle() // NONMATCHING: needs out-of-line IEntity::~IEntity (IEntity.h declares no destructor; the implicit one inlines)
+IGridPuzzle::~IGridPuzzle()
 {
 	m_letterGrid.Clear();
 	for (int i = 0; i < 7; i++)

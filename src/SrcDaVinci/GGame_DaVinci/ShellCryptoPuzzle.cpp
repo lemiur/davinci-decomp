@@ -17,7 +17,7 @@ TString RemapPuzzleString(TString text);
 
 
 GUI_IMPLEMENT_SCRIPT(ICryptoPuzzleTrigger, IEntity)
-ICryptoPuzzleTrigger::ICryptoPuzzleTrigger() // NONMATCHING: needs out-of-line IEntity constructor in IEntity.h
+ICryptoPuzzleTrigger::ICryptoPuzzleTrigger()
 	: m_pObjectToTriggerWhenComplete(0), m_pTriggerOnExit(0), m_pPuzzleHint(0), m_canExitPuzzle(false)
 {
 

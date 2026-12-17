@@ -1254,7 +1254,7 @@ void TStruggleHUD::Close()
 
 // }
 
-void TStruggleHUD::DisplayDefendButton(float time, int cmd) // NONMATCHING: branch-to-body shape of the command chain differs (37/55 words, 212 vs 220 bytes)
+void TStruggleHUD::DisplayDefendButton(float time, int cmd)
 {
 	m_currentCmd = 0;
 	m_modeTime = time;

@@ -63,7 +63,7 @@ bool IClockPuzzle::Init()
 	return IObject::Init();
 }
 
-void IClockPuzzle::Prop_Serialize() // NONMATCHING: temp-array stack slots differ; 170/206 words aligned, same size, lines ok
+void IClockPuzzle::Prop_Serialize()
 {
 	IObject::Prop_Serialize();
 

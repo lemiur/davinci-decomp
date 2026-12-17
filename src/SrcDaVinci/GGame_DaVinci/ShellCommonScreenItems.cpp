@@ -1629,7 +1629,7 @@ TDaVinciResizableBackgroundWindow::TDaVinciResizableBackgroundWindow(TNewGui* pG
 
 
 GUI_IMPLEMENT_SCRIPT(IPuzzleHint, IEntity)
-IPuzzleHint::IPuzzleHint() // NONMATCHING: needs out-of-line IEntity constructor in IEntity.h
+IPuzzleHint::IPuzzleHint()
 	: m_currentHintIndex(1), m_maxHints(3), m_playingThread(0)
 {
 
