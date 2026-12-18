@@ -4,17 +4,17 @@
 
 IMPLEMENT_INSTANCE(IMirrorPlane, "IEntity")
 
-// UNWRITTEN: IMirrorPlane::IMirrorPlane()
-// {
+IMirrorPlane::IMirrorPlane()
+{
 
 
 
 
+	Ghost();
 
-
-
-
-// }
+	m_mirrorHeight = 100.0f;
+	m_mirrorWidth = 100.0f;
+}
 
 // UNWRITTEN: unsigned char IMirrorPlane::Init()
 // {

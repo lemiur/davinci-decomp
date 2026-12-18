@@ -13,28 +13,28 @@ IMPLEMENT_OBJECT(IPointOfInterest, IEntity)
 
 
 
-// UNWRITTEN: IPointOfInterest::IPointOfInterest()
-// {
+IPointOfInterest::IPointOfInterest()
+{
 
 
 
 
+	m_radius = 1.0f;
+	m_priority = 0;
+	m_playerLooksAt = true;
 
+	m_time = 0.0f;
+	m_resetTime = 0.0f;
+	m_timer = 0.0f;
+	m_resetTimer = 0.0f;
 
+	m_onTriggerOnce = false;
+	m_offTriggerOnce = false;
+	m_onTriggered = false;
+	m_offTriggered = false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_state = 0;
+}
 
 // UNWRITTEN: void IPointOfInterest::Prop_Serialize()
 // {
