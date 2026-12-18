@@ -98,6 +98,21 @@ class TXMLPropertyFormatter
 {
 public:
 	template <class T> bool XML_Attr(const char* attrName, T& data);
+	template <class T> void XML_ElementList(const char* name, TArray<T>& list, int max = 0x7fffffff)
+	{
+		switch (m_format)
+		{
+		case FORMAT_TextRead:
+			m_textReader.XML_ElementList(*this, name, list, max);
+			break;
+		case FORMAT_BinaryRead:
+			m_binaryReader.XML_ElementList(*this, name, list, max);
+			break;
+		case FORMAT_TextWrite:
+		case FORMAT_BinaryWrite:
+			Abort(TString("XML output serialization is disabled!"));
+		}
+	}
 
 	bool XML_IsReading() const { return m_format == FORMAT_TextRead || m_format == FORMAT_BinaryRead; }
 
