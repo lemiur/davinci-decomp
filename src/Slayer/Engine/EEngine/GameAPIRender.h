@@ -169,17 +169,20 @@ public:
 	~TMMesh();
 	TMMesh();
 };
+class TPortal;
 class TMMeshSector : public TMMesh
 {
 public:
-	TArray<int> dPortal; // DWARF: element type not recorded
-	TArray<int> dPortalReflection; // DWARF: element type not recorded
+	TArray<TPortal*> dPortal;
+	TArray<TPortal*> dPortalReflection;
 	int m_nOpaqueMaterial;
 	int m_portalTraceDepth;
 	class TOctTreeVisibilityMap* m_pVisibilityMap;
 	unsigned int* m_ProjectorLighting;
 	unsigned int* m_staticProjectorLighting;
 	unsigned int m_ProjectorLightingVersion;
+	~TMMeshSector() { delete m_ProjectorLighting; delete m_staticProjectorLighting; }
+	void CombineLikePortals();
 };
 class TProjectorLightCache;
 class TSimpleParticleMaterial;

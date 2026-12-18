@@ -1234,10 +1234,10 @@ TBoundBox* TMeshWorld::GetSectorBounds(int iSectorID) const
 
 // }
 
-// UNWRITTEN: TSectorStatus* TMeshWorld::QueryReflectionVisible(TSectorStatus* pSector, TReflectionInfo* pRefInfo, const TRenderMatrix& matrix) const
-// {
-
-// }
+TSectorStatus* TMeshWorld::QueryReflectionVisible(TSectorStatus* pSector, TReflectionInfo* pRefInfo, const TRenderMatrix& matrix) const
+{
+	return TPortalize::GetReflectionPortalStatus(pSector, pRefInfo, matrix);
+}
 // UNWRITTEN: void TMeshWorld::SetSectorRenderInfo(TContextViewInfo&, TSectorStatus* pState)
 // {
 //   TRectangle useRectangle;
@@ -1870,11 +1870,11 @@ void TMeshWorld::Render_CollisionInfo(const TRenderMatrix&, unsigned int) const 
 
 
 
-// UNWRITTEN: void TStreamableWorldMesh::Delete()
-// {
-
-
-// }
+void TStreamableWorldMesh::Delete() // NONMATCHING: retail calls TArray<TPortal*>::~TArray out of line for the sector's portal arrays; ours inlines it into the inlined ~TMMeshSector
+{
+	delete m_pSolid;
+	delete m_pSector;
+}
 
 
 // UNWRITTEN: TArchive& operator<<(TArchive& archive, TStreamableWorldMesh& mesh)
