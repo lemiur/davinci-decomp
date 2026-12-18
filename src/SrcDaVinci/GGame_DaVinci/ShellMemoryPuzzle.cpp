@@ -778,31 +778,31 @@ void* TShellMemoryPuzzleUnscrambledText::RemapLetter(char letter)
 
 
 
-// UNWRITTEN: void TShellMemoryPuzzleUnscrambledText::Delete()
-// {
-//   char current;
+void TShellMemoryPuzzleUnscrambledText::Delete() // NONMATCHING: 56/70; the search on row 801 has no recorded loop counter, so it is an inlined helper (with the dead Length() call on 785, another) whose name has no evidence
+{
+	char current = m_currentString[m_currentIndex]; if (current == ' ')
+	{
+		m_cryptoText.Length(); m_currentIndex--;
+		return;
+	}
+
+	m_currentString.ReplaceSingleCharacter(m_currentIndex, '_');
+	SetCryptoText(m_currentString);
+	if (!m_pScrambledText) return;
+
+	m_pParentGui->SetFocus(m_pScrambledText->GetName());
+
+	if (m_currentIndex == -1) return;
+
+	if (m_dLetterRemap[m_currentIndex] == -1) return;
+
+	m_pScrambledText->m_dLettersUsed[m_dLetterRemap[m_currentIndex]] = 0;
+	m_pScrambledText->m_lettersUsed--;
+	for (int i = 0; i < m_pScrambledText->m_cryptoText.Length(); i++) if (current == m_pScrambledText->m_cryptoText[i]) m_pScrambledText->m_currentIndex = i;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
