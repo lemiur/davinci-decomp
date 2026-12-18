@@ -338,20 +338,20 @@ void TDaVinciConceptArtSelectItem::TurnOnElements()
 	m_pLeftMissionBar->SetVisible(true);
 }
 
-// UNWRITTEN: unsigned char TDaVinciConceptArtSelectItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
-// {
-//   TGuiPopupMessage* pPopup;
+bool TDaVinciConceptArtSelectItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+{
+	if (command == COMMAND_UI_SELECT)
+	{
+		if (TDaVinciConceptArtGallery::GetPicturesUnlocked(m_galleryName) <= 0)
+		{
+			TGuiPopupMessage* pPopup = GetManager()->GetPopupMessage(TIDStringLiteral("DefaultPopup"));
+			pPopup->Activate(this, IStandard->base.pIF->pStringTable->GetLocalText(TIDStringLiteral("IDS_SHELL_CONCEPTART_LOCKED"), 0));
+			return true;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-// }
+	return TDaVinciScrollingSelectItem::ProcessInput(command, inputStream);
+}
 
 void TDaVinciConceptArtSelectItem::XML_Serialize(TXMLPropertyFormatter& f)
 {
