@@ -327,32 +327,32 @@ TMeshModel::TMeshModel()
 
 
 
-// UNWRITTEN: TMeshModel::~TMeshModel()
-// {
-//   int i;
+TMeshModel::~TMeshModel() // NONMATCHING: retail inlines ~THashAllocator, which StdHashString.h:65 defines without inline (shared header; matches with it)
+{
+	if (m_pMeshes)
+		for (int i = m_nMeshes - 1; i >= 0; i--)
+			delete m_pMeshes[i];
 
 
+	if (m_pSkinned)
+	{
+		delete m_pSkinned->m_pAnimHash;
 
+		delete m_pSkinned->m_pAnimHashNode;
 
+		delete[] (unsigned char*)m_pSkinned->m_pBanFile;
 
+		ClearAndDelete(m_pSkinned->m_dSkeletonMappingRawData);
 
+		ClearAndDelete(m_pSkinned->m_dBone);
 
+		delete m_pSkinned->m_pFacialBoneList;
 
+		delete m_pSkinned;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	TMeshModelInstance::TemplateWasDeleted(this);
+}
 
 
 
@@ -866,19 +866,19 @@ short TMeshModel::BindAdditionalBoneAnim(TCBoneAnim* pAnim, bool bCinematic)
 // }
 
 
-// UNWRITTEN: void TMeshModel::SetAllowableNumAnims(int count, bool fHash)
-// {
+void TMeshModel::SetAllowableNumAnims(int count, bool fHash) // NONMATCHING: retail inlines THashString(bool, THashAllocator*), which StdHashString.h:111 defines without inline (shared header; matches with it)
+{
 
 
 
 
 
-
-
-
-
-
-// }
+	if (!gI->bSlayEd && fHash)
+	{
+		m_pSkinned->m_pAnimHashNode = new THashAllocator<short>(count);
+		m_pSkinned->m_pAnimHash = new THashString<short, 83>(false, m_pSkinned->m_pAnimHashNode);
+	}
+}
 
 
 // UNWRITTEN: void TMeshModel::BindBoneAnims(int nBoneAnims, TCBoneAnim** pAnims, TCBanFile* pBanFile)
@@ -1348,7 +1348,7 @@ TCBoneAnim* TMeshModel::QueryBoneAnim(int idx) const
 }
 
 
-void TMeshModel::ClearBoneAnims() // NONMATCHING: retail inlines ~THashAllocator, which StdHashString.h:65 defines without inline (shared header; see report)
+void TMeshModel::ClearBoneAnims() // NONMATCHING: retail inlines ~THashAllocator, which StdHashString.h:65 defines without inline (shared header; matches with it)
 {
 
 	m_pSkinned->dBoneAnims.Clear();

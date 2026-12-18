@@ -46,9 +46,9 @@ public:
 	TCompValKey* GetMinYKeys() { return (TCompValKey*)(this + 1); }
 
 	static TCBoundBoneAnim* BindAnim(short animIndex, TCBoneAnim* pAnimation, TMeshModel& mesh, bool bCinematic, float verticalOffset, bool forceZeroBinding);
-	static TQuat GetRootRotFast(float time, TBoneRotKeyFrameSearch& rootRotKeySearch);
+	TQuat GetRootRotFast(float time, TBoneRotKeyFrameSearch& rootRotKeySearch);
 	TVector GetRootTranFast(float time, TBoneTranKeyFrameSearch& rootTranKeySearch, TBoundHeightKeyFrameSearch& boundKeySearch);
-	static TQuat GetOriginRotFast(float time, TBoneRotKeyFrameSearch& originRotKeySearch);
+	TQuat GetOriginRotFast(float time, TBoneRotKeyFrameSearch& originRotKeySearch);
 	TVector GetOriginTranFast(float time, TBoneTranKeyFrameSearch& originTranKeySearch, TBoundHeightKeyFrameSearch& boundKeySearch);
 };
 

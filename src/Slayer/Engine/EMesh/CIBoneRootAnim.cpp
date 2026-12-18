@@ -365,25 +365,25 @@ TCIBoneRootAnim::~TCIBoneRootAnim()
 
 // }
 
-// UNWRITTEN: TVector TCIBoneRootAnim::GetOriginTranFast(short tickTime)
-// {
+TVector TCIBoneRootAnim::GetOriginTranFast(short tickTime)
+{
+	return m_pTemplateBoundBoneAnim->GetOriginTranFast(tickTime, m_boundOriginTranSearch, m_boundBoneValSearch);
+}
 
-// }
+TQuat TCIBoneRootAnim::GetOriginRotFast(short tickTime)
+{
+	return m_pTemplateBoundBoneAnim->GetOriginRotFast(tickTime, m_boundOriginRotSearch);
+}
 
-// UNWRITTEN: TQuat TCIBoneRootAnim::GetOriginRotFast(short tickTime)
-// {
+TVector TCIBoneRootAnim::GetRootTranFast(short tickTime)
+{
+	return m_pTemplateBoundBoneAnim->GetRootTranFast(tickTime, m_boundRootTranSearch, m_boundBoneValSearch);
+}
 
-// }
-
-// UNWRITTEN: TVector TCIBoneRootAnim::GetRootTranFast(short tickTime)
-// {
-
-// }
-
-// UNWRITTEN: TQuat TCIBoneRootAnim::GetRootRotFast(short tickTime)
-// {
-
-// }
+TQuat TCIBoneRootAnim::GetRootRotFast(short tickTime)
+{
+	return m_pTemplateBoundBoneAnim->GetRootRotFast(tickTime, m_boundRootRotSearch);
+}
 
 // UNWRITTEN: void TCIBoneRootAnim::Interp(float t)
 // {
