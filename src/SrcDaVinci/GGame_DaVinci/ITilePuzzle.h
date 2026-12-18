@@ -55,12 +55,12 @@ public:
 	TVector m_startPos; // +0x4e0
 	TVector m_endPos; // +0x4f0
 	bool Update(float deltaTime);
+	// Name not recorded: inlined at SwapTiles row 680 (interpolate branch)
+	void BeginInterpolation(const TVector& endPos) { m_time = 0.0f; m_duration = 1.0f; m_startPos = m_matrix.rl; m_endPos = endPos; }
+	// Name not recorded: inlined at SwapTiles rows 682 and 683 (world matrix set, then start matrix copied)
+	void SetWorldAndStart(const TMatrix4& matrix) { Mtx_SetWorld(matrix); m_startMatrix = matrix; }
 	ITileMesh();
 };
-
-
-
-
 
 
 
@@ -106,6 +106,7 @@ public:
 	ITileMesh* FindTileAt(int row, int col, TTileDirection dir);
 	void SwapMulTiles(ITileMesh* swapTile1, ITileMesh* swapTile2, bool interpolate);
 	void SwapTiles(ITileMesh* swapTile, bool interpolate);
+	void PlaySlideSound(); // inline, defined in ITilePuzzle.cpp above SwapTiles
 	bool CanMove(ITileMesh* tile) const;
 	void ExitPuzzle();
 	ITilePuzzle();

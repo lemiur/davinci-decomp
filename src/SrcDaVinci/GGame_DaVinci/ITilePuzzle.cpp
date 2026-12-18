@@ -655,52 +655,52 @@ bool ITilePuzzle::CanMove(ITileMesh* tile) const
 
 
 
+// ITilePuzzle::PlaySlideSound -- One roll picks one of the four slide sounds (name not recorded: inlined at SwapTiles row 701).
+inline void ITilePuzzle::PlaySlideSound()
+{
+	float roll = TGO::Rand(1.0f);
+	if (roll < 0.25f)
+		m_soundSlideTile1.Play(1, 1, 100.0f, 1.1f - TGO::Rand(0.2f), true, 0);
+	else if (roll < 0.5f)
+		m_soundSlideTile2.Play(1, 1, 100.0f, 1.1f - TGO::Rand(0.2f), true, 0);
+	else if (roll < 0.75f)
+		m_soundSlideTile3.Play(1, 1, 100.0f, 1.1f - TGO::Rand(0.2f), true, 0);
+	else
+		m_soundSlideTile4.Play(1, 1, 100.0f, 1.1f - TGO::Rand(0.2f), true, 0);
+}
 
+void ITilePuzzle::SwapTiles(ITileMesh* swapTile, bool interpolate)
+{
+	if (swapTile)
+	{
 
+		TMatrix4 dest = swapTile->Mtx_GetWorld();
+		TMatrix4 src = ((ITileMesh*)m_tiles[m_blankTile])->Mtx_GetWorld();
+		if (interpolate)
+			swapTile->BeginInterpolation(src.rl);
+		else
+			swapTile->SetWorldAndStart(src);
+		((ITileMesh*)m_tiles[m_blankTile])->SetWorldAndStart(dest);
 
+		TilePosition t = swapTile->m_pos;
+		swapTile->m_pos = ((ITileMesh*)m_tiles[m_blankTile])->m_pos;
+		((ITileMesh*)m_tiles[m_blankTile])->m_pos = t;
 
+		int swap_index = swapTile->m_index;
+		swapTile->m_index = ((ITileMesh*)m_tiles[m_blankTile])->m_index;
+		((ITileMesh*)m_tiles[m_blankTile])->m_index = swap_index;
 
+		if (m_puzzleMode == SWAP_ANY)
+			m_blankTile = swap_index;
 
+		m_blankPos.m_row = ((ITileMesh*)m_tiles[m_blankTile])->m_pos.m_row;
+		m_blankPos.m_col = ((ITileMesh*)m_tiles[m_blankTile])->m_pos.m_col;
 
+		m_moving = true;
 
-
-
-
-
-
-
-// UNWRITTEN: void ITilePuzzle::SwapTiles(ITileMesh* swapTile, bool interpolate)
-// {
-//   TMatrix4 dest;
-//   TMatrix4 src;
-//   TilePosition t;
-//   int swap_index;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		PlaySlideSound();
+	}
+}
 
 // UNWRITTEN: void ITilePuzzle::SwapMulTiles(ITileMesh* swapTile1, ITileMesh* swapTile2, bool interpolate)
 // {
