@@ -173,68 +173,68 @@ public:
 
 
 
+template <class T> class TInstanceProperty_GroupList : public TInstancePropertyTemplate<TProperty_GroupList<T> >
+{
+public:
+	TInstanceProperty_GroupList(const char* _file, int _line) : pCreatedFile(_file), nCreatedLine(_line) { nSlayEdPropType = 2; }
 
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_GroupList<T>(pCreatedFile, nCreatedLine); }
 
+	virtual void UpdateIDLinks(TIDLinkHash& aIDLinkHash, void* aPropertyDataPtr)
+	{
+		for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+		{
+			for (int jj = 0, nCount = dChild.Length(); jj < nCount; jj++)
+			{
+				((TInstancePropertyData*)dChild[jj]->GetItemDataPtr())->UpdateIDLinks(aIDLinkHash, GetPropertyDataPtrForItem(aPropertyDataPtr, ii));
+			}
+		}
+	}
 
+	virtual bool IsInstanceRef(IInstance* pInstance, void* aPropertyDataPtr)
+	{
+		bool bReturn = false;
 
+		for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+		{
+			for (int jj = 0, nCount = dChild.Length(); jj < nCount; jj++)
+			{
+				if (((TInstancePropertyData*)dChild[jj]->GetItemDataPtr())->IsInstanceRef(pInstance, GetPropertyDataPtrForItem(aPropertyDataPtr, ii)))
+				{
+					bReturn = true;
+					break;
+				}
+			}
+		}
 
+		return bReturn;
+	}
 
+	virtual void UpdateInstanceRef(void* aPropertyDataPtr, IInstance* pInstanceOld, IInstance* pInstanceNew)
+	{
+		for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+		{
+			for (int jj = 0, nCount = dChild.Length(); jj < nCount; jj++)
+			{
+				((TInstancePropertyData*)dChild[jj]->GetItemDataPtr())->UpdateInstanceRef(GetPropertyDataPtrForItem(aPropertyDataPtr, ii), pInstanceOld, pInstanceNew);
+			}
+		}
+	}
 
+	virtual void AccumulateInstanceRef(void* aPropertyDataPtr, TArray<IInstance*>& aInstanceArray)
+	{
+		for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+		{
+			for (int jj = 0, nCount = dChild.Length(); jj < nCount; jj++)
+			{
+				((TInstancePropertyData*)dChild[jj]->GetItemDataPtr())->AccumulateInstanceRef(GetPropertyDataPtrForItem(aPropertyDataPtr, ii), aInstanceArray);
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	const char* pCreatedFile;
+	int nCreatedLine;
+};
 
 
 

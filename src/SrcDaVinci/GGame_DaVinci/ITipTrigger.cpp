@@ -29,20 +29,20 @@ ITip::ITip()
 void ITip::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
 
 
-// UNWRITTEN: void ITip::Prop_Serialize()
-// {
+void ITip::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
 
+	__s_ITipScriptDef.Prop_AddStr("Tip name", m_name, 0);
+	__s_ITipScriptDef.Prop_AddStr("Tip text", m_text, 0);
+	__s_ITipScriptDef.Prop_AddFlt("Time to show tip", m_time, 0, 0.0f, 1000.0f);
+	__s_ITipScriptDef.Prop_AddBool("Freezes Game", m_bFreezesGame, 0);
+	__s_ITipScriptDef.Prop_AddBool("Skippable", m_bSkippable, 0);
+	__s_ITipScriptDef.Prop_AddBool("Yellow Version", m_bYellowVersion, 0);
+	__s_ITipScriptDef.Prop_AddBool("Allow When In Danger", m_allowWhenInDanger, 0);
 
-
-
-
-
-
-
-
-
-
-// }
+	__s_ITipScriptDef._fl_Prop_AddGroupList("Freeze Event List", m_dTipEventList, 16, __FILE__, __LINE__);
+}
 
 
 bool ITip::Init()

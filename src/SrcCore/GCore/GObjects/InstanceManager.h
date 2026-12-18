@@ -191,9 +191,9 @@ public:
 	TProperty* _fl_Prop_Controller_Begin(const char* pFieldName, TControllerInterface<int, void>& field, unsigned short flags, const char* pFile, int line);
 	void Prop_Controller_End();
 	TProperty* Prop_AddSnd(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags);
-
-
-
+	bool Prop_StandardPropertyAdd(TProperty*& pProperty, void* pItemData);
+	void __Prop_GroupList_Begin(TProperty* pProperty);
+	template <class T> void _fl_Prop_AddGroupList(const char* pszDesc, TArray<T>& field, short nMaxItems, const char* pFile, int line);
 
 
 
@@ -443,35 +443,35 @@ inline TProperty* TScriptDef::Prop_AddInstList(const char* pFieldName, TArray<in
 	return __Prop_AddInstList(pFieldName, field, false, nMaxItems, flags, aRuntimeIDList);
 }
 
+#include "Properties.h"
 
+// The name is not recorded: every caller inlines it on one line (ITip::Prop_Serialize, line 44), passing __FILE__
+// and __LINE__. The property lives on this stack, so it is added as PROPERTY_STATIC; one default item stands in
+// while the element type serializes its fields into the group.
+template <class T> inline
+void TScriptDef::_fl_Prop_AddGroupList(const char* pszDesc, TArray<T>& field, short nMaxItems, const char* pFile, int line)
+{
+	TInstanceProperty_GroupList<T> aProperty(pFile, line);
+	TProperty* pProperty = &aProperty;
 
+	pProperty->Init(Prop_GetOffset(&field), pszDesc, PROPERTY_STATIC);
+	pProperty->maxItem = nMaxItems;
 
+	if (Prop_StandardPropertyAdd(pProperty, 0))
+	{
+		int nLength = field.Length();
 
+		if (!nLength)
+			field.Add(T());
 
+		__Prop_GroupList_Begin(pProperty);
+		field.Front().Prop_Serialize(this);
+		__Prop_Group_End();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!nLength)
+			field.Remove(0);
+	}
+}
 
 
 

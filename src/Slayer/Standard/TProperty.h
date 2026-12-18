@@ -586,4 +586,55 @@ public:
 	virtual void* GetPropertyDataPtrForItem(void*, short) const = 0;
 	virtual void SerializeItem(TArchive&, void*, void*);
 };
+
+
+
+
+
+
+template <class T> class TProperty_GroupList : public TProperty_GroupInterface
+{
+public:
+
+	virtual ~TProperty_GroupList() {}
+
+	virtual TProperty* NewProperty() const { return new TProperty_GroupList<T>; }
+
+	virtual void* GetPropertyDataPtrForItem(void* aPropertyDataPtr, short nArrayIndex) const { return GetValue(aPropertyDataPtr, nArrayIndex); }
+
+	virtual TArray<T>* GetList(void* aPropertyDataPtr) const { return (TArray<T>*)GetPropertyDataPtr(aPropertyDataPtr); }
+	virtual int GetListLength(void* aPropertyDataPtr) const { return GetList(aPropertyDataPtr)->Length(); }
+	virtual void SetListLength(void* aPropertyDataPtr, int nLength) { GetList(aPropertyDataPtr)->SetAllocLength(nLength); }
+
+	virtual void* GetDefaultValue(void* aPropertyDataPtrDefault) const { return GetValue(aPropertyDataPtrDefault, 0); }
+	virtual void* GetValue(void* aPropertyDataPtr, short nArrayIndex) const
+	{
+		T* pReturn = 0;
+
+		if (aPropertyDataPtr)
+		{
+			if (maxItem)
+			{
+				TArray<T>& aList = *GetList(aPropertyDataPtr);
+
+				if (nArrayIndex >= 0 && nArrayIndex < aList.Length())
+
+					pReturn = aList.Begin() + nArrayIndex;
+
+			}
+			else
+			{
+				pReturn = (T*)GetPropertyDataPtr(aPropertyDataPtr);
+			}
+		}
+
+		return pReturn;
+	}
+
+	virtual void AddItem(void* aPropertyDataPtr, void* aPropertyDataPtrDefault) { T* pT = (T*)GetValue(aPropertyDataPtrDefault, 0); GetList(aPropertyDataPtr)->Add(pT ? *pT : T()); }
+	virtual void RemoveItem(void* aPropertyDataPtr, short nArrayIndex) { GetList(aPropertyDataPtr)->Remove(nArrayIndex); }
+};
+
+
+
 #endif
