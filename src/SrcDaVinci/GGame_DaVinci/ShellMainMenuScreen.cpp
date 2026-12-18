@@ -401,13 +401,13 @@ TDaVinciConceptArtGallery::TDaVinciConceptArtGallery(TNewGui* pGui, TNewScreenIt
 
 // }
 
-// UNWRITTEN: void TDaVinciConceptArtGallery::Init()
-// {
+void TDaVinciConceptArtGallery::Init()
+{
+	TTextureScreenItem::Init();
+	SetVisible(false);
 
-
-
-
-// }
+	m_pRightSide = rtti_cast<TTextureScreenItem>(FindChild(TIDStringLiteral("GalleryRightSide")));
+}
 
 void TDaVinciConceptArtGallery::SetVisible(bool visible)
 {
