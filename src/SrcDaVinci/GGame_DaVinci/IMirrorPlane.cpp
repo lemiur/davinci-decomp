@@ -82,20 +82,14 @@ void IMirrorPlane::Trigger() { UnGhost(); }
 void IMirrorPlane::UnTrigger() { Ghost(); }
 
 
-// UNWRITTEN: void IMirrorPlane::Prop_Serialize()
-// {
+void IMirrorPlane::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
 
-
-
-
-
-// }
-
-
-
-
-
-
+	__s_IMirrorPlaneScriptDef.Prop_AddFlt("Mirror Width", m_mirrorWidth, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 2;
+	__s_IMirrorPlaneScriptDef.Prop_AddFlt("Mirror Height", m_mirrorHeight, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 2;
+	__s_IMirrorPlaneScriptDef.Prop_AddInstList("Mirrored Objects", m_mirrorObjectList, 128, 0);
+}
 
 
 
@@ -112,4 +106,10 @@ void IMirrorPlane::UnTrigger() { Ghost(); }
 
 
 
-// UNWRITTEN: void IMirrorPlane::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
+
+
+
+
+
+
+void IMirrorPlane::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
