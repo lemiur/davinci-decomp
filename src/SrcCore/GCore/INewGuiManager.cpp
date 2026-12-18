@@ -244,23 +244,23 @@ void TScreenItemFader::Tick(float elapsed)
 
 
 
-// UNWRITTEN: void TPlatformScreenItem::XML_Serialize(TXMLPropertyFormatter& f)
-// {
+void TPlatformScreenItem::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	f.XML_Attr("Platforms", m_platformString);
+
+
+
+
+
+	if (StrIStr(m_platformString.GetBufPtr(), "ps2"))
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-// }
+		TNewScreenItem::XML_Serialize(f);
+}
 
 
 
@@ -830,13 +830,13 @@ void TTextScreenItem::GetItemBounds(TVector2& min, TVector2& max)
 
 
 
-// UNWRITTEN: void TScaledTextScreenItem::XML_Serialize(TXMLPropertyFormatter& f)
-// {
+void TScaledTextScreenItem::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TTextScreenItem::XML_Serialize(f);
 
-
-
-
-// }
+	f.XML_Attr("HeightScale", m_heightScale);
+	f.XML_Attr("WidthScale", m_widthScale);
+}
 
 
 
@@ -1206,13 +1206,13 @@ void TNewTexture::Callback_Loaded(void* handle, int width, int height, void* pDa
 
 
 
-// UNWRITTEN: void TNewGuiColor::XML_Serialize(TXMLPropertyFormatter& f)
-// {
-
-
-
-
-// }
+void TNewGuiColor::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	f.XML_Attr("Red", m_color.r);
+	f.XML_Attr("Blue", m_color.b);
+	f.XML_Attr("Green", m_color.g);
+	f.XML_Attr("Alpha", m_color.a);
+}
 
 
 
@@ -1752,14 +1752,14 @@ void TMeshScreenItem::Tick(float elapsed)
 
 // }
 
-// UNWRITTEN: void TMeshScreenItem::XML_Serialize(TXMLPropertyFormatter& f)
-// {
+void TMeshScreenItem::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TNewScreenItem::XML_Serialize(f);
 
+	f.XML_Attr("MeshFileName", m_meshFileName);
+	f.XML_Attr("Depth", m_depth);
 
-
-
-
-// }
+}
 
 
 
