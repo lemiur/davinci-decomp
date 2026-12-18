@@ -409,7 +409,7 @@ char TKeyboardHUD::GetCharacterFromCurrentKey()
 
 
 
-void TKeyboardHUD::ProcessInput(COMMAND command) // NONMATCHING: needs TString::operator!=(const TString&) in StdString.h
+void TKeyboardHUD::ProcessInput(COMMAND command)
 {
 
 
@@ -432,7 +432,7 @@ void TKeyboardHUD::ProcessInput(COMMAND command) // NONMATCHING: needs TString::
 	else if (m_keyboardMode == KEYBOARD_NUM_ONLY)
 		character = m_numericOnlyKeys[m_currentKey].m_key->m_text;
 
-	if (!(m_singlePrompt->GetStringLength() < m_maxCharSlots || character == m_backKey))
+	if (m_singlePrompt->GetStringLength() >= m_maxCharSlots && character != m_backKey)
 		return;
 
 	if (character == m_spaceKey)
@@ -443,7 +443,7 @@ void TKeyboardHUD::ProcessInput(COMMAND command) // NONMATCHING: needs TString::
 	{
 		if (m_singlePrompt->GetStringLength() == 1)
 			return;
-		if (m_singlePrompt->GetStringLength() >= 2) m_singlePrompt->Backspace();
+		if (m_singlePrompt->GetStringLength() > 1) m_singlePrompt->Backspace();
 	}
 	else
 	{
