@@ -72,6 +72,16 @@ public:
 	virtual void Tick(const TGTickParams& params);
 	virtual void InitInLevel();
 	PuzzleControllerDirection GetControllerDirection(TVector2 controller);
+	void SelectDisc(int index)
+	{
+		for (int i = 0; i < m_discList.Length(); i++)
+		{
+			if (i == index)
+				((IFleurDeLysDisc*)m_discList[i])->m_isSelected = true;
+			else
+				((IFleurDeLysDisc*)m_discList[i])->m_isSelected = false;
+		}
+	}
 	TArray<int> m_discList; // +0x2b0 DWARF: element type not recorded; retail emits TArray<int>::~TArray and the script list API takes TArray<int>&, so elements cast to IFleurDeLysDisc*
 	int m_currentDisc; // +0x2bc
 	float m_selectionTime; // +0x2c0

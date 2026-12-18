@@ -502,41 +502,41 @@ PuzzleControllerDirection IFleurDeLysPuzzle::GetControllerDirection(TVector2 con
 
 }
 
-void IFleurDeLysPuzzle::Tick(const TGTickParams& params) // MATCH-PENDING: R17, oldDisc and current are locals the debug info does not record; lines 578 and 587 are an inlined selection loop squeezed onto one line, the helper the original called is not recovered
+void IFleurDeLysPuzzle::Tick(const TGTickParams& params)
 {
 	static TIDString hudName = TIDStringLiteral("puzzle_hud");
-	if (!IDaVinciGameShell::m_instance->IsGameHudActive(hudName)) return;
-	INPUT_STREAM stream;
+	if (!IDaVinciGameShell::m_instance->IsGameHudActive(hudName))
+		return;
+
+	INPUT_STREAM stream = (INPUT_STREAM)IStandard->base.pIF->pDynamicParams->inputstream;
 	bool isAllSolved;
-	stream = (INPUT_STREAM)IStandard->base.pIF->pDynamicParams->inputstream;
+	if (!m_active)
+		return;
 	bool oldDiscActive;
-	if (!m_active) return;
-	PuzzleControllerDirection direction;
-	int oldDisc;
 	TButtonPrompt* hintPrompt = rtti_cast<TButtonPrompt>(TPuzzleHUDManager::GetGui()->FindItem(TIDStringLiteral("InvestigationHint")));
 	if (hintPrompt)
 		hintPrompt->SetHierarchyVisible(false);
 
-	oldDisc = m_currentDisc; isAllSolved = true;
+	int oldDisc = m_currentDisc; isAllSolved = true; // RULE-EXCEPTION: R35, the rows put the m_currentDisc load and isAllSolved's setting both on line 520
 
 	oldDiscActive = ((IFleurDeLysDisc*)m_discList[oldDisc])->m_isSelected;
 
 	for (int i = 0; i < m_discList.Length(); i++)
 	{
 
-		isAllSolved = isAllSolved & ((IFleurDeLysDisc*)m_discList[i])->m_isSolved;
+		isAllSolved &= ((IFleurDeLysDisc*)m_discList[i])->m_isSolved;
 	}
 
 	if (!isAllSolved)
 	{
-		if (((IFleurDeLysDisc*)m_discList[oldDisc])->m_isRotating) return;
-
+		if (((IFleurDeLysDisc*)m_discList[oldDisc])->m_isRotating)
+			return;
 		TVector2 vControl(TGO::GetControl(COMMAND_LEFT, stream) + TGO::GetControl(COMMAND_RIGHT, stream), TGO::GetControl(COMMAND_BACKWARD, stream) + TGO::GetControl(COMMAND_FORWARD, stream));
 
 
 
-
-		direction = PUZZLE_CONTROL_NULL; if (vControl.LengthSquared() > 0.75f)
+		PuzzleControllerDirection direction = PUZZLE_CONTROL_NULL;
+		if (vControl.LengthSquared() > 0.75f)
 			direction = GetControllerDirection(vControl);
 
 
@@ -561,34 +561,34 @@ void IFleurDeLysPuzzle::Tick(const TGTickParams& params) // MATCH-PENDING: R17, 
 		}
 	}
 
-		if (m_selectionTime > 0.0f)
+	if (m_selectionTime > 0.0f)
+	{
+		m_selectionTime -= params.elapsed;
+		m_startCountdown = true;
+	}
+	else if (m_selectionTime < 0.0f)
+	{
+		if (m_moveRight)
 		{
-			m_selectionTime -= params.elapsed;
-			m_startCountdown = true;
+			((IFleurDeLysDisc*)m_discList[m_currentDisc])->m_isSelected = false;
+			m_currentDisc++;
+			if (m_currentDisc > m_discList.Length() - 1)
+				m_currentDisc = 0;
+			((IFleurDeLysDisc*)m_discList[m_currentDisc])->m_isSelected = true;
+			SelectDisc(m_currentDisc);
 		}
-		else if (m_selectionTime < 0.0f)
+		else
 		{
-			if (m_moveRight)
-			{
-				((IFleurDeLysDisc*)m_discList[m_currentDisc])->m_isSelected = false;
-				m_currentDisc++;
-				if (m_currentDisc > m_discList.Length() - 1)
-					m_currentDisc = 0;
-				((IFleurDeLysDisc*)m_discList[m_currentDisc])->m_isSelected = true;
-				int current = m_currentDisc; for (int i = 0; i < m_discList.Length(); i++) { if (i == current) ((IFleurDeLysDisc*)m_discList[i])->m_isSelected = true; else ((IFleurDeLysDisc*)m_discList[i])->m_isSelected = false; }
-			}
-			else
-			{
-				((IFleurDeLysDisc*)m_discList[m_currentDisc])->m_isSelected = false;
-				m_currentDisc--;
-				if (m_currentDisc < 0)
-					m_currentDisc = m_discList.Length() - 1;
-				((IFleurDeLysDisc*)m_discList[m_currentDisc])->m_isSelected = true;
-				int current = m_currentDisc; for (int i = 0; i < m_discList.Length(); i++) { if (i == current) ((IFleurDeLysDisc*)m_discList[i])->m_isSelected = true; else ((IFleurDeLysDisc*)m_discList[i])->m_isSelected = false; }
-			}
-			m_selectionTime = 0.0f;
-			m_startCountdown = false;
+			((IFleurDeLysDisc*)m_discList[m_currentDisc])->m_isSelected = false;
+			m_currentDisc--;
+			if (m_currentDisc < 0)
+				m_currentDisc = m_discList.Length() - 1;
+			((IFleurDeLysDisc*)m_discList[m_currentDisc])->m_isSelected = true;
+			SelectDisc(m_currentDisc);
 		}
+		m_selectionTime = 0.0f;
+		m_startCountdown = false;
+	}
 
 
 	if (isAllSolved)
