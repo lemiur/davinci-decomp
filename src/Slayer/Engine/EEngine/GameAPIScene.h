@@ -293,7 +293,7 @@ public:
 	TVector skyboxPoint;
 	TVector boundMin;
 	TVector boundMax;
-
+	void TexturesRelease();
 	void Animate(float elapsed) const;
 	void SetFogScale(float scale);
 	void EnablePortal(int id, bool enabled);

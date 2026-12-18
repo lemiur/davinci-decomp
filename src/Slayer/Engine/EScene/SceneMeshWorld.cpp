@@ -744,19 +744,19 @@ void TMeshWorld::UpdateRenderableList() { }
 
 
 // }
-// UNWRITTEN: void TMeshWorld::TexturesRelease()
-// {
-//   int i;
-//   int i;
-
-
-
-
-
-
-
-
-// }
+void TMeshWorld::TexturesRelease()
+{
+	for (int i = 0; i < dSector.Length(); i++)
+	{
+		if (dSector[i].m_pSector)
+			dSector[i].m_pSector->TexturesRelease();
+	}
+	for (int i = 0; i < dSolid.Length(); i++)
+	{
+		if (dSolid[i].m_pSolid)
+			dSolid[i].m_pSolid->TexturesRelease();
+	}
+}
 
 
 
