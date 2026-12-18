@@ -5,7 +5,7 @@
 class TCharScriptData;
 class TAI;
 class TCollisionParams;
-class ICharacterCapsules; class TGMCharMesh;
+class ICharacterCapsules; class TGMCharMesh; class TReactionExt; class TImmunityEntry; class TAttackCollision; class TRegisterCapsule; class TGMAttachment; class TScrSequence;
 class TMeshReference
 {
 public:
@@ -384,6 +384,40 @@ public:
 	virtual int GetAlertLevel() const;
 	virtual void SetAlertLevel(int);
 	virtual bool Reaction_Call(const TEventParams_Bump* params, class TAttackCollision& data, class TScrSequence** ppSequence);
+	virtual bool Reaction_Handle(const TEventParams_Bump* params, const TReactionExt& reaction, unsigned int hitLocation, const TAttackCollision* pAttackCollision, TImmunityEntry* pImmunity, int damageType);
+	virtual void ModifyDamage(float&, IObject*, ICharacter*, int);
+	virtual unsigned int Reaction_QueryHitLocation(ICharacter*, const TVector& defenderLocalHitPos, const TVector& defenderLocalHitVelocity, const TRegisterCapsule* pCapsule);
+	virtual bool ShouldUpdateBonesEvenWhenOffscreen();
+	virtual void TickScript(const TGTickParams& params);
+	virtual TGMAttachment* Attachment_Add(const TIDString& strName, const TMatrix4& worldPosition);
+	virtual void ApplyAnimationDelta(TVector& translation, float& rotationAngle, float t);
+	virtual TVector GetChestPosition();
+	virtual TVector GameAdjustQueuedMotion(const TVector& incoming, float);
+	virtual void TickPhysics(const TGTickParams& params);
+	virtual bool BlockVelocityChanges();
+	virtual bool ClimbOffLedge();
+	virtual void SlideOffLedge();
+	virtual bool SlideOffRailing();
+	virtual void Phys_RemoveController();
+	virtual void PrimaryBound_Scale(float scaleRadius, float scaleHeight, bool forceUpdate);
+	virtual bool UpdatePrimaryBoundSize();
+	virtual bool ShouldCombatCamTrack();
+	virtual bool GetBoneWorldMatrixByName(const TIDString& pBoneName, TMatrix4& m);
+	virtual bool GetBoneWorldMatrixByIndex(short index, TMatrix4& m);
+	virtual bool SetHeadBoneIndex();
+	virtual bool AttemptTalkToCharacter(ICharacter** listener, TIDString* speakerTag, bool justCheckIfAvailable);
+	virtual bool CanTalkToCharacter() const;
+	virtual bool IsValidTalkToCharacter(ICharacter* pFriend);
+	virtual bool OnConversation(bool);
+	virtual unsigned int GetDisposition();
+	virtual void GenerateBroadcastCommand(int);
+	virtual void Dynamic_Spawn(ICharacter* pSource);
+	virtual void Render_GetCustomAmbient(TRGBA& ambient, const TGRenderParams&);
+	virtual TVector Render_GetOffset();
+	virtual TVector Render_GetPosition();
+	virtual int GetStalkTargetOverride() const;
+	virtual void Health_Setup(float health);
+	virtual void Health_Change(float delta, bool, IObject* pAttacker);
 	// m_TextureIndexStart, m_TextureIndexStart_Head, m_TextureIndexTrigger, m_pTextureSuffixOverride
 	// m_noLagDelta, m_animationTranslationLastApplied, m_renderOffsetPosition, m_renderOffsetAnim
 	// m_wallOffsetPosition, m_renderOffsetIntendedPosition, m_scriptOffsetPosition, m_animOffsetPosition
@@ -465,8 +499,17 @@ public:
 	// m_dTeleportTarget, m_nLastTeleportIx, m_pTriggerSequence
 
 	TAI* ai;
-	// Later members and virtual overrides not yet reconstructed.
+	// m_pAIData, m_speakerTag, m_pSpeakerName, m_dBumpList, m_bFrictionSnap, m_friction, m_hitsThisSequence
+	// m_testAgainstFlags, m_bCollideWithStatics, m_bReactionsInCinematics, impactWallSoundDelay, m_slideOffEdges
+	// m_slideOffLedgeTimer, m_slideOffRailingTimer, m_wallBumpDelay, m_fallingHitDelay, m_powerLevel, m_maxPowerLevel
+	// m_bTickedThisFrame, m_preventWallSplatTimer, m_aTeleportTargetRelativeData, m_idledTime, m_idleTransitionTime
+	// m_idleMinTransitionTime, m_idleMaxTransitionTime, m_bSerializedData, m_defaultAddBlendMode, m_delayCylinderUpdate
+	// m_pPowerSlide
+	unsigned char unkA54[0xae0 - 0xa54];
+	// The virtuals from slot 198 on (Health_Change is 197) and the overrides are not yet reconstructed.
 
+	IObject* GetHeadTracking();
+	bool GetHeadBoneWorldMatrix(TMatrix4& m);
 	TCollisionParams* GetPrimaryBound() const;
 	float GetPrimaryBoundHeight() const;
 	float GetPrimaryBoundRadius() const;
