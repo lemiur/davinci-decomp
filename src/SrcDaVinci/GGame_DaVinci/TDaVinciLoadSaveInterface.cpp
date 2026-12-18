@@ -1,4 +1,5 @@
 #include "TDaVinciLoadSaveInterface.h"
+#include "GO.h"
 
 
 
@@ -9,51 +10,50 @@
 
 
 
+TPlayerSessionHeader::TPlayerSessionHeader()
+{
+	m_randomNumber = 0;
+	m_currentLevelIndex = 0;
 
-// UNWRITTEN: TPlayerSessionHeader::TPlayerSessionHeader()
-// {
 
-
-
-
-// }
-
+}
 
 
 
 
 
 
-// UNWRITTEN: void TPlayerSessionHeader::GetSessionName(TString& sessionName)
-// {
 
-// }
-
-
-// UNWRITTEN: void TPlayerSessionHeader::SetSessionFileName(TString& sessionFileName)
-// {
-
-// }
-
-// UNWRITTEN: void TPlayerSessionHeader::GetSessionFileName(TString& sessionFileName)
-// {
-
-// }
-
-// UNWRITTEN: void TPlayerSessionHeader::GenerateNewRandomNumber()
-// {
-
-// }
-
-// UNWRITTEN: unsigned char TPlayerSessionHeader::Serialize(TArchive& arch)
-// {
+void TPlayerSessionHeader::GetSessionName(TString& sessionName)
+{
+	sessionName = m_sessionName;
+}
 
 
+void TPlayerSessionHeader::SetSessionFileName(TString& sessionFileName)
+{
+	sessionFileName.ToBuffer(m_sessionFileName, sizeof(m_sessionFileName));
+}
 
+void TPlayerSessionHeader::GetSessionFileName(TString& sessionFileName)
+{
+	sessionFileName = m_sessionFileName;
+}
 
+void TPlayerSessionHeader::GenerateNewRandomNumber()
+{
+	m_randomNumber = TGO::RandInt(0x7fffffff);
+}
 
+bool TPlayerSessionHeader::Serialize(TArchive& arch)
+{
+	arch << m_randomNumber;
+	arch << m_currentLevelIndex;
 
-// }
+	arch.Serialize(m_sessionName, sizeof(m_sessionName));
+
+	return arch.errorMessage == 0;
+}
 
 
 
@@ -160,10 +160,10 @@
 
 // }
 
-// UNWRITTEN: void TPlayerSession::NameSession(TString& sessionName)
-// {
-
-// }
+void TPlayerSession::NameSession(TString& sessionName)
+{
+	sessionName.ToBuffer(m_header.m_sessionName, sizeof(m_header.m_sessionName));
+}
 
 
 
@@ -345,64 +345,64 @@
 
 // }
 
-// UNWRITTEN: unsigned char TPlayerSession::IsLevelUnlocked(int levelIndex) const
-// {
+bool TPlayerSession::IsLevelUnlocked(int levelIndex) const
+{
+	return m_dLevelData[levelIndex].m_bUnlocked;
+}
 
-// }
+bool TPlayerSession::IsLevelArtifactUnlocked(int levelIndex) const
+{
+	return m_dLevelData[levelIndex].m_bArtifactUnlocked;
+}
 
-// UNWRITTEN: unsigned char TPlayerSession::IsLevelArtifactUnlocked(int levelIndex) const
-// {
+bool TPlayerSession::IsLevelCoinUnlocked(int levelIndex) const
+{
+	return m_dLevelData[levelIndex].m_bCoinUnlocked;
+}
 
-// }
+bool TPlayerSession::IsLevelPlanetUnlocked(int levelIndex) const
+{
+	return m_dLevelData[levelIndex].m_bPlanetUnlocked;
+}
 
-// UNWRITTEN: unsigned char TPlayerSession::IsLevelCoinUnlocked(int levelIndex) const
-// {
+int TPlayerSession::CountArtifactsUnlocked() const
+{
+	int counter = 0;
 
-// }
+	for (int i = 0; i < 12; i++)
+	{
+		if (m_dLevelData[i].m_bArtifactUnlocked == true)
+			counter++;
+	}
 
-// UNWRITTEN: unsigned char TPlayerSession::IsLevelPlanetUnlocked(int levelIndex) const
-// {
+	return counter;
+}
 
-// }
+int TPlayerSession::CountCoinsUnlocked() const
+{
+	int counter = 0;
 
-// UNWRITTEN: int TPlayerSession::CountArtifactsUnlocked() const
-// {
-//   int counter;
-//   int i;
+	for (int i = 0; i < 12; i++)
+	{
+		if (m_dLevelData[i].m_bCoinUnlocked == true)
+			counter++;
+	}
 
+	return counter;
+}
 
+int TPlayerSession::CountPlanetsUnlocked() const
+{
+	int counter = 0;
 
+	for (int i = 0; i < 12; i++)
+	{
+		if (m_dLevelData[i].m_bPlanetUnlocked == true)
+			counter++;
+	}
 
-
-
-
-// }
-
-// UNWRITTEN: int TPlayerSession::CountCoinsUnlocked() const
-// {
-//   int counter;
-//   int i;
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: int TPlayerSession::CountPlanetsUnlocked() const
-// {
-//   int counter;
-//   int i;
-
-
-
-
-
-
-
-// }
+	return counter;
+}
 
 
 
