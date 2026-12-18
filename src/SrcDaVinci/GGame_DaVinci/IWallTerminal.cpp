@@ -34,10 +34,10 @@ IWallTerminal::IWallTerminal()
 
 // }
 
-// UNWRITTEN: void IWallTerminal::InitInLevel()
-// {
-
-// }
+void IWallTerminal::InitInLevel()
+{
+	IObject::InitInLevel();
+}
 
 // UNWRITTEN: void IWallTerminal::Trigger()
 // {
