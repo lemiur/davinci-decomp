@@ -114,7 +114,7 @@ IGivePickupTrigger::IGivePickupTrigger()
 
 IMPLEMENT_INSTANCE(ITriggerActivateDVC, "ITriggerActivate")
 
-ITriggerActivateDVC::ITriggerActivateDVC() // NONMATCHING: needs TInteractionDialogHelper in Types_Instance.h
+ITriggerActivateDVC::ITriggerActivateDVC()
 {
 	managerFlags |= 0x100000;
 	m_TriggeredBothRadius = 512.0f;
