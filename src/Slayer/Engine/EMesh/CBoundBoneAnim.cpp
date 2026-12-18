@@ -1,8 +1,8 @@
 // Line table: StdDynArray.hpp, Std3DGeneric.h, CBoneAnim.h, StdSequenceOptimizers.hpp
+#include "CBoneAnim.h"
 
-
-
-
+// Stands in for TCBoundBoneAnim::BindAnim, which uses a CValKeyframeManager and is not reconstructed yet.
+template class CKeyframeManager<float>;
 
 
 

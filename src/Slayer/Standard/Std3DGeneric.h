@@ -5,7 +5,7 @@
 #include "StdMathQuat.h"
 #include "StdBitArray.h"
 #include "StdIDString.h"
-
+#include "StdDynArray.h"
 const TIDString& BONE_GROUP_NAMES(int index);
 void GetThresholdsFromQuality(unsigned char quality, float& tranErrorThreshold, float& rotErrorThreshold);
 void PreLoadBoneScaleTable();
@@ -2636,23 +2636,62 @@ public:
 
 
 
-// CKeyframeManager<T> and CValKeyframeManager (recorded rows 2671-2833) go below.
 
+// CKeyframeManager -- Collects keyframes of a sampled source track and rebuilds the track by interpolating between
+// them. Its rows put each opening brace on the line of its statement, so this class keeps that brace style.
+template <class T>
+class CKeyframeManager {
+public:
+	class CKeyframe {
+	public:
+		CKeyframe(const T& value, int iFrame) : m_Value(value), m_iFrame(iFrame) { }
 
+		T m_Value;
+		int m_iFrame;
+	};
 
+	TArray<T> m_dSource;
+	TArray<T> m_dInterpolatedSource;
+	TArray<CKeyframe> m_dKeyframes;
 
+	virtual T Slerp(const T& A, const T& B, float t) = 0;
+	virtual float AbsDiff(const T& A, const T& B) = 0;
+	virtual bool ChangeSign(const T& prev, const T& cur, const T& next, float diffEps) = 0;
 
+	void AddKeyFrame(const T& frame, int iFrame);
+	bool IsKeyFrame(int iFrame);
+	void GetEdges(int iFrame, int& iFrom, int& iTo);
+	void RebuildSource(int iFrom, int iTo);
+};
 
 
 
 
 
+template <class T> void CKeyframeManager<T>::AddKeyFrame(const T& frame, int iFrame) {
 
+	for (int i = 0; i < m_dKeyframes.Length(); i++) {
 
+		if (iFrame == m_dKeyframes[i].m_iFrame) {
+			return;
+		}
 
 
+		if (iFrame < m_dKeyframes[i].m_iFrame) {
+			m_dKeyframes.Insert(&m_dKeyframes[i], CKeyframe(frame, iFrame));
+			return;
+		}
+	}
 
+	m_dKeyframes.Add(CKeyframe(frame, iFrame));
+}
 
+template <class T> bool CKeyframeManager<T>::IsKeyFrame(int iFrame) {
+	for (int i = 0; i < m_dKeyframes.Length(); i++)
+		if (m_dKeyframes[i].m_iFrame == iFrame)
+			return true;
+	return false;
+}
 
 
 
@@ -2677,10 +2716,23 @@ public:
 
 
 
+template <class T> void CKeyframeManager<T>::GetEdges(int iFrame, int& iFrom, int& iTo) {
+	for (int i = 1; i < m_dKeyframes.Length(); i++) {
+		if (m_dKeyframes[i].m_iFrame >= iFrame) {
+			iFrom = m_dKeyframes[i - 1].m_iFrame;
+			iTo = m_dKeyframes[i].m_iFrame;
+			return;
+		}
+	}
 
+	iFrom = 0;
+	iTo = m_dSource.Length();
+}
 
+template <class T> void CKeyframeManager<T>::RebuildSource(int iFrom, int iTo) {
 
 
+} // NONMATCHING: not reconstructed yet
 
 
 
@@ -2763,75 +2815,23 @@ public:
 
 
 
+// CValKeyframeManager -- The keyframe manager of a float track.
+class CValKeyframeManager : public CKeyframeManager<float> {
+public:
+	virtual float Slerp(const float& A, const float& B, float t) {
+		return A * (1.0f - t) + B * t;
+	}
 
 
+	virtual float AbsDiff(const float& A, const float& B) {
+		return MAbs(B - A);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	virtual bool ChangeSign(const float& prev, const float& cur, const float& next, float diffEps) {
+		return false;
+	} // NONMATCHING: not reconstructed yet
+};
 
 
 
