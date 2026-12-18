@@ -14,7 +14,7 @@ static TRGBA s_defaultColor;
 #include "StdFileName.h"
 // Deferred inlining expands later navigation helpers. Bottom-up inlining reproduces GetAllChildren.
 // flags: -inline deferred,auto,level=8,bottomup
-
+#include "NewAudio.h"
 
 
 static int GetMaxLineWidth(const TLineWrappedText& text)
@@ -2791,94 +2791,94 @@ const TRGBA& INewGuiManager::GetColor(int) const
 	return s_defaultColor;
 }
 
-// void INewGuiManager::PlayMusic(int index) // NONMATCHING: needs TAudioItemManaged in NewAudio.h
-// {
-// 	if (index < 0 || index >= m_dGuiMusic.Length())
-// 		return;
+void INewGuiManager::PlayMusic(int index)
+{
+	if (index < 0 || index >= m_dGuiMusic.Length())
+		return;
 
-// 	if (m_dGuiMusic[index]->IsPlaying() == true)
-// 		return;
+	if (m_dGuiMusic[index]->IsPlaying() == true)
+		return;
 
-// 	m_dGuiMusic[index]->Play();
-// }
+	m_dGuiMusic[index]->Play();
+}
 
-// void INewGuiManager::PlayAmbient(int index) // NONMATCHING: needs TAudioItemManaged in NewAudio.h
-// {
-// 	if (index < 0 || index >= m_dGuiAmbient.Length())
-// 		return;
+void INewGuiManager::PlayAmbient(int index)
+{
+	if (index < 0 || index >= m_dGuiAmbient.Length())
+		return;
 
-// 	if (m_dGuiAmbient[index]->IsPlaying() == true)
-// 		return;
+	if (m_dGuiAmbient[index]->IsPlaying() == true)
+		return;
 
-// 	m_dGuiAmbient[index]->Play();
-// }
+	m_dGuiAmbient[index]->Play();
+}
 
-// void INewGuiManager::PlaySound(int index, bool bIgnoreIfAlreadyPlaying) // NONMATCHING: needs TAudioItemManaged in NewAudio.h
-// {
-// 	if (index < 0 || index >= m_dGuiSounds.Length())
-// 		return;
+void INewGuiManager::PlaySound(int index, bool bIgnoreIfAlreadyPlaying)
+{
+	if (index < 0 || index >= m_dGuiSounds.Length())
+		return;
 
-// 	if (m_dGuiSounds[index]->IsPlaying() == true)
-// 	{
-// 		if (bIgnoreIfAlreadyPlaying == true)
-// 			return;
+	if (m_dGuiSounds[index]->IsPlaying() == true)
+	{
+		if (bIgnoreIfAlreadyPlaying == true)
+			return;
 
-// 		m_dGuiSounds[index]->Stop();
-// 	}
+		m_dGuiSounds[index]->Stop();
+	}
 
-// 	m_dGuiSounds[index]->Play();
-// }
+	m_dGuiSounds[index]->Play();
+}
 
-// void INewGuiManager::StopMusic(int index) // NONMATCHING: needs TAudioItemManaged in NewAudio.h
-// {
-// 	if (index < 0 || index >= m_dGuiMusic.Length())
-// 		return;
+void INewGuiManager::StopMusic(int index)
+{
+	if (index < 0 || index >= m_dGuiMusic.Length())
+		return;
 
-// 	m_dGuiMusic[index]->Stop();
-// }
+	m_dGuiMusic[index]->Stop();
+}
 
-// void INewGuiManager::StopAmbient(int index) // NONMATCHING: needs TAudioItemManaged in NewAudio.h
-// {
-// 	if (index < 0 || index >= m_dGuiAmbient.Length())
-// 		return;
+void INewGuiManager::StopAmbient(int index)
+{
+	if (index < 0 || index >= m_dGuiAmbient.Length())
+		return;
 
-// 	m_dGuiAmbient[index]->Stop();
-// }
+	m_dGuiAmbient[index]->Stop();
+}
 
-// void INewGuiManager::StopSound(int index) // NONMATCHING: needs TAudioItemManaged in NewAudio.h
-// {
-// 	if (index < 0 || index >= m_dGuiSounds.Length())
-// 		return;
+void INewGuiManager::StopSound(int index)
+{
+	if (index < 0 || index >= m_dGuiSounds.Length())
+		return;
 
-// 	m_dGuiSounds[index]->Stop();
-// }
+	m_dGuiSounds[index]->Stop();
+}
 
-// void INewGuiManager::StopAllMusic() // NONMATCHING: needs TAudioItemManaged in NewAudio.h
-// {
-// 	for (int i = 0; i < m_dGuiMusic.Length(); ++i)
-// 	{
-// 		if (m_dGuiMusic[i]->IsPlaying())
-// 			m_dGuiMusic[i]->Stop();
-// 	}
-// }
+void INewGuiManager::StopAllMusic()
+{
+	for (int i = 0; i < m_dGuiMusic.Length(); ++i)
+	{
+		if (m_dGuiMusic[i]->IsPlaying())
+			m_dGuiMusic[i]->Stop();
+	}
+}
 
-// void INewGuiManager::StopAllAmbient() // NONMATCHING: needs TAudioItemManaged in NewAudio.h
-// {
-// 	for (int i = 0; i < m_dGuiAmbient.Length(); ++i)
-// 	{
-// 		if (m_dGuiAmbient[i]->IsPlaying())
-// 			m_dGuiAmbient[i]->Stop();
-// 	}
-// }
+void INewGuiManager::StopAllAmbient()
+{
+	for (int i = 0; i < m_dGuiAmbient.Length(); ++i)
+	{
+		if (m_dGuiAmbient[i]->IsPlaying())
+			m_dGuiAmbient[i]->Stop();
+	}
+}
 
-// void INewGuiManager::StopAllSound() // NONMATCHING: needs TAudioItemManaged in NewAudio.h
-// {
-// 	for (int i = 0; i < m_dGuiSounds.Length(); ++i)
-// 	{
-// 		if (m_dGuiSounds[i]->IsPlaying())
-// 			m_dGuiSounds[i]->Stop();
-// 	}
-// }
+void INewGuiManager::StopAllSound()
+{
+	for (int i = 0; i < m_dGuiSounds.Length(); ++i)
+	{
+		if (m_dGuiSounds[i]->IsPlaying())
+			m_dGuiSounds[i]->Stop();
+	}
+}
 
 
 
