@@ -998,22 +998,22 @@ void TDaVinciDatabaseLineWrappedText::OnLineBreak(const unsigned char*, unsigned
 	}
 }
 
-// UNWRITTEN: void TDaVinciDatabaseLineWrappedText::Tick(float elapsed)
-// {
-//   float alpha;
+void TDaVinciDatabaseLineWrappedText::Tick(float elapsed)
+{
+	TNewScreenItem::Tick(elapsed);
+	float alpha;
+	m_pulseElapsed += elapsed;
+	alpha = m_runTimeAlpha;
 
+	if (m_pParentScreenItem->IsFocus() == true)
+		alpha *= 0.5f * (0.5f + 0.5f * (1.0f + Vu0Cosine(m_pulseElapsed * 8.0f)));
 
+	if (m_pPageUpArrow && m_pPageUpArrow->m_textureIndex > 0)
+		m_pPageUpArrow->SetRunTimeAlpha(alpha);
 
-
-
-
-
-
-
-
-
-
-// }
+	if (m_pPageDownArrow && m_pPageDownArrow->m_textureIndex > 0)
+		m_pPageDownArrow->SetRunTimeAlpha(alpha);
+}
 
 // UNWRITTEN: void TDaVinciDatabaseLineWrappedText::Render()
 // {

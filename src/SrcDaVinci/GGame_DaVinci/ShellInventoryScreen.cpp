@@ -1409,15 +1409,15 @@ void TDaVinciInventorySelection::OnRemoveFocus()
 
 
 
-// UNWRITTEN: void TDaVinciInventorySelection::OnSelectedCombine()
-// {
+void TDaVinciInventorySelection::OnSelectedCombine()
+{
+	TDaVinciInventoryMenu* pInventoryMenu = rtti_cast<TDaVinciInventoryMenu>(GetParentGui()->FindItem(TIDStringLiteral("InventoryMenu")));
 
+	if (pInventoryMenu)
+		pInventoryMenu->ActivateCombineMode();
 
-
-
-
-
-// }
+	GetManager()->PlaySound(5, false); // "inventory_expand" in IDaVinciGameShell::InitSounds
+}
 
 
 
