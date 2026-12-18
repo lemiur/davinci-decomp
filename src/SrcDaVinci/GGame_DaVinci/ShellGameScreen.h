@@ -77,6 +77,8 @@ public:
 	static bool OnCustomGlyph(const unsigned char* pStrText, unsigned short& textIndex, TRGBA& color, const TRectangle&, int& cursorX, int& cursorY, bool bMeasureOnly, void*);
 	void AppendAppropriateIcon(const char* commandText, int& destNdx, unsigned char* inprogressTextBuf, int textBufLen);
 	static void CacheIcons();
+	static TLineWrappedTextButtonIcon m_buttonIcons[27];
+	static bool m_bIconsCached;
 	TLineWrappedText m_lineWrapper;
 	CFontInterface_TGOFont m_TGOFontInterface;
 	TDaVinciResizableWindow* m_pWindowBlue;
@@ -94,8 +96,6 @@ public:
 	unsigned char* m_pText;
 	TArray<TWaitingTip> m_dWaitingTips;
 };
-
-
 
 
 

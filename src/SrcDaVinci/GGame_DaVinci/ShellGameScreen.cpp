@@ -91,8 +91,8 @@
 
 
 
-
-
+TLineWrappedTextButtonIcon TDaVinciTip::m_buttonIcons[27];
+bool TDaVinciTip::m_bIconsCached;
 
 TDaVinciTip::TDaVinciTip(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TLineWrappedText constructor in StdGlobalLineWrappedText.h
 	: TNewScreenItem(pGui, pParent), m_bTriggered(false), m_bFreezeGame(false),
@@ -101,25 +101,25 @@ TDaVinciTip::TDaVinciTip(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING:
 
 }
 
-// UNWRITTEN: void TDaVinciTip::Init()
-// {
-//   int i;
+void TDaVinciTip::Init() // NONMATCHING: retail fills the CacheIcons call's delay slot with a0 = this (CacheIcons is static); ours leaves a nop
+{
+	int i;
 
+	for (i = 0; i < 27; i++)
+	{
+		m_buttonIcons[i].m_parentTip = this;
+	}
 
+	CacheIcons();
 
+	m_pBackgroundWindowBlue = rtti_cast<TDaVinciResizableWindow>(FindChild("TipWindowBackground"));
+	m_pWindowBlue = rtti_cast<TDaVinciResizableWindow>(FindChild("TipWindow"));
 
+	m_pBackgroundWindowYellow = rtti_cast<TDaVinciResizableWindow>(FindChild("TipWindowBackgroundYellow"));
+	m_pWindowYellow = rtti_cast<TDaVinciResizableWindow>(FindChild("TipWindowYellow"));
 
-
-
-
-
-
-
-
-
-
-
-// }
+	SetChildrenVisible(false);
+}
 
 // UNWRITTEN: void TDaVinciTip::Render()
 // {
