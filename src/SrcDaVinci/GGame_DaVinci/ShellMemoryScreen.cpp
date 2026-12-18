@@ -596,13 +596,13 @@ TDaVinciMemoryScreenHeader::TDaVinciMemoryScreenHeader(TNewGui* pGui, TNewScreen
 
 }
 
-// UNWRITTEN: void TDaVinciMemoryScreenHeader::Init()
-// {
+void TDaVinciMemoryScreenHeader::Init()
+{
 
-
-
-
-// }
+	m_pDate = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("Date")));
+	m_pTime = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("Time")));
+	m_pThumbnail = rtti_cast<TTextureScreenItem>(FindChild(TIDStringLiteral("Thumbnail")));
+}
 
 
 
