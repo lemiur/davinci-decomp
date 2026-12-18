@@ -74,12 +74,12 @@ IMirrorPlane::IMirrorPlane()
 
 
 
-// UNWRITTEN: void IMirrorPlane::Trigger() { }
+void IMirrorPlane::Trigger() { UnGhost(); }
 
 
 
 
-// UNWRITTEN: void IMirrorPlane::UnTrigger() { }
+void IMirrorPlane::UnTrigger() { Ghost(); }
 
 
 // UNWRITTEN: void IMirrorPlane::Prop_Serialize()
