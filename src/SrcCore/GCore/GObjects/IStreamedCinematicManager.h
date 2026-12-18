@@ -3,13 +3,20 @@
 #include "IEntity.h"
 #include "StdDynArray.h"
 
-// The members up to m_autoLoadUnfoundObjects and ReserveMeshInstance are declared; the rest of the
-// layout is a span named by comment, and the virtuals and inline functions are not reconstructed yet.
+// The members up to m_autoLoadUnfoundObjects, the virtuals to slot 134 and two mesh calls are declared;
+// the rest of the layout is a span named by comment, and later virtuals and inline functions are not yet.
 class IStreamedCinematicManager : public IEntity
 {
 public:
 	static TArray<int> s_dpMeshesToDelete;
 	bool ReserveMeshInstance(const TIDString& meshName);
+	bool AssignMeshInstance(const TIDString& meshName, IObject* pInstance, bool endGhosted);
+	virtual bool HasCinAnimData() const; // slot 129
+	virtual void Pre_ElapseDirector();
+	virtual void ClearStreamedCinematic();
+	virtual bool LoadStreamedCinematic();
+	virtual void InitStreamedCinematic();
+	virtual bool PlayStreamedCinematic(); // slot 134
 	TString m_strCinematicStream; // +0x1e0
 	bool m_bMuteMusicBus;
 	bool m_bMuteAmbianceBus;
