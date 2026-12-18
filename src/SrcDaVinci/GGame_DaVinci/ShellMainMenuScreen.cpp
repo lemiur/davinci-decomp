@@ -3,9 +3,9 @@
 #include "TDaVinciLoadSaveInterface.h"
 
 TIDString TDaVinciConceptArtSelectItem::m_sActiveGallery;
-
-
-
+#include "StdSimple.h"
+#include "StdGlobalIDStringTable.h"
+#include "EGInterface.h"
 
 
 
@@ -26,25 +26,25 @@ void TDaVinciMainMenuItem::Init()
 		m_bResumeVersion = true;
 }
 
-// UNWRITTEN: void TDaVinciMainMenuItem::OnScreenSetFocus()
-// {
+void TDaVinciMainMenuItem::OnScreenSetFocus()
+{
 
+	GetManager()->ResetGuiStack();
 
+	if (m_bResumeVersion == true)
+	{
+		TPlayerSession* pSession = TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		if (pSession->m_header.m_currentLevelIndex == 0)
+		{
+			SetText(IStandard->base.pIF->pStringTable->GetLocalText(TIDStringLiteral("IDS_SHELL_START_NEW_GAME"), 0));
+		}
+		else
+		{
+			SetText(IStandard->base.pIF->pStringTable->GetLocalText(TIDStringLiteral("IDS_SHELL_RESUME_GAME"), 0));
+		}
+	}
+}
 
 void TDaVinciMainMenuItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage)
 {
