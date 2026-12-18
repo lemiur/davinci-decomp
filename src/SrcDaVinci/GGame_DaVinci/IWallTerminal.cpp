@@ -151,10 +151,10 @@ void IWallTerminal::UnTrigger()
 
 // }
 
-// UNWRITTEN: TString IWallTerminal::ProcessText(TString text)
-// {
-
-// }
+TString IWallTerminal::ProcessText(TString text)
+{
+	return RemapPuzzleString(text);
+}
 
 // UNWRITTEN: void IWallTerminal::Tick(const TGTickParams& params)
 // {
