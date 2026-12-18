@@ -4,7 +4,7 @@
 #include "StdCinematics.h"
 #include "EMResourceHeader.h"
 #include "StdSimpleMemoryImageManager.h"
-
+#include "EMBoneName.h"
 bool TCBoneAnim::s_fixupBonenames = true;
 
 
@@ -192,33 +192,33 @@ void TCBoneAnim::MemImage_Define(TSimpleMemoryImageManager* pImage)
 {
 	pImage->Block_Range_Define(this, size);
 }
-// UNWRITTEN: void TCBoneAnim::MemImage_Loaded(int)
-// {
-//   unsigned short i;
-//   int i;
-//   TIDString& str;
+void TCBoneAnim::MemImage_Loaded(int)
+{
 
 
+	GetBone(0)->pTranRange = &rootTranRange;
 
 
+	GetBone(1)->pTranRange = &rootTranRange;
+
+	for (unsigned short i = 2; i < nBones; i++)
+	{
+
+		GetBone(i)->pTranRange = &bonesTranRange;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	// pNode: CodeWarrior records no local for it (our own object omits it too); its name is not recorded.
+	if (s_fixupBonenames)
+	{
+		for (int i = 0; i < nBones; i++)
+		{
+			TCBoneNodeAnim* pNode = GetBone(i);
+			TIDString& str = TMBoneName::GetName(pNode->boneNameIndex);
+			pNode->boneNameIndex = TMBoneName::GetIndex(str);
+		}
+	}
+}
 
 
 
