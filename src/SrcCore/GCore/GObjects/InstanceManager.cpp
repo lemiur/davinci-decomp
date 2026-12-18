@@ -1635,7 +1635,7 @@ TProperty* TScriptDef::Prop_AddDrp(const char* pFieldName, unsigned int& field, 
 	return Prop_AddDrp(pFieldName, field, flags, aDropList);
 }
 
-TProperty* TScriptDef::Prop_AddDrp(const char* pFieldName, unsigned int& field, unsigned short flags, const TArray<const char*>& aDropList)
+TProperty* TScriptDef::Prop_AddDrp(const char* pFieldName, unsigned int& field, unsigned short flags, const TArray<const char*>& aDropList) // NONMATCHING: retail's inlined array destructor calls TArrayImpl<int>::Length out of line
 {
 
 
@@ -1680,7 +1680,7 @@ TProperty* TScriptDef::Prop_AddDrpStr(const char* pFieldName, TString& field, un
 	return Prop_AddDrpStr(pFieldName, field, flags, aDropList);
 }
 
-TProperty* TScriptDef::Prop_AddDrpStr(const char* pFieldName, TString& field, unsigned short flags, const TArray<const char*>& aDropList)
+TProperty* TScriptDef::Prop_AddDrpStr(const char* pFieldName, TString& field, unsigned short flags, const TArray<const char*>& aDropList) // NONMATCHING: retail's inlined array destructor calls TArrayImpl<int>::Length out of line
 {
 
 
@@ -2215,7 +2215,7 @@ TProperty* TScriptDef::Prop_AddFlgBit(const char* pFieldName, unsigned int& fiel
 	return pProperty;
 }
 
-TProperty* TScriptDef::_fl_Prop_AddFlg_Begin(const char* pFieldName, unsigned int& field, unsigned short flags, const char* pFile, int line)
+TProperty* TScriptDef::_fl_Prop_AddFlg_Begin(const char* pFieldName, unsigned int& field, unsigned short flags, const char* pFile, int line) // NONMATCHING: retail calls ~TInstancePropertyTemplate<> out of line here, we inline it (inlining budget)
 {
 
 
@@ -2278,12 +2278,12 @@ TProperty* TScriptDef::__Prop_Group_Init(short nOffset, const char* pFieldName, 
 	return pProperty;
 }
 
-void TScriptDef::__Prop_Group_Begin(TProperty* pProperty)
+void TScriptDef::__Prop_Group_Begin(TProperty* pProperty) // NONMATCHING: retail schedules the stack entry's address into the Add call's delay slot
 {
 	GetWorkingScriptDef()->m_aPropertyStack.Add(TPropertyInstanceInfo(pProperty, GetWorkingScriptDef()->m_aPropertyStack.Back().aPropertyDataPtr));
 }
 
-void TScriptDef::__Prop_GroupList_Begin(TProperty* pProperty)
+void TScriptDef::__Prop_GroupList_Begin(TProperty* pProperty) // NONMATCHING: retail schedules the stack entry's address into the Add call's delay slot
 {
 	GetWorkingScriptDef()->m_aPropertyStack.Add(TPropertyInstanceInfo(pProperty, static_cast<TProperty_GroupInterface*>(pProperty)->GetPropertyDataPtrForItem(GetWorkingScriptDef()->m_aPropertyStack.Back().aPropertyDataPtr, 0)));
 }
@@ -2340,7 +2340,7 @@ void TScriptDef::__Prop_Group_End()
 
 
 
-TProperty* TScriptDef::_fl_Prop_Controller_Begin(const char* pFieldName, TControllerInterface<int, void>& field, unsigned short flags, const char* pFile, int line)
+TProperty* TScriptDef::_fl_Prop_Controller_Begin(const char* pFieldName, TControllerInterface<int, void>& field, unsigned short flags, const char* pFile, int line) // NONMATCHING: retail calls ~TInstancePropertyTemplate<> out of line here, we inline it (inlining budget)
 {
 	TInstanceProperty_Controller aProperty(pFile, line);
 	TInstanceProperty_Controller* pProperty = &aProperty;
@@ -2361,7 +2361,7 @@ TProperty* TScriptDef::_fl_Prop_Controller_Begin(const char* pFieldName, TContro
 	return pProperty;
 }
 
-TProperty* TScriptDef::_fl_Prop_ControllerList_Begin(const char* pFieldName, TArray<TControllerInterface<int, void> >& field, short nMaxItems, unsigned short flags, const char* pFile, int line)
+TProperty* TScriptDef::_fl_Prop_ControllerList_Begin(const char* pFieldName, TArray<TControllerInterface<int, void> >& field, short nMaxItems, unsigned short flags, const char* pFile, int line) // NONMATCHING: retail calls ~TInstancePropertyTemplate<> out of line here, we inline it (inlining budget)
 {
 	TInstanceProperty_Controller aProperty(pFile, line);
 	TInstanceProperty_Controller* pProperty = &aProperty;

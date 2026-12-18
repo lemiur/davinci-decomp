@@ -1,11 +1,11 @@
 #ifndef IINSTANCE_H
 #define IINSTANCE_H
-
+#include "StdHash.h"
 #include "TPropertyHandler.h"
 #include "StdIDString.h"
 
 class TScriptDef;
-class TIDLinkHash;
+class IInstance; class TIDLinkHash : public THash<IInstance*> {}; // saved instance IDs to the loaded instances
 
 class TMatrix4;
 

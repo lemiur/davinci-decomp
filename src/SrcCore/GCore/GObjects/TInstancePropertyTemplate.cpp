@@ -1190,91 +1190,91 @@ TString TInstanceProperty_Instance::GetConstraintsString() const
 
 // }
 
-// UNWRITTEN: void TInstanceProperty_Instance::UpdateIDLinks(TIDLinkHash& aIDLinkHash, void* aPropertyDataPtr)
-// {
-//   int ii;
-//   int nTotal;
+void TInstanceProperty_Instance::UpdateIDLinks(TIDLinkHash& aIDLinkHash, void* aPropertyDataPtr)
+{
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+	{
+		IInstance* pInstance = aIDLinkHash.Find((unsigned int)GetValue(aPropertyDataPtr, ii));
 
+		SetValue(aPropertyDataPtr, pInstance ? (bKeepID ? (IInstance*)pInstance->GetID() : pInstance) : 0, ii);
+	}
 
+	UpdateInstanceRef(aPropertyDataPtr, 0, 0);
+}
 
+bool TInstanceProperty_Instance::IsInstanceRef(IInstance* pInstance, void* aPropertyDataPtr)
+{
+	bool bReturn = false;
 
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+	{
+		if (bKeepID ? (int)GetValue(aPropertyDataPtr, ii) == pInstance->GetID() : GetValue(aPropertyDataPtr, ii) == pInstance)
+		{
+			bReturn = true;
+			break;
+		}
+	}
 
+	return bReturn;
+}
 
-// }
+void TInstanceProperty_Instance::UpdateInstanceRef(void* aPropertyDataPtr, IInstance* pInstanceOld, IInstance* pInstanceNew) // NONMATCHING: retail loads the type list's length once, at line 1233, for both the test and the loop bound
+{
+	int nOldID = pInstanceOld ? pInstanceOld->GetID() : -1;
 
-// UNWRITTEN: unsigned char TInstanceProperty_Instance::IsInstanceRef(IInstance* pInstance, void* aPropertyDataPtr)
-// {
-//   unsigned char bReturn;
-//   int ii;
-//   int nTotal;
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+	{
+		if (bKeepID ? (int)GetValue(aPropertyDataPtr, ii) == nOldID : GetValue(aPropertyDataPtr, ii) == pInstanceOld)
+		{
+			if (maxItem)
+			{
+				bool bDelete = true;
 
+				if (pInstanceNew)
+				{
+					if (aRuntimeIDList.Length())
+					{
+						for (int jj = 0; jj < aRuntimeIDList.Length(); jj++)
+						{
+							if (aRuntimeIDList[jj] == pInstanceNew->GetTypeInfo())
+							{
+								bDelete = false;
+								break;
+							}
+						}
+					}
+					else
+					{
+						bDelete = false;
+					}
+				}
 
+				if (bDelete)
+				{
+					RemoveItem(aPropertyDataPtr, ii);
+					nTotal--;
+					ii--;
+				}
+				else
+				{
+					SetValue(aPropertyDataPtr, bKeepID ? (pInstanceNew ? (IInstance*)pInstanceNew->GetID() : (IInstance*)-1) : pInstanceNew, ii);
+				}
+			}
+			else
+			{
+				SetValue(aPropertyDataPtr, bKeepID ? (pInstanceNew ? (IInstance*)pInstanceNew->GetID() : (IInstance*)-1) : pInstanceNew, 0);
+			}
+		}
+	}
+}
 
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TInstanceProperty_Instance::UpdateInstanceRef(void* aPropertyDataPtr, IInstance* pInstanceOld, IInstance* pInstanceNew)
-// {
-//   int ii;
-//   int nTotal;
-//   unsigned char bDelete;
-//   int jj;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TInstanceProperty_Instance::AccumulateInstanceRef(void* aPropertyDataPtr, TArray<IInstance*>& aInstanceArray)
-// {
-//   int ii;
-//   int nTotal;
-
-
-// }
+void TInstanceProperty_Instance::AccumulateInstanceRef(void* aPropertyDataPtr, TArray<IInstance*>& aInstanceArray)
+{
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+	{
+		aInstanceArray.Add(GetValue(aPropertyDataPtr, ii));
+	}
+}
 
 
 
