@@ -1,7 +1,7 @@
 #include "ShellMemoryPuzzle.h"
 #include "InstanceManager.h"
 #include "IDaVinciGameShell.h"
-
+#include "PuzzleHUD.h"
 
 
 
@@ -83,16 +83,16 @@ bool IMemoryPuzzleTrigger::Init()
 
 
 
-// UNWRITTEN: void IMemoryPuzzleTrigger::Prop_Serialize()
-// {
+void IMemoryPuzzleTrigger::Prop_Serialize()
+{
+	IEntity::Prop_Serialize();
 
-
-
-
-
-
-
-// }
+	__s_IMemoryPuzzleTriggerScriptDef.Prop_AddIDStr("Scrambled Message", m_scrambledText, 0);
+	__s_IMemoryPuzzleTriggerScriptDef.Prop_AddIDStr("Unscrambled Message", m_unscrambledText, 0);
+	__s_IMemoryPuzzleTriggerScriptDef.Prop_AddBool("Can Exit Puzzle", m_canPuzzleExit, 0);
+	__s_IMemoryPuzzleTriggerScriptDef.Prop_AddInst("Trigger When Complete", m_pObjectToTriggerWhenComplete, 0);
+	Prop_AddPuzzleHint(__s_IMemoryPuzzleTriggerScriptDef, m_pPuzzleHint);
+}
 
 // UNWRITTEN: void IMemoryPuzzleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
 // {
