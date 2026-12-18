@@ -111,28 +111,28 @@ public:
 };
 class TDaVinciCreditsPage;
 
+class TDaVinciCreditsLine
+{
+public:
+	virtual void Render(float alpha, int x, int y) {}
+};
 
+class TDaVinciCreditsTitleLine : public TDaVinciCreditsLine
+{
+public:
+	TDaVinciCreditsTitleLine(TString text);
+	virtual void Render(float alpha, int x, int y);
+	TString m_text;
+};
 
-
-// UNWRITTEN: void TDaVinciCreditsLine::Render(float, int, int) { }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+class TDaVinciCreditsTextLine : public TDaVinciCreditsLine
+{
+public:
+	TDaVinciCreditsTextLine(TString leftText, TString rightText);
+	virtual void Render(float alpha, int x, int y);
+	TString m_leftText;
+	TString m_rightText;
+};
 
 
 

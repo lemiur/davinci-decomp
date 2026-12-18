@@ -475,10 +475,10 @@ void TDaVinciConceptArtGallery::OnSetFocus()
 
 
 
-// UNWRITTEN: TDaVinciCreditsTitleLine::TDaVinciCreditsTitleLine(TString text)
-// {
-
-// }
+TDaVinciCreditsTitleLine::TDaVinciCreditsTitleLine(TString text)
+{
+	m_text = text;
+}
 
 // UNWRITTEN: void TDaVinciCreditsTitleLine::Render(float alpha, int x, int y)
 // {
@@ -492,11 +492,11 @@ void TDaVinciConceptArtGallery::OnSetFocus()
 
 
 
-// UNWRITTEN: TDaVinciCreditsTextLine::TDaVinciCreditsTextLine(TString leftText, TString rightText)
-// {
-
-
-// }
+TDaVinciCreditsTextLine::TDaVinciCreditsTextLine(TString leftText, TString rightText)
+{
+	m_leftText = leftText;
+	m_rightText = rightText;
+}
 
 // UNWRITTEN: void TDaVinciCreditsTextLine::Render(float alpha, int x, int y)
 // {
