@@ -1461,15 +1461,15 @@ TDaVinciHealthBar::TDaVinciHealthBar(TNewGui* pGui, TNewScreenItem* pParent)
 
 }
 
-// UNWRITTEN: void TDaVinciHealthBar::Init()
-// {
+void TDaVinciHealthBar::Init()
+{
 
 
+	m_pBarItem = rtti_cast<TTextureScreenItem>(FindChild(TIDStringLiteral("ColorBar")));
+	m_pGlowItem = rtti_cast<TTextureScreenItem>(FindChild(TIDStringLiteral("GlowBar")));
 
-
-
-
-// }
+	SetRunTimeAlpha(0.0f);
+}
 
 void TDaVinciHealthBar::SetVisible(bool visible)
 {
@@ -1621,15 +1621,15 @@ TDaVinciPuzzleSolvedAnimation::TDaVinciPuzzleSolvedAnimation(TNewGui* pGui, TNew
 {
 }
 
-// UNWRITTEN: void TDaVinciPuzzleSolvedAnimation::Init()
-// {
+void TDaVinciPuzzleSolvedAnimation::Init()
+{
 
 
+	m_pSolvedText = rtti_cast<TTextScreenItem>(FindChild(TIDStringLiteral("PuzzleSolvedText")));
 
-
-
-
-// }
+	if (m_pSolvedText)
+		m_pSolvedText->SetRunTimeAlpha(0.0f);
+}
 
 // UNWRITTEN: void TDaVinciPuzzleSolvedAnimation::Tick(float elapsed)
 // {
