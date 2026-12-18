@@ -206,17 +206,17 @@ void IDaVinciGameShell::RestartLevel()
 	m_launchMapCountdown = 0.5f;
 }
 
-// UNWRITTEN: void IDaVinciGameShell::OnPopupMessageTerminated(TGuiPopupMessage* pPopupMessage)
-// {
+void IDaVinciGameShell::OnPopupMessageTerminated(TGuiPopupMessage* pPopupMessage)
+{
+	INewGuiManager::OnPopupMessageTerminated(pPopupMessage);
 
 
-
-
-
-
-
-
-// }
+	TDaVinciControllerPopupMessage* pControllerPopup = rtti_cast<TDaVinciControllerPopupMessage>(pPopupMessage);
+	if (pControllerPopup && (m_currentState.m_flags & 1) == 0 && TGO::IsGameFrozen() == true)
+	{
+		TGO::FreezeGame(false, true, true);
+	}
+}
 
 
 
