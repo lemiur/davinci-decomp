@@ -12,12 +12,12 @@ IFadeTrigger::IFadeTrigger()
 }
 
 
-// UNWRITTEN: void IFadeTrigger::Prop_Serialize()
-// {
-
-
-
-// }
+void IFadeTrigger::Prop_Serialize()
+{
+	ITrigger::Prop_Serialize();
+	__s_IFadeTriggerScriptDef.Prop_AddInstList("Objects to Fade", m_FadeObjectList, 16, 0);
+	__s_IFadeTriggerScriptDef.Prop_AddFlt("Fade Duration", m_FadeDuration, 0, -1.0e38f, 1.0e38f);
+}
 
 bool IFadeTrigger::Init()
 {
