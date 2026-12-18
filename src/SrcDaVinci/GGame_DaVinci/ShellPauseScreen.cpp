@@ -356,29 +356,29 @@ void TDaVinciPauseObjectivesList::Init()
 
 // }
 
-// UNWRITTEN: unsigned char TDaVinciPauseObjectivesList::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
-// {
+bool TDaVinciPauseObjectivesList::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+{
+	if (TNewScreenItem::ProcessInput(command, inputStream) == true)
+		return true;
 
+	if (command == COMMAND_UI_DOWN)
+	{
+		if (m_currentObjectiveIndex < m_activeObjectives - 1)
+			m_currentObjectiveIndex++;
 
+		return true;
+	}
 
+	if (command == COMMAND_UI_UP)
+	{
+		if (m_currentObjectiveIndex > 0)
+			m_currentObjectiveIndex--;
 
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return false;
+}
 
 
 
@@ -397,18 +397,18 @@ void TNotePageThroughItem::Init()
 	m_pPreviousButton = rtti_cast<TButtonPrompt>(GetParentGui()->FindItem(TIDStringLiteral("PreviousButton")));
 }
 
-// UNWRITTEN: void TNotePageThroughItem::OnScreenSetFocus()
-// {
+void TNotePageThroughItem::OnScreenSetFocus()
+{
 
 
+	SetVisible(false);
 
+	if (m_pNextButton)
+		m_pNextButton->SetVisible(false);
 
-
-
-
-
-
-// }
+	if (m_pPreviousButton)
+		m_pPreviousButton->SetVisible(false);
+}
 
 // UNWRITTEN: void TNotePageThroughItem::OnSetFocus()
 // {
