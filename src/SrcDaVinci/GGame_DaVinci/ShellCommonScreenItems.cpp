@@ -723,20 +723,20 @@ void TButtonPrompt::SetAlpha(float alpha)
 		m_textureTextItem->SetRunTimeAlpha(alpha);
 }
 
-// UNWRITTEN: void TButtonPrompt::Tick(float elapsed)
-// {
-
-
-
-
-
-
-
-
-
-
-
-// }
+void TButtonPrompt::Tick(float elapsed)
+{
+	TNewScreenItem::Tick(elapsed);
+	if (m_manualAlpha == false)
+	{
+		float alpha = m_runTimeAlpha;
+		m_textItem->SetRunTimeAlpha(alpha);
+		if (m_glowItem)
+			m_glowItem->SetRunTimeAlpha(alpha);
+		m_buttonItem->SetRunTimeAlpha(alpha);
+		if (m_textureTextItem)
+			m_textureTextItem->SetRunTimeAlpha(alpha);
+	}
+}
 
 void TButtonPrompt::SetText(TIDString text)
 {
@@ -1017,11 +1017,11 @@ TFadingButtonPrompt::TFadingButtonPrompt(TNewGui* pGui, TNewScreenItem* pParent)
 {
 }
 
-// UNWRITTEN: void TFadingButtonPrompt::Tick(float elapsed)
-// {
-
-
-// }
+void TFadingButtonPrompt::Tick(float elapsed)
+{
+	TButtonPrompt::Tick(elapsed);
+	m_fader.Tick(elapsed);
+}
 
 void TFadingButtonPrompt::Hide()
 {
