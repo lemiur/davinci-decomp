@@ -41,6 +41,7 @@ public:
 	unsigned char m_bLooping;
 	unsigned char m_b3D;
 	unsigned int m_slot;
+	void SetVolume(float volume) { m_minVolume = volume; m_maxVolume = volume; }
 };
 
 class TAudioItem
@@ -111,6 +112,228 @@ public:
 	void Prop_Serialize(TScriptDef* pScriptDef, bool bStandAlone);
 	~TAudioItemManaged();
 	TAudioItemManaged();
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "IEntity.h"
+
+class IAudioManager : public IEntity
+{
+public:
+	PROPERTY_RTTI(IAudioManager, IEntity) virtual bool IsEditorType() const { return false; }
+	virtual TScriptDef* GetScriptDef();
+	virtual unsigned int GetScriptSize();
+	virtual const char* GetScriptName() const;
+	virtual ~IAudioManager();
+	virtual bool Init();
+	virtual void Tick(const TGTickParams& params);
+	virtual void PreFirstFrame();
+	IAudioManager();
+	static IInstance* GetSingleton();
+	void DoTick(float elapsed);
+	bool StopType(int type, int maxToStop);
+	bool IsTypePlaying(TAudioItemManaged::EAudioLayerType type);
+	void StoppedPlaying(TAudioItemManaged* item);
+	void StartedPlaying(TAudioItemManaged* item);
+	bool m_bSubmitReverbChanged;
+	bool m_bStarted;
+	bool m_bCinematicMode;
+	TVector m_lastGoodListenerPos;
+	TAudioItemManaged* m_pHead;
+	EAudioPlayMode m_playMode;
+	TArray<void*> m_dSuspends; // element type unknown
+	TArray<void*> m_dReverbs; // element type unknown
+	TArray<void*> m_dActiveReverbs; // element type unknown
 };
 
 #endif // NEWAUDIO_H
