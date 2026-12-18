@@ -62,7 +62,7 @@ public:
 		m_pFreeList[listEnd].m_lpNext = 0;
 	}
 };
-template <class T> THashAllocator<T>::~THashAllocator()
+template <class T> inline THashAllocator<T>::~THashAllocator()
 {
 	delete[] m_dNodeAlloc;
 }
