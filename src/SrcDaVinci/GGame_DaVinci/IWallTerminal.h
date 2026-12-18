@@ -35,8 +35,10 @@ public:
 	KeyboardMode m_keyboardMode; // +0x1f0
 	bool m_keyboardShowing; // +0x1f4
 	TSound m_soundKeyEnter; // +0x1f8
-	static TString ProcessText(TString text);
+	TString ProcessText(TString text);
 	IWallTerminal();
 };
+
+TString RemapPuzzleString(TString text);
 
 #endif // IWALLTERMINAL_H
