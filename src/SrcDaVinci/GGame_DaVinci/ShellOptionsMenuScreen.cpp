@@ -699,20 +699,20 @@ void TDaVinciAudioMenuItem::Init()
 		m_eAudioType = AudioType_Effects;
 }
 
-// UNWRITTEN: void TDaVinciAudioMenuItem::OnScreenSetFocus()
-// {
+void TDaVinciAudioMenuItem::OnScreenSetFocus() // NONMATCHING: the volume and 22.0f land in swapped float registers
+{
 
 
+	switch (m_eAudioType)
+	{
+	case AudioType_Dialogue: m_volumeLevel = (int)(TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession()->m_dialogueVolume * 22.0f); break;
+	case AudioType_Music: m_volumeLevel = (int)(TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession()->m_musicVolume * 22.0f); break;
+	case AudioType_Effects: m_volumeLevel = (int)(TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession()->m_effectsVolume * 22.0f); break;
+	}
 
-
-
-
-
-
-
-
-
-// }
+	m_pVolumeBar->m_barLevel = m_volumeLevel;
+	m_pVolumeBar->m_bActive = false;
+}
 
 void TDaVinciAudioMenuItem::OnSetFocus()
 {
@@ -972,29 +972,29 @@ void TDaVinciKeyboardConfigList::OnScreenSetFocus()
 
 // }
 
-// UNWRITTEN: unsigned char TDaVinciKeyboardConfigList::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
-// {
+bool TDaVinciKeyboardConfigList::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+{
+	if (TNewScreenItem::ProcessInput(command, inputStream) == true)
+		return true;
 
+	if (command == COMMAND_UI_UP && m_currentIndex > 0)
+	{
+		m_currentIndex--;
+		UpdateLists();
 
+		return true;
+	}
 
+	else if (command == COMMAND_UI_DOWN && m_currentIndex + 10 < m_dCommandsList.Length() - 1)
+	{
+		m_currentIndex++;
+		UpdateLists();
 
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return false;
+}
 
 
 
