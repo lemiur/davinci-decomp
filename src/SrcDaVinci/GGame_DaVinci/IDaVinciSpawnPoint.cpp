@@ -6,9 +6,9 @@
 // PreFirstFrame inlines ActivateTriggers, which the unit defines after it:
 // flags: -inline deferred
 #include "GO.h"
-
-
-
+#include "ICharacterDaVinci.h"
+#include "EGInterface.h"
+#include "GameAPIScene.h"
 
 
 
@@ -80,16 +80,16 @@ void IDaVinciCheckpointSpawn::PreFirstFrame()
 	IPointSpawnPlayer::PreFirstFrame();
 }
 
-// UNWRITTEN: void IDaVinciCheckpointSpawn::SpawnPlayer(ICharacter* pPlayer)
-// {
+void IDaVinciCheckpointSpawn::SpawnPlayer(ICharacter* pPlayer)
+{
+	if (m_pStartSegment)
+		IStandard->base.pIF->pRes->Segment_AssignInitialSegment(m_pStartSegment->m_sequentialIndex);
 
+	if (m_pStartSegment)
+		static_cast<ICharacterDaVinci*>(pPlayer)->m_initialSegment = m_pStartSegment->m_sequentialIndex;
 
-
-
-
-
-
-// }
+	IPointSpawnPlayer::SpawnPlayer(pPlayer);
+}
 
 void IDaVinciCheckpointSpawn::Prop_Serialize()
 {
