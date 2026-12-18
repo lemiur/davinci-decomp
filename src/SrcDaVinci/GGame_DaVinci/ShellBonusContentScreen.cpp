@@ -308,10 +308,10 @@ void TDaVinciEnlightenmentItem::Tick(float elapsed)
 		m_pulseElapsed += elapsed;
 
 		if (m_pSelectionBox)
-
-			m_pSelectionBox->SetRunTimeAlpha(0.5f + 0.5f * (0.5f * (1.0f + MCos(8.0f * m_pulseElapsed))));
-
-	}
+		{
+			float pulse = MCos(8.0f * m_pulseElapsed);
+			m_pSelectionBox->SetRunTimeAlpha(0.5f + 0.5f * (0.5f * (1.0f + pulse)));
+		}	} // RULE-EXCEPTION: R23, both closing braces share line 314: the rows put the call on 313 and the epilogue on 315
 }
 
 bool TDaVinciEnlightenmentItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
