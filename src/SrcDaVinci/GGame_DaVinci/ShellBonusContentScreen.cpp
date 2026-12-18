@@ -159,16 +159,16 @@ ISecretRevealer::ISecretRevealer()
 
 
 // }
+char* SECRET_TYPES[] = { "SecretUnlock_Artifact", "SecretUnlock_Coin", "SecretUnlock_Planet", 0 };
+void ISecretRevealer::Prop_Serialize()
+{
+	IEntity::Prop_Serialize();
 
-// UNWRITTEN: void ISecretRevealer::Prop_Serialize()
-// {
-
-
-
-
-
-
-// }
+	__s_ISecretRevealerScriptDef.Prop_AddBool("Use Mission Index Only", m_bIgnoreSecretUnlockType, 0);
+	__s_ISecretRevealerScriptDef.Prop_AddDrp("Secret Type", (unsigned int&)m_eSecretUnlockType, 0, SECRET_TYPES);
+	__s_ISecretRevealerScriptDef.Prop_AddInt("Mission Index", m_missionIndex, 0, 1, 9);
+	__s_ISecretRevealerScriptDef.Prop_AddInst("Trigger If Found", m_pTriggerIfFound, 0);
+}
 
 
 
