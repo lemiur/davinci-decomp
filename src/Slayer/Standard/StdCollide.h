@@ -88,6 +88,15 @@ public:
 	unsigned short m_pad[3]; // DWARF: TSPRMem::m_pad at +0x2 before m_errorCheck.
 	unsigned long m_errorCheck;
 	u_long128 m_data;
+
+	// Claims the scratchpad for owner id; true when it held another owner's layout. The name is not recorded
+	// (StdCollide_HedronCylinder_Setup stores the ID before testing the old one, all on one line).
+	bool Claim(unsigned short id)
+	{
+		unsigned short oldID = m_id;
+		m_id = id;
+		return oldID != id;
+	}
 };
 extern TSPRMem* g_pSPRMem;
 

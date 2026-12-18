@@ -72,7 +72,8 @@ public:
 	void LinkBucket(unsigned int);
 	void CheckBuffer(unsigned int count)
 	{
-		if (count + (m_dmaCurrentBucket->m_dmaPCurBuffer - m_dmaCurrentBucket->m_dmaPMemoryBuffer) + 32 > m_dmaCurrentBucket->m_bucketSize)
+		int used = m_dmaCurrentBucket->m_dmaPCurBuffer - m_dmaCurrentBucket->m_dmaPMemoryBuffer;
+		if (used + count + 32 > m_dmaCurrentBucket->m_bucketSize)
 			LinkBucket(count);
 	}
 	static void DisablePath3();
@@ -111,7 +112,6 @@ public:
 
 extern TVIFDMAStream* gVifStream;
 extern TGIFDMAStream* gGifStream;
-
 
 
 

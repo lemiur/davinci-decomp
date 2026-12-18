@@ -4294,17 +4294,17 @@ void StdCollide_HedronCylinder_Term() // NONMATCHING: needs Reset store order in
 }
 
 
-void StdCollide_HedronCylinder_Setup(const TCylinder& cylinder, const TVector& motion) // NONMATCHING: VU0 dot products and plane selection
+void StdCollide_HedronCylinder_Setup(const TCylinder& cylinder, const TVector& motion)
 {
 	if (!s_initialized)
 		StdCollide_HedronCylinder_Init();
 
 
-	if (g_pSPRMem->m_id != 2)
+	if (g_pSPRMem->Claim(2))
 	{
-		g_pSPRMem->m_id = 2;
 		PreCacheExpensiveHedronGubbins();
 	}
+
 
 
 

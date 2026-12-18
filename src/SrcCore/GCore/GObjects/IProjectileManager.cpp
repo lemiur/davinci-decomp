@@ -129,7 +129,7 @@ TProjectileManager::TProjectileManager()
 
 
 
-void TProjectileManager::GetOrigin(TMatrix4* pmOrigin, IObject* pobjOrigin, const TProjectileInfo& origin) // NONMATCHING: the inlined TMatrix3::operator* call schedules its this argument before the result pointer where retail fills the delay slot with it (67/69 words, lines ok)
+void TProjectileManager::GetOrigin(TMatrix4* pmOrigin, IObject* pobjOrigin, const TProjectileInfo& origin)
 {
 
 
@@ -144,7 +144,7 @@ void TProjectileManager::GetOrigin(TMatrix4* pmOrigin, IObject* pobjOrigin, cons
 		pmOrigin->rl.y += pChar->GetPrimaryBound() ? pChar->GetPrimaryBoundHeight() * 0.5f : 0.0f;
 	}
 
-	pmOrigin->rl += (*pmOrigin->Get_Matrix3()) * origin.offset;
+	pmOrigin->rl += *reinterpret_cast<TMatrix3*>(pmOrigin) * origin.offset;
 }
 
 

@@ -1158,7 +1158,7 @@ bool TGOLight::Light_Free(unsigned int handle) // NONMATCHING: line 1142 starts 
 
 
 
-TLightDescriptor* TGOLight::DynLight_Spawn(void* pAppData, bool (*updateCallback)(TDynLightParams&), float lifeTime, const TVector& location, float range, unsigned int type, const TRGB& color, float intensity, const TVector& direction) // NONMATCHING: two color component loads are reversed
+TLightDescriptor* TGOLight::DynLight_Spawn(void* pAppData, bool (*updateCallback)(TDynLightParams&), float lifeTime, const TVector& location, float range, unsigned int type, const TRGB& color, float intensity, const TVector& direction)
 {
 	TLightDescriptor desc;
 	TLightDescriptor* pDesc;
@@ -1170,7 +1170,7 @@ TLightDescriptor* TGOLight::DynLight_Spawn(void* pAppData, bool (*updateCallback
 
 	desc.intensity = intensity;
 	desc.range = range;
-	desc.color = TRGBA(1.0f, color.r, color.g, color.b);
+	desc.color = color;
 	desc.type = type;
 
 	desc.direction = direction;

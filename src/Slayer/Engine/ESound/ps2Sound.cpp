@@ -31,10 +31,10 @@ TStreamInfo streamInfo;
 
 static inline float Min(float a, float b)
 {
-	if (b <= a)
-		a = b;
-	return a;
+	return b <= a ? b : a;
 }
+
+
 
 static inline float Max(float a, float b)
 {
@@ -1768,7 +1768,7 @@ bool TPS2SoundManager::IsSoundBlockingFileIO()
 
 
 
-void TPS2SoundManager::SetReverb(TAudioReverbParams& params) // NONMATCHING: core argument is loaded in the volume clamp branch delay slot
+void TPS2SoundManager::SetReverb(TAudioReverbParams& params)
 {
 	g_currentReverbParams = params;
 
