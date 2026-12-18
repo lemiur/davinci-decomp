@@ -738,39 +738,39 @@ bool ITilePuzzle::CanMove(ITileMesh* tile) const
 
 
 
-ITileMesh* ITilePuzzle::FindTileAt(int row, int col, TTileDirection dir) // NONMATCHING: register allocation and frame differ (18/73 words, 284 vs 292 bytes)
+ITileMesh* ITilePuzzle::FindTileAt(int row, int col, TTileDirection dir)
 {
-	int i = 0; while (i < m_tiles.Length())
+	for (int i = 0; i < m_tiles.Length(); i++)
 	{
-		ITileMesh* t = (ITileMesh*)m_tiles[i]; if (t->m_pos.m_row != row || t->m_pos.m_col != col)
-			continue;
+		ITileMesh* t = (ITileMesh*)m_tiles[i];
+		if (row == t->m_pos.m_row && col == t->m_pos.m_col)
+		{
 
-
-		if (m_puzzleMode != 0)
+			if (m_puzzleMode == SWAP_BLANK)
+			{
+				if (m_blankPos.m_row == t->m_pos.m_row && m_blankPos.m_col == t->m_pos.m_col)
+				{
+					if (dir == TILE_Up)
+					{
+						t = FindTileAt(m_blankPos.m_row + 1, m_blankPos.m_col, TILE_Up);
+					}
+					if (dir == TILE_Down)
+					{
+						t = FindTileAt(m_blankPos.m_row - 1, m_blankPos.m_col, TILE_Up);
+					}
+					if (dir == TILE_Left)
+					{
+						t = FindTileAt(m_blankPos.m_row, m_blankPos.m_col + 1, TILE_Up);
+					}
+					if (dir == TILE_Right)
+					{
+						t = FindTileAt(m_blankPos.m_row, m_blankPos.m_col - 1, TILE_Up);
+					}
+				}
+			}
 			return t;
-		if (m_blankPos.m_row != t->m_pos.m_row || m_blankPos.m_col != t->m_pos.m_col)
-			return t;
-		if (dir == TILE_Up)
-		{
-			return FindTileAt(m_blankPos.m_row + 1, m_blankPos.m_col, TILE_Up);
 		}
-		if (dir == TILE_Down)
-		{
-			return FindTileAt(m_blankPos.m_row - 1, m_blankPos.m_col, TILE_Up);
-		}
-		if (dir == TILE_Left)
-		{
-			return FindTileAt(m_blankPos.m_row, m_blankPos.m_col + 1, TILE_Up);
-		}
-		if (dir == TILE_Right)
-		{
-			return FindTileAt(m_blankPos.m_row, m_blankPos.m_col - 1, TILE_Up);
-		}
-
-
-
-
-		i++; }
+	}
 	return 0;
 }
 
