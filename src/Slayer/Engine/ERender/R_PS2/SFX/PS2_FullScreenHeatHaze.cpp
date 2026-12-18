@@ -34,7 +34,7 @@
 
 
 
-PS2FSHaze::PS2FSHaze() // NONMATCHING: default displacement converts to 8191 instead of 8192
+PS2FSHaze::PS2FSHaze()
 {
 	m_bActive = true;
 	m_currentTicks = 0;
@@ -54,7 +54,7 @@ PS2FSHaze::PS2FSHaze() // NONMATCHING: default displacement converts to 8191 ins
 
 
 
-	SetParams(1, 1.4f, 3.14159265f / 4, 3.14159265f / 16, 3.14159265f / 6, 3.14159265f / 8);
+	SetParams(1, 1.4f, 0.7855f, 3.14159265f / 16, 3.14159265f / 6, 3.14159265f / 8); // the displacement folds to 8192: 32767 * d / pi truncates to 8192 only for d in [0.78542, 0.78552), so not pi / 4 (8191); 0.7855 is the short decimal there
 }
 
 
@@ -65,25 +65,25 @@ PS2FSHaze::~PS2FSHaze()
 
 
 
-void PS2FSHaze::SetParams(float amplitudeX, float amplitudeY, float displacement, float frameVelocity, float velocityX, float velocityY) // NONMATCHING: frame velocity clamp reloads constants
+void PS2FSHaze::SetParams(float amplitudeX, float amplitudeY, float displacement, float frameVelocity, float velocityX, float velocityY)
 {
 	if (this)
 	{
-		const float pi = 3.14159265f;
-		const float minVelocity = -pi;
+
+
 
 		m_amplitudeX = amplitudeX;
 		m_amplitudeY = amplitudeY;
+		float radiansPerFrame = frameVelocity;
+		if (radiansPerFrame > 3.14159265f) radiansPerFrame = 3.14159265f;
+		else if (radiansPerFrame < -3.14159265f) radiansPerFrame = -3.14159265f;
 
-		if (frameVelocity > pi) frameVelocity = pi;
-		else if (frameVelocity < minVelocity) frameVelocity = minVelocity;
 
 
-
-		m_sTickScale = (short)(32767 * ((1.0f / pi) * frameVelocity));
-		m_sVelocityX = (short)(32767 * ((1.0f / pi) * velocityX));
-		m_sVelocityY = (short)(32767 * ((1.0f / pi) * velocityY));
-		m_displacement = (short)(32767 * ((1.0f / pi) * displacement));
+		m_sTickScale = (short)(32767 * ((1.0f / 3.14159265f) * radiansPerFrame));
+		m_sVelocityX = (short)(32767 * ((1.0f / 3.14159265f) * velocityX));
+		m_sVelocityY = (short)(32767 * ((1.0f / 3.14159265f) * velocityY));
+		m_displacement = (short)(32767 * ((1.0f / 3.14159265f) * displacement));
 	}
 }
 

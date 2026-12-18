@@ -297,6 +297,8 @@ namespace opt
 {
 	// Filter arrays relocate with MemCpy and Clear skips element destruction.
 	template <> struct IsPOD<TRGBA> { static const bool value = true; };
+	// TrivialSerialize<TColor> calls TArrayImpl<int>::SetLength: TColor arrays use the 4-byte POD storage.
+	template <> struct IsPOD<TColor> { static const bool value = true; };
 }
 
 

@@ -2,8 +2,8 @@
 #define IPOINTOFINTEREST_H
 #include "IEntity.h"
 class ICharacter;
-
-
+#include "GO.h"
+#include "ICharacterDaVinci.h"
 class IPointOfInterest : public IEntity
 {
 public:
@@ -37,5 +37,19 @@ public:
 	IPointOfInterest();
 	static TScriptDef* GetClassScriptDef();
 };
+
+// Inlined into Ghost and UnGhost; the name is not recorded.
+inline void IPointOfInterest::ReleaseHeadTracking()
+{
+	if (m_playerLooksAt)
+		rtti_cast<ICharacterDaVinci>(TGO::GetPlayer())->m_headTarget = 0;
+	int id = GetID();
+	for (int n = 0; n < m_CharactersInterest.Length(); n++)
+	{
+		ICharacter* pCharacter = m_CharactersInterest[n];
+		if (pCharacter->m_headTarget == id)
+			pCharacter->ResetHeadTracking(0.1f);
+	}
+}
 
 #endif // IPOINTOFINTEREST_H

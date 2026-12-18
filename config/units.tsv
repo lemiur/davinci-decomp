@@ -6,6 +6,11 @@
 TBoneBumpLibrary.cpp	-	-O4 -char unsigned -inline auto,level=8 -Cpp_exceptions off -RTTI off -str pool -g -lang=c++
 ShellPopupMessages.cpp	-	-O4 -char unsigned -inline auto,level=8 -Cpp_exceptions off -RTTI off -str pool -g -lang=c++
 TFXStripTrail.cpp	-	-O4 -char unsigned -inline auto,level=8 -Cpp_exceptions off -RTTI off -str pool -g -lang=c++
+# Inline depth 2: PS2SimpleCache::Free inlines PS2SimpleCacheManager::FreeHandle (header) but calls the
+# PS2SimpleCacheBuffer::Update and PS2SimpleCacheManager::Invalidate it reaches one level further down. The unit's
+# 8 functions all match at level 2; at the default level 8 Free inlines both, and at level 1 or -inline on three
+# others lose theirs. Project-wide, level 2 matches 850 fewer functions.
+ps2lib_simpleCache.cpp	-	-O4 -char unsigned -inline auto,level=2 -inline bottomup -Cpp_exceptions off -RTTI off -str pool -g -lang=c++
 *.s	-	-lang=c++
 lib/Parsifall.a/*	-	-O4 -char unsigned -str pool -g -lang=c
 lib/local_MSLGCC_PS2.LIB/*	-	-

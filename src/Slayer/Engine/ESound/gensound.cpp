@@ -172,14 +172,14 @@ inline bool CTimeStamp::Get(bool& value)
 
 
 
+// The name is not recorded: Get's line 204 holds the call, and the parameter temporary orders the multiply.
+static inline float Lerp(float from, float to, float t)
+{
+	return from + t * (to - from);
+}
 
 
-
-
-
-
-
-float CEnvelop::Get() // NONMATCHING: interpolation multiply has the floating-point operands reversed
+float CEnvelop::Get()
 {
 
 
@@ -201,7 +201,7 @@ float CEnvelop::Get() // NONMATCHING: interpolation multiply has the floating-po
 
 
 
-	return m_fOldValue + (float(GetElapsed()) / m_iChangeTime) * (m_fNewValue - m_fOldValue);
+	return Lerp(m_fOldValue, m_fNewValue, float(GetElapsed()) / m_iChangeTime);
 
 
 }

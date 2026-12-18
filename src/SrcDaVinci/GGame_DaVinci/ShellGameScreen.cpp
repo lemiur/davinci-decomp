@@ -101,7 +101,7 @@ TDaVinciTip::TDaVinciTip(TNewGui* pGui, TNewScreenItem* pParent)
 
 }
 
-void TDaVinciTip::Init() // NONMATCHING: retail fills the CacheIcons call's delay slot with a0 = this (CacheIcons is static); ours leaves a nop
+void TDaVinciTip::Init()
 {
 	int i;
 
@@ -700,7 +700,7 @@ void TDaVinciTip::OnLineBreak(const unsigned char*, unsigned short&, TRGBA&, con
 
 
 
-// UNWRITTEN: /* static */ void TDaVinciTip::CacheIcons()
+// UNWRITTEN: void TDaVinciTip::CacheIcons()
 // {
 
 
