@@ -596,8 +596,8 @@ void TCompVector::Set(TVector& v, TBoundBox& range)
 class TRotPrecision
 {
 	unsigned char p;
-
 public:
+	TRotPrecision(unsigned char precision) { p = precision; }
 	unsigned char Get() { return p; } // NONMATCHING: inline method not emitted without its callers
 };
 
@@ -617,14 +617,10 @@ public:
 class TTranPrecision
 {
 	unsigned char p;
-
 public:
+	TTranPrecision(unsigned char precision) { p = precision; }
 	unsigned char Get() { return p; } // NONMATCHING: inline method not emitted without its callers
 };
-
-
-
-
 
 
 
@@ -636,18 +632,22 @@ class TPrecisionInfo
 public:
 	unsigned char p;
 
-	operator TRotPrecision() const;
+
+
+
+	operator TRotPrecision() const
+	{
+		return TRotPrecision(p & 0x0f);
+	}
 
 
 
 
-
-
-
-	operator TTranPrecision() const;
+	operator TTranPrecision() const
+	{
+		return TTranPrecision((p & 0xf0) >> 4);
+	}
 };
-
-
 
 
 
