@@ -779,7 +779,7 @@ int TDaVinciLoadSaveInterface::GetLastCheckPoint()
 // }
 
 
-// UNWRITTEN: void TDaVinciLoadSaveInterface::ClearCheckpoint()
-// {
-
-// }
+void TDaVinciLoadSaveInterface::ClearCheckpoint()
+{
+	m_pCurrentSession->m_checkpointData.Clear();
+}
