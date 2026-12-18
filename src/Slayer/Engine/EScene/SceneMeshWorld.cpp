@@ -2,8 +2,8 @@
 #include "GameAPIScene.h"
 #include "EGInterface.h"
 #include "StdOctTree.h"
-
-
+#include "SceneMeshWorld.h"
+#include "StdGlobalMaterial.hpp"
 
 
 
@@ -2275,10 +2275,10 @@ void TMeshWorld::Render_CollisionInfo(const TRenderMatrix&, unsigned int) const 
 
 
 
-// UNWRITTEN: TMeshWorld_File::~TMeshWorld_File()
-// {
-
-// }
+TMeshWorld_File::~TMeshWorld_File()
+{
+	delete pGeometryMaker;
+}
 
 
 // UNWRITTEN: TArchive& operator<<(TArchive& archive, TMeshWorld_File*& pFile)

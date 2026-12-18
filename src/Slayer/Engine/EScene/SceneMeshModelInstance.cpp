@@ -775,30 +775,30 @@ void TMeshModelFullInstance::UpdateMesh(const TMatrix4& model2World, float) // N
 
 }
 
-// UNWRITTEN: unsigned char TMeshModelFullInstance::Material_SetVis(const char* materialName, bool vis)
-// {
-//   unsigned char found;
-//   int mesh;
-//   TEMMeshInst* pMesh;
-//   int mat;
-//   unsigned int mask;
+bool TMeshModelFullInstance::Material_SetVis(const char* materialName, bool vis)
+{
+	bool found = false;
+	for (int mesh = 0; mesh < m_nMeshes; mesh++)
+	{
+		TEMMeshInst* pMesh = &m_pMeshes[mesh];
+		for (int mat = 0; mat < pMesh->Template()->m_dMaterial.Length(); mat++)
+		{
+			if (StrICmp(materialName, pMesh->Template()->m_materialManager.m_strMaterials[mat]) == 0)
+			{
+				found = true;
+				unsigned int mask = 1 << mat;
 
+				if (vis)
+					pMesh->GetCustomized()->materialVisibility |= mask;
+				else
+					pMesh->GetCustomized()->materialVisibility &= ~mask;
+			}
 
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return found;
+}
 
 
 

@@ -1,4 +1,6 @@
 // Line table: StdDynArray.hpp, StdSequenceOptimizers.h, StdOctTree.h, StdGlobalMaterial.hpp, StdDynArray.h, StdSequenceOptimizers.hpp
+#include "TMaterialSplitter.h"
+#include "StdArchive.h"
 
 
 
@@ -595,10 +597,17 @@
 
 
 
+/* static */ void TMaterialSplitter::SerializeSplitNodeOctTree(TArchive& archive, TOctTreeNode*& pRoot)
+{
+	if (archive.version > 0x90014)
+	{
+		if (archive.IsReading())
+			pRoot = LoadOctTree(archive);
+		else
+			SaveOctTree(archive, pRoot);
+	}
 
 
-// UNWRITTEN: /* static */ void TMaterialSplitter::SerializeSplitNodeOctTree(TArchive& archive, TOctTreeNode*& pRoot)
-// {
 
 
 
@@ -615,61 +624,52 @@
 
 
 
+}
 
 
 
 
 
+/* static */ TOctTreeNode* TMaterialSplitter::LoadOctTree(TArchive& archive) // NONMATCHING: the header validity test (version below 2 or equal to 2) branches differently; 36/94 words
+{
+	TOctTreeHeaderData header;
+	archive.Serialize(&header, sizeof(header));
 
+	if (!header.IsValid())
+		return 0;
 
 
+	unsigned char* pDataBuffer = new unsigned char[header.totalBufferSize];
+	archive.Serialize(pDataBuffer, header.totalBufferSize);
 
-// }
 
+	unsigned char* pTreeBuffer = pDataBuffer;
+	TOctTreeNode* pRootNode = 0;
 
+	if (header.version == 2)
+		BuildTreeFromFlatBuffer(header, pTreeBuffer, pRootNode);
+	else if (header.version < 2)
+	{
 
 
+		static bool bWarned = false;
 
-// UNWRITTEN: /* static */ TOctTreeNode* TMaterialSplitter::LoadOctTree(TArchive& archive)
-// {
-//   TOctTreeHeaderData header;
-//   unsigned char* pDataBuffer;
-//   unsigned char* pTreeBuffer;
-//   TOctTreeNode* pRootNode;
-//   unsigned char bWarned;
+		if (!bWarned)
+		{
 
+			bWarned = true;
+		}
+		BuildTreeFromFlatBuffer_BackwardCompatible(header, pTreeBuffer, pRootNode);
+		delete[] pDataBuffer;
+	}
+	else
+	{
 
+		return 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return pRootNode;
+}
 
 
 
