@@ -59,10 +59,10 @@ void TFunctionProfilers::AdvanceFrame() { }
 
 
 
-
-
-
-
+// Dead-stripped from the link. SHH has it here, and retail's object emits THashString<int, 101>'s destructor (through the vtable this constructor references) at this point; the initialisers are SHH's, unchecked by any bytes.
+TFunctionProfiler::TFunctionProfiler() : m_active(false), m_frozen(false), m_beginMs(0), m_totalTime(0.0f), m_curFrame(0), m_maxTimedFrames(0), m_nextEntry(0)
+{
+}
 
 
 

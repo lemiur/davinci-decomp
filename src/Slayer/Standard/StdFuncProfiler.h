@@ -35,7 +35,7 @@ class TFunctionProfiler
 	float m_cpuClocksPerMillisecondRcp;
 	const TTimerManager* m_pTimerMgr;
 public:
-	void Start(int);
+	TFunctionProfiler(); void Start(int);
 };
 
 class TFunctionProfilers

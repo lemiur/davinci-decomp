@@ -108,7 +108,7 @@ public:
 	void Insert(const char* key, T data); void Remove(const char* key); inline void Clear(); void ClearAndDelete();
 	void AccumulateNames(TArray<const char*>& names) const; void AccumulateData(TArray<T>& values) const;
 };
-template <class T, int N> THashString<T, N>::THashString(bool copyStrings, THashAllocator<T>* pAllocator)
+template <class T, int N> inline THashString<T, N>::THashString(bool copyStrings, THashAllocator<T>* pAllocator)
 	: m_iSize(N)
 {
 
