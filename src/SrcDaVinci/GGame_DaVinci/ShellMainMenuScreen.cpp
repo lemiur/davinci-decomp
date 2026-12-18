@@ -310,13 +310,13 @@ TDaVinciConceptArtSelectItem::TDaVinciConceptArtSelectItem(TNewGui* pGui, TNewSc
 
 }
 
-// UNWRITTEN: void TDaVinciConceptArtSelectItem::Init()
-// {
+void TDaVinciConceptArtSelectItem::Init()
+{
+	m_pRightMissionBar = GetParentGui()->FindItem(TIDStringLiteral("RightMissionBar"));
+	m_pLeftMissionBar = GetParentGui()->FindItem(TIDStringLiteral("LeftMissionBar"));
 
-
-
-
-// }
+	TDaVinciScrollingSelectItem::Init();
+}
 
 void TDaVinciConceptArtSelectItem::OnSetFocus()
 {
