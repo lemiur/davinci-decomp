@@ -508,10 +508,10 @@ void IBound::Render_Debug(const TGRenderParams&, const TDebugDrawOptions&) { }
 TVector IBound::GetBottom() { return Mtx_GetPosition(); }
 TVector IBound::GetCenter() { return Mtx_GetPosition() + Mtx_GetWorld().ry * (0.5f * m_BoundHeight); }
 TVector IBound::GetTop() { return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHeight; }
-// UNWRITTEN: TVector IBound::GetLeft() { }
-// UNWRITTEN: TVector IBound::GetRight() { }
-// UNWRITTEN: TVector IBound::GetFront() { }
-// UNWRITTEN: TVector IBound::GetBack() { }
+TVector IBound::GetLeft() { return Mtx_GetPosition() + Mtx_GetWorld().rx * (0.5f * -m_BoundDepth) + Mtx_GetWorld().ry * (0.5f * m_BoundHeight); }
+TVector IBound::GetRight() { return Mtx_GetPosition() + Mtx_GetWorld().rx * (0.5f * m_BoundDepth) + Mtx_GetWorld().ry * (0.5f * m_BoundHeight); }
+TVector IBound::GetFront() { return Mtx_GetPosition() + Mtx_GetWorld().ry * (0.5f * m_BoundHeight) + Mtx_GetWorld().rz * (0.5f * m_BoundWidth); }
+TVector IBound::GetBack() { return Mtx_GetPosition() + Mtx_GetWorld().ry * (0.5f * m_BoundHeight) + Mtx_GetWorld().rz * (0.5f * -m_BoundWidth); }
 
 
 
