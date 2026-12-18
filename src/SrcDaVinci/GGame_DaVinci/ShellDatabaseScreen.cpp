@@ -783,15 +783,15 @@ void TDaVinciDatabaseLinkMenu::OnRemoveFocus()
 
 }
 
-// UNWRITTEN: void TDaVinciDatabaseLinkMenu::SetMiddleCellColor(int colorID)
-// {
-//   int indexOfMiddleCell;
+void TDaVinciDatabaseLinkMenu::SetMiddleCellColor(int colorID)
+{
+	int indexOfMiddleCell = GetIndexOfMiddleCell();
 
+	TDaVinciDatabaseCell* pCell = rtti_cast<TDaVinciDatabaseCell>(m_dCellList[indexOfMiddleCell]);
 
-
-
-
-// }
+	if (pCell)
+		if (pCell->m_pTextItem) pCell->m_pTextItem->SetColorID(colorID);
+}
 
 void TDaVinciDatabaseLinkMenu::StartMovingDownward()
 {
