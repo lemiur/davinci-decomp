@@ -21,7 +21,7 @@ public:
 	int m_aiDisabledCounter;
 	float m_timeElapsed;
 	TArray<int> m_pausedObjects;
-
+	static TManager_DaVinci* m_pInstance;
 
 
 

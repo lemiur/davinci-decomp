@@ -1,7 +1,7 @@
 #include "ICryptexPuzzle.h"
 #include "ShellCommonScreenItems.h"
 #include "GO.h"
-
+#include "Main.h"
 
 
 
@@ -1053,13 +1053,13 @@ ITeabingCryptexPuzzleTrigger::ITeabingCryptexPuzzleTrigger()
 
 // }
 
-// UNWRITTEN: void ITeabingCryptexPuzzleTrigger::Trigger()
-// {
+void ITeabingCryptexPuzzleTrigger::Trigger()
+{
+	m_state = TEABING_STATE_QUESTION_START;
+	m_questionIndex = 0;
 
-
-
-// }
-
+	TManager_DaVinci::m_pInstance->PauseGameplay(true, 0);
+}
 
 
 
