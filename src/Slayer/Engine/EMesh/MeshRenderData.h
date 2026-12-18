@@ -99,6 +99,7 @@ public:
 	TArray<int> dVertexDataHandle; // DWARF: element type not recorded
 	unsigned char ps2Initialized;
 	TArray<TPS2ColorStreamTable*> dColorStream;
+	~TMeshLightInfo();
 };
 
 class TMeshLightInstanceRef

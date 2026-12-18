@@ -6,6 +6,18 @@
 class TMaterialManager_Creator;
 class TMeshWorld;
 
+// A portal between two sectors (the debug info records this layout in SceneMeshWorld.cpp).
+class TPortal
+{
+public:
+	TArray<TVector> dVector;
+	int handle;
+	TPlane plane;
+	int iSectorTo;
+	unsigned int flags;
+	bool enabled;
+};
+
 // THeaderSLS and TMeshWorld_File: the debug info records them in TMaterialSplitter.cpp; SceneMeshWorld.cpp
 // defines TMeshWorld_File's destructor and streams it.
 class THeaderSLS

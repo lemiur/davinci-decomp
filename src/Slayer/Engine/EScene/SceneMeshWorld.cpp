@@ -343,51 +343,51 @@ TMeshWorld::TMeshWorld()
 
 // }
 
-// UNWRITTEN: void TMeshWorld::_Stream_Out(int iSegment, bool emulationMode)
-// {
-//   int i;
-//   int i;
-//   int i;
+void TMeshWorld::_Stream_Out(int iSegment, bool emulationMode) // NONMATCHING: as in TStreamableWorldMesh::Delete, retail calls TArray<TPortal*>::~TArray out of line inside the inlined ~TMMeshSector; ours inlines it (596 bytes, retail 540)
+{
+	for (int i = 0; i < dSector.Length(); i++)
+	{
+		if (dSector[i].m_iSegment == iSegment)
+		{
+			dSector[i].m_presentlyInMemory = false;
+			if (emulationMode)
+			{
+				dSector[i].m_pSector->TexturesRelease();
+				ClearAndDelete(dSector[i].m_pSector->dPortal);
+				ClearAndDelete(dSector[i].m_pSector->dPortalReflection);
+				delete dSector[i].m_pSector;
+				dSector[i].m_pSector = 0;
+			}
+		}
+	}
+	for (int i = 0; i < dSolid.Length(); i++)
+	{
+		if (dSolid[i].m_iSegment == iSegment)
+		{
+			dSolid[i].m_presentlyInMemory = false;
+			if (emulationMode)
+			{
+				dSolid[i].m_pSolid->TexturesRelease();
+				delete dSolid[i].m_pSolid;
+				dSolid[i].m_pSolid = 0;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	for (int i = 0; i < m_dMeshLightRef.Length(); i++)
+	{
+		if (m_dMeshLightRef[i].m_segment == iSegment && m_dMeshLightRef[i].m_pInfo)
+		{
+			m_dMeshLightRef[i].m_presentlyInMemory = false;
+			if (emulationMode)
+			{
+				TPlatformRenderData::ReleaseMeshLight(m_dMeshLightRef[i].m_pInfo);
+				delete m_dMeshLightRef[i].m_pInfo;
+				m_dMeshLightRef[i].m_pInfo = 0;
+			}
+		}
+	}
+}
 void TMeshWorld::_Stream_PartialLoad(TStreamableWorldMesh& item, TArchive& archive, TTrivialMemoryPool* pMemoryPool, bool packReadMode)
 {
 	if (item.m_null)
