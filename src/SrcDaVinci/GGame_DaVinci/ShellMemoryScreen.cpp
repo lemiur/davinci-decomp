@@ -512,41 +512,41 @@ void TDaVinciNewGameMenuItem::OnFinishedSaving()
 
 // }
 
-// UNWRITTEN: unsigned char TDaVinciNewGameMenuItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
-// {
-//   TPlayerSessionHeader header;
-//   TGuiPopupMessage* pPopupMessage;
+bool TDaVinciNewGameMenuItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+{
+	if (command == COMMAND_UI_SELECT)
+	{
+		if (TManager_DaVinci::m_gameMode == GAMEMODE_Game)
+			GetManager()->PlaySound(8, false); // "keypad_enter" in IDaVinciGameShell::InitSounds
+		else
+			GetManager()->PlaySound(2, false); // "keypad_enter" in IDaVinciShell::InitSounds
+
+		TDaVinciPopupMessage* pPopupMessage = rtti_cast<TDaVinciPopupMessage>(GetManager()->GetPopupMessage(TIDStringLiteral("ChoicePopup")));
+		pPopupMessage->Activate(this, IStandard->base.pIF->pStringTable->GetLocalText(TIDStringLiteral("IDS_SHELL_SAVE_CONFIRM"), 0));
+		pPopupMessage->SetYesAsDefault();
+		m_bConfirmSave = true;
+		return true;
+	}
+
+	if (command == COMMAND_UI_DELETE || command == COMMAND_UI_X)
+	{
+		TPlayerSessionHeader header;
+		if (FindSavedGameHeader(header) == false)
+		{
+			TGuiPopupMessage* pPopupMessage = GetManager()->GetPopupMessage(TIDStringLiteral("DefaultPopup"));
+			pPopupMessage->Activate(this, IStandard->base.pIF->pStringTable->GetLocalText(TIDStringLiteral("IDS_SHELL_DELETING_EMPTY"), 0));
+			return true;
+		}
+
+		TDaVinciMemoryUnitManager::GetInstance()->StartSessionDeleting(this, SLOT_NAMES[m_slotIndex], 0, false);
+		return true;
+	}
 
 
+	return TDaVinciMenuItem::ProcessInput(command, inputStream) == true;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 

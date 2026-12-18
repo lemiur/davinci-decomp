@@ -1218,21 +1218,21 @@ void TDaVinciMenuItem::OnNavigateUp()
 
 // }
 
-// UNWRITTEN: void TDaVinciMenuItem::Tick(float elapsed)
-// {
-//   float alpha;
+void TDaVinciMenuItem::Tick(float elapsed)
+{
+	TNewScreenItem::Tick(elapsed);
+	float alpha;
+	alpha = 0.5f;
 
+	if (IsFocus() == true)
+	{
+		alpha = 0.5f + 0.5f * (1.0f + Vu0Cosine(4.0f * m_pulseElapsed)) * 0.5f;
+	}
 
+	SetRunTimeAlpha(alpha);
 
-
-
-
-
-
-
-
-
-// }
+	m_pulseElapsed += elapsed;
+}
 
 void TDaVinciMenuItem::XML_Serialize(TXMLPropertyFormatter& f)
 {

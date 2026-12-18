@@ -881,30 +881,30 @@ void TDaVinciInventoryMenu::SetSubMenuVisible(bool bVisible)
 
 
 
-// UNWRITTEN: void TDaVinciInventoryMenu::OnFinishedCombining()
-// {
-//   int i;
+void TDaVinciInventoryMenu::OnFinishedCombining()
+{
+	m_combineOffset = 0.0f;
+
+	PopulateInventory();
 
 
+	for (int i = 0; i < m_dInventory.Length(); ++i)
+	{
+		if (m_dInventory[i] == m_pResultOfCombine)
+			m_currentIndex = i;
+	}
 
+	PopulateCells();
+	UpdateSelectedItemName();
 
+	m_pResultOfCombine = 0;
 
+	if (m_pCombineItemName)
+		m_pCombineItemName->SetVisible(false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (m_pCombineCell)
+		m_pCombineCell->SetVisible(false);
+}
 
 // UNWRITTEN: void TDaVinciInventoryMenu::CombineItems()
 // {
