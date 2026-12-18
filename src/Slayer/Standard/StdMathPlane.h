@@ -39,8 +39,8 @@ public:
 	// TPlane::TPlane
 	TPlane() {}
 	TPlane(const TPlane& pSrc) : n(pSrc.n), d(pSrc.d) {}
-
-
+	// TPlane::Set -- The plane through pPoint with normal pNormal (inlined in IMirrorPlane::Init).
+	void Set(const TVector& pNormal, const TVector& pPoint) { n = pNormal; d = Dot(pNormal, pPoint); }
 
 
 
