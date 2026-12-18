@@ -921,14 +921,14 @@ void TLineWrappedTextScreenItem::Render() // NONMATCHING: needs RGBA copy order 
 	m_lineWrapper.RenderAllLines(location.x, location.y, color, bCenterJustify, bRightJustify);
 }
 
-// UNWRITTEN: void TLineWrappedTextScreenItem::XML_Serialize(TXMLPropertyFormatter& f)
-// {
+void TLineWrappedTextScreenItem::XML_Serialize(TXMLPropertyFormatter& f)
+{
 
+	f.XML_Attr("maxWidth", m_maxWidth);
+	f.XML_Attr("lineHeightOverride", m_lineHeightOverride);
 
-
-
-
-// }
+	TTextScreenItem::XML_Serialize(f);
+}
 
 
 
@@ -1771,19 +1771,19 @@ TGuiScreen::TGuiScreen(TNewGui* pGui, TNewScreenItem* pParent)
 	m_processInput = false;
 }
 
-// UNWRITTEN: void TGuiScreen::XML_Serialize(TXMLPropertyFormatter& f)
-// {
+void TGuiScreen::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TNewScreenItem::XML_Serialize(f);
 
 
+	f.XML_Attr("transitiontime", m_transitionTime);
+	f.XML_Attr("firstfocus", m_firstFocus);
 
-
-
-
-
-
-
-
-// }
+	if (f.XML_IsReading() == true)
+	{
+		m_pParentGui->m_pScreen = this;
+	}
+}
 
 
 
