@@ -94,24 +94,24 @@ IBound::IBound()
 
 
 
-// UNWRITTEN: void IBound::Prop_Serialize()
-// {
-//   TArray BoundsType;
+void IBound::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
 
+	__s_IBoundScriptDef.Prop_AddFlt("Bound Radius", m_BoundRadius, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 2;
+	__s_IBoundScriptDef.Prop_AddFlt("Bound Width", m_BoundWidth, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 2;
+	__s_IBoundScriptDef.Prop_AddFlt("Bound Height", m_BoundHeight, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 2;
+	__s_IBoundScriptDef.Prop_AddFlt("Bound Depth", m_BoundDepth, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 2;
 
+	TArray<const char*> BoundsType;
+	BoundsType.Add("Sphere");
+	BoundsType.Add("Cylinder");
+	BoundsType.Add("Box");
 
+	__s_IBoundScriptDef.Prop_AddDrp("Bounds Type", (unsigned int&)m_BoundType, 0, BoundsType)->nSlayEdPropType = 2;
 
-
-
-
-
-
-
-
-
-
-
-// }
+	__s_IBoundScriptDef.Prop_AddBool("Create Collision", m_CreateCollision, 0);
+}
 
 
 
