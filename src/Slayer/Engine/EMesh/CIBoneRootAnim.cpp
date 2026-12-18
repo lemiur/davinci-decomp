@@ -56,17 +56,17 @@ TCIBoneRootAnim::~TCIBoneRootAnim()
 	}
 }
 
+void TCIBoneRootAnim::FreezeSrc() // NONMATCHING: TRTKey has its own operator= (EGlobalAnimKeys.h line 65, not in the tree) that copies translation before rotation; the implicit one copies rotation first
+{
+	m_originKeys.curKey = m_originKeys.cur;
+	m_rootKeys.curKey = m_rootKeys.cur;
 
-// UNWRITTEN: void TCIBoneRootAnim::FreezeSrc()
-// {
-//   int aa;
-
-
-
-
-
-
-// }
+	for (int aa = 0; aa < 6; aa++)
+	{
+		if (m_attachedKeys[aa])
+			m_attachedKeys[aa]->curKey = m_attachedKeys[aa]->cur;
+	}
+}
 
 // UNWRITTEN: void TCIBoneRootAnim::Init(TCBoundBoneAnim* pTemplateAnim, const TCAnimTime& time, int priority, bool bUseRootRel)
 // {
