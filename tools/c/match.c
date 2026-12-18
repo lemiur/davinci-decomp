@@ -565,7 +565,7 @@ int cmd_match(int argc, char **argv)
 	Target *t;
 	const char **rules;
 	int assembled = 0;
-	int i, nmatch = 0, nlines = 0, ndiff = 0, nextra = 0, shown = 0, all = 0, rows = 0;
+	int i, nmatch = 0, nlines = 0, ndiff = 0, nextra = 0, shown = 0, all = 0, rows = 0, ndata = 0;
 	for (i = 2; i < argc; i++) {
 		if (!strcmp(argv[i], "--diff") && i + 1 < argc)
 			diff = argv[++i];
@@ -600,6 +600,15 @@ int cmd_match(int argc, char **argv)
 			const char *rule = rules[tf - t->funcs];
 			const char *label = !strcmp(rule, "asm") ? "ORIGINAL-ASM" : *rule == 'p' ? "MATCH-PENDING" : "MATCH";
 			printf("%s  %08x  %5u  %s  [%s]\n", label, tf->addr, tf->size, demangled_or(tf, of->name), lmsg);
+			{
+				Str data = {0};
+				int compared = 0, unchecked[3] = {0};
+				ndata += data_check(t, tf, &o.elf, of->sec, o.rels[of->sec], o.nrels[of->sec], of->value, of->size,
+				                    &data, &compared, unchecked) != 0;
+				if (data.len)
+					printf("%s", data.s);
+				sb_free(&data);
+			}
 			assembled += !strcmp(rule, "asm");
 			if (!strcmp(rule, "ok")) {
 				nmatch++;
@@ -643,6 +652,9 @@ int cmd_match(int argc, char **argv)
 	else
 		printf("%s: %d match (%d on their recorded lines), %d differ, %d not in the target%s\n", path, nmatch, nlines,
 	       ndiff, nextra, nextra && !all ? " (--all lists them)" : "");
+	if (ndata)
+		printf("%d matched function%s reference data that differs from retail's (DATA above)\n", ndata,
+		       ndata == 1 ? "" : "s");
 	free(relative);
 	if (diff && !shown)
 		printf("no function in this unit matches '%s' for --diff\n", diff);
@@ -849,7 +861,8 @@ int cmd_report(int argc, char **argv)
 	char *src = path_join(repo_root(), "src");
 	int i, k, failed = 0, verbose = 0, rebuild = !strcmp(argv[1], "rebuild"), same = 1;
 	long long nref = 0;
-	Str tsv = {0}, problems = {0};
+	Str tsv = {0}, problems = {0}, datalines = {0};
+	int ndata_compared = 0, ndata_unchecked[3] = {0}, ndata_funcs[2] = {0}, ndata_kind[3][2] = {{0}};
 	char *tsvpath, *binpath, got[65], want[65];
 	u8 *images[] = {xmalloc(t->corec.size), xmalloc(main->size)};
 	memcpy(images[0], t->corec.data, t->corec.size);
@@ -895,6 +908,21 @@ int cmd_report(int argc, char **argv)
 				st[fi].status = 'M';
 				int bin = tf->addr < t->corec_base;
 				splice(t, images[bin], bin ? main->addr : t->corec_base, &st[fi], tf, &o, &o.f[i], rebuild, &problems);
+				if (st[fi].status == 'M') {
+					const ObjFunc *of = &o.f[i];
+					int kinds = data_check(t, tf, &o.elf, of->sec, o.rels[of->sec], o.nrels[of->sec], of->value,
+					                       of->size, &datalines, &ndata_compared, ndata_unchecked);
+					if (kinds) {
+						int clean = !strcmp(rules[fi], "ok");
+						ndata_funcs[0]++;
+						ndata_funcs[1] += clean;
+						for (int b = 0; b < 3; b++)
+							if (kinds & (1 << b)) {
+								ndata_kind[b][0]++;
+								ndata_kind[b][1] += clean;
+							}
+					}
+				}
 			} else {
 				ud++;
 				if (!st[fi].status) {
@@ -952,6 +980,8 @@ int cmd_report(int argc, char **argv)
 		die("cannot write %s", tsvpath);
 	if (problems.len)
 		printf("%s", problems.s);
+	if (datalines.len)
+		printf("%s", datalines.s);
 	printf("units: %d compiled, %d failed\n", u.n - failed, failed);
 	for (i = 0; i < 3; i++) {
 		Totals a = totals[i];
@@ -966,6 +996,13 @@ int cmd_report(int argc, char **argv)
 	if (nref)
 		printf("referents: %lld function%s match until relocated, or reach data that differs (REFERENT above)\n",
 		       nref, nref == 1 ? "" : "s");
+	/* not counted yet: how such functions count awaits a ruling */
+	printf("data: %d matched function%s (%d under the rules) reference anonymous data that differs from retail's "
+	       "(DATA above): strings %d (%d), floats %d (%d), other %d (%d)\n"
+	       "  %d data compared; not comparable: %d without a paired LO16, %d without a size, %d outside retail's images\n",
+	       ndata_funcs[0], ndata_funcs[0] == 1 ? "" : "s", ndata_funcs[1], ndata_kind[0][0], ndata_kind[0][1],
+	       ndata_kind[1][0], ndata_kind[1][1], ndata_kind[2][0], ndata_kind[2][1], ndata_compared,
+	       ndata_unchecked[DATA_NO_PAIR], ndata_unchecked[DATA_NO_SIZE], ndata_unchecked[DATA_OUTSIDE]);
 	/* All other ELF sections remain unchanged. Verify the full output against the pinned input hash. */
 	memcpy(t->elf.b.data + main->offset, images[1], main->size);
 	for (i = 0; i < 2; i++) {
@@ -996,6 +1033,7 @@ int cmd_report(int argc, char **argv)
 	free(src);
 	sb_free(&tsv);
 	sb_free(&problems);
+	sb_free(&datalines);
 	return failed || nref || !same ? 1 : 0;
 }
 

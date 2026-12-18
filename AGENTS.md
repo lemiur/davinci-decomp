@@ -20,8 +20,8 @@ one-off check while investigating is fine, but nothing that others depend on.
 
 | verb | command |
 |---|---|
-| `build` / `report` | `dvc report [--units]`: compiles every unit under `src/`, reports rule and byte matches per image and in total, lists assembly separately, writes `build/report.tsv`, and rebuilds `build/COREC.BIN` and `build/SLUS_200.01` (see "What counts as a match") |
-| `match <unit>` | `dvc match src/<path> [--lines] [--all]`: `--lines` sets each function's line rows beside the recorded ones; `--all` also lists functions the object has and the target doesn't |
+| `build` / `report` | `dvc report [--units]`: compiles every unit under `src/`, reports rule and byte matches per image and in total, lists assembly separately, writes `build/report.tsv`, and rebuilds `build/COREC.BIN` and `build/SLUS_200.01` (see "What counts as a match"). Also prints `match`'s `DATA` lines for every matched function, with a `data:` summary by kind; they change no count and no exit code yet |
+| `match <unit>` | `dvc match src/<path> [--lines] [--all]`: `--lines` sets each function's line rows beside the recorded ones (from the compile without `#line`, where `__LINE__` and `__FILE__` keep their original values); `--all` also lists functions the object has and the target doesn't. A matched function is followed by a `DATA` line for each anonymous datum it references (string literal, `@N` constant, jump table, other `@`-named data) whose bytes differ from retail's at the address retail's own instruction reaches |
 | `diff <function>` | `dvc match src/<path> --diff <name substring or 0xaddress>` |
 | `disasm` and function evidence | `dvc func <mangled name, demangled substring or 0xaddress>`: unit, defining file, parameters and locals with their registers or stack slots, line table, disassembly with relocations and VU0 macro-mode operands |
 | `class` | `dvc type <Class|Enum> [--all]` (members, offsets, bases; an enum's enumerator names and values; `--all` lists every distinct definition) |

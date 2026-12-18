@@ -221,6 +221,12 @@ void linemap_free(LineMap *m);
  * retail's. trace, when given, gets one line per relocation. */
 int relocate_function(const Target *t, const Elf *oe, int sec, const Rel *rels, int nrels, u32 value, u32 size,
                       const char *unit, u8 *out, Str *why, Str *trace);
+enum { DATA_STRING = 1, DATA_FLOAT = 2, DATA_OTHER = 4 };
+enum { DATA_NO_PAIR, DATA_NO_SIZE, DATA_OUTSIDE }; /* why a datum can't be compared */
+/* Compares the anonymous data a function matched at tf references with retail's at the addresses retail's code
+ * reaches: a DATA line in out for each that differs, and a bit per kind that differs. */
+int data_check(const Target *t, const Func *tf, const Elf *oe, int sec, const Rel *rels, int nrels, u32 value,
+               u32 size, Str *out, int *compared, int unchecked[3]);
 
 /* ---- config.c (inputs) ---- */
 int input_expected_sha256(const char *file, char hex[65]); /* from config/inputs.tsv; 0 when found */

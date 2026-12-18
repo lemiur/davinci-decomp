@@ -578,3 +578,213 @@ int relocate_function(const Target *t, const Elf *oe, int sec, const Rel *rels, 
 	}
 	return 0;
 }
+
+/* ---------- the data a matched function references ---------- */
+
+/* Anonymous referents, as match compares them: section symbols and empty or @-names (@N constants, string pools,
+   @LOCAL@ statics). */
+static int anonymous(const Sym *y)
+{
+	return (y->info & 15) == STT_SECTION || !y->name[0] || y->name[0] == '@';
+}
+
+static int pool_name(const char *n)
+{
+	return !strcmp(n, "@stringBase0") || !strncmp(n, "@STRING@", 8);
+}
+
+/* a NUL-terminated string of text, without control characters other than tab and line ends */
+static int text_string(const u8 *p, u32 n)
+{
+	u32 i;
+	if (n < 2 || p[n - 1])
+		return 0;
+	for (i = 0; i + 1 < n; i++)
+		if (!p[i] || (p[i] < 0x20 && p[i] != '\t' && p[i] != '\n' && p[i] != '\r'))
+			return 0;
+	return 1;
+}
+
+static void show_data(Str *b, const u8 *p, u32 n, int kind)
+{
+	u32 i;
+	if (kind == DATA_FLOAT && n == 4) {
+		float f;
+		memcpy(&f, p, 4);
+		sb_printf(b, "%08x (f32 %.9g)", rd32(p), f);
+		return;
+	}
+	if (kind == DATA_FLOAT && n == 8) {
+		double d;
+		memcpy(&d, p, 8);
+		sb_printf(b, "%08x%08x (f64 %.17g)", rd32(p + 4), rd32(p), d);
+		return;
+	}
+	if (kind != DATA_STRING) {
+		hex_bytes(b, p, n);
+		return;
+	}
+	sb_putc(b, '"');
+	for (i = 0; i + 1 < n && i < 48; i++)
+		if (p[i] == '"' || p[i] == '\\')
+			sb_printf(b, "\\%c", p[i]);
+		else if (p[i] < 0x20 || p[i] >= 0x7f)
+			sb_printf(b, "\\x%02x", p[i]);
+		else
+			sb_putc(b, (char)p[i]);
+	sb_puts(b, i + 1 < n ? "\"..." : "\"");
+}
+
+/* Compares every anonymous datum a function references (string literals, @N float and double constants, jump
+ * tables and other .rodata, .sdata and .data) with retail's bytes at the address retail's own instruction at the
+ * same offset reaches. It doesn't depend on how the rebuild resolves a referent, and it compares what the rebuild
+ * passes over: data of another size, data holding relocations, functions left out of the rebuild. A pooled string
+ * compares as one NUL-terminated string at the referenced offset; any other datum in full, from retail's address
+ * less our offset into it, apart from the words our object relocates. Each datum that differs appends a DATA line to
+ * out; the result has a bit per kind that differs (DATA_STRING, DATA_FLOAT, DATA_OTHER). *compared counts the data
+ * compared, unchecked[] those that can't be, by reason (DATA_NO_PAIR, DATA_NO_SIZE, DATA_OUTSIDE). */
+int data_check(const Target *t, const Func *tf, const Elf *oe, int sec, const Rel *rels, int nrels, u32 value,
+               u32 size, Str *out, int *compared, int unchecked[3])
+{
+	const u8 *code, *retail = target_code(t, tf->addr, tf->size);
+	const char *nm = tf->demangled ? tf->demangled : tf->name;
+	u32 done_sym[256], done_add[256];
+	int ndone = 0, kinds = 0, i;
+	const Rel *r;
+	if (!retail || size != tf->size || sec <= 0 || sec >= oe->nsec || (u64)oe->sec[sec].offset + value + size > oe->b.size)
+		return 0;
+	code = oe->b.data + oe->sec[sec].offset + value;
+	for (r = rels; r < rels + nrels; r++) {
+		const Sym *y;
+		const Shdr *os;
+		const u8 *ours, *theirs;
+		u32 off, w, add, a, partner = 0, ysize, len, start;
+		int pool, kind, diff = 0, dup = 0;
+		if (r->offset < value || r->offset >= value + size || r->sym >= (u32)oe->nsym)
+			continue;
+		y = &oe->sym[r->sym];
+		if (!anonymous(y) || !y->shndx || y->shndx >= oe->nsec)
+			continue;
+		os = &oe->sec[y->shndx];
+		if (os->type == 8 || (os->flags & 4)) /* no contents, or code */
+			continue;
+		off = r->offset - value;
+		w = rd32(code + off);
+		switch (r->type) {
+		case 2: /* R_32 */
+			add = w;
+			a = rd32(retail + off);
+			break;
+		case 5: /* HI16 */
+		case 6: { /* LO16 */
+			u32 hi, lo;
+			add = hilo_addend(code, rels, nrels, r, value, size, &partner);
+			/* a lui at offset 0 (the first instruction of a function at the start of its section) reads as none */
+			for (i = 0; r->type == 6 && !partner && !value && i < nrels; i++)
+				if (!rels[i].offset && rels[i].sym == r->sym && rels[i].type == 5 &&
+				    ((rd32(code) >> 16) & 31) == ((w >> 21) & 31))
+					partner = UINT32_MAX;
+			if (partner == UINT32_MAX)
+				partner = 0;
+			else if (!partner) {
+				unchecked[DATA_NO_PAIR]++;
+				continue;
+			}
+			hi = (r->type == 5 ? r->offset : partner) - value;
+			lo = (r->type == 5 ? partner : r->offset) - value;
+			a = ((rd32(retail + hi) & 0xffff) << 16) + (u32)(int16_t)(rd32(retail + lo) & 0xffff);
+			break;
+		}
+		case 7: /* GPREL16 */
+		case 8: /* LITERAL */
+			if (!t->gp) {
+				unchecked[DATA_OUTSIDE]++;
+				continue;
+			}
+			add = (u32)(int16_t)(w & 0xffff);
+			a = t->gp + (u32)(int16_t)(rd32(retail + off) & 0xffff);
+			break;
+		default:
+			continue;
+		}
+		for (i = 0; i < ndone && !dup; i++)
+			dup = done_sym[i] == r->sym && done_add[i] == add;
+		if (dup)
+			continue;
+		if (ndone < 256) {
+			done_sym[ndone] = r->sym;
+			done_add[ndone++] = add;
+		}
+		pool = pool_name(y->name);
+		/* CodeWarrior gives a pool's symbol, and a section symbol, no size: it runs to the end of its section */
+		ysize = y->size ? y->size : os->size > y->value ? os->size - y->value : 0;
+		if (!ysize || add >= ysize || (u64)os->offset + y->value + ysize > oe->b.size) {
+			unchecked[DATA_NO_SIZE]++;
+			continue;
+		}
+		ours = oe->b.data + os->offset + y->value;
+		if (pool || (!y->size && text_string(ours + add, (u32)strnlen((const char *)ours + add, ysize - add) + 1))) {
+			/* one string at the referenced offset */
+			len = (u32)strnlen((const char *)ours + add, ysize - add) + 1;
+			start = a;
+			ours += add;
+			theirs = target_bytes(t, a, len);
+			if (!theirs) {
+				unchecked[DATA_OUTSIDE]++;
+				continue;
+			}
+			diff = memcmp(ours, theirs, len) != 0;
+			kind = DATA_STRING;
+		} else if (!y->size) {
+			unchecked[DATA_NO_SIZE]++;
+			continue;
+		} else {
+			int nr;
+			Rel *rs = elf_rels(oe, y->shndx, &nr);
+			len = ysize;
+			start = a - add;
+			theirs = target_bytes(t, start, len);
+			if (!theirs) {
+				free(rs);
+				unchecked[DATA_OUTSIDE]++;
+				continue;
+			}
+			for (i = 0; i < (int)len && !diff; i++) {
+				const Rel *q = NULL;
+				int k;
+				for (k = 0; k < nr && !q; k++)
+					if (rs[k].offset <= y->value + (u32)i && y->value + (u32)i < rs[k].offset + 4)
+						q = &rs[k];
+				if (!q) {
+					diff = ours[i] != theirs[i];
+					continue;
+				}
+				/* a word the object relocates: a pointer into this function (a jump table's case) must reach the
+				   same instruction in retail's copy; other pointers resolve elsewhere and aren't compared here */
+				if (q->type == 2 && q->offset == y->value + (u32)i && i + 4 <= (int)len && q->sym < (u32)oe->nsym &&
+				    oe->sym[q->sym].shndx == sec) {
+					u32 to = oe->sym[q->sym].value + rd32(ours + i);
+					if (to >= value && to < value + size)
+						diff = rd32(theirs + i) != tf->addr + (to - value);
+				}
+				i = (int)(q->offset - y->value) + 3;
+			}
+			free(rs);
+			kind = text_string(ours, len) ? DATA_STRING : len == 4 || len == 8 ? DATA_FLOAT : DATA_OTHER;
+		}
+		(*compared)++;
+		if (!diff)
+			continue;
+		kinds |= kind;
+		sb_printf(out, "DATA         %08x  %s: +0x%x %s %s", tf->addr, nm, off, reloc_type_name(r->type),
+		          elf_sym_name(oe, r->sym));
+		if (add)
+			sb_printf(out, "+0x%x", add);
+		sb_printf(out, " (%s) differs: ours ", kind == DATA_STRING ? "string" : kind == DATA_FLOAT ? "float" : "data");
+		show_data(out, ours, len, kind);
+		sb_printf(out, ", retail's at %08x ", start);
+		show_data(out, theirs, len, kind);
+		sb_putc(out, '\n');
+	}
+	return kinds;
+}
