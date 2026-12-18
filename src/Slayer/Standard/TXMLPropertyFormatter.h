@@ -82,6 +82,18 @@ inline bool TXMLPropertyTextStreamReader::XML_Attr(const char* attrName, float& 
 	return false;
 }
 
+template <class T> inline bool TXMLPropertyTextStreamReader::XML_Attr(const char* attrName, T& data)
+{
+	ValidateName(attrName);
+	const TXMLPropAttrLink* attr = m_pCurrent->FindAttr(attrName);
+	if (attr)
+	{
+		XML_DeserializationDelegate(data, attr->GetValue());
+		return true;
+	}
+	return false;
+}
+
 class TXMLPropertyFormatter
 {
 public:
@@ -115,6 +127,108 @@ template <class T> bool TXMLPropertyFormatter::XML_Attr(const char* attrName, T&
 }
 
 template <> inline bool TXMLPropertyFormatter::XML_Attr<TString>(const char* attrName, TString& data)
+{
+	ValidateName(attrName);
+	switch (m_format)
+	{
+	case FORMAT_TextRead:
+		return m_textReader.XML_Attr(attrName, data);
+	case FORMAT_BinaryRead:
+		return m_binaryReader.XML_Attr(attrName, data);
+	case FORMAT_TextWrite:
+	case FORMAT_BinaryWrite:
+		Abort(TString("XML output serialization is disabled!"));
+	}
+	return false;
+}
+
+
+template <> inline bool TXMLPropertyFormatter::XML_Attr<TIDString>(const char* attrName, TIDString& data)
+{
+	ValidateName(attrName);
+	switch (m_format)
+	{
+	case FORMAT_TextRead:
+		return m_textReader.XML_Attr(attrName, data);
+	case FORMAT_BinaryRead:
+		return m_binaryReader.XML_Attr(attrName, data);
+	case FORMAT_TextWrite:
+	case FORMAT_BinaryWrite:
+		Abort(TString("XML output serialization is disabled!"));
+	}
+	return false;
+}
+
+
+template <> inline bool TXMLPropertyFormatter::XML_Attr<bool>(const char* attrName, bool& data)
+{
+	ValidateName(attrName);
+	switch (m_format)
+	{
+	case FORMAT_TextRead:
+		return m_textReader.XML_Attr(attrName, data);
+	case FORMAT_BinaryRead:
+		return m_binaryReader.XML_Attr(attrName, data);
+	case FORMAT_TextWrite:
+	case FORMAT_BinaryWrite:
+		Abort(TString("XML output serialization is disabled!"));
+	}
+	return false;
+}
+
+
+template <> inline bool TXMLPropertyFormatter::XML_Attr<int>(const char* attrName, int& data)
+{
+	ValidateName(attrName);
+	switch (m_format)
+	{
+	case FORMAT_TextRead:
+		return m_textReader.XML_Attr(attrName, data);
+	case FORMAT_BinaryRead:
+		return m_binaryReader.XML_Attr(attrName, data);
+	case FORMAT_TextWrite:
+	case FORMAT_BinaryWrite:
+		Abort(TString("XML output serialization is disabled!"));
+	}
+	return false;
+}
+
+
+template <> inline bool TXMLPropertyFormatter::XML_Attr<short>(const char* attrName, short& data)
+{
+	ValidateName(attrName);
+	switch (m_format)
+	{
+	case FORMAT_TextRead:
+		return m_textReader.XML_Attr(attrName, data);
+	case FORMAT_BinaryRead:
+		return m_binaryReader.XML_Attr(attrName, data);
+	case FORMAT_TextWrite:
+	case FORMAT_BinaryWrite:
+		Abort(TString("XML output serialization is disabled!"));
+	}
+	return false;
+}
+
+
+template <> inline bool TXMLPropertyFormatter::XML_Attr<unsigned short>(const char* attrName, unsigned short& data)
+{
+	ValidateName(attrName);
+	switch (m_format)
+	{
+	case FORMAT_TextRead:
+		return m_textReader.XML_Attr(attrName, data);
+	case FORMAT_BinaryRead:
+		return m_binaryReader.XML_Attr(attrName, data);
+	case FORMAT_TextWrite:
+	case FORMAT_BinaryWrite:
+		Abort(TString("XML output serialization is disabled!"));
+	}
+	return false;
+}
+
+
+template <> inline bool TXMLPropertyFormatter::XML_Attr<unsigned int>(const char* attrName, unsigned int& data)
 {
 	ValidateName(attrName);
 	switch (m_format)

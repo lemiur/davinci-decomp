@@ -20,8 +20,8 @@ public:
 	bool XML_Attr(const char* attrName, TString& data);
 	bool XML_Attr(const char* attrName, float& data);
 	template <class T> void XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max);
+	template <class T> bool XML_Attr(const char* attrName, T& data);
 };
-
 #include "TXMLPropertyTextStream.hpp"
 
 #endif

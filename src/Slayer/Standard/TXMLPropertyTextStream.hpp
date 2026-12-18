@@ -29,16 +29,16 @@ inline const TXMLPropNodeLink* TXMLPropertyTextStream::FindChild(const char* nam
 
 
 
-
-
-
-
-
-
-
-
-
-
+inline void XML_DeserializationDelegate(bool& output, const TString& input)
+{
+	output = StrICmp(input.GetBufPtr(), "true") == 0 ? true : StrICmp(input.GetBufPtr(), "1") == 0;
+}
+inline void XML_DeserializationDelegate(int& output, const TString& input) { output = input.ToInt(); }
+inline void XML_DeserializationDelegate(unsigned int& output, const TString& input) { output = input.ToInt(); }
+inline void XML_DeserializationDelegate(short& output, const TString& input) { output = input.ToInt(); }
+inline void XML_DeserializationDelegate(unsigned short& output, const TString& input) { output = input.ToInt(); }
+inline void XML_DeserializationDelegate(unsigned char& output, const TString& input) { output = input.ToInt(); }
+inline void XML_DeserializationDelegate(TIDString& output, const TString& input) { output = TIDString(input); }
 
 
 
