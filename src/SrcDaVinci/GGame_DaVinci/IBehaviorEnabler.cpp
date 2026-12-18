@@ -28,20 +28,20 @@ bool IBehaviorEnabler::Init()
 	return ITriggerBound::Init();
 }
 
-// UNWRITTEN: void IBehaviorEnabler::Prop_Serialize()
-// {
+void IBehaviorEnabler::Prop_Serialize()
+{
+	ITriggerBound::Prop_Serialize();
+	__s_IBehaviorEnablerScriptDef._fl_Prop_AddFlg_Begin("Behavior Options", m_behaviorFlags, 0, "IBehaviorEnabler.cpp", __LINE__);
+	__s_IBehaviorEnablerScriptDef.Prop_AddFlgBit("Disable Sneak?", m_behaviorFlags, 0, 0x1);
+	__s_IBehaviorEnablerScriptDef.Prop_AddFlgBit("Disable Attack?", m_behaviorFlags, 0, 0x2);
+	__s_IBehaviorEnablerScriptDef.Prop_AddFlgBit("Disable Run?", m_behaviorFlags, 0, 0x4);
+	__s_IBehaviorEnablerScriptDef.Prop_AddFlgBit("Disable go into First Person?", m_behaviorFlags, 0, 0x8);
+	__s_IBehaviorEnablerScriptDef.Prop_AddFlgBit("Disable open Inventory?", m_behaviorFlags, 0, 0x10);
+	__s_IBehaviorEnablerScriptDef.Prop_AddFlgBit("Disable open Visual Database?", m_behaviorFlags, 0, 0x20);
+	__s_IBehaviorEnablerScriptDef.Prop_AddFlgBit("Disable Stealth Tap?", m_behaviorFlags, 0, 0x40);
+	__s_IBehaviorEnablerScriptDef.Prop_AddFlg_End();
 
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
