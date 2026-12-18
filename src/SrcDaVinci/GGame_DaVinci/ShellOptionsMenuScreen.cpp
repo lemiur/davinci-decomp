@@ -2,10 +2,10 @@
 #include "KeyboardHUD.h"
 bool TDaVinciOptionsMenuItem::m_sbSettingsHaveChanged;
 #include "TDaVinciLoadSaveInterface.h"
-
-
-
-
+#include "EngineMain.h"
+#include "StdSimple.h"
+#include "StdFileName.h"
+#include "EGlobalInterfaceTexture.h"
 
 
 
@@ -580,17 +580,17 @@ TDaVinciVolumeBar::TDaVinciVolumeBar(TNewGui* pGui, TNewScreenItem* pParent)
 
 }
 
-// UNWRITTEN: void TDaVinciVolumeBar::Init()
-// {
-//   int width;
-//   int height;
+void TDaVinciVolumeBar::Init()
+{
+	int width;
+	int height;
 
 
 
-
-
-
-// }
+	m_pOnBarTexture = StdGetInterface()->base.pIF->pTexture->Cache(TFileName("interfc\\front_end\\shell_menus\\dvc_shellmenu_audiobar_full"), &width, &height, true, false, true);
+	m_pOffBarTexture = StdGetInterface()->base.pIF->pTexture->Cache(TFileName("interfc\\front_end\\shell_menus\\dvc_shellmenu_audiobar_empty"), &width, &height, true, false, true);
+	m_pActiveBarTexture = StdGetInterface()->base.pIF->pTexture->Cache(TFileName("interfc\\front_end\\shell_menus\\dvc_shellmenu_audiobar_selected"), &width, &height, true, false, true);
+}
 
 // UNWRITTEN: void TDaVinciVolumeBar::Render()
 // {
