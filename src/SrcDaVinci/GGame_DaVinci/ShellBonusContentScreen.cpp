@@ -5,7 +5,7 @@
 bool TDaVinciMissionEndItem::m_sbCloseGameHud;
 #include "TDaVinciLoadSaveInterface.h"
 #include "IDaVinciGameShell.h"
-
+#include "IMapTrigger.h"
 
 
 
@@ -537,22 +537,22 @@ void TDaVinciMissionEndItem::Init()
 
 // }
 
-// UNWRITTEN: void TDaVinciMissionEndItem::OnScreenTransitionInCompleted()
-// {
+void TDaVinciMissionEndItem::OnScreenTransitionInCompleted()
+{
 
 
+	if (m_sbCloseGameHud == true)
+	{
+		if (IDaVinciGameShell::m_actionPrompt)
+		{
+			IDaVinciGameShell::m_actionPrompt->SetVisible(false);
+			IDaVinciGameShell::m_actionPrompt->SetHierarchyVisible(false);
+		}
 
-
-
-
-
-
-
-
-
-
-
-// }
+		IMapIndexer::s_bPauseMapChange = false;
+		IDaVinciGameShell::GetInstance()->CloseGameHud(TIDStringLiteral("mission_end_screen"));
+	}
+}
 
 
 void TDaVinciMissionEndItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage)
@@ -568,11 +568,11 @@ void TDaVinciMissionEndItem::OnFinishedLoadingPreviews()
 	OnNavigateNextPage();
 }
 
-// UNWRITTEN: void TDaVinciMissionEndItem::OnContinueWithoutSaving()
-// {
-
-
-// }
+void TDaVinciMissionEndItem::OnContinueWithoutSaving()
+{
+	IMapIndexer::s_bPauseMapChange = false;
+	IDaVinciGameShell::GetInstance()->CloseGameHud(GetParentGui());
+}
 
 bool TDaVinciMissionEndItem::ProcessInput(COMMAND command, INPUT_STREAM)
 {

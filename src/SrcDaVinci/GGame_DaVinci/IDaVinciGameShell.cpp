@@ -1,6 +1,6 @@
 #include "IDaVinciGameShell.h"
 #include "InstanceManager.h"
-
+TFadingButtonPrompt* IDaVinciGameShell::m_actionPrompt;
 int g_reqId;
 IDaVinciGameShell* IDaVinciGameShell::m_instance;
 #include "DaVinciCommonHUD.h"

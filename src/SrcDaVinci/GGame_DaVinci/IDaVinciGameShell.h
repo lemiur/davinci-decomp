@@ -1,6 +1,6 @@
 #ifndef IDAVINCIGAMESHELL_H
 #define IDAVINCIGAMESHELL_H
-
+class TFadingButtonPrompt;
 #include "IDaVinciShell.h"
 struct TRequestId
 {
@@ -109,7 +109,7 @@ public:
 	int m_leftLimit;
 	int m_rightLimit;
 	TVector2 m_oldMousePos;
-
+	static TFadingButtonPrompt* m_actionPrompt;
 	static IDaVinciGameShell* m_instance;
 	static IDaVinciGameShell* GetInstance() { return m_instance; }
 	void RestartLevel();
