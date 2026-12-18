@@ -18,7 +18,7 @@ TRGBA GUI_TEXT_COLORS[17];
 #include "StdSimple.h"
 #include "EGlobalSound.h"
 #include "TGDaVinciInterface.h"
-
+#include "NewAudio.h"
 
 
 
@@ -204,17 +204,17 @@ bool UpdateShellMovieMusic(int)
 
 // }
 
-// UNWRITTEN: void IDaVinciShell::InitMusic()
-// {
-//   TAudioItemManaged* music;
-// }
+void IDaVinciShell::InitMusic() // NONMATCHING: reloads music between the two volume stores; retail sets both through one inline TAudioPlayParams setter (not in NewAudio.h yet)
+{
+	ADD_GUI_MUSIC("mainmenu_lp");
+}
 
-// UNWRITTEN: void IDaVinciShell::InitSounds()
-// {
-//   TAudioItemManaged* sound;
-//   TAudioItemManaged* sound;
-//   TAudioItemManaged* sound;
-// }
+void IDaVinciShell::InitSounds()
+{
+	ADD_GUI_SOUND("menu_move");
+	ADD_GUI_SOUND("keypad_move");
+	ADD_GUI_SOUND("keypad_enter");
+}
 bool IDaVinciShell::InputAllowed(COMMAND command, INPUT_STREAM inputStream) // NONMATCHING: bytes match, primary stream load returns to line 220 at +0x8
 {
 	INPUT_STREAM primaryStream = TDaVinciControllerManager::GetInstance()->GetPrimaryStream();

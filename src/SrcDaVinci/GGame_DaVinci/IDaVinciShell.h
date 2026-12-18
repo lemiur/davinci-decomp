@@ -12,29 +12,29 @@ extern TRGBA GUI_TEXT_COLORS[17];
 		return item; \
 	}
 
+// The shell's menu sounds and music: one line per item, each in its own block (InitSounds and InitMusic of
+// IDaVinciShell and IDaVinciGameShell record all of an item's statements on one line, with a local per item).
+#define ADD_GUI_SOUND(name) \
+	{ \
+		TAudioItemManaged* sound = new TAudioItemManaged; \
+		sound->m_layerType = TAudioItemManaged::ALT_SFX; \
+		sound->m_triggerType = ATT_EVENT_TRIGGERED; \
+		sound->m_params.m_b3D = false; \
+		sound->Init(name, 0); \
+		m_dGuiSounds.Add(sound); \
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#define ADD_GUI_MUSIC(name) \
+	{ \
+		TAudioItemManaged* music = new TAudioItemManaged; \
+		music->m_layerType = TAudioItemManaged::ALT_MUSIC; \
+		music->m_triggerType = ATT_EVENT_TRIGGERED; \
+		music->m_params.m_minVolume = 80.0f; \
+		music->m_params.m_maxVolume = 80.0f; \
+		music->m_params.m_b3D = false; \
+		music->Init(name, 0); \
+		m_dGuiMusic.Add(music); \
+	}
 
 
 
