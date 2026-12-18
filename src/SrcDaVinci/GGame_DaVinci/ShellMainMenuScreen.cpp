@@ -210,7 +210,7 @@ void TDaVinciMissionSelectItem::SetColorID(short colorID)
 		m_pRomanNumeral->SetColorID(colorID);
 }
 
-void TDaVinciMissionSelectItem::SetRunTimeAlpha(float alpha) // NONMATCHING: needs PS2 min.s and max.s clamp in StdMath.h
+void TDaVinciMissionSelectItem::SetRunTimeAlpha(float alpha)
 {
 	TNewScreenItem::SetRunTimeAlpha(alpha);
 

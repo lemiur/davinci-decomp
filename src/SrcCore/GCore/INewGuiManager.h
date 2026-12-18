@@ -221,7 +221,7 @@ public:
 
 
 
-	virtual void SetRunTimeAlpha(float alpha) { m_runTimeAlpha = MClamp(alpha, 0.0f, 1.0f); } // NONMATCHING: MClamp schedules the lower bound after min.s (proposal: one asm block in StdMathTrig.h MClamp)
+	virtual void SetRunTimeAlpha(float alpha) { m_runTimeAlpha = MClamp(alpha, 0.0f, 1.0f); }
 	virtual void SetRenderPosition(int x, int y);
 
 

@@ -630,7 +630,7 @@ void TDaVinciDatabaseSubMenu::OnScreenSetFocus() { SetChildrenVisible(false); }
 
 // }
 
-void TDaVinciDatabaseSubMenu::SetRunTimeAlpha(float alpha) // NONMATCHING: needs the PS2 float clamp in StdMath.h
+void TDaVinciDatabaseSubMenu::SetRunTimeAlpha(float alpha)
 {
 	TNewScreenItem::SetRunTimeAlpha(alpha);
 	SetChildrenAlpha(alpha);

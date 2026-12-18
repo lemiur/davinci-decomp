@@ -1477,7 +1477,7 @@ void TDaVinciHealthBar::SetVisible(bool visible)
 	SetChildrenVisible(visible);
 }
 
-void TDaVinciHealthBar::SetRunTimeAlpha(float alpha) // NONMATCHING: needs the PS2 float clamp in StdMath.h
+void TDaVinciHealthBar::SetRunTimeAlpha(float alpha)
 {
 	TNewScreenItem::SetRunTimeAlpha(alpha);
 	SetChildrenAlpha(alpha);

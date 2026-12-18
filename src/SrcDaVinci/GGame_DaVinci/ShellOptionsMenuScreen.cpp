@@ -176,7 +176,7 @@ void TDaVinciDifficultyMenuItem::SetColorID(short colorID)
 		m_pDifficultyText->SetColorID(colorID);
 }
 
-void TDaVinciDifficultyMenuItem::SetRunTimeAlpha(float alpha) // NONMATCHING: needs PS2 min.s and max.s clamp in StdMath.h
+void TDaVinciDifficultyMenuItem::SetRunTimeAlpha(float alpha)
 {
 	TNewScreenItem::SetRunTimeAlpha(alpha);
 
@@ -341,7 +341,7 @@ void TDaVinciResolutionMenuItem::SetColorID(short colorID)
 		m_pResolutionText->SetColorID(colorID);
 }
 
-void TDaVinciResolutionMenuItem::SetRunTimeAlpha(float alpha) // NONMATCHING: needs PS2 min.s and max.s clamp in StdMath.h
+void TDaVinciResolutionMenuItem::SetRunTimeAlpha(float alpha)
 {
 	TNewScreenItem::SetRunTimeAlpha(alpha);
 
@@ -507,7 +507,7 @@ void TDaVinciOptionToggleMenuItem::SetColorID(short colorID)
 		m_pToggleText->SetColorID(colorID);
 }
 
-void TDaVinciOptionToggleMenuItem::SetRunTimeAlpha(float alpha) // NONMATCHING: needs PS2 min.s and max.s clamp in StdMath.h
+void TDaVinciOptionToggleMenuItem::SetRunTimeAlpha(float alpha)
 {
 	TNewScreenItem::SetRunTimeAlpha(alpha);
 
@@ -765,7 +765,7 @@ void TDaVinciAudioMenuItem::OnRemoveFocus()
 
 
 
-void TDaVinciAudioMenuItem::SetRunTimeAlpha(float alpha) // NONMATCHING: needs PS2 min.s and max.s clamp in StdMath.h
+void TDaVinciAudioMenuItem::SetRunTimeAlpha(float alpha)
 {
 	TNewScreenItem::SetRunTimeAlpha(alpha);
 

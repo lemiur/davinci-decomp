@@ -297,7 +297,7 @@ void TDaVinciMemoryFlowItem::Init()
 
 // }
 
-void TDaVinciMemoryFlowItem::SetRunTimeAlpha(float alpha) // NONMATCHING: needs PS2 min.s and max.s clamp in StdMath.h
+void TDaVinciMemoryFlowItem::SetRunTimeAlpha(float alpha)
 {
 	TNewScreenItem::SetRunTimeAlpha(alpha);
 

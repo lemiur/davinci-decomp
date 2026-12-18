@@ -346,7 +346,7 @@ void TDPadIcon::Init()
 	SetDPadInfo(m_dpadInfo);
 }
 
-void TDPadIcon::SetRunTimeAlpha(float alpha) // NONMATCHING: needs the PS2 float clamp in StdMath.h
+void TDPadIcon::SetRunTimeAlpha(float alpha)
 {
 	TNewScreenItem::SetRunTimeAlpha(alpha);
 	SetChildrenAlpha(alpha);
@@ -1278,7 +1278,7 @@ void TDaVinciMenuHighlight::SetVisible(bool visible)
 	SetChildrenVisible(visible);
 }
 
-void TDaVinciMenuHighlight::SetRunTimeAlpha(float alpha) // NONMATCHING: needs the PS2 float clamp in StdMath.h
+void TDaVinciMenuHighlight::SetRunTimeAlpha(float alpha)
 {
 	TNewScreenItem::SetRunTimeAlpha(alpha);
 	SetChildrenAlpha(alpha);
@@ -1433,7 +1433,7 @@ TDaVinciResizableWindow::TDaVinciResizableWindow(TNewGui* pGui, TNewScreenItem* 
 
 // }
 
-void TDaVinciResizableWindow::SetRunTimeAlpha(float alpha) // NONMATCHING: needs the PS2 float clamp in StdMath.h
+void TDaVinciResizableWindow::SetRunTimeAlpha(float alpha)
 {
 	TNewScreenItem::SetRunTimeAlpha(alpha);
 	SetChildrenAlpha(alpha);
