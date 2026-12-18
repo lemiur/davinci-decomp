@@ -1729,11 +1729,11 @@ bool IPuzzleHint::Init()
 
 // }
 
-// void IPuzzleHint::Prop_Serialize() // NONMATCHING: needs TScriptDef::Prop_AddStr and Prop_AddInt in InstanceManager.h
-// {
-// 	IEntity::Prop_Serialize();
+void IPuzzleHint::Prop_Serialize()
+{
+	IEntity::Prop_Serialize();
 
-// 	__s_IPuzzleHintScriptDef.Prop_AddStr("Hint Identifier", m_hintIdentifier, 0);
-// 	__s_IPuzzleHintScriptDef.Prop_AddStr("Line Tag", m_lineTag, 0);
-// 	__s_IPuzzleHintScriptDef.Prop_AddInt("Max Hints", m_maxHints, 0, 1, 10);
-// }
+	__s_IPuzzleHintScriptDef.Prop_AddStr("Hint Identifier", m_hintIdentifier, 0);
+	__s_IPuzzleHintScriptDef.Prop_AddStr("Line Tag", m_lineTag, 0);
+	__s_IPuzzleHintScriptDef.Prop_AddInt("Max Hints", m_maxHints, 0, 1, 10);
+}
