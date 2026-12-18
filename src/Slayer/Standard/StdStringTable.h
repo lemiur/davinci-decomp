@@ -3,10 +3,10 @@
 
 #include "stdMemory.h"
 #include "StdDynArray.h"
-
+#include "StdArchive.h"
 class TStrTable
 {
-public: friend class TMMesh;
+public: friend class TMMesh; friend TArchive& operator<<(TArchive& archive, TStrTable& table);
 	TStrTable(int defaultSize = 2048);
 	~TStrTable();
 	unsigned short Insert(const char* pData, bool useDuplicateIfAvail);
@@ -41,26 +41,26 @@ inline void TStrTable::Reset()
 	m_trackNullString = 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// operator<< -- Archive a string table. A written table is packed: its free tail is not stored.
+inline TArchive& operator<<(TArchive& archive, TStrTable& table)
+{
+	archive.IsReading(); // QUIRK: retail asks once more here and drops the answer.
+	if (archive.IsReading())
+		archive << table.m_bytesTotal << table.m_bytesFree;
+	else
+	{
+		unsigned int bytesTotal = table.m_bytesTotal;
+		bytesTotal -= table.m_bytesFree;
+		unsigned int bytesFree = 0;
+		archive << bytesTotal << bytesFree;
+	}
+	archive << table.m_offsetCur;
+	archive << table.m_dString;
+	if (archive.IsReading())
+		table.m_pBuffer = new char[table.m_bytesTotal];
+	archive.Serialize(table.m_pBuffer, table.m_offsetCur);
+	return archive;
+}
 inline TStrTable::TStrTable(int defaultSize)
 {
 	m_pBuffer = 0;
