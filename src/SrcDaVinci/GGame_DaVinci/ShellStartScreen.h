@@ -15,11 +15,11 @@ public:
 	virtual void OnScreenSetFocus();
 	TDaVinciStartScreen(TNewGui* pGui, TNewScreenItem* pParent);
 	static bool AttractModeInputCallback();
+	static bool m_sbIgnoreInput;
 	TArray<TTextureScreenItem*> m_dBackgroundImages;
 	TArray<TTextureScreenItem*> m_dForegroundImages;
 	float m_attractModeCountdown;
 };
-
 
 
 

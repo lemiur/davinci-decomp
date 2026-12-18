@@ -5,11 +5,11 @@ float TDaVinciScrollingTexture::m_sGlobalOffset;
 #include "EngineMain.h"
 #include "TXMLPropertyFormatter.h"
 #include "GO.h"
-
-
-
-
-
+#include "GameExec.h"
+#include "CommandManager.h"
+#include "input.h"
+#include "TDaVinciDeviceManager.h"
+bool TDaVinciStartScreen::m_sbIgnoreInput;
 
 
 
@@ -80,18 +80,18 @@ TDaVinciStartScreen::TDaVinciStartScreen(TNewGui* pGui, TNewScreenItem* pParent)
 
 // }
 
-// UNWRITTEN: void TDaVinciStartScreen::OnScreenSetFocus()
-// {
-//   int i;
+void TDaVinciStartScreen::OnScreenSetFocus()
+{
+	int i;
 
+	for (i = 0; i < 4; i++)
+		static_cast<TCommandManager*>(TCommandManager::GetSingleton())->FlushStream((INPUT_STREAM)i, true);
 
+	g_pGInterface->pInput->UnBlockAllDevices();
 
-
-
-
-
-
-// }
+	m_attractModeCountdown = 30.0f;
+	SetChildrenAlpha(0.0f);
+}
 
 // UNWRITTEN: void TDaVinciStartScreen::Tick(float elapsed)
 // {
@@ -179,23 +179,23 @@ TDaVinciStartScreen::TDaVinciStartScreen(TNewGui* pGui, TNewScreenItem* pParent)
 
 // }
 
-// UNWRITTEN: unsigned char TDaVinciStartScreen::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
-// {
+bool TDaVinciStartScreen::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+{
+	if (m_sbIgnoreInput == true)
+		return true;
 
+	if (TGuiScreen::ProcessInput(command, inputStream) == true)
+		return true;
 
+	if (command == COMMAND_UI_START)
+	{
+		TDaVinciControllerManager::GetInstance()->SetPrimaryStream(inputStream);
+		StartTransitionOut(TIDStringLiteral("memory_screen"));
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return false;
+}
 
 
 
