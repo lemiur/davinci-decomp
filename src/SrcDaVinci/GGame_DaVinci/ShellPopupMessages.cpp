@@ -202,19 +202,19 @@ TDaVinciChoicePopupMessage::TDaVinciChoicePopupMessage(TNewGui* pGui, TNewScreen
 
 
 
-// UNWRITTEN: void TDaVinciChoicePopupMessage::UpdateButtons()
-// {
-//   TNewScreenItem* pDPadIcon;
-//   TNewScreenItem* pScrollText;
+void TDaVinciChoicePopupMessage::UpdateButtons()
+{
+	TDaVinciPopupMessage::UpdateButtons();
 
+	TNewScreenItem* pDPadIcon = FindChild(TIDStringLiteral("DPadIcon"));
+	TNewScreenItem* pScrollText = FindChild(TIDStringLiteral("ScrollText"));
 
+	if (pDPadIcon)
+		pDPadIcon->m_verticalOffset = GetPopupHeight() - 76.0f;
 
-
-
-
-
-
-// }
+	if (pScrollText)
+		pScrollText->m_verticalOffset = GetPopupHeight() - 76.0f;
+}
 
 int TDaVinciChoicePopupMessage::GetPopupHeight()
 {
