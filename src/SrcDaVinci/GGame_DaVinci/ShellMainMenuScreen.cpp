@@ -293,12 +293,12 @@ void TDaVinciMissionSelectItem::OnReturnedFromPopup(TGuiPopupMessage* pPopup)
 
 // }
 
-// UNWRITTEN: void TDaVinciMissionSelectItem::XML_Serialize(TXMLPropertyFormatter& f)
-// {
-
-
-
-// }
+void TDaVinciMissionSelectItem::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TDaVinciScrollingSelectItem::XML_Serialize(f);
+	f.XML_Attr("MapName", m_mapLaunchName);
+	f.XML_Attr("MapIndex", m_mapIndex);
+}
 
 
 

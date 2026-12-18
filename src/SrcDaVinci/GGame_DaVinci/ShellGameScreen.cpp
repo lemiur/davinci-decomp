@@ -1330,13 +1330,13 @@ void TDaVinciPickupWindow::TriggerWindow(IPickupDaVinci* pPickup)
 
 
 
-// UNWRITTEN: void TDaVinciPickupWindow::XML_Serialize(TXMLPropertyFormatter& f)
-// {
+void TDaVinciPickupWindow::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TNewScreenItem::XML_Serialize(f);
 
-
-
-
-// }
+	f.XML_Attr("DisplayTime", m_maxDisplayTime);
+	f.XML_Attr("FadeTime", m_maxFadeTime);
+}
 
 
 
@@ -1803,15 +1803,15 @@ void TDaVinciPuzzleSolvedAnimation::Init()
 
 
 
-// UNWRITTEN: void TDaVinciPuzzleSolvedAnimation::XML_Serialize(TXMLPropertyFormatter& f)
-// {
+void TDaVinciPuzzleSolvedAnimation::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TNewScreenItem::XML_Serialize(f);
 
+	f.XML_Attr("WaitingTime", m_waitingTime);
+	f.XML_Attr("FadeToBlackTime", m_blackFadeTime);
 
-
-
-
-
-
-
-
-// }
+	f.XML_Attr("TextFadeInStartTime", m_textFadeInTimeStart);
+	f.XML_Attr("TextFadeInEndTime", m_textFadeInTimeEnd);
+	f.XML_Attr("TextFadeOutStartTime", m_textFadeOutTimeStart);
+	f.XML_Attr("TextFadeOutEndTime", m_textFadeOutTimeEnd);
+}
