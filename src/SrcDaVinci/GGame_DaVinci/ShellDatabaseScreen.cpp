@@ -475,16 +475,16 @@ TDaVinciDatabaseMainMenu::TDaVinciDatabaseMainMenu(TNewGui* pGui, TNewScreenItem
 
 }
 
-// UNWRITTEN: void TDaVinciDatabaseMainMenu::Init()
-// {
+void TDaVinciDatabaseMainMenu::Init()
+{
+	m_bAlphabetize = false;
 
+	TDaVinciDatabaseMenu::Init();
+	m_pSubMenu = rtti_cast<TDaVinciDatabaseSubMenu>(GetParentGui()->FindItem(TIDStringLiteral("SubMenu")));
 
-
-
-
-
-
-// }
+	m_pRulerTop = GetParentGui()->FindItem(TIDStringLiteral("MainMenuRulerFrontTop"));
+	m_pRulerBottom = GetParentGui()->FindItem(TIDStringLiteral("MainMenuRulerFrontBottom"));
+}
 
 void TDaVinciDatabaseMainMenu::InitInLevel()
 {
@@ -746,13 +746,13 @@ TDaVinciDatabaseLinkMenu::TDaVinciDatabaseLinkMenu(TNewGui* pGui, TNewScreenItem
 
 }
 
-// UNWRITTEN: void TDaVinciDatabaseLinkMenu::Init()
-// {
-
-
-
-
-// }
+void TDaVinciDatabaseLinkMenu::Init()
+{
+	TDaVinciDirectoryMenu::Init();
+	m_pTextWindow = rtti_cast<TDaVinciDatabaseTextWindow>(GetParentGui()->FindItem(TIDStringLiteral("DatabaseTextWindow")));
+	m_pSelectedFrame = FindChild(TIDStringLiteral("SelectedFrame"));
+	m_pSelectedFrameGlow = FindChild(TIDStringLiteral("SelectedFrameGlow"));
+}
 
 void TDaVinciDatabaseLinkMenu::OnScreenSetFocus()
 {
