@@ -99,6 +99,7 @@ public:
 class TMMesh
 {
 public:
+#pragma cpp_extensions on
 	class TEmissionData
 	{
 	public:
@@ -106,21 +107,23 @@ public:
 		{
 			struct
 			{
-				short m_x;
-				short m_y;
-				short m_z;
-				signed short m_nx : 5;
-				signed short m_ny : 5;
-				signed short m_nz : 5;
-				unsigned int m_weightCount : 8;
-				unsigned int m_bone1 : 8;
-				unsigned int m_weight1 : 8;
-				unsigned int m_bone2 : 8;
-			} m_data;
-			unsigned int m_ui[3];
+				int m_pos_x : 16;
+				int m_pos_y : 16;
+				int m_pos_z : 16;
+				int m_nrm_x : 5;
+				int m_nrm_y : 5;
+				int m_nrm_z : 5;
+				int m_pad : 1;
+				unsigned int m_numWeights : 8;
+				unsigned int m_boneIdx0 : 8;
+				unsigned int m_boneWgt0 : 8;
+				unsigned int m_boneIdx1 : 8;
+			};
+			unsigned int m_packed[3];
 		};
 		TEmissionData() {}
 	};
+#pragma cpp_extensions reset
 
 	char name[32];
 	class TMModel* m_pModel;

@@ -5,7 +5,7 @@
 bool (*s_callback_ReleaseTexture)(TETexture*);
 #include "GameAPIScene.h"
 
-
+#include "_Legacy_Data.h"
 
 
 
@@ -588,10 +588,10 @@ unsigned char TMMesh::GetRandomEmission(bool weightByArea, TVector& modelSpacePo
 	const TEmissionData& emission = emissionData[idx];
 	unsigned int w;
 
-	modelSpacePosition.x = emission.m_data.m_x * 0.125f; modelSpacePosition.y = emission.m_data.m_y * 0.125f; modelSpacePosition.z = emission.m_data.m_z * 0.125f;
-	modelSpaceNormal.x = emission.m_data.m_nx * (1.0f / 15.0f); modelSpaceNormal.y = emission.m_data.m_ny * (1.0f / 15.0f); modelSpaceNormal.z = emission.m_data.m_nz * (1.0f / 15.0f);
+	modelSpacePosition.x = emission.m_pos_x * 0.125f; modelSpacePosition.y = emission.m_pos_y * 0.125f; modelSpacePosition.z = emission.m_pos_z * 0.125f;
+	modelSpaceNormal.x = emission.m_nrm_x * (1.0f / 15.0f); modelSpaceNormal.y = emission.m_nrm_y * (1.0f / 15.0f); modelSpaceNormal.z = emission.m_nrm_z * (1.0f / 15.0f);
 
-	if (emission.m_data.m_weightCount) { idBone1 = emission.m_data.m_bone1; weight1 = (1.0f / 255.0f) * emission.m_data.m_weight1; idBone2 = emission.m_data.m_bone2; weight2 = 1.0f - weight1; w = emission.m_data.m_weightCount; } else w = 0; numWeights = w;
+	if (emission.m_numWeights) { idBone1 = emission.m_boneIdx0; weight1 = (1.0f / 255.0f) * emission.m_boneWgt0; idBone2 = emission.m_boneIdx1; weight2 = 1.0f - weight1; w = emission.m_numWeights; } else w = 0; numWeights = w;
 
 
 
@@ -878,83 +878,83 @@ void TMMesh::ComputeTangentVectors()
 
 
 
-// UNWRITTEN: void TMMesh::GlobalVertsToLocalVerts(TMeshVertexGroup& src)
-// {
-//   int* dRemap;
-//   int i;
-//   TArray dUV;
-//   int j;
-//   int j;
-//   TMGroup* pGroup;
-//   int k;
-//   int k;
-//   TMTriStrip* pStrip;
-//   int l;
-//   int* dRemap;
-//   int i;
-//   TArray dUV;
-//   int j;
-//   int j;
-//   TMGroup* pGroup;
-//   int k;
-//   int k;
-//   TMTriStrip* pStrip;
-//   int l;
+void TMMesh::GlobalVertsToLocalVerts(TMeshVertexGroup& src) // NONMATCHING: register/schedule residue: inlined remap helper allocates the index temp to a0 where retail uses a1, cascading through the loop and line 918's pMat reload
+{
 
 
+	if (s_dLegacyMaterial.Length())
+	{
+		int* dRemap = new int[src.nTotalVertex];
+		for (int i = 0; i < s_dLegacyMaterial.Length(); i++)
+		{
+			TArray<TVector2> dUV;
 
 
+			for (int j = 0; j < src.nTotalVertex; j++)
+				dRemap[j] = -1;
+
+			for (int j = 0; j < s_dLegacyMaterial[i]->dGroupList.Length(); j++)
+			{
+				TMGroup* pGroup = s_dLegacyMaterial[i]->dGroupList[j];
+				for (int k = 0; k < pGroup->dTriIndices.Length(); k++)
+					L_RemapVertexIndex(pGroup->dTriIndices[k], dRemap, src, s_dLegacyMaterial[i]->vertexGroup);
+
+				for (int k = 0; k < pGroup->dTriStrips.Length(); k++)
+				{
+					TMTriStrip* pStrip = pGroup->dTriStrips[k];
+					for (int l = 0; l < pStrip->dVertexList.Length(); l++)
+						L_RemapVertexIndex(pStrip->dVertexList[l], dRemap, src, s_dLegacyMaterial[i]->vertexGroup);
+				}
+			}
+
+			if (dUV.Length()) // QUIRK: dUV is never populated; this branch is dead and dSecondaryUV is always cleared
+			{
+				s_dLegacyMaterial[i]->vertexGroup.dSecondaryUV = new TVector2[dUV.Length()];
+				MemCpy(s_dLegacyMaterial[i]->vertexGroup.dSecondaryUV, dUV.Data(), dUV.Length() * sizeof(TVector2));
+			}
+			else
+				s_dLegacyMaterial[i]->vertexGroup.dSecondaryUV = 0;
+
+			s_dLegacyMaterial[i]->vertexGroup.nTotalVertex = s_dLegacyMaterial[i]->vertexGroup.dVertexRigid.Length() < s_dLegacyMaterial[i]->vertexGroup.dVertex.Length() ? s_dLegacyMaterial[i]->vertexGroup.dVertex.Length() : s_dLegacyMaterial[i]->vertexGroup.dVertexRigid.Length();
+		}
+	}
+	else
+	{
+		int* dRemap = new int[src.nTotalVertex];
+		for (int i = 0; i < materialList.Length(); i++)
+		{
+			TArray<TVector2> dUV;
 
 
+			for (int j = 0; j < src.nTotalVertex; j++)
+				dRemap[j] = -1;
 
+			for (int j = 0; j < materialList[i]->dGroupList.Length(); j++)
+			{
+				TMGroup* pGroup = materialList[i]->dGroupList[j];
+				for (int k = 0; k < pGroup->dTriIndices.Length(); k++)
+					L_RemapVertexIndex(pGroup->dTriIndices[k], dRemap, src, materialList[i]->vertexGroup);
 
+				for (int k = 0; k < pGroup->dTriStrips.Length(); k++)
+				{
+					TMTriStrip* pStrip = pGroup->dTriStrips[k];
+					for (int l = 0; l < pStrip->dVertexList.Length(); l++)
+						L_RemapVertexIndex(pStrip->dVertexList[l], dRemap, src, materialList[i]->vertexGroup);
+				}
+			}
 
+			if (dUV.Length())
+			{
+				materialList[i]->vertexGroup.dSecondaryUV = new TVector2[dUV.Length()];
+				MemCpy(materialList[i]->vertexGroup.dSecondaryUV, dUV.Data(), dUV.Length() * sizeof(TVector2));
+			}
+			else
+				materialList[i]->vertexGroup.dSecondaryUV = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+			materialList[i]->vertexGroup.nTotalVertex = materialList[i]->vertexGroup.dVertexRigid.Length() < materialList[i]->vertexGroup.dVertex.Length() ? materialList[i]->vertexGroup.dVertex.Length() : materialList[i]->vertexGroup.dVertexRigid.Length();
+		}
+	}
+}
 
 
 

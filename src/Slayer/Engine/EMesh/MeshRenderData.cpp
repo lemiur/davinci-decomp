@@ -1,7 +1,7 @@
 // MeshRenderData.cpp -- the platform render-data dispatch shared by the mesh renderers.
-
+#include "ps2_matdescriptor.h"
 #include "MeshRenderData.h"
-
+#include "SceneMeshModelInstance.h"
 namespace TPlatformRenderData
 {
 	int s_platform;
@@ -423,20 +423,21 @@ int IsNoSortMaterial(TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride) // NO
 }
 
 
-// UNWRITTEN: /* static */ unsigned char TPlatformRenderData::GetPS2DataUploadFlags(const TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride, TEMMeshInst* pScan, unsigned int materialVisibility, unsigned char* sectorMaterialTest)
-// {
-//   unsigned char dataToLoad;
-//   TMMesh* pThisMesh;
-//   int iEndIndex;
-//   int i;
-//   TMaterialDescriptor* pDescriptor;
-//   TPlatformMaterialDescriptor* pPS2Descriptor;
-//   int iEndIndex;
-//   int i;
-//   TMaterialDescriptor* pDescriptor;
-//   TPlatformMaterialDescriptor* pPS2Descriptor;
-//   TArray s_dEmptyMaterial;
-//   signed char @18716;
+unsigned char GetPS2DataUploadFlags(const TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride, TEMMeshInst* pScan, unsigned int materialVisibility, unsigned char* sectorMaterialTest)
+{
+	unsigned char dataToLoad = 0;
+
+
+	const TMMesh* pThisMesh = pMesh;
+	do
+	{
+		
+		
+		if (dMaterialOverride && dMaterialOverride->Length())
+		{
+			int iEndIndex = dMaterialOverride->Length();
+
+			for (int i = 0; i < iEndIndex; i++)
 
 
 

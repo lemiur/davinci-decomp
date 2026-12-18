@@ -45,9 +45,9 @@ inline TArchive& operator<<(TArchive& archive, TPS2EmissionData_Legacy& V)
 
 inline TArchive& operator<<(TArchive& archive, TMMesh::TEmissionData& V)
 {
-	archive << V.m_ui[0];
-	archive << V.m_ui[1];
-	archive << V.m_ui[2];
+	archive << V.m_packed[0];
+	archive << V.m_packed[1];
+	archive << V.m_packed[2];
 	return archive;
 }
 
