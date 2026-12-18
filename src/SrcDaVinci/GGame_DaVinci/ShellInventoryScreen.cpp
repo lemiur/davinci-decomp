@@ -117,12 +117,12 @@ void TDaVinciDirectoryScreen::OnTransitionOutCompleted() { }
 
 // }
 
-// UNWRITTEN: void TDaVinciDirectoryScreen::XML_Serialize(TXMLPropertyFormatter& f)
-// {
+void TDaVinciDirectoryScreen::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TGuiScreen::XML_Serialize(f);
 
-
-
-// }
+	f.XML_Attr("InitialOffset", m_initialScreenOffset);
+}
 
 
 
@@ -214,14 +214,14 @@ TDaVinciDirectoryCell::TDaVinciDirectoryCell(TNewGui* pGui, TNewScreenItem* pPar
 
 
 
-// UNWRITTEN: void TDaVinciDirectoryCell::XML_Serialize(TXMLPropertyFormatter& f)
-// {
+void TDaVinciDirectoryCell::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TTextureScreenItem::XML_Serialize(f);
 
-
-
-
-
-// }
+	f.XML_Attr("Skew", m_skewMultiplier);
+	f.XML_Attr("MovementOffset", m_movementOffset);
+	f.XML_Attr("MovementTime", m_movementTime);
+}
 
 
 
