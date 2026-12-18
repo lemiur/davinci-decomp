@@ -1519,13 +1519,13 @@ void TDaVinciResizableBackgroundWindow::Init()
 
 
 
-// UNWRITTEN: char* ITriggerXMLFile::GetScriptName() const { }
-// UNWRITTEN: ITriggerXMLFile::ITriggerXMLFile()
-// {
+GUI_IMPLEMENT_SCRIPT(ITriggerXMLFile, ITrigger)
+ITriggerXMLFile::ITriggerXMLFile()
+	: m_pTriggerWhenFinished(0), m_pTriggerWhenPageNext(0)
+{
 
 
-
-// }
+}
 
 bool ITriggerXMLFile::Init()
 {
@@ -1572,14 +1572,14 @@ bool ITriggerXMLFile::Init()
 
 // }
 
-// UNWRITTEN: void ITriggerXMLFile::Prop_Serialize()
-// {
-
-
-
-
-
-// }
+void ITriggerXMLFile::Prop_Serialize()
+{
+	ITrigger::Prop_Serialize();
+	__s_ITriggerXMLFileScriptDef.Prop_AddStr("XML File", m_xmlFileName, 0);
+	__s_ITriggerXMLFileScriptDef.Prop_AddIDStr("Text Tag", m_onscreenTextTag, 0);
+	__s_ITriggerXMLFileScriptDef.Prop_AddInst("Trigger When Finished", m_pTriggerWhenFinished, 0);
+	__s_ITriggerXMLFileScriptDef.Prop_AddInst("Trigger When Page Turned", m_pTriggerWhenPageNext, 0);
+}
 
 
 
@@ -1612,12 +1612,12 @@ bool ITriggerPuzzleAnimation::Init()
 
 // }
 
-// UNWRITTEN: void ITriggerPuzzleAnimation::Prop_Serialize()
-// {
-
-
-
-// }
+void ITriggerPuzzleAnimation::Prop_Serialize()
+{
+	ITrigger::Prop_Serialize();
+	__s_ITriggerPuzzleAnimationScriptDef.Prop_AddIDStr("Text Tag", m_textTag, 0);
+	__s_ITriggerPuzzleAnimationScriptDef.Prop_AddInst("Trigger When Finished", m_pTriggerWhenFinished, 0);
+}
 
 // UNWRITTEN: void ITriggerPuzzleAnimation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
 // {
