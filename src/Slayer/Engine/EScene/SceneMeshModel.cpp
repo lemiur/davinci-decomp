@@ -327,7 +327,7 @@ TMeshModel::TMeshModel()
 
 
 
-TMeshModel::~TMeshModel() // NONMATCHING: retail inlines ~THashAllocator, which StdHashString.h:65 defines without inline (shared header; matches with it)
+TMeshModel::~TMeshModel()
 {
 	if (m_pMeshes)
 		for (int i = m_nMeshes - 1; i >= 0; i--)
@@ -866,7 +866,7 @@ short TMeshModel::BindAdditionalBoneAnim(TCBoneAnim* pAnim, bool bCinematic)
 // }
 
 
-void TMeshModel::SetAllowableNumAnims(int count, bool fHash) // NONMATCHING: retail inlines THashString(bool, THashAllocator*), which StdHashString.h:111 defines without inline (shared header; matches with it)
+void TMeshModel::SetAllowableNumAnims(int count, bool fHash)
 {
 
 
@@ -1348,7 +1348,7 @@ TCBoneAnim* TMeshModel::QueryBoneAnim(int idx) const
 }
 
 
-void TMeshModel::ClearBoneAnims() // NONMATCHING: retail inlines ~THashAllocator, which StdHashString.h:65 defines without inline (shared header; matches with it)
+void TMeshModel::ClearBoneAnims()
 {
 
 	m_pSkinned->dBoneAnims.Clear();
