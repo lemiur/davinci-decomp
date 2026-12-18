@@ -41,18 +41,18 @@ bool ICryptoPuzzleTrigger::Init()
 	return true;
 }
 
-// UNWRITTEN: void ICryptoPuzzleTrigger::Trigger()
-// {
-//   TNewGui* gui;
-//   TString cryptoText;
+void ICryptoPuzzleTrigger::Trigger()
+{
+	if (TNewGui* gui = IDaVinciGameShell::GetInstance()->GetGui(TIDStringLiteral("crypto_puzzle")))
+	{
+		if (TShellCryptoPuzzle* pPuzzle = rtti_cast<TShellCryptoPuzzle>(gui->FindItem(TIDStringLiteral("Puzzle"))))
+		{
+			TString cryptoText = IStandard->base.pIF->pStringTable->GetLocalText(m_cryptoText, 0).ASCIIString();
+			pPuzzle->Trigger(cryptoText, m_pObjectToTriggerWhenComplete, m_pTriggerOnExit, m_pPuzzleHint, m_canExitPuzzle);
+		}
+	}
 
-
-
-
-
-
-
-// }
+}
 
 // UNWRITTEN: void ICryptoPuzzleTrigger::Prop_Serialize()
 // {
