@@ -861,24 +861,24 @@ void TMMesh::ComputeTangentVectors()
 
 
 
+// Not recorded: the remap step GlobalVertsToLocalVerts repeats for every index (each one compiles to a single line row).
+static inline void RemapVertex(unsigned short& index, int* dRemap, const TMeshVertexGroup& src, TMeshVertexGroup& dst)
+{
+	if (dRemap[index] == -1)
+	{
+		if (src.dVertexRigid.Length())
+			dRemap[index] = dst.dVertexRigid.Add(src.dVertexRigid[index]);
+		else
+		{
+			dRemap[index] = dst.dVertex.Add(src.dVertex[index]);
+			if (src.dBoneAssoc.Length())
+				dst.dBoneAssoc.Add(src.dBoneAssoc[index]);
+		}
+	}
+	index = dRemap[index];
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TMMesh::GlobalVertsToLocalVerts(TMeshVertexGroup& src) // NONMATCHING: register/schedule residue: inlined remap helper allocates the index temp to a0 where retail uses a1, cascading through the loop and line 918's pMat reload
+void TMMesh::GlobalVertsToLocalVerts(TMeshVertexGroup& src) // NONMATCHING: retail reloads s_dLegacyMaterial[i] (and materialList[i]) for the nTotalVertex store on lines 918 and 954, ours keeps the pointer: 8 bytes short
 {
 
 
@@ -897,13 +897,13 @@ void TMMesh::GlobalVertsToLocalVerts(TMeshVertexGroup& src) // NONMATCHING: regi
 			{
 				TMGroup* pGroup = s_dLegacyMaterial[i]->dGroupList[j];
 				for (int k = 0; k < pGroup->dTriIndices.Length(); k++)
-					L_RemapVertexIndex(pGroup->dTriIndices[k], dRemap, src, s_dLegacyMaterial[i]->vertexGroup);
+					RemapVertex(pGroup->dTriIndices[k], dRemap, src, s_dLegacyMaterial[i]->vertexGroup);
 
 				for (int k = 0; k < pGroup->dTriStrips.Length(); k++)
 				{
 					TMTriStrip* pStrip = pGroup->dTriStrips[k];
 					for (int l = 0; l < pStrip->dVertexList.Length(); l++)
-						L_RemapVertexIndex(pStrip->dVertexList[l], dRemap, src, s_dLegacyMaterial[i]->vertexGroup);
+						RemapVertex(pStrip->dVertexList[l], dRemap, src, s_dLegacyMaterial[i]->vertexGroup);
 				}
 			}
 
@@ -933,13 +933,13 @@ void TMMesh::GlobalVertsToLocalVerts(TMeshVertexGroup& src) // NONMATCHING: regi
 			{
 				TMGroup* pGroup = materialList[i]->dGroupList[j];
 				for (int k = 0; k < pGroup->dTriIndices.Length(); k++)
-					L_RemapVertexIndex(pGroup->dTriIndices[k], dRemap, src, materialList[i]->vertexGroup);
+					RemapVertex(pGroup->dTriIndices[k], dRemap, src, materialList[i]->vertexGroup);
 
 				for (int k = 0; k < pGroup->dTriStrips.Length(); k++)
 				{
 					TMTriStrip* pStrip = pGroup->dTriStrips[k];
 					for (int l = 0; l < pStrip->dVertexList.Length(); l++)
-						L_RemapVertexIndex(pStrip->dVertexList[l], dRemap, src, materialList[i]->vertexGroup);
+						RemapVertex(pStrip->dVertexList[l], dRemap, src, materialList[i]->vertexGroup);
 				}
 			}
 

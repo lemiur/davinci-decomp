@@ -720,19 +720,4 @@ inline TMMesh::TMMesh()
 class TMNewRenderableMaterial;
 extern TArray<TMNewRenderableMaterial*> s_dLegacyMaterial;
 
-// invented name: inline helper reconstructed from the four identical remap sites in EMClasses_Process.cpp.
-inline void L_RemapVertexIndex(unsigned short& index, int* dRemap, const TMeshVertexGroup& src, TMeshVertexGroup& dst)
-{
-	if (dRemap[index] == -1)
-	{
-		if (src.dVertexRigid.Length())
-			dRemap[index] = dst.dVertexRigid.Add(src.dVertexRigid[index]);
-		else
-			dRemap[index] = dst.dVertex.Add(src.dVertex[index]);
-		if (src.dBoneAssoc.Length())
-			dst.dBoneAssoc.Add(src.dBoneAssoc[index]);
-	}
-	index = dRemap[index];
-}
-
 #endif
