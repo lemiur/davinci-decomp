@@ -280,37 +280,37 @@ bool TDaVinciChoicePopupMessage::ProcessInput(COMMAND command, INPUT_STREAM inpu
 	return false;
 }
 
-// UNWRITTEN: void TDaVinciChoicePopupMessage::ProcessClick(TVector2& pos)
-// {
-//   int button;
-//   TVector2 location;
+void TDaVinciChoicePopupMessage::ProcessClick(TVector2& pos)
+{
+	int button;
+	TVector2 location;
 
 
+	button = -1; GetRenderPosition(location);
+
+	location.y += GetPopupHeight() - 74.0f;
+
+	if (pos.x < location.x && pos.x > location.x - 60.0f && pos.y > location.y && pos.y < location.y + 40.0f)
+		button = 0;
+
+	if (pos.x > location.x && pos.x < location.x + 120.0f && pos.y > location.y && pos.y < location.y + 40.0f)
+		button = 1;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (button == 0)
+	{
+		m_bSelectedYes = true;
+		UpdateReturnCode();
+		ProcessInput(COMMAND_UI_SELECT, INPUT_STREAM_0);
+		return;
+	}
+	if (button == 1)
+	{
+		m_bSelectedYes = false;
+		UpdateReturnCode();
+		ProcessInput(COMMAND_UI_SELECT, INPUT_STREAM_0);
+	}
+}
 
 
 
