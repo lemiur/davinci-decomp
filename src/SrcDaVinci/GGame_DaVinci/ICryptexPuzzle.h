@@ -107,10 +107,10 @@ public:
 	float m_time; // +0x18
 	int m_choice; // +0x1c
 	int m_correctAnswer; // +0x20
+	void ShuffleAnswers();
 	void Prop_Serialize(TScriptDef* pScriptDef);
 	TQuestion();
 };
-
 enum TEABING_STATE
 {
 	TEABING_STATE_STOP,

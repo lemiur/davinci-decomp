@@ -1000,21 +1000,21 @@ void TQuestion::Prop_Serialize(TScriptDef* pScriptDef)
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// TQuestion::ShuffleAnswers -- Moves the correct answer to a random slot three times (name not recorded: always inlined).
+inline void TQuestion::ShuffleAnswers()
+{
+	for (unsigned int j = 0; j < 3; j++)
+	{
+		int r = TGO::RandInt(2);
+		if (r != m_correctAnswer - 1)
+		{
+			TString tmp(m_answer[r]);
+			m_answer[r] = m_answer[m_correctAnswer - 1];
+			m_answer[m_correctAnswer - 1] = tmp;
+			m_correctAnswer = r + 1;
+		}
+	}
+}
 
 
 
@@ -1037,21 +1037,21 @@ ITeabingCryptexPuzzleTrigger::ITeabingCryptexPuzzleTrigger()
 
 // }
 
-// UNWRITTEN: unsigned char ITeabingCryptexPuzzleTrigger::Init()
-// {
-//   unsigned int i;
-//   unsigned int num;
+bool ITeabingCryptexPuzzleTrigger::Init()
+{
+	if (!ICryptexPuzzleTrigger::Init())
+		return false;
+	unsigned int i;
+	unsigned int num;
+	for (i = 0, num = m_dQuestion.Length(); i < num; i++)
+	{
+		if (m_dQuestion[i].m_robertsQue.IsEmpty())
+			m_dQuestion[i].m_robertsQue = "blank";
+		m_dQuestion[i].ShuffleAnswers();
+	}
 
-
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 void ITeabingCryptexPuzzleTrigger::Trigger()
 {
