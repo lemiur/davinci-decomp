@@ -1219,64 +1219,64 @@ TCheatProtector::TCheatProtector(unsigned char* input, unsigned int len)
 	Finalize();
 }
 
-// UNWRITTEN: void TCheatProtector::Update(unsigned char* input, unsigned int len)
-// {
-//   unsigned int bufIndex;
-//   unsigned int space;
-//   unsigned int inputIndex;
+void TCheatProtector::Update(unsigned char* input, unsigned int len)
+{
+	unsigned int bufIndex;
+	unsigned int space;
+	unsigned int inputIndex;
+	bufIndex = (m_count[0] >> 3) & 0x3F;
+
+	if ((m_count[0] += len << 3) < (len << 3))
+		m_count[1]++;
+
+	m_count[1] += len >> 29;
+
+	space = 64 - bufIndex;
+
+	inputIndex = 0;
+
+
+	if (len >= space)
+	{
+		MemCpy(&m_buffer[bufIndex], input, space);
+		Transform(m_buffer);
+
+		for (inputIndex = space; inputIndex + 63 < len; inputIndex += 64)
+			Transform(&input[inputIndex]);
+		bufIndex = 0;
+	}
+
+
+	MemCpy(&m_buffer[bufIndex], &input[inputIndex], len - inputIndex);
+}
+
+void TCheatProtector::Finalize()
+{
+	unsigned char bits[8];
+	unsigned int index;
+	static unsigned char padding[64] = {
+		0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+	};
 
 
 
 
+	Encode(bits, m_count, 8);
 
 
+	index = (m_count[0] >> 3) & 0x3f;
 
+	Update(padding, (index < 56) ? (56 - index) : (120 - index));
 
+	Update(bits, 8);
 
+	Encode(m_digest, m_state, 16);
 
+	MemSet(m_buffer, 0, sizeof(*m_buffer));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TCheatProtector::Finalize()
-// {
-//   unsigned char bits[8];
-//   unsigned int index;
-//   unsigned char padding[64];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_finalized = true;
+}
 
 
 

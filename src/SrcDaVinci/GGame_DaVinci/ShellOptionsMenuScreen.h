@@ -85,7 +85,7 @@ public:
 	TString ToString() const;
 private:
 	void Transform(unsigned char* block);
-
+	static void Encode(unsigned char* output, const unsigned int* input, unsigned int len);
 	unsigned int m_state[4];
 	unsigned int m_count[2];
 	unsigned char m_buffer[64];
@@ -132,18 +132,18 @@ public:
 	void* m_pActiveBarTexture;
 };
 
-
-
-
-
-
-
-
-
-
-
-
-
+// Splits words into little-endian bytes (the MD5 Encode step).
+inline void TCheatProtector::Encode(unsigned char* output, const unsigned int* input, unsigned int len)
+{
+	int i, j;
+	for (i = 0, j = 0; j < len; i++, j += 4)
+	{
+		output[j] = input[i] & 0xff;
+		output[j + 1] = (input[i] >> 8) & 0xff;
+		output[j + 2] = (input[i] >> 16) & 0xff;
+		output[j + 3] = (input[i] >> 24) & 0xff;
+	}
+}
 
 
 
