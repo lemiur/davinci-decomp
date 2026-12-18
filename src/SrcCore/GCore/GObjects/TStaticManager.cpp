@@ -6,7 +6,7 @@
 #include "StdSimple.h"
 #include "EGInterface.h"
 #include "GameAPIScene.h"
-
+#include "InstanceManager.h"
 // Bottom-up inlining preserves the CleanupRenderLists call in the destructor (003f2380).
 
 
@@ -557,8 +557,8 @@ bool TStaticManager::Render(int sectorID, bool alphaMode, bool isFinalSector, fl
 
 
 
-// UNWRITTEN: void TStaticManager::Prop_Serialize(TScriptDef* pDef)
-// {
-
-
-// }
+void TStaticManager::Prop_Serialize(TScriptDef* pDef)
+{
+	pDef->_fl_Prop_AddGrpList("MGR_StrippedStaticsList", m_dHandledStaticInitDataSerialized, 10000, 6, __FILE__, __LINE__);
+	pDef->Prop_AddMeshList("MGR_ManagedMeshData", 0, m_dManagedMeshSpecs, 10000, 6);
+}

@@ -193,8 +193,8 @@ public:
 	TProperty* Prop_AddSnd(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags);
 	bool Prop_StandardPropertyAdd(TProperty*& pProperty, void* pItemData);
 	void __Prop_GroupList_Begin(TProperty* pProperty);
-	template <class T> void _fl_Prop_AddGroupList(const char* pszDesc, TArray<T>& field, short nMaxItems, const char* pFile, int line);
-
+	template <class T> void _fl_Prop_AddGrpList(const char* pszDesc, TArray<T>& field, short nMaxItems, unsigned short flags, const char* pFile, int line);
+	TProperty* Prop_AddMeshList(const char* pFieldName, const char* pszPath, TArray<TGMMeshSpec>& field, short nMaxItems, unsigned short flags);
 
 
 
@@ -445,16 +445,17 @@ inline TProperty* TScriptDef::Prop_AddInstList(const char* pFieldName, TArray<in
 
 #include "Properties.h"
 
-// The name is not recorded: every caller inlines it on one line (ITip::Prop_Serialize, line 44), passing __FILE__
-// and __LINE__. The property lives on this stack, so it is added as PROPERTY_STATIC; one default item stands in
-// while the element type serializes its fields into the group.
+// Every caller inlines it on one line (ITip::Prop_Serialize, line 44), passing __FILE__ and __LINE__, so the debug
+// info records no name: SHH's TPropertySystem calls it Prop_AddGrpList__, and _fl_ is this build's prefix for the
+// file-and-line variants (_fl_Prop_Controller_Add). The property lives on this stack, so it is always added as
+// PROPERTY_STATIC; one default item stands in while the element type serializes its fields into the group.
 template <class T> inline
-void TScriptDef::_fl_Prop_AddGroupList(const char* pszDesc, TArray<T>& field, short nMaxItems, const char* pFile, int line)
+void TScriptDef::_fl_Prop_AddGrpList(const char* pszDesc, TArray<T>& field, short nMaxItems, unsigned short flags, const char* pFile, int line)
 {
 	TInstanceProperty_GroupList<T> aProperty(pFile, line);
 	TProperty* pProperty = &aProperty;
 
-	pProperty->Init(Prop_GetOffset(&field), pszDesc, PROPERTY_STATIC);
+	pProperty->Init(Prop_GetOffset(&field), pszDesc, flags | PROPERTY_STATIC);
 	pProperty->maxItem = nMaxItems;
 
 	if (Prop_StandardPropertyAdd(pProperty, 0))
@@ -472,7 +473,6 @@ void TScriptDef::_fl_Prop_AddGroupList(const char* pszDesc, TArray<T>& field, sh
 			field.Remove(0);
 	}
 }
-
 
 
 

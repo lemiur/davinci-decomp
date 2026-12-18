@@ -41,7 +41,7 @@ void ITip::Prop_Serialize()
 	__s_ITipScriptDef.Prop_AddBool("Yellow Version", m_bYellowVersion, 0);
 	__s_ITipScriptDef.Prop_AddBool("Allow When In Danger", m_allowWhenInDanger, 0);
 
-	__s_ITipScriptDef._fl_Prop_AddGroupList("Freeze Event List", m_dTipEventList, 16, __FILE__, __LINE__);
+	__s_ITipScriptDef._fl_Prop_AddGrpList("Freeze Event List", m_dTipEventList, 16, 0, __FILE__, __LINE__);
 }
 
 
