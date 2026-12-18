@@ -433,44 +433,44 @@ void TDaVinciConceptArtGallery::OnSetFocus()
 		m_pParentGui->SetFocus(TDaVinciConceptArtSelectItem::m_sActiveGallery);
 }
 
-// UNWRITTEN: unsigned char TDaVinciConceptArtGallery::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
-// {
-//   int currentIndex;
-//   int currentIndex;
-//   int maxIndex;
+bool TDaVinciConceptArtGallery::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+{
+	if (TTextureScreenItem::ProcessInput(command, inputStream) == true)
+		return true;
 
+	if (command == COMMAND_UI_LEFT)
+	{
+		int currentIndex = m_textureIndex;
 
+		if (currentIndex > 0)
+			currentIndex--;
 
+		SetTextureIndex(currentIndex);
 
+		if (m_pRightSide)
+			m_pRightSide->SetTextureIndex(currentIndex);
 
+		return true;
+	}
 
+	if (command == COMMAND_UI_RIGHT)
+	{
+		int currentIndex = m_textureIndex;
+		int maxIndex = GetPicturesUnlocked(GetName());
 
+		if (currentIndex < m_dTextureList.Length() - 1 && currentIndex < maxIndex)
+			currentIndex++;
 
+		SetTextureIndex(currentIndex);
 
+		if (m_pRightSide)
+			m_pRightSide->SetTextureIndex(currentIndex);
 
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return false;
+}
 
 
 
