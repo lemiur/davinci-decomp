@@ -96,6 +96,7 @@ public:
 		isDeleting = 0;
 	}
 };
+class TTrivialMemoryPool;
 class TMMesh
 {
 public:
@@ -155,6 +156,7 @@ public:
 	TArray<TEmissionData> m_dEmissionData[2];
 	static unsigned char s_serializingScenery;
 	static int s_serializingSegmentIndex;
+	static TTrivialMemoryPool* s_pTrivialMemoryPoolForLightmaps;
 	void ConvertIndicesToHandles(TETexture* (*callback_GetTexture)(const TFileName&), TETexture* (*callback_GetDefaultTexture)());
 	void GlobalVertsToLocalVerts(TMeshVertexGroup& src);
 	void ComputeTangentVectors();
@@ -184,6 +186,8 @@ public:
 	~TMMeshSector() { delete m_ProjectorLighting; delete m_staticProjectorLighting; }
 	void CombineLikePortals();
 };
+TArchive& operator<<(TArchive& archive, TMMesh*& pMesh);
+TArchive& operator<<(TArchive& archive, TMMeshSector*& pSector);
 class TProjectorLightCache;
 class TSimpleParticleMaterial;
 class TEMMeshInst;

@@ -7,7 +7,7 @@
 #include "ps2_renderimplementation.h"
 TWeatherGrid* TMeshWorld::pWeatherGrid;
 TMeshWorld* TMeshWorld::s_pGlobalInstance;
-
+#include "StdTrivialMemoryPool.h"
 
 
 
@@ -388,60 +388,60 @@ TMeshWorld::TMeshWorld()
 
 
 // }
-// UNWRITTEN: void TMeshWorld::_Stream_PartialLoad(TStreamableWorldMesh& item, TArchive& archive, TTrivialMemoryPool* pMemoryPool, bool packReadMode)
-// {
+void TMeshWorld::_Stream_PartialLoad(TStreamableWorldMesh& item, TArchive& archive, TTrivialMemoryPool* pMemoryPool, bool packReadMode)
+{
+	if (item.m_null)
+		return;
+
+
+
+	if (!packReadMode)
 
 
 
 
+		archive.SeekPosition(item.m_archivePos);
+
+	if (item.m_sector)
+	{
+		if (pMemoryPool)
+		{
+			IStandard->base.m_pMemoryPool = pMemoryPool;
+			IStandard->base.m_pMemoryPool->BeginAsset("Scenery&Lightmaps", true);
+		}
+		archive << item.m_pSector;
+		if (pMemoryPool)
+		{
+			IStandard->base.m_pMemoryPool->EndAsset();
+			IStandard->base.m_pMemoryPool = 0;
+		}
 
 
 
 
+		item.m_pSector->TexturesConstruct(0, 0, 0);
+
+		TMMesh::s_pTrivialMemoryPoolForLightmaps = 0;
+	} else {
+
+		if (pMemoryPool)
+		{
+			IStandard->base.m_pMemoryPool = pMemoryPool;
+			IStandard->base.m_pMemoryPool->BeginAsset("Scenery&Lightmaps", true);
+		}
+		archive << item.m_pSolid;
+		if (pMemoryPool)
+		{
+			IStandard->base.m_pMemoryPool->EndAsset();
+			IStandard->base.m_pMemoryPool = 0;
+		}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		item.m_pSolid->TexturesConstruct(0, 0, 0);
+		TMMesh::s_pTrivialMemoryPoolForLightmaps = 0;
+	}
+}
 
 
 
