@@ -318,7 +318,7 @@ public:
 	void RegisterGlobalCollisionDisplayParams(unsigned int registration);
 	void RegisterGlobalCollisionInstance_Ghost(int index, bool ghosted);
 	void RegisterGlobalCollisionInstance(int index, unsigned int registration);
-	static void _Stream_PartialLoad(TStreamableWorldMesh& item, TArchive& archive, TTrivialMemoryPool* pMemoryPool, bool packReadMode);
+	void _Stream_PartialLoad(TStreamableWorldMesh& item, TArchive& archive, TTrivialMemoryPool* pMemoryPool, bool packReadMode);
 	void _Stream_Out(int iSegment, bool emulationMode);
 	void _Stream_In(int iSegment, TArchive* pArchive, TTrivialMemoryPool* pMemoryPool, bool packReadMode, unsigned int category);
 	TMeshWorld();
