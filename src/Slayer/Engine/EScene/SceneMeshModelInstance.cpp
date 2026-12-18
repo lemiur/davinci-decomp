@@ -6,9 +6,9 @@ TMeshModelInstance* TMeshModelInstance::s_pAll;
 // The engine keeps file-local float Max helpers (see ESound/gensound.cpp); this one picks the first operand on ties.
 static inline float Max(float a, float b) { return a >= b ? a : b; }
 
-
-
-
+#include "RenderInterface.h"
+#include "gamePolyRender.h"
+#include "ViewClass.h"
 
 
 
@@ -176,19 +176,20 @@ TMeshModelInstance::~TMeshModelInstance()
 // }
 
 
-// UNWRITTEN: unsigned char TMeshModelInstance::RenderMesh(signed char index, const TMatrix4& worldToCamera, const TRGBA& ambient, unsigned int flags, void (*debugRender)(const TMatrix4*,int,TMeshModel*))
-// {
-//   TMeshAttributes* attribute;
-//   unsigned int old_zBias;
-//   TMMesh* pMesh;
-//   unsigned int clippingRequired;
-//   unsigned int bias;
-//   unsigned char dataToLoad;
+bool TMeshModelInstance::RenderMesh(signed char index, const TMatrix4& worldToCamera, const TRGBA& ambient, unsigned int flags, TDebugRender debugRender) // NONMATCHING: register allocation: retail keeps ambient and pMesh in s0, debugRender and old_zBias in s1, the attributes in s2; ours swaps them (121/163 words)
+{
+	if (!pTemplate->Loaded())
+	{
+		if (debugRender)
+			debugRender(&worldToCamera, 1, pTemplate);
+		return false;
+	}
 
 
 
 
 
+	gViewManager.m_BoneMatrices = &m_model2World; gViewManager.m_numMatrix = 1;
 
 
 
@@ -199,74 +200,73 @@ TMeshModelInstance::~TMeshModelInstance()
 
 
 
+	TMeshAttributes* attribute = static_cast<TMeshAttributes*>(TMaterialSortManager::AllocateAligned(sizeof(TMeshAttributes)));
 
 
 
 
 
+	attribute->m_Flags = 0;
+	attribute->m_nLights = 0;
+	attribute->m_dLights = 0;
+	attribute->m_ambient = m_lightAmbient + ambient;
+	attribute->m_scale = 1.0f;
+	attribute->m_boundLightingHandle = -1;
+	unsigned int old_zBias = 255;
+	TMMesh* pMesh = pTemplate->QueryMesh(index);
 
 
+	attribute->m_Handle.m_lightingMethod = 0; attribute->m_Handle.m_nMatrixSeries = 0; attribute->m_Handle.m_dAmbients = 0; attribute->m_Handle.m_dStaticHandles = 0; attribute->m_Handle.m_dBiasSeries = 0; attribute->m_Handle.m_dClip = 0; attribute->m_Handle.m_dShaderData = 0; attribute->m_Handle.m_visible = 0;
 
 
+	unsigned int clippingRequired;
+	if (flags & 0x8000)
+	{
+		attribute->m_Flags |= 2;
+		clippingRequired = 0;
+	}
+	else
 
+		clippingRequired = 0x80000000;
 
+	if (pMesh->m_noSort < 0)
 
+		pMesh->m_noSort = TPlatformRenderData::IsNoSortMaterial(pMesh, 0);
 
 
 
+	if (pMesh->m_noSort > 0)
+	{
+		unsigned int bias = 0;
 
+		gI->pRender->State_GetVar(RENDVAR_ZBIAS, &bias);
 
+		gI->pRender->State_SetVar(RENDVAR_ZBIAS, bias + 1);
 
+		old_zBias = bias;
+	}
 
 
 
 
+	unsigned char dataToLoad = TPlatformRenderData::GetPS2DataUploadFlags(pMesh, 0, 0, -1, 0);
 
 
+	attribute->m_pShaderData = PS2AttrCacheSystemAPI::PreCacheVUData(dataToLoad | clippingRequired, &m_model2World, 1.0f, 0, 0, &m_model2World.rl, &m_model2World, 478, 0, 0);
 
 
+	TPlatformRenderData::Generic_Render(pMesh, 0, attribute, (flags & 1) != 0, -1, 0, false, 0);
 
+	gViewManager.m_BoneMatrices = 0; gViewManager.m_numMatrix = 0;
 
 
 
 
 
+	if (old_zBias != 255) gI->pRender->State_SetVar(RENDVAR_ZBIAS, old_zBias);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 
 // UNWRITTEN: unsigned char TMeshModelInstance::RenderTrivialMesh(signed char index, const TMatrix4&, const TRGBA& ambient, unsigned int renderFlags, const TTrivialMeshRenderList* pRenderList, void (*debugRender)(const TMatrix4*,int,TMeshModel*))
