@@ -71,52 +71,52 @@ void TDaVinciPopupMessage::UpdateAlpha()
 	m_backgroundVeilColor.a = m_backgroundVeilAlpha * currentAlpha;
 }
 
-// UNWRITTEN: void TDaVinciPopupMessage::Tick(float elapsed)
-// {
-//   TArray dChildren;
-//   int i;
+void TDaVinciPopupMessage::Tick(float elapsed) // NONMATCHING: our CW auto-inlines UpdateAlpha here (retail calls it); bytes otherwise as retail with -inline on
+{
+	TNewScreenItem::Tick(elapsed);
 
+	if (m_ePopupAnimationState == POPUP_Opening)
+	{
+		m_currentAnimationTime += elapsed;
 
+		if (m_currentAnimationTime > m_maxAnimationTime)
+		{
+			m_ePopupAnimationState = POPUP_Displaying;
+			m_currentAnimationTime = m_maxAnimationTime;
+		}
+	}
+	else if (m_ePopupAnimationState == POPUP_Closing)
+	{
+		m_currentAnimationTime -= elapsed;
 
+		if (m_currentAnimationTime < 0.0f)
+		{
+			Terminate();
+		}
+	}
+	else if (m_ePopupAnimationState == POPUP_Displaying)
+	{
+		if (m_autoDeactivateTime > 0.0f)
+		{
+			m_autoDeactivateTime -= elapsed;
 
+			if (m_autoDeactivateTime < 0.0f)
+			{
+				Deactivate();
+			}
+		}
+	}
 
+	UpdateAlpha();
 
+	TArray<TNewScreenItem*> dChildren;
+	GetAllChildren(dChildren, false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	for (int i = 0; i < dChildren.Length(); i++)
+	{
+		dChildren[i]->Tick(elapsed);
+	}
+}
 
 void TDaVinciPopupMessage::UpdateButtons()
 {
