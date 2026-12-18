@@ -1,6 +1,6 @@
 #include "IPointOfInterest.h"
 #include "InstanceManager.h"
-
+#include "GO.h"
 
 
 IMPLEMENT_OBJECT(IPointOfInterest, IEntity)
@@ -192,63 +192,63 @@ void IPointOfInterest::Prop_Serialize()
 
 // }
 
-// UNWRITTEN: void IPointOfInterest::StartTracking(ICharacter*)
-// {
-//   float time;
-//   int n;
-//   IObject* pTrigger;
+void IPointOfInterest::StartTracking(ICharacter*)
+{
+	if (m_state != 0)
+		return;
 
 
 
+	if (m_onTriggerOnce && m_onTriggered)
+		return;
+
+	m_onTriggered = true;
+
+
+	float time = TGO::GetTotalElapsedGameTime();
+	m_time = time + m_timer;
+	m_resetTime = m_time + m_resetTimer;
+
+
+	for (int n = 0; n < m_lookTrigger.Length(); n++)
+	{
+		IObject* pTrigger = m_lookTrigger[n];
+		if (pTrigger)
+			SendTrigger(pTrigger, false);
+	}
+
+	m_state = 1;
+}
+
+void IPointOfInterest::StopTracking(ICharacter*)
+{
+	if (m_state != 1)
+		return;
 
 
 
+	if (m_offTriggerOnce && m_offTriggered)
+		return;
+
+	m_offTriggered = true;
 
 
+	float time = TGO::GetTotalElapsedGameTime();
 
 
+	if (time > m_time)
+	{
 
+		for (int n = 0; n < m_releaseTrigger.Length(); n++)
+		{
+			IObject* pTrigger = m_releaseTrigger[n];
+			if (pTrigger)
+				SendTrigger(pTrigger, false);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void IPointOfInterest::StopTracking(ICharacter*)
-// {
-//   float time;
-//   int n;
-//   IObject* pTrigger;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (m_timer > 0.01f)
+		m_state = 2;
+	else
+		m_state = 0;
+}
