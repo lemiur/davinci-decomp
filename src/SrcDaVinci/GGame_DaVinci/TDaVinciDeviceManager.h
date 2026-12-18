@@ -59,6 +59,8 @@ public:
 	bool DeleteSession(const TString& name);
 	bool HandlePopupReturnCode(TNewScreenItem* pCaller, int returnCode);
 	bool StartSessionPreviewsLoading(TNewScreenItem* pCaller, int memoryCardPort, bool bSaveFlow);
+	bool StartSessionDeleting(TNewScreenItem* pCaller, const TString& nameToDelete, int memoryCardPort, bool bDeleteConfirmed);
+	bool StartSessionLoading(TNewScreenItem* pCaller, const TString& nameToLoad, int memoryCardPort);
 	bool StartSessionSaving(TNewScreenItem* pCaller, const TString& nameToSave, int memoryCardPort, bool bOverWriteConfirmed, bool autosave);
 	bool PollForMemoryCardStatus(TNewScreenItem* pCaller, int memoryCardPort);
 	void GetSessionLastModifiedTimestamp(const TString& sessionName, TString& date, TString& time, int memoryCardPort);
