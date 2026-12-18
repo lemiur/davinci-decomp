@@ -1177,17 +1177,17 @@ TDaVinciPickupWindow::TDaVinciPickupWindow(TNewGui* pGui, TNewScreenItem* pParen
 {
 }
 
-// UNWRITTEN: void TDaVinciPickupWindow::Init()
-// {
+void TDaVinciPickupWindow::Init()
+{
 
 
+	m_pItemTitle = rtti_cast<TDaVinciTitleItem>(FindChild(TIDStringLiteral("ItemTitle")));
+	m_pPickupTextureItem = rtti_cast<TTextureScreenItem>(FindChild(TIDStringLiteral("PickupTexture")));
+	SetChildrenVisible(false);
 
-
-
-
-
-
-// }
+	if (m_pItemTitle)
+		m_pItemTitle->m_bTriggerOnScreenFocus = false;
+}
 
 // UNWRITTEN: void TDaVinciPickupWindow::Start()
 // {
