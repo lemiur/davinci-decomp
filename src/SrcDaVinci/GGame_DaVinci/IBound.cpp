@@ -117,15 +117,15 @@ void IBound::Prop_Serialize()
 
 
 
-// UNWRITTEN: unsigned char IBound::Init()
-// {
+bool IBound::Init()
+{
+	if (!IObject::Init())
+		return false;
 
+	CreateCollision();
 
-
-
-
-
-// }
+	return true;
+}
 
 
 
@@ -170,7 +170,7 @@ void IBound::Prop_Serialize()
 
 
 
-// UNWRITTEN: void IBound::Event_Touch(const TEventParams_Touch&) { }
+void IBound::Event_Touch(const TEventParams_Touch&) { }
 
 
 
@@ -178,7 +178,7 @@ void IBound::Prop_Serialize()
 
 
 
-// UNWRITTEN: void IBound::Event_UnTouch(const TEventParams_UnTouch&) { }
+void IBound::Event_UnTouch(const TEventParams_UnTouch&) { }
 
 
 
@@ -245,7 +245,7 @@ void IBound::Prop_Serialize()
 
 
 
-// UNWRITTEN: void IBound::Render_Debug(const TGRenderParams&, const TDebugDrawOptions&) { }
+void IBound::Render_Debug(const TGRenderParams&, const TDebugDrawOptions&) { }
 
 
 // UNWRITTEN: unsigned char IBound::InBound(TVector& point)
@@ -505,9 +505,9 @@ void IBound::Prop_Serialize()
 
 // }
 
-// UNWRITTEN: TVector IBound::GetBottom() { }
-// UNWRITTEN: TVector IBound::GetCenter() { }
-// UNWRITTEN: TVector IBound::GetTop() { }
+TVector IBound::GetBottom() { return Mtx_GetPosition(); }
+TVector IBound::GetCenter() { return Mtx_GetPosition() + Mtx_GetWorld().ry * (0.5f * m_BoundHeight); }
+TVector IBound::GetTop() { return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHeight; }
 // UNWRITTEN: TVector IBound::GetLeft() { }
 // UNWRITTEN: TVector IBound::GetRight() { }
 // UNWRITTEN: TVector IBound::GetFront() { }
