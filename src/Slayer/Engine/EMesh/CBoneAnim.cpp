@@ -3,6 +3,7 @@
 #include "CBoneAnim.h"
 #include "StdCinematics.h"
 #include "EMResourceHeader.h"
+#include "StdSimpleMemoryImageManager.h"
 
 
 
@@ -187,11 +188,10 @@
 
 
 
-
-// UNWRITTEN: void TCBoneAnim::MemImage_Define(TSimpleMemoryImageManager* pImage)
-// {
-
-// }
+void TCBoneAnim::MemImage_Define(TSimpleMemoryImageManager* pImage)
+{
+	pImage->Block_Range_Define(this, size);
+}
 // UNWRITTEN: void TCBoneAnim::MemImage_Loaded(int)
 // {
 //   unsigned short i;
@@ -836,11 +836,11 @@
 
 
 // }
-// UNWRITTEN: void TMCINFileData::MemImage_Loaded(int length)
-// {
-//   int i;
+void TMCINFileData::MemImage_Loaded(int length)
+{
+	size = length;
+	memoryImage = true;
 
-
-
-
-// }
+	for (int i = 0; i < dObjects.Length(); i++)
+		dObjects[i]->MemImage_Loaded(dObjects[i]->size);
+}

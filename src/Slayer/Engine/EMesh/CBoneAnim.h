@@ -14,7 +14,7 @@ class TCBoneNodeAnim;
 class TCBoneAnim;
 class TCBoundBoneAnim;
 class TCAnimTime;
-
+class TSimpleMemoryImageManager;
 
 
 
@@ -265,8 +265,8 @@ public:
 	int offsetAHO;
 
 	// The bone offsets and secondary animations follow the structure.
-	//
-	//
+	void MemImage_Define(TSimpleMemoryImageManager* pImage);
+	void MemImage_Loaded(int length);
 	//
 	//
 	//
