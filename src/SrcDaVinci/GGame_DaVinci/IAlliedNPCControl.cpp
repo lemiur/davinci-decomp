@@ -32,20 +32,20 @@ void IAlliedNPCControl::Prop_Serialize()
 	__s_IAlliedNPCControlScriptDef.Prop_AddBool("Allow character switching", m_bAllowCharacterSwitching, 0);
 }
 
-// UNWRITTEN: void IAlliedNPCControl::Trigger() (needs ICharacterDaVinci::m_AIDataDaVinci, whose base ICharacter.h is incomplete: it copies the three bools into the ally at +0xdc0..+0xdc2)
-// {
+void IAlliedNPCControl::Trigger()
+{
+	ITrigger::Trigger();
+
+	if (!m_pCharacter)
+		return;
 
 
 
 
-
-
-
-
-
-
-
-// }
+	m_pCharacter->m_AIDataDaVinci.m_bAllowStayAbility = m_bAllowStayAbility;
+	m_pCharacter->m_AIDataDaVinci.m_bAllowFollowAbility = m_bAllowFollowAbility;
+	m_pCharacter->m_AIDataDaVinci.m_bAllowCharacterSwitching = m_bAllowCharacterSwitching;
+}
 
 
 
