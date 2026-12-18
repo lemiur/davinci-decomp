@@ -1,6 +1,6 @@
 #include "ShellInventoryScreen.h"
-
-
+#include "InstanceManager.h"
+#include "IDaVinciGameShell.h"
 
 
 
@@ -1587,22 +1587,22 @@ TDavinciDirectoryHeader::TDavinciDirectoryHeader(TNewGui* pGui, TNewScreenItem* 
 
 
 
-// UNWRITTEN: char* ITriggerInventoryClose::GetScriptName() const { }
+GUI_IMPLEMENT_SCRIPT(ITriggerInventoryClose, ITrigger)
 
-// UNWRITTEN: ITriggerInventoryClose::ITriggerInventoryClose()
-// {
+ITriggerInventoryClose::ITriggerInventoryClose()
+{
 
-// }
+}
 
-// UNWRITTEN: void ITriggerInventoryClose::Trigger()
-// {
-//   TNewGui* pGui;
+void ITriggerInventoryClose::Trigger()
+{
+	ITrigger::Trigger();
 
-
-
-
+	TNewGui* pGui = IDaVinciGameShell::GetInstance()->GetCurrentGui();
 
 
+	if (pGui->GetName() == TIDStringLiteral("inventory_screen"))
 
 
-// }
+		IDaVinciGameShell::GetInstance()->CloseGameHud(pGui);
+}

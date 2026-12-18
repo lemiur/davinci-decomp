@@ -4,6 +4,32 @@
 #include "ShellMemoryScreen.h"
 bool TDaVinciMissionEndItem::m_sbCloseGameHud;
 #include "TDaVinciLoadSaveInterface.h"
+#include "IDaVinciGameShell.h"
+
+
+
+
+
+
+
+
+GUI_IMPLEMENT_SCRIPT(ITriggerSecretUnlock, ITrigger)
+
+
+
+
+
+
+
+
+ITriggerSecretUnlock::ITriggerSecretUnlock()
+	: m_eSecretUnlockType(SecretUnlock_Artifact), m_pTriggerWhenNotYetFound(0), m_pLinkedPickup(0)
+{
+
+
+
+	managerFlags |= 8;
+}
 
 
 
@@ -13,43 +39,17 @@ bool TDaVinciMissionEndItem::m_sbCloseGameHud;
 
 
 
-// UNWRITTEN: char* ITriggerSecretUnlock::GetScriptName() const { }
 
 
 
 
+bool ITriggerSecretUnlock::Init()
+{
+
+	return ITrigger::Init() != false;
 
 
-
-
-// UNWRITTEN: ITriggerSecretUnlock::ITriggerSecretUnlock()
-// {
-
-
-
-
-
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: unsigned char ITriggerSecretUnlock::Init()
-// {
-
-
-
-
-// }
+}
 
 // UNWRITTEN: void ITriggerSecretUnlock::Tick(const TGTickParams& params)
 // {
@@ -106,7 +106,7 @@ bool TDaVinciMissionEndItem::m_sbCloseGameHud;
 
 GUI_IMPLEMENT_SCRIPT(ISecretRevealer, IEntity)
 ISecretRevealer::ISecretRevealer()
-	: m_eSecretUnlockType(0), m_pTriggerIfFound(0), m_bIgnoreSecretUnlockType(false), m_missionIndex(0)
+	: m_eSecretUnlockType(SecretUnlock_Artifact), m_pTriggerIfFound(0), m_bIgnoreSecretUnlockType(false), m_missionIndex(0)
 {
 
 
@@ -173,69 +173,69 @@ ISecretRevealer::ISecretRevealer()
 
 
 
-// UNWRITTEN: char* ITriggerEnlightenmentScreen::GetScriptName() const { }
+GUI_IMPLEMENT_SCRIPT(ITriggerEnlightenmentScreen, ITrigger)
 
-// UNWRITTEN: ITriggerEnlightenmentScreen::ITriggerEnlightenmentScreen()
-// {
+ITriggerEnlightenmentScreen::ITriggerEnlightenmentScreen()
+{
 
-// }
+}
 
-// UNWRITTEN: unsigned char ITriggerEnlightenmentScreen::Init()
-// {
-
-
-
-
+bool ITriggerEnlightenmentScreen::Init()
+{
+	if (ITrigger::Init() == false)
+		return false;
 
 
 
+	if (IDaVinciGameShell::GetInstance()->LoadXMLFile("interfc\\front_end\\xml\\pause\\enlightenment_screen.xml", true) == false)
+		return false;
 
 
+	return true;
+}
 
-// }
+void ITriggerEnlightenmentScreen::Trigger()
+{
+	ITrigger::Trigger();
 
-// UNWRITTEN: void ITriggerEnlightenmentScreen::Trigger()
-// {
-
-
-
-// }
-
-
-
-
-// UNWRITTEN: char* ITriggerArtifactScreen::GetScriptName() const { }
-
-// UNWRITTEN: ITriggerArtifactScreen::ITriggerArtifactScreen()
-// {
-
-// }
-
-// UNWRITTEN: unsigned char ITriggerArtifactScreen::Init()
-// {
+	IDaVinciGameShell::GetInstance()->OpenGameHud(TIDStringLiteral("enlightenment_screen"), 257);
+}
 
 
 
 
+GUI_IMPLEMENT_SCRIPT(ITriggerArtifactScreen, ITrigger)
+
+ITriggerArtifactScreen::ITriggerArtifactScreen()
+{
+
+}
+
+bool ITriggerArtifactScreen::Init()
+{
+	if (ITrigger::Init() == false)
+		return false;
 
 
 
+	if (IDaVinciGameShell::GetInstance()->LoadXMLFile("interfc\\front_end\\xml\\pause\\artifact_screen.xml", true) == false)
+		return false;
 
 
+	return true;
+}
 
-// }
+void ITriggerArtifactScreen::Trigger()
+{
+	ITrigger::Trigger();
 
-// UNWRITTEN: void ITriggerArtifactScreen::Trigger()
-// {
-
-
-
-// }
+	IDaVinciGameShell::GetInstance()->OpenGameHud(TIDStringLiteral("artifact_screen"), 257);
+}
 
 
 
 TDaVinciEnlightenmentItem::TDaVinciEnlightenmentItem(TNewGui* pGui, TNewScreenItem* pParent)
-	: TTextureScreenItem(pGui, pParent), m_eSecretUnlockType(2), m_pulseElapsed(0.0f),
+	: TTextureScreenItem(pGui, pParent), m_eSecretUnlockType(SecretUnlock_Planet), m_pulseElapsed(0.0f),
 	  m_missionIndex(0)
 {
 

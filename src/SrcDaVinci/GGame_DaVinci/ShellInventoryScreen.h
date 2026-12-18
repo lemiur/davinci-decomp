@@ -294,10 +294,12 @@ public:
 	TNewScreenItem* m_pHealthGlow;
 };
 
-
-
-
-// UNWRITTEN: /* static */ TTypeInfoPrim ITriggerInventoryClose::GetRTTI() { }
-
+class ITriggerInventoryClose : public ITrigger
+{
+public:
+	GUI_DECLARE_SCRIPT(ITriggerInventoryClose, ITrigger)
+	virtual void Trigger();
+	ITriggerInventoryClose();
+};
 
 #endif // SHELLINVENTORYSCREEN_H

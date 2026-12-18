@@ -2,6 +2,13 @@
 #define SHELLBONUSCONTENTSCREEN_H
 
 #include "ShellCommonScreenItems.h"
+class IPickupDaVinci;
+enum SecretUnlockTypes
+{
+	SecretUnlock_Artifact,
+	SecretUnlock_Coin,
+	SecretUnlock_Planet,
+};
 
 
 
@@ -9,26 +16,19 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: /* static */ TTypeInfoPrim ITriggerSecretUnlock::GetRTTI() { }
-
-
-
-
-
-
-
-
-
+class ITriggerSecretUnlock : public ITrigger
+{
+public:
+	GUI_DECLARE_SCRIPT(ITriggerSecretUnlock, ITrigger)
+	virtual void Prop_Serialize();
+	virtual bool Init();
+	virtual void Trigger();
+	virtual void Tick(const TGTickParams& params);
+	ITriggerSecretUnlock();
+	SecretUnlockTypes m_eSecretUnlockType;
+	IObject* m_pTriggerWhenNotYetFound;
+	IPickupDaVinci* m_pLinkedPickup;
+};
 
 
 
@@ -47,29 +47,29 @@ public:
 
 	virtual bool Init();
 	ISecretRevealer();
-	int m_eSecretUnlockType; // SecretUnlockTypes
+	SecretUnlockTypes m_eSecretUnlockType;
 	IObject* m_pTriggerIfFound;
 	bool m_bIgnoreSecretUnlockType;
 	int m_missionIndex;
 };
 
+class ITriggerEnlightenmentScreen : public ITrigger
+{
+public:
+	GUI_DECLARE_SCRIPT(ITriggerEnlightenmentScreen, ITrigger)
+	virtual bool Init();
+	virtual void Trigger();
+	ITriggerEnlightenmentScreen();
+};
 
-
-
-// UNWRITTEN: /* static */ TTypeInfoPrim ITriggerEnlightenmentScreen::GetRTTI() { }
-
-
-
-
-
-
-
-
-// UNWRITTEN: /* static */ TTypeInfoPrim ITriggerArtifactScreen::GetRTTI() { }
-
-
-
-
+class ITriggerArtifactScreen : public ITrigger
+{
+public:
+	GUI_DECLARE_SCRIPT(ITriggerArtifactScreen, ITrigger)
+	virtual bool Init();
+	virtual void Trigger();
+	ITriggerArtifactScreen();
+};
 
 
 class TDaVinciEnlightenmentItem : public TTextureScreenItem
@@ -87,7 +87,7 @@ public:
 	TDaVinciEnlightenmentItem(TNewGui* pGui, TNewScreenItem* pParent);
 	TDaVinciTitleItem* m_pItemName;
 	TNewScreenItem* m_pSelectionBox;
-	int m_eSecretUnlockType; // SecretUnlockTypes
+	SecretUnlockTypes m_eSecretUnlockType;
 	float m_pulseElapsed;
 	TIDString m_itemName;
 	int m_missionIndex;

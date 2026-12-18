@@ -882,11 +882,11 @@ public:
 	ScreenTransitionState m_transitionState;
 };
 
-
-
-
-
-
+#define GUI_DECLARE_SCRIPT(Type, Parent) \
+	GUI_SCRIPT_RTTI(Type, Parent, true) \
+	virtual TScriptDef* GetScriptDef(); \
+	virtual unsigned int GetScriptSize(); \
+	virtual const char* GetScriptName() const;
 #define GUI_IMPLEMENT_SCRIPT(Type, Parent) \
 	TScriptDefTemplate<Type> __s_##Type##ScriptDef(#Type, #Parent); \
 	TScriptDef* Type::GetScriptDef() { return &__s_##Type##ScriptDef; } \
