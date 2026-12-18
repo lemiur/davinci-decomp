@@ -6,7 +6,7 @@ bool TDaVinciMissionEndItem::m_sbCloseGameHud;
 #include "TDaVinciLoadSaveInterface.h"
 #include "IDaVinciGameShell.h"
 #include "IMapTrigger.h"
-
+#include "Main.h"
 
 
 
@@ -314,23 +314,23 @@ void TDaVinciEnlightenmentItem::OnRemoveFocus()
 
 // }
 
-// UNWRITTEN: unsigned char TDaVinciEnlightenmentItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
-// {
+bool TDaVinciEnlightenmentItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+{
+	if (command == COMMAND_UI_BACK)
+	{
+		if (TManager_DaVinci::m_gameMode == GAMEMODE_Shell)
+		{
+			return TTextureScreenItem::ProcessInput(command, inputStream);
+		}
+		else
+		{
+			IDaVinciGameShell::GetInstance()->CloseGameHud(GetParentGui());
+			return true;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return TTextureScreenItem::ProcessInput(command, inputStream);
+}
 
 // UNWRITTEN: void TDaVinciEnlightenmentItem::XML_Serialize(TXMLPropertyFormatter& f)
 // {
