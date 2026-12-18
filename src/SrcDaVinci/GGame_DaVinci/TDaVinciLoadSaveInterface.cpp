@@ -1,10 +1,10 @@
 #include "TDaVinciLoadSaveInterface.h"
 #include "GO.h"
-
+#include "DaVinciSaveSystem.h"
 // UnlockCurrentLevel* inline IsCurrentLevel*Unlocked, which the unit defines after them:
 // flags: -inline deferred
-
-
+#include "StdMapSequencer.h"
+#include "EGInterface.h"
 
 
 
@@ -574,17 +574,17 @@ void TDaVinciLoadSaveInterface::SetCurrentSession(TPlayerSession* playerSession)
 	UpdateSessionSettings();
 }
 
-// UNWRITTEN: void TDaVinciLoadSaveInterface::UnloadCurrentSession()
-// {
+void TDaVinciLoadSaveInterface::UnloadCurrentSession()
+{
+	if (m_pCurrentSession)
+	{
+		delete m_pCurrentSession;
+		m_pCurrentSession = 0;
+	}
 
-
-
-
-
-
-
-
-// }
+	m_pCurrentSession = new TPlayerSession;
+	UpdateSessionSettings();
+}
 
 // UNWRITTEN: void TDaVinciLoadSaveInterface::UpdateSessionSettings()
 // {
@@ -642,18 +642,18 @@ void TDaVinciLoadSaveInterface::SetCurrentSession(TPlayerSession* playerSession)
 
 // }
 
-// UNWRITTEN: void TDaVinciLoadSaveInterface::BeginLevel()
-// {
-//   int currentMapIndex;
+void TDaVinciLoadSaveInterface::BeginLevel()
+{
+	m_sbLevelBegan = true;
 
 
+	int currentMapIndex = IStandard->base.pIF->pMapSequencer->GetIndexOfCurrentMap();
 
+	if (currentMapIndex > 0)
 
+		m_pCurrentSession->m_header.m_currentLevelIndex = currentMapIndex;
 
-
-
-
-// }
+}
 
 // UNWRITTEN: void TDaVinciLoadSaveInterface::EndLevel()
 // {
@@ -727,19 +727,19 @@ bool TDaVinciLoadSaveInterface::IsCurrentLevelPlanetUnlocked() const
 
 
 
-// UNWRITTEN: void TDaVinciLoadSaveInterface::SaveCheckpoint(int checkpointIndex, bool)
-// {
-//   TFileMemory file;
-//   TArchiveWriteFile archive;
+void TDaVinciLoadSaveInterface::SaveCheckpoint(int checkpointIndex, bool)
+{
+
+	m_pCurrentSession->m_checkpointData.m_checkpointIndex = checkpointIndex;
+	TFileMemory file;
+	file.Open(0, sizeof(m_pCurrentSession->m_checkpointData.m_checkpointData));
+	TArchiveWriteFile archive(file, false);
+	ISaveLinker::SerializeSaveData(archive);
 
 
 
-
-
-
-
-
-// }
+	MemCpy(m_pCurrentSession->m_checkpointData.m_checkpointData, file.GetData(), sizeof(m_pCurrentSession->m_checkpointData.m_checkpointData));
+}
 
 
 int TDaVinciLoadSaveInterface::GetLastCheckPoint()

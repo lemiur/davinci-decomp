@@ -76,7 +76,7 @@ class TDaVinciLoadSaveInterface
 public:
 	TPlayerSession* m_pCurrentSession;
 	Sessions::TSessionStorageInterface* m_pSessionStorageInterface;
-
+	static bool m_sbLevelBegan;
 	static TDaVinciLoadSaveInterface* m_pInstance;
 	static TDaVinciLoadSaveInterface* GetInstance() { return m_pInstance; }
 	void ClearCheckpoint();
