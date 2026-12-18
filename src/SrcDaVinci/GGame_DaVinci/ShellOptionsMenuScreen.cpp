@@ -592,49 +592,49 @@ void TDaVinciVolumeBar::Init()
 	m_pActiveBarTexture = StdGetInterface()->base.pIF->pTexture->Cache(TFileName("interfc\\front_end\\shell_menus\\dvc_shellmenu_audiobar_selected"), &width, &height, true, false, true);
 }
 
-// UNWRITTEN: void TDaVinciVolumeBar::Render()
-// {
-//   int totalOnBars;
-//   int totalOffBars;
-//   int onBars;
-//   int offBars;
-//   TVector2 leftPosition;
-//   TVector2 rightPosition;
-//   unsigned int renderFlags;
-//   TRGBA color;
-//   int i;
-//   int i;
+void TDaVinciVolumeBar::Render()
+{
 
+	int totalOnBars = m_barLevel;
+	int totalOffBars = 22 - totalOnBars;
 
+	TVector2 leftPosition;
+	TVector2 rightPosition;
 
+	GetRenderPosition(leftPosition);
+	rightPosition = TVector2(leftPosition.x + 32.0f, leftPosition.y + 32.0f);
+	unsigned int renderFlags = GetRenderFlags();
+	TRGBA color = GetBasicTRGBA();
 
+	if (totalOnBars > 0)
+	{
+		if (m_bActive == true)
+			TGuiTextureRenderer::GroupRenderBegin(m_pActiveBarTexture, renderFlags, totalOnBars * 4);
+		else
+			TGuiTextureRenderer::GroupRenderBegin(m_pOnBarTexture, renderFlags, totalOnBars * 4);
 
+		for (int i = 0; i < totalOnBars; i++)
+		{
+			TGuiTextureRenderer::GroupRender(leftPosition, rightPosition, color);
+			leftPosition.x += 6.0f;
+			rightPosition.x += 6.0f;
+		}
+		TGuiTextureRenderer::GroupRenderEnd();
+	}
 
+	if (totalOffBars > 0)
+	{
+		TGuiTextureRenderer::GroupRenderBegin(m_pOffBarTexture, renderFlags, totalOffBars * 4);
+		for (int i = 0; i < totalOffBars; i++)
+		{
+			TGuiTextureRenderer::GroupRender(leftPosition, rightPosition, color);
+			leftPosition.x += 6.0f;
+			rightPosition.x += 6.0f;
+		}
+		TGuiTextureRenderer::GroupRenderEnd();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
