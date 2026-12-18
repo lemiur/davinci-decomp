@@ -211,29 +211,29 @@ void ICryptexPuzzleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList
 
 
 IMPLEMENT_INSTANCE(ICryptexPuzzle, "IEntity")
-// UNWRITTEN: ICryptexPuzzle::ICryptexPuzzle()
-// {
-//   int i;
+ICryptexPuzzle::ICryptexPuzzle()
+{
+	managerFlags |= 0x100408;
+	managerFlags |= MANAGER_SINGLETON;
 
+	m_trigger = 0;
+	m_solved = false;
+	m_selectedTumbler = 0;
+	m_numTumblers = 9;
+	m_lockMesh = 0;
+	m_elapsed = 0.0f;
+	m_lightElapsed = 0.0f;
+	m_highlight = TRGBA(1.0f, 1.0f, 1.0f, 1.0f);
+	for (int i = 0; i < 4; i++)
+		m_lockMeshes[i] = 0;
 
+	m_lightState = 0;
+	m_leftLight = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_bTimed = false;
+	m_timer = 0.0f;
+	m_active = false;
+}
 
 // UNWRITTEN: unsigned char ICryptexPuzzle::Init()
 // {
