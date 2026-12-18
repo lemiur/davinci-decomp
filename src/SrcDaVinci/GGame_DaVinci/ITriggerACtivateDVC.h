@@ -4,7 +4,7 @@
 #include "StdIDString.h"
 class ICharacterDaVinci;
 class IPickupDaVinci;
-
+#include "Types_Instance.h"
 #define DVC_TRIGGER_SCRIPT(Type, Parent) \
 	ENTITY_RTTI(Type, Parent) \
 	virtual TScriptDef* GetScriptDef(); \
@@ -80,7 +80,7 @@ public:
 	};
 
 	TArray<TUseItemTrigger> m_useItemList; // +0x434
-	unsigned char unk440[0x14]; // m_interactionDialog needs TInteractionDialogHelper in Types_Instance.h
+	TInteractionDialogHelper m_interactionDialog; // +0x440
 	ICharacterDaVinci* m_activatingCharacter; // +0x454
 	TIDString m_headerTextTag; // +0x458
 	TIDString m_actionTextTag; // +0x45c
