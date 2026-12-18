@@ -1522,7 +1522,7 @@ void TTextureScreenItem::GetItemBounds(TVector2& min, TVector2& max)
 
 
 
-void TColoredTexture::Init() // NONMATCHING: needs TGORender::QueryResolution in GO.h for inlined texture initialization
+void TColoredTexture::Init() // NONMATCHING: retail converts m_color to TRGBA with an MMI/VU0 asm sequence (pcpyld ... qmtc2 vf30, scale 1/255); ours inlines the C TRGBA::Set(const TColor&)
 {
 	TTextureScreenItem::Init();
 
