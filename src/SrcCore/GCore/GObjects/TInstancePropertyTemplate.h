@@ -1,0 +1,318 @@
+#ifndef TINSTANCEPROPERTYTEMPLATE_H
+#define TINSTANCEPROPERTYTEMPLATE_H
+#include "TPropertyTemplates.h"
+#include "Properties.h"
+
+// The script definitions instance each property type: TInstancePropertyTemplate adds the instance bookkeeping
+// (TInstancePropertyData) and each type gives the editor its own RTTI and copy. Only GetRTTI and NewProperty
+// lines are recorded for the simple types; the out-of-line members are in TInstancePropertyTemplate.cpp.
+
+
+
+
+
+struct TInstanceProperty_Bool : public TInstancePropertyTemplate<TProperty_Bool>
+{
+	PROPERTY_RTTI(TInstanceProperty_Bool, TProperty_Bool)
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_Bool; }
+};
+
+
+
+
+
+struct TInstanceProperty_Integer : public TInstancePropertyTemplate<TProperty_Integer>
+{
+	PROPERTY_RTTI(TInstanceProperty_Integer, TProperty_Integer)
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_Integer; }
+};
+
+
+
+
+
+
+
+
+struct TInstanceProperty_ShortInteger : public TInstancePropertyTemplate<TProperty_ShortInteger>
+{
+	PROPERTY_RTTI(TInstanceProperty_ShortInteger, TProperty_ShortInteger)
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_ShortInteger; }
+};
+
+
+
+
+
+
+
+
+struct TInstanceProperty_Float : public TInstancePropertyTemplate<TProperty_Float>
+{
+	PROPERTY_RTTI(TInstanceProperty_Float, TProperty_Float)
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_Float; }
+};
+
+
+
+
+
+struct TInstanceProperty_Color : public TInstancePropertyTemplate<TProperty_Color>
+{
+	PROPERTY_RTTI(TInstanceProperty_Color, TProperty_Color)
+
+	TInstanceProperty_Color() { nSlayEdPropType = 2; }
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_Color; }
+};
+
+
+
+
+
+struct TInstanceProperty_ColorModel : public TInstancePropertyTemplate<TProperty_ColorModel>
+{
+	PROPERTY_RTTI(TInstanceProperty_ColorModel, TProperty_ColorModel)
+
+	TInstanceProperty_ColorModel() { nSlayEdPropType = 2; }
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_ColorModel; }
+};
+
+
+
+
+
+struct TInstanceProperty_String : public TInstancePropertyTemplate<TProperty_String>
+{
+	PROPERTY_RTTI(TInstanceProperty_String, TProperty_String)
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_String; }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+struct TInstanceProperty_IDString : public TInstancePropertyTemplate<TProperty_IDString>
+{
+	PROPERTY_RTTI(TInstanceProperty_IDString, TProperty_IDString)
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_IDString; }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+struct TInstanceProperty_DropList : public TInstancePropertyTemplate<TProperty_DropList>
+{
+	PROPERTY_RTTI(TInstanceProperty_DropList, TProperty_DropList)
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_DropList; }
+};
+
+
+
+
+
+struct TInstanceProperty_StringDropList : public TInstancePropertyTemplate<TProperty_StringDropList>
+{
+	PROPERTY_RTTI(TInstanceProperty_StringDropList, TProperty_StringDropList)
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_StringDropList; }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+struct TInstanceProperty_StringDropIDList : public TInstancePropertyTemplate<TProperty_StringDropIDList>
+{
+	PROPERTY_RTTI(TInstanceProperty_StringDropIDList, TProperty_StringDropIDList)
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_StringDropIDList; }
+};
+
+
+
+
+
+struct TInstanceProperty_DynamicDropList : public TInstancePropertyTemplate<TProperty_DynamicDropList>
+{
+	PROPERTY_RTTI(TInstanceProperty_DynamicDropList, TProperty_DynamicDropList)
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_DynamicDropList; }
+};
+
+
+
+
+
+struct TInstanceProperty_DataDropList : public TInstancePropertyTemplate<TProperty_DataDropList>
+{
+	PROPERTY_RTTI(TInstanceProperty_DataDropList, TProperty_DataDropList)
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_DataDropList; }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+struct TInstanceProperty_FlagBit : public TInstancePropertyTemplate<TProperty_FlagBit>
+{
+	PROPERTY_RTTI(TInstanceProperty_FlagBit, TProperty_FlagBit)
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_FlagBit; }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+struct TInstanceProperty_Transform : public TInstancePropertyTemplate<TProperty_Transform>
+{
+	PROPERTY_RTTI(TInstanceProperty_Transform, TProperty_Transform)
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_Transform; }
+};
+
+
+
+
+
+struct TInstanceProperty_TransformInstance : public TInstanceProperty_Transform
+{
+	PROPERTY_RTTI(TInstanceProperty_TransformInstance, TInstanceProperty_Transform)
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_TransformInstance; }
+
+	virtual const char* GetTypeName() const { return "Transform Instance"; }
+	virtual unsigned int GetType() const { return 23; }
+};
+
+
+
+#endif

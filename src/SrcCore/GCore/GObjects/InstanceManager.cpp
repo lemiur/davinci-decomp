@@ -7,7 +7,7 @@
 #include "TGCoreInterface.h"
 #include "LinkScript.h"
 #include "TCine_EventsDef.h"
-
+#include "TInstancePropertyTemplate.h"
 // flags: -inline auto,deferred,level=8,bottomup
 // Runtime-ID lookup calls BuildScriptDefLookup at 00595928, but expands THash::Find.
 
@@ -1373,16 +1373,19 @@ short TScriptDef::Prop_GetOffset(void* aPropertyDataPtr)
 	return (char*)aPropertyDataPtr - (char*)GetWorkingScriptDef()->m_aPropertyStack.Back().aPropertyDataPtr;
 }
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddBool(const char* pFieldName, bool& field, unsigned short flags)
-// {
-//   TInstanceProperty_Bool aProperty;
-//   TInstanceProperty_Bool* pProperty;
+TProperty* TScriptDef::Prop_AddBool(const char* pFieldName, bool& field, unsigned short flags)
+{
 
 
+	TInstanceProperty_Bool aProperty;
+	TInstanceProperty_Bool* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
 
-// }
 
 
 
@@ -1393,76 +1396,114 @@ short TScriptDef::Prop_GetOffset(void* aPropertyDataPtr)
 
 
 
+TProperty* TScriptDef::Prop_AddInt(const char* pFieldName, int& field, unsigned short flags, int min, int max)
+{
 
 
+	TInstanceProperty_Integer aProperty;
+	TInstanceProperty_Integer* pProperty = &aProperty;
+	pProperty->SetConstraints(min, max);
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddInt(const char* pFieldName, int& field, unsigned short flags, int min, int max)
-// {
-//   TInstanceProperty_Integer aProperty;
-//   TInstanceProperty_Integer* pProperty;
+TProperty* TScriptDef::Prop_AddIntList(const char* pFieldName, TArray<int>& field, short nMaxItems, unsigned short flags, int min, int max)
+{
 
 
+	TInstanceProperty_Integer aProperty;
+	TInstanceProperty_Integer* pProperty = &aProperty;
+	pProperty->SetConstraints(min, max);
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	pProperty->maxItem = nMaxItems;
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
+TProperty* TScriptDef::Prop_AddShrtInt(const char* pFieldName, short& field, unsigned short flags, short min, short max)
+{
 
 
+	TInstanceProperty_ShortInteger aProperty;
+	TInstanceProperty_ShortInteger* pProperty = &aProperty;
+	pProperty->SetConstraints(min, max);
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
-// }
+TProperty* TScriptDef::Prop_AddShrtIntList(const char* pFieldName, TArray<short>& field, short nMaxItems, unsigned short flags, short min, short max)
+{
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddIntList(const char* pFieldName, TArray<int>& field, short nMaxItems, unsigned short flags, int min, int max)
-// {
-//   TInstanceProperty_Integer aProperty;
-//   TInstanceProperty_Integer* pProperty;
 
+	TInstanceProperty_ShortInteger aProperty;
+	TInstanceProperty_ShortInteger* pProperty = &aProperty;
+	pProperty->SetConstraints(min, max);
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	pProperty->maxItem = nMaxItems;
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
+TProperty* TScriptDef::Prop_AddFlt(const char* pFieldName, float& field, unsigned short flags, float min, float max)
+{
 
 
+	TInstanceProperty_Float aProperty;
+	TInstanceProperty_Float* pProperty = &aProperty;
+	pProperty->SetConstraints(min, max);
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
 
-// }
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddShrtInt(const char* pFieldName, short& field, unsigned short flags, short min, short max)
-// {
-//   TInstanceProperty_ShortInteger aProperty;
-//   TInstanceProperty_ShortInteger* pProperty;
 
 
 
 
 
 
-// }
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddShrtIntList(const char* pFieldName, TArray<short>& field, short nMaxItems, unsigned short flags, short min, short max)
-// {
-//   TInstanceProperty_ShortInteger aProperty;
-//   TInstanceProperty_ShortInteger* pProperty;
 
 
 
+TProperty* TScriptDef::Prop_AddClr(const char* pFieldName, TRGB& field, unsigned short flags)
+{
 
 
+	TInstanceProperty_Color aProperty;
+	TInstanceProperty_Color* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
-// }
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddFlt(const char* pFieldName, float& field, unsigned short flags, float min, float max)
-// {
-//   TInstanceProperty_Float aProperty;
-//   TInstanceProperty_Float* pProperty;
 
 
 
 
 
 
-// }
 
 
 
 
+TProperty* TScriptDef::Prop_AddClrMdl(const char* pFieldName, TColorModel& field, unsigned short flags)
+{
 
 
+	TInstanceProperty_ColorModel aProperty;
+	TInstanceProperty_ColorModel* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
 
@@ -1471,21 +1512,33 @@ short TScriptDef::Prop_GetOffset(void* aPropertyDataPtr)
 
 
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddClr(const char* pFieldName, TRGB& field, unsigned short flags)
-// {
-//   TInstanceProperty_Color aProperty;
-//   TInstanceProperty_Color* pProperty;
 
 
 
 
 
-// }
+TProperty* TScriptDef::Prop_AddStr(const char* pFieldName, TString& field, unsigned short flags)
+{
 
 
+	TInstanceProperty_String aProperty;
+	TInstanceProperty_String* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
+TProperty* TScriptDef::Prop_AddStrList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags)
+{
 
 
+	TInstanceProperty_String aProperty;
+	TInstanceProperty_String* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	pProperty->maxItem = nMaxItems;
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
 
@@ -1494,16 +1547,11 @@ short TScriptDef::Prop_GetOffset(void* aPropertyDataPtr)
 
 
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddClrMdl(const char* pFieldName, TColorModel& field, unsigned short flags)
-// {
-//   TInstanceProperty_ColorModel aProperty;
-//   TInstanceProperty_ColorModel* pProperty;
 
 
 
 
 
-// }
 
 
 
@@ -1515,30 +1563,28 @@ short TScriptDef::Prop_GetOffset(void* aPropertyDataPtr)
 
 
 
+TProperty* TScriptDef::Prop_AddIDStr(const char* pFieldName, TIDString& field, unsigned short flags)
+{
 
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddStr(const char* pFieldName, TString& field, unsigned short flags)
-// {
-//   TInstanceProperty_String aProperty;
-//   TInstanceProperty_String* pProperty;
+	TInstanceProperty_IDString aProperty;
+	TInstanceProperty_IDString* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
 
 
 
-// }
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddStrList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags)
-// {
-//   TInstanceProperty_String aProperty;
-//   TInstanceProperty_String* pProperty;
 
 
 
 
 
 
-// }
 
 
 
@@ -1563,23 +1609,44 @@ short TScriptDef::Prop_GetOffset(void* aPropertyDataPtr)
 
 
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddIDStr(const char* pFieldName, TIDString& field, unsigned short flags)
-// {
-//   TInstanceProperty_IDString aProperty;
-//   TInstanceProperty_IDString* pProperty;
 
 
 
 
+// The name is not recorded: both const char* list overloads inline it on one line. SHH's
+// TPropertySystem::ConvertStringList is the later form, which takes the count instead of a null-terminated list.
+static inline void ConvertStringList(const char* const* pszList, TArray<const char*>& aList)
+{
+	int nListCount = 0;
+	while (pszList[nListCount])
+		nListCount++;
+	aList.SetLength(nListCount, 0);
+	for (int i = 0; i < nListCount; i++)
+		aList[i] = pszList[i];
+}
 
-// }
 
+TProperty* TScriptDef::Prop_AddDrp(const char* pFieldName, unsigned int& field, unsigned short flags, const char* const* pDropList)
+{
+	TArray<const char*> aDropList;
 
+	ConvertStringList(pDropList, aDropList);
 
+	return Prop_AddDrp(pFieldName, field, flags, aDropList);
+}
 
+TProperty* TScriptDef::Prop_AddDrp(const char* pFieldName, unsigned int& field, unsigned short flags, const TArray<const char*>& aDropList)
+{
 
 
 
+	TInstanceProperty_DropList aProperty;
+	TInstanceProperty_DropList* pProperty = &aProperty;
+	pProperty->SetConstraints(aDropList);
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
 
@@ -1604,12 +1671,27 @@ short TScriptDef::Prop_GetOffset(void* aPropertyDataPtr)
 
 
 
+TProperty* TScriptDef::Prop_AddDrpStr(const char* pFieldName, TString& field, unsigned short flags, const char** pDropList)
+{
+	TArray<const char*> aDropList;
 
+	ConvertStringList(pDropList, aDropList);
 
+	return Prop_AddDrpStr(pFieldName, field, flags, aDropList);
+}
 
+TProperty* TScriptDef::Prop_AddDrpStr(const char* pFieldName, TString& field, unsigned short flags, const TArray<const char*>& aDropList)
+{
 
 
 
+	TInstanceProperty_StringDropList aProperty;
+	TInstanceProperty_StringDropList* pProperty = &aProperty;
+	pProperty->SetConstraints(aDropList);
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
 
@@ -1626,19 +1708,11 @@ short TScriptDef::Prop_GetOffset(void* aPropertyDataPtr)
 
 
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddDrp(const char* pFieldName, unsigned int& field, unsigned short flags, const char* const* pDropList)
-// {
-//   TArray aDropList;
 
 
 
 
-// }
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddDrp(const char* pFieldName, unsigned int& field, unsigned short flags, const TArray<const char*>& aDropList)
-// {
-//   TInstanceProperty_DropList aProperty;
-//   TInstanceProperty_DropList* pProperty;
 
 
 
@@ -1646,7 +1720,6 @@ short TScriptDef::Prop_GetOffset(void* aPropertyDataPtr)
 
 
 
-// }
 
 
 
@@ -1670,20 +1743,21 @@ short TScriptDef::Prop_GetOffset(void* aPropertyDataPtr)
 
 
 
+TProperty* TScriptDef::Prop_AddDrpIDStr(const char* pFieldName, TIDString& field, unsigned short flags, const TArray<TIDString>& aDropIDList)
+{
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddDrpStr(const char* pFieldName, TString& field, unsigned short flags, const char** pDropList)
-// {
-//   TArray aDropList;
 
 
+	TInstanceProperty_StringDropIDList aProperty;
+	TInstanceProperty_StringDropIDList* pProperty = &aProperty;
+	pProperty->SetConstraints(aDropIDList);
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
-// }
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddDrpStr(const char* pFieldName, TString& field, unsigned short flags, const TArray<const char*>& aDropList)
-// {
-//   TInstanceProperty_StringDropList aProperty;
-//   TInstanceProperty_StringDropList* pProperty;
 
 
 
@@ -1691,15 +1765,23 @@ short TScriptDef::Prop_GetOffset(void* aPropertyDataPtr)
 
 
 
-// }
 
 
 
 
 
+TProperty* TScriptDef::Prop_AddDynDrpStr(const char* pFieldName, TString& field, unsigned short flags, TArray<TString>& aDropList)
+{
 
 
 
+	TInstanceProperty_DynamicDropList aProperty;
+	TInstanceProperty_DynamicDropList* pProperty = &aProperty;
+	pProperty->SetConstraints(aDropList);
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
 
@@ -1728,12 +1810,30 @@ short TScriptDef::Prop_GetOffset(void* aPropertyDataPtr)
 
 
 
+TProperty* TScriptDef::Prop_AddDataDrpStrList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags, TArray<TString>& aDropList)
+{
 
 
 
+	TInstanceProperty_DataDropList aProperty;
+	TInstanceProperty_DataDropList* pProperty = &aProperty;
+	pProperty->SetConstraints(Prop_GetOffset(&aDropList));
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	pProperty->maxItem = nMaxItems;
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
+TProperty* TScriptDef::Prop_AddTfm(const char* pFieldName, TMatrix4& matrix, unsigned short flags)
+{
 
 
+	TInstanceProperty_Transform aProperty;
+	TInstanceProperty_Transform* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&matrix), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
 
@@ -1743,120 +1843,20 @@ short TScriptDef::Prop_GetOffset(void* aPropertyDataPtr)
 
 
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddDrpIDStr(const char* pFieldName, TIDString& field, unsigned short flags, const TArray<TIDString>& aDropIDList)
-// {
-//   TInstanceProperty_StringDropIDList aProperty;
-//   TInstanceProperty_StringDropIDList* pProperty;
 
 
 
 
+TProperty* TScriptDef::Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix, unsigned short flags)
+{
 
 
-
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddDynDrpStr(const char* pFieldName, TString& field, unsigned short flags, TArray<TString>& aDropList)
-// {
-//   TInstanceProperty_DynamicDropList aProperty;
-//   TInstanceProperty_DynamicDropList* pProperty;
-
-
-
-
-
-
-
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddDataDrpStrList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags, TArray<TString>& aDropList)
-// {
-//   TInstanceProperty_DataDropList aProperty;
-//   TInstanceProperty_DataDropList* pProperty;
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddTfm(const char* pFieldName, TMatrix4& matrix, unsigned short flags)
-// {
-//   TInstanceProperty_Transform aProperty;
-//   TInstanceProperty_Transform* pProperty;
-
-
-
-
-
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix, unsigned short flags)
-// {
-//   TInstanceProperty_TransformInstance aProperty;
-//   TInstanceProperty_TransformInstance* pProperty;
-
-
-
-
-
-// }
+	TInstanceProperty_TransformInstance aProperty;
+	TInstanceProperty_TransformInstance* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&matrix), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
 
@@ -2197,23 +2197,23 @@ short TScriptDef::Prop_GetOffset(void* aPropertyDataPtr)
 
 
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddFlgBit(const char* pFieldName, unsigned int& field, unsigned short flags, unsigned int nMask)
-// {
-//   TInstanceProperty_FlagBit aProperty;
-//   TInstanceProperty_FlagBit* pProperty;
+TProperty* TScriptDef::Prop_AddFlgBit(const char* pFieldName, unsigned int& field, unsigned short flags, unsigned int nMask)
+{
+	if (m_ignoreFlagAdds)
+	{
+
+		return static_cast<TProperty_Flags*>(m_flagsQuickProp)->dBitList[m_flagsQuickIdx++];
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-// }
+	TInstanceProperty_FlagBit aProperty;
+	TInstanceProperty_FlagBit* pProperty = &aProperty;
+	pProperty->SetConstraints(nMask);
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 // UNWRITTEN: TProperty* TScriptDef::_fl_Prop_AddFlg_Begin(const char* pFieldName, unsigned int& field, unsigned short flags, const char* pFile, int line)
 // {

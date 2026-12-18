@@ -4,7 +4,7 @@
 #include "IInstance.h"
 #include "StdString.h"
 #include "TPropertySystem.h"
-template <class T> class THash; class TProperty; class TGMMeshSpec;
+template <class T> class THash; class TProperty; class TGMMeshSpec; class TRGB; class TColorModel; class TMatrix4;
 class IObject;
 class TScriptDef;
 class IInstance;
@@ -62,27 +62,27 @@ public:
 	template <class T> TProperty* Prop_AddInst(const char* pFieldName, T*& field, unsigned short flags); // reconstructed name: SHH Prop_AddInstPtr
 	template <class T> TProperty* Prop_AddInstList(const char* pFieldName, TArray<T*>& field, short nMaxItems, unsigned short flags); // reconstructed name: SHH Prop_AddInstPtrList
 	TProperty* Prop_AddInstList(const char* pFieldName, TArray<int>& field, short nMaxItems, unsigned short flags); // reconstructed name: raw int list wrapper
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TProperty* Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, TTypeInfoPrim nID);
+	TProperty* Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList);
+	TProperty* Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, TTypeInfoPrim nID);
+	TProperty* Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList);
+	TProperty* Prop_AddClr(const char* pFieldName, TRGB& field, unsigned short flags);
+	TProperty* Prop_AddClrMdl(const char* pFieldName, TColorModel& field, unsigned short flags);
+	TProperty* Prop_AddDataDrpStrList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags, TArray<TString>& aDropList);
+	TProperty* Prop_AddDrpIDStr(const char* pFieldName, TIDString& field, unsigned short flags, const TArray<TIDString>& aDropIDList);
+	TProperty* Prop_AddDrpStr(const char* pFieldName, TString& field, unsigned short flags, const TArray<const char*>& aDropList);
+	TProperty* Prop_AddDrpStr(const char* pFieldName, TString& field, unsigned short flags, const char** pDropList);
+	TProperty* Prop_AddDynDrpStr(const char* pFieldName, TString& field, unsigned short flags, TArray<TString>& aDropList);
+	TProperty* Prop_AddImg(const char* pFieldName, const char* pszPath, TString& field, unsigned short flags);
+	TProperty* Prop_AddIntList(const char* pFieldName, TArray<int>& field, short nMaxItems, unsigned short flags, int min, int max);
+	TProperty* Prop_AddMesh(const char* pFieldName, const char* pszPath, TGMMeshSpec& field, unsigned short flags);
+	TProperty* Prop_AddMusic(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags);
+	TProperty* Prop_AddRes(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, const char* pszExt, TString& field, unsigned short flags);
+	TProperty* Prop_AddShrtInt(const char* pFieldName, short& field, unsigned short flags, short min, short max);
+	TProperty* Prop_AddShrtIntList(const char* pFieldName, TArray<short>& field, short nMaxItems, unsigned short flags, short min, short max);
+	TProperty* Prop_AddStrList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags);
+	TProperty* Prop_AddTfm(const char* pFieldName, TMatrix4& matrix, unsigned short flags);
+	TProperty* Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix, unsigned short flags);
 
 
 
