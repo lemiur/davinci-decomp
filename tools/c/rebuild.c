@@ -638,11 +638,18 @@ static void show_data(Str *b, const u8 *p, u32 n, int kind)
 /* Compares every anonymous datum a function references (string literals, @N float and double constants, jump
  * tables and other .rodata, .sdata and .data) with retail's bytes at the address retail's own instruction at the
  * same offset reaches. It doesn't depend on how the rebuild resolves a referent, and it compares what the rebuild
- * passes over: data of another size, data holding relocations, functions left out of the rebuild. A pooled string
- * compares as one NUL-terminated string at the referenced offset; any other datum in full, from retail's address
- * less our offset into it, apart from the words our object relocates. Each datum that differs appends a DATA line to
- * out; the result has a bit per kind that differs (DATA_STRING, DATA_FLOAT, DATA_OTHER). *compared counts the data
- * compared, unchecked[] those that can't be, by reason (DATA_NO_PAIR, DATA_NO_SIZE, DATA_OUTSIDE). */
+ * passes over: data of another size, data holding relocations, functions left out of the rebuild.
+ *  - A pooled string (@stringBase0, an inline function's @STRING@ object, shared by several units) compares as one
+ *    NUL-terminated string at the referenced offset: the pool's order and its other strings are the unit's, not the
+ *    function's.
+ *  - Any other datum compares in full, from retail's address less our offset into it, and its size with the map's
+ *    where the map names a symbol there (pooled literals have none). A word our object relocates compares only when
+ *    it points into this function (a jump table's case); a pointer elsewhere resolves through the rebuild.
+ *  - Not compared: data without contents (.bss, .sbss), named data (the rebuild compares it), a LO16 whose lui isn't
+ *    found, and a section-relative reference to data that isn't a string (it has no extent).
+ * Each datum that differs appends a DATA line to out; the result has a bit per kind that differs (DATA_STRING,
+ * DATA_FLOAT, DATA_OTHER). *compared counts the data compared, unchecked[] those that can't be, by reason
+ * (DATA_NO_PAIR, DATA_NO_SIZE, DATA_OUTSIDE). */
 int data_check(const Target *t, const Func *tf, const Elf *oe, int sec, const Rel *rels, int nrels, u32 value,
                u32 size, Str *out, int *compared, int unchecked[3])
 {
@@ -740,15 +747,19 @@ int data_check(const Target *t, const Func *tf, const Elf *oe, int sec, const Re
 			continue;
 		} else {
 			int nr;
-			Rel *rs = elf_rels(oe, y->shndx, &nr);
+			Rel *rs;
+			const DataEnt *e;
 			len = ysize;
 			start = a - add;
 			theirs = target_bytes(t, start, len);
 			if (!theirs) {
-				free(rs);
 				unchecked[DATA_OUTSIDE]++;
 				continue;
 			}
+			/* retail's datum may be longer than ours: the map gives its size where it names one there */
+			e = target_map_at(t, start);
+			diff = e && e->addr == start && e->size && e->size != len;
+			rs = elf_rels(oe, y->shndx, &nr);
 			for (i = 0; i < (int)len && !diff; i++) {
 				const Rel *q = NULL;
 				int k;
@@ -783,6 +794,11 @@ int data_check(const Target *t, const Func *tf, const Elf *oe, int sec, const Re
 		sb_printf(out, " (%s) differs: ours ", kind == DATA_STRING ? "string" : kind == DATA_FLOAT ? "float" : "data");
 		show_data(out, ours, len, kind);
 		sb_printf(out, ", retail's at %08x ", start);
+		{
+			const DataEnt *e = kind == DATA_STRING && pool ? NULL : target_map_at(t, start);
+			if (e && e->addr == start && e->size && e->size != len)
+				sb_printf(out, "is %u bytes, ours %u: ", e->size, len);
+		}
 		show_data(out, theirs, len, kind);
 		sb_putc(out, '\n');
 	}

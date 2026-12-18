@@ -488,6 +488,21 @@ static int line_status(const Target *t, const Func *tf, const ObjFunc *of, char 
 	return lines_compare(tr, nt, of->rows, of->nrows, msg, n);
 }
 
+/* R38 (owner ruling 2026-12-18): a matched function whose referenced anonymous data differs from retail's is open
+   until the data is fixed, like a [match] rule it fails: its rules status becomes pending. */
+#define DATA_RULE "R38"
+
+static const char *with_data_rule(const char *rule)
+{
+	Str s = {0};
+	if (!strcmp(rule, "ok"))
+		return "pending:" DATA_RULE;
+	if (strncmp(rule, "pending:", 8))
+		return rule; /* original assembly is counted apart */
+	sb_printf(&s, "%s," DATA_RULE, rule);
+	return s.s;
+}
+
 /* ---------- diff ---------- */
 
 static void line_text(const Elf *e, const u8 *code, u32 off, u32 pc, u32 base, const Rel *r, char *out, size_t n)
@@ -598,17 +613,19 @@ int cmd_match(int argc, char **argv)
 		} else if (s.match) {
 			int ls = line_status(t, tf, of, lmsg, sizeof lmsg);
 			const char *rule = rules[tf - t->funcs];
-			const char *label = !strcmp(rule, "asm") ? "ORIGINAL-ASM" : *rule == 'p' ? "MATCH-PENDING" : "MATCH";
-			printf("%s  %08x  %5u  %s  [%s]\n", label, tf->addr, tf->size, demangled_or(tf, of->name), lmsg);
-			{
-				Str data = {0};
-				int compared = 0, unchecked[3] = {0};
-				ndata += data_check(t, tf, &o.elf, of->sec, o.rels[of->sec], o.nrels[of->sec], of->value, of->size,
-				                    &data, &compared, unchecked) != 0;
-				if (data.len)
-					printf("%s", data.s);
-				sb_free(&data);
+			const char *label;
+			Str data = {0};
+			int compared = 0, unchecked[3] = {0};
+			if (data_check(t, tf, &o.elf, of->sec, o.rels[of->sec], o.nrels[of->sec], of->value, of->size, &data,
+			               &compared, unchecked)) {
+				rule = with_data_rule(rule);
+				ndata++;
 			}
+			label = !strcmp(rule, "asm") ? "ORIGINAL-ASM" : *rule == 'p' ? "MATCH-PENDING" : "MATCH";
+			printf("%s  %08x  %5u  %s  [%s]\n", label, tf->addr, tf->size, demangled_or(tf, of->name), lmsg);
+			if (data.len)
+				printf("%s", data.s);
+			sb_free(&data);
 			assembled += !strcmp(rule, "asm");
 			if (!strcmp(rule, "ok")) {
 				nmatch++;
@@ -653,8 +670,8 @@ int cmd_match(int argc, char **argv)
 		printf("%s: %d match (%d on their recorded lines), %d differ, %d not in the target%s\n", path, nmatch, nlines,
 	       ndiff, nextra, nextra && !all ? " (--all lists them)" : "");
 	if (ndata)
-		printf("%d matched function%s reference data that differs from retail's (DATA above)\n", ndata,
-		       ndata == 1 ? "" : "s");
+		printf("%d matched function%s reference data that differs from retail's (DATA above): pending (" DATA_RULE
+		       ") until it is fixed\n", ndata, ndata == 1 ? "" : "s");
 	free(relative);
 	if (diff && !shown)
 		printf("no function in this unit matches '%s' for --diff\n", diff);
@@ -680,7 +697,7 @@ static void add_unit(const char *path, void *ctx)
 typedef struct {
 	char status; /* 0 none, 'D' differs, 'M' matches, 'R' matches until relocated: a referent lands elsewhere */
 	char lines;  /* matches: 1 when every line-table row is equal */
-	char rebuilt; /* 'S' spliced into the rebuilt image, 'U' not: a referent could not be resolved */
+	char rebuilt; /* 'S' spliced into the rebuilt image, 'U' not: a referent could not be resolved, 'X' not: its data differs */
 	int unit;
 } FuncState;
 
@@ -852,7 +869,7 @@ int cmd_report(int argc, char **argv)
 	Units u = {0};
 	const char **rules = rules_scan(t);
 	typedef struct {
-		long long funcs, bytes, clean, clean_bytes, mf, mb, lf, assembly, assembled, spliced, unresolved;
+		long long funcs, bytes, clean, clean_bytes, mf, mb, lf, assembly, assembled, spliced, unresolved, data;
 	} Totals;
 	Totals totals[3] = {0};
 	const char *names[] = {"COREC.BIN", "SLUS_200.01", "total"};
@@ -906,23 +923,26 @@ int cmd_report(int argc, char **argv)
 				st[fi].lines = (char)ls;
 				st[fi].unit = k;
 				st[fi].status = 'M';
+				const ObjFunc *of = &o.f[i];
+				int kinds = data_check(t, tf, &o.elf, of->sec, o.rels[of->sec], o.nrels[of->sec], of->value, of->size,
+				                       &datalines, &ndata_compared, ndata_unchecked);
+				if (kinds) {
+					/* open until its data is fixed (R38): still bytes matched, left out of the rebuild, which would
+					   reach data that differs */
+					int clean = !strcmp(rules[fi], "ok");
+					ndata_funcs[0]++;
+					ndata_funcs[1] += clean;
+					for (int b = 0; b < 3; b++)
+						if (kinds & (1 << b)) {
+							ndata_kind[b][0]++;
+							ndata_kind[b][1] += clean;
+						}
+					rules[fi] = with_data_rule(rules[fi]);
+					st[fi].rebuilt = 'X';
+					continue;
+				}
 				int bin = tf->addr < t->corec_base;
 				splice(t, images[bin], bin ? main->addr : t->corec_base, &st[fi], tf, &o, &o.f[i], rebuild, &problems);
-				if (st[fi].status == 'M') {
-					const ObjFunc *of = &o.f[i];
-					int kinds = data_check(t, tf, &o.elf, of->sec, o.rels[of->sec], o.nrels[of->sec], of->value,
-					                       of->size, &datalines, &ndata_compared, ndata_unchecked);
-					if (kinds) {
-						int clean = !strcmp(rules[fi], "ok");
-						ndata_funcs[0]++;
-						ndata_funcs[1] += clean;
-						for (int b = 0; b < 3; b++)
-							if (kinds & (1 << b)) {
-								ndata_kind[b][0]++;
-								ndata_kind[b][1] += clean;
-							}
-					}
-				}
 			} else {
 				ud++;
 				if (!st[fi].status) {
@@ -949,6 +969,7 @@ int cmd_report(int argc, char **argv)
 			Totals *a = &totals[j ? 2 : bin];
 			a->spliced += st[i].rebuilt == 'S';
 			a->unresolved += st[i].rebuilt == 'U';
+			a->data += st[i].rebuilt == 'X';
 			if (original) {
 				a->assembly++;
 				a->assembled += st[i].status == 'M';
@@ -971,7 +992,8 @@ int cmd_report(int argc, char **argv)
 			sb_printf(&tsv, "%08x\t%u\t%s\t%s\t%s\t%s\t%s\t%s\n", f->addr, f->size,
 			          st[i].status == 'M' ? "match" : st[i].status == 'R' ? "referent" : "differs",
 			          st[i].status != 'M' ? "-" : st[i].lines ? "lines" : "off-lines",
-			          st[i].rebuilt == 'S' ? "spliced" : st[i].rebuilt == 'U' ? "unresolved" : "-", rel, f->name, rules[i]);
+			          st[i].rebuilt == 'S' ? "spliced" : st[i].rebuilt == 'U' ? "unresolved" : st[i].rebuilt == 'X' ? "data" : "-",
+			          rel, f->name, rules[i]);
 			free(rel);
 		}
 	}
@@ -996,9 +1018,9 @@ int cmd_report(int argc, char **argv)
 	if (nref)
 		printf("referents: %lld function%s match until relocated, or reach data that differs (REFERENT above)\n",
 		       nref, nref == 1 ? "" : "s");
-	/* not counted yet: how such functions count awaits a ruling */
-	printf("data: %d matched function%s (%d under the rules) reference anonymous data that differs from retail's "
-	       "(DATA above): strings %d (%d), floats %d (%d), other %d (%d)\n"
+	printf("data (" DATA_RULE "): %d matched function%s reference anonymous data that differs from retail's (DATA above), "
+	       "%d of them otherwise matched under the rules; pending until it is fixed. By kind: strings %d (%d), floats "
+	       "%d (%d), other %d (%d)\n"
 	       "  %d data compared; not comparable: %d without a paired LO16, %d without a size, %d outside retail's images\n",
 	       ndata_funcs[0], ndata_funcs[0] == 1 ? "" : "s", ndata_funcs[1], ndata_kind[0][0], ndata_kind[0][1],
 	       ndata_kind[1][0], ndata_kind[1][1], ndata_kind[2][0], ndata_kind[2][1], ndata_compared,
@@ -1013,6 +1035,8 @@ int cmd_report(int argc, char **argv)
 		printf("rebuilt %s: %lld function%s spliced in", names[i], a.spliced, a.spliced == 1 ? "" : "s");
 		if (a.unresolved)
 			printf(", %lld left out (a referent could not be resolved; 'dvc rebuild' says which)", a.unresolved);
+		if (a.data)
+			printf(", %lld left out (data that differs, DATA above)", a.data);
 		printf("\n");
 		if (write_file(binpath, i ? t->elf.b.data : images[0], i ? t->elf.b.size : t->corec.size) ||
 		    sha256_file(binpath, got) || input_expected_sha256(names[i], want)) {

@@ -20,8 +20,8 @@ one-off check while investigating is fine, but nothing that others depend on.
 
 | verb | command |
 |---|---|
-| `build` / `report` | `dvc report [--units]`: compiles every unit under `src/`, reports rule and byte matches per image and in total, lists assembly separately, writes `build/report.tsv`, and rebuilds `build/COREC.BIN` and `build/SLUS_200.01` (see "What counts as a match"). Also prints `match`'s `DATA` lines for every matched function, with a `data:` summary by kind; they change no count and no exit code yet |
-| `match <unit>` | `dvc match src/<path> [--lines] [--all]`: `--lines` sets each function's line rows beside the recorded ones (from the compile without `#line`, where `__LINE__` and `__FILE__` keep their original values); `--all` also lists functions the object has and the target doesn't. A matched function is followed by a `DATA` line for each anonymous datum it references (string literal, `@N` constant, jump table, other `@`-named data) whose bytes differ from retail's at the address retail's own instruction reaches |
+| `build` / `report` | `dvc report [--units]`: compiles every unit under `src/`, reports rule and byte matches per image and in total, lists assembly separately, writes `build/report.tsv`, and rebuilds `build/COREC.BIN` and `build/SLUS_200.01` (see "What counts as a match"). Also prints `match`'s `DATA` lines, with a `data (R38)` summary by kind: such functions count as pending, stay in "bytes matched", are left out of the rebuild (`data` in the rebuild column) and don't fail the gate |
+| `match <unit>` | `dvc match src/<path> [--lines] [--all]`: `--lines` sets each function's line rows beside the recorded ones (from the compile without `#line`, where `__LINE__` and `__FILE__` keep their original values); `--all` also lists functions the object has and the target doesn't. A matched function is followed by a `DATA` line for each anonymous datum it references (string literal, `@N` constant, jump table, other `@`-named data) whose bytes differ from retail's at the address retail's own instruction reaches, and is then `MATCH-PENDING` (R38) |
 | `diff <function>` | `dvc match src/<path> --diff <name substring or 0xaddress>` |
 | `disasm` and function evidence | `dvc func <mangled name, demangled substring or 0xaddress>`: unit, defining file, parameters and locals with their registers or stack slots, line table, disassembly with relocations and VU0 macro-mode operands |
 | `class` | `dvc type <Class|Enum> [--all]` (members, offsets, bases; an enum's enumerator names and values; `--all` lists every distinct definition) |
@@ -237,8 +237,16 @@ The text that was sent is kept beside each object as `.i`.
 - every relocated field masked, with the relocation's type equal;
 - the relocation's referent equal by name (compiler counters `$N` ignored).
 
-Referents without a stable name (`@N` labels, string pools, section symbols) are only checked for being
-anonymous on both sides.
+Referents without a stable name (`@N` labels, string pools, `@STRING@` and `@LOCAL@` objects, section symbols) are
+matched for being anonymous on both sides, and their contents are checked instead (R38). **Owner ruling 2026-12-18:
+a function whose referenced strings or constants differ from retail counts as open until they are fixed; the code
+bytes alone don't make it matched.** `match` and `report` compare each anonymous datum a matched function references
+with retail's bytes at the address retail's own instruction reaches: a pooled string as one NUL-terminated string
+(the pool's order is the unit's), other data in full with its size from the map, a jump table's cases by the
+instruction they reach. Each one that differs is a `DATA` line naming the referent and both contents; the function
+is `MATCH-PENDING` with `pending:R38`, out of "matched under the rules" but still in "bytes matched", and left out
+of the rebuild. Not compared: data without contents (`.bss`), named data (the rebuild compares it, below), a LO16
+whose `lui` isn't found, and a section-relative reference to data that isn't a string (it has no extent).
 
 `report` rebuilds `build/COREC.BIN` and `build/SLUS_200.01` from retail copies. It writes each
 matched function's code at its address, with every relocation resolved against retail's addresses:
@@ -253,9 +261,10 @@ Data the unit defines (constants, tables) is also compared with retail's bytes w
 sizes are equal and the data holds no relocations. This check reads the main segment of `SLUS_200.01` and
 `CORED.BIN`; the COREC hash covers neither.
 
-- A function whose relocated code, or whose data, differs from retail's is **not a match**: `report` prints it as
-  `REFERENT`, marks it `referent` in `build/report.tsv`, and exits with 1. A wrong constant (`Add(0)` where retail
-  passes 1) is caught this way.
+- A function whose relocated code, or whose named data, differs from retail's is **not a match**: `report` prints
+  it as `REFERENT`, marks it `referent` in `build/report.tsv`, and exits with 1. A wrong constant (`Add(0)` where
+  retail passes 1) is caught this way. Anonymous data that differs is R38 above: pending, not a gate failure, and
+  not `LOST`.
 - A function with a referent that can't be resolved yet (a section-relative reference) is left out of the
   rebuild and still counts as a match. `dvc rebuild` lists these with the reason.
 
@@ -275,7 +284,7 @@ The catalogue is the `decomp-code-rules` skill; this section is its project prof
 1. **The bytes win.** A change made for style must not change what the compiler emits. When a rule and the bytes
    disagree, keep the bytes and write `// RULE-EXCEPTION: <rule>, <reason the bytes give>` at the code.
 2. **Identical bytes alone are not a match.** A function counts as matched only when its bytes match *and* it
-   passes every [match] rule (R1, R2, R4, R13, R17, R18). Byte-exact but failing one is `MATCH-PENDING`: kept as
+   passes every [match] rule (R1, R2, R4, R13, R17, R18, and the project's R38). Byte-exact but failing one is `MATCH-PENDING`: kept as
    the best-known source, counted in "bytes matched" and not in "matched under the rules", and open work. A
    function the evidence shows was written in assembly is `ORIGINAL-ASM`, listed apart and counted neither way.
 3. **Two numbers, always:** **matched under the rules** (the headline) and **bytes matched**.
@@ -292,6 +301,7 @@ The catalogue is the `decomp-code-rules` skill; this section is its project prof
 | parking | **Leave in place (owner ruling 2026-12-12).** A function that compiles but doesn't match stays in its unit with its complete body, so `match` keeps comparing it, and carries a trailing `// NONMATCHING: <reason>` on its definition line (a trailing comment adds no line). A unit always compiles: never commit a body that doesn't. |
 | template emission | A unit may hold explicit instantiations (`template class THashString<cvar*, 37>;`) so it emits the template instances retail's object did while the code that used them isn't written yet, with a comment saying so; as Silent Hill: Homecoming does (its docs/tools.md, `harvest`). They go once the unit's own code emits those instances. A per-unit build setting is a `// flags:` line (`-inline deferred`, `-O0`) with the evidence in a comment beside it, never a `#pragma` in the source. |
 | one definition (R1) | A type is defined once, in a header every user includes: `dvc rules` flags a type defined in two files even when the copies agree. Before defining a type, look for it (`grep -rn "class Name"`): Sony and RAD types live in the include/ stand-ins (`ThreadParam` in kernel.h, for C and C++ alike), Parsifal's public types in src/lib/Parsifall.a/parsifal.h. A type the debug info places in no recorded header goes in the lowest recorded header all its users reach, with the reason beside it (`qwd128`, in ps2_vu0.h), and moves when evidence shows its real home. Never copy a type into your own header to avoid an include. |
+| referenced data (R38) | **Project rule, owner ruling 2026-12-18:** the strings and constants a function references are part of it. A function whose referenced anonymous data (string literals, `@N` float and double constants, jump tables and other tables) differs from retail's bytes at the relocated address is open until the data is fixed: `match` and `report` print a `DATA` line per referent and give it `pending:R38`. Fix the literal or the constant in the source; a string an inline function shares across units (`@STRING@<function>`) is fixed in that function's header. See "What counts as a match". |
 | markers | `// NONMATCHING: <reason>` (parked); `// MATCH-PENDING: <rule>, <reason>` (bytes exact, a [match] rule fails); `// RULE-EXCEPTION: <rule>, <reason the bytes give>` (a style rule the bytes defeat); `// ORIGINAL-ASM` (written in assembly); `// BUG: <what the original did>` or `// QUIRK: <...>` labels a genuine quirk of the original (R36: an unused local holding a real value, a shipped bug), and the merge review checks its evidence; a padding-named member (`pad`) that the debug info records carries `// DWARF: <what it records>` (R17), not a `RULE-EXCEPTION`, which never excuses a [match] rule. Each goes as a trailing comment on the definition line, or on the line of the code it excuses. |
 | `rules` command | `dvc rules` checks the mechanical rows. List evidenced asm helpers in `config/rules.tsv`. `dvc report` counts rule matches before byte matches and records `ok`, `pending:R...` or `asm` in the rules column. |
 | tightened or relaxed rules | None. |
