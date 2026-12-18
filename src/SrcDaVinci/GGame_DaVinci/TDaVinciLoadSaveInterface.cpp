@@ -1,8 +1,8 @@
 #include "TDaVinciLoadSaveInterface.h"
 #include "GO.h"
 
-
-
+// UnlockCurrentLevel* inline IsCurrentLevel*Unlocked, which the unit defines after them:
+// flags: -inline deferred
 
 
 
@@ -661,7 +661,7 @@ void TDaVinciLoadSaveInterface::SetCurrentSession(TPlayerSession* playerSession)
 
 // }
 
-void TDaVinciLoadSaveInterface::UnlockCurrentLevelArtifact() // NONMATCHING: retail inlines IsCurrentLevel*Unlocked (defined later in the unit) with its bool masks; ours calls it
+void TDaVinciLoadSaveInterface::UnlockCurrentLevelArtifact() // NONMATCHING: 12/27, retail keeps &m_checkpointData in a register across the inlined IsCurrentLevel*Unlocked and tests its result with branches
 {
 	if (IsCurrentLevelArtifactUnlocked() != true)
 
@@ -669,7 +669,7 @@ void TDaVinciLoadSaveInterface::UnlockCurrentLevelArtifact() // NONMATCHING: ret
 		m_pCurrentSession->m_checkpointData.m_bLevelArtifactUnlocked = true;
 }
 
-void TDaVinciLoadSaveInterface::UnlockCurrentLevelCoin() // NONMATCHING: retail inlines IsCurrentLevel*Unlocked (defined later in the unit) with its bool masks; ours calls it
+void TDaVinciLoadSaveInterface::UnlockCurrentLevelCoin() // NONMATCHING: 12/27, retail keeps &m_checkpointData in a register across the inlined IsCurrentLevel*Unlocked and tests its result with branches
 {
 	if (IsCurrentLevelCoinUnlocked() != true)
 
@@ -677,7 +677,7 @@ void TDaVinciLoadSaveInterface::UnlockCurrentLevelCoin() // NONMATCHING: retail 
 		m_pCurrentSession->m_checkpointData.m_bLevelCoinUnlocked = true;
 }
 
-void TDaVinciLoadSaveInterface::UnlockCurrentLevelPlanet() // NONMATCHING: retail inlines IsCurrentLevel*Unlocked (defined later in the unit) with its bool masks; ours calls it
+void TDaVinciLoadSaveInterface::UnlockCurrentLevelPlanet() // NONMATCHING: 12/27, retail keeps &m_checkpointData in a register across the inlined IsCurrentLevel*Unlocked and tests its result with branches
 {
 	if (IsCurrentLevelPlanetUnlocked() != true)
 
