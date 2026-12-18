@@ -12,19 +12,19 @@ bool ILevelStart::Init()
 	return IObject::Init();
 }
 
-// UNWRITTEN: void ILevelStart::Trigger()
-// {
-//   int i;
+void ILevelStart::Trigger()
+{
+	int i;
 
 
-
-
-
-
-
-
-
-// }
+	if (!TGDaVinciInterface::GetOptions()->m_checkpointLoaded)
+	{
+		for (i = 0; i < m_objectList.Length(); i++)
+		{
+			SendTrigger(m_objectList[i], false);
+		}
+	}
+}
 
 void ILevelStart::Prop_Serialize()
 {

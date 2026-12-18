@@ -2,7 +2,7 @@
 #define ILEVELSTART_H
 #include "IEntity.h"
 class TInstRenderData;
-
+#include "TGDaVinciInterface.h"
 
 
 class ILevelStart : public IEntity
@@ -17,7 +17,7 @@ public:
 	virtual void UnTrigger() { }
 	virtual void Trigger();
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&);
-	TArray<int> m_objectList; // +0x1e0 DWARF: element type not recorded
+	TArray<IObject*> m_objectList; // +0x1e0 DWARF: element type not recorded; Trigger sends each entry a trigger
 	ILevelStart();
 };
 
