@@ -406,9 +406,9 @@ void PS2_Render(const TMaterial& material, const TMeshAttributes* pAttributes, b
 
 void PS2_Serialize(TArchive& archive, void*& handle)
 {
-	if (archive.IsReading()) handle = new TArray<TPS2RenderGroup*>;
-	archive << *(TArray<TPS2RenderGroup*>*)handle;
+	if (archive.IsReading()) handle = new TArray<TPS2RenderGroup*>; archive << *(TArray<TPS2RenderGroup*>*)handle;
 }
+
 
 
 
