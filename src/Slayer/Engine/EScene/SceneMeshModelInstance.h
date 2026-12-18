@@ -181,7 +181,7 @@ class TMeshModel
 public:
 	TStreamingStub_Mesh m_basis;
 	TFileName* m_pFileName;
-	char* m_pNameOnly;
+	const char* m_pNameOnly;
 	bool m_loaded;
 	bool m_hasBoneAnimBindings;
 	void* m_hAppData;

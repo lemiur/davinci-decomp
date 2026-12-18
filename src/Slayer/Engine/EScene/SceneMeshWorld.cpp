@@ -4,7 +4,7 @@
 #include "StdOctTree.h"
 #include "SceneMeshWorld.h"
 #include "StdGlobalMaterial.hpp"
-
+#include "ps2_renderimplementation.h"
 TWeatherGrid* TMeshWorld::pWeatherGrid;
 TMeshWorld* TMeshWorld::s_pGlobalInstance;
 
@@ -869,28 +869,28 @@ void TMeshWorld::TexturesRelease()
 
 
 
-// UNWRITTEN: void TMeshWorld::InitializeProjectorLightingManager()
-// {
-//   unsigned int i;
-//   TStreamableWorldMesh& sectorMesh;
-//   unsigned int j;
+void TMeshWorld::InitializeProjectorLightingManager()
+{
+	for (unsigned int i = 0; i < dSector.Length(); i++)
+	{
+		TStreamableWorldMesh& sectorMesh = dSector[i];
+		if (sectorMesh.m_pSector && !sectorMesh.m_pSector->m_ProjectorLighting)
+		{
+			sectorMesh.m_pSector->m_ProjectorLighting = new unsigned int[sectorMesh.m_pSector->m_dMaterial.Length() + 1];
+			sectorMesh.m_pSector->m_staticProjectorLighting = new unsigned int[sectorMesh.m_pSector->m_dMaterial.Length() + 1];
+			if (sectorMesh.m_pSector->m_ProjectorLighting)
+			{
+				for (unsigned int j = 0; j < sectorMesh.m_pSector->m_dMaterial.Length(); j++)
+				{
+					sectorMesh.m_pSector->m_ProjectorLighting[j] = 0;
+					sectorMesh.m_pSector->m_staticProjectorLighting[j] = 0;
+				}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+				sectorMesh.m_pSector->m_ProjectorLightingVersion = 0;
+			}
+		}
+	}
+}
 
 
 
@@ -1114,27 +1114,27 @@ void TMeshWorld::TexturesRelease()
 
 // }
 
-// UNWRITTEN: void TMeshWorld::ResetVisiblityOnOctNode(TOctTreeNode* pNode, int iSector)
-// {
-//   unsigned int i;
-//   TSplitNodeOctTreeExportData* pThisMat;
-//   unsigned int i;
+void TMeshWorld::ResetVisiblityOnOctNode(TOctTreeNode* pNode, int iSector)
+{
+	if (!pNode)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (pNode->m_numObjects && pNode->m_dObjects)
+	{
+		for (unsigned int i = 0; i < pNode->m_dObjects->Length(); i++)
+		{
+			TSplitNodeOctTreeExportData* pThisMat = static_cast<TSplitNodeOctTreeExportData*>((*pNode->m_dObjects)[i]);
+			pThisMat->m_visiblityFlag = true;
+			if (dSector[iSector].m_pSector)
+				dSector[iSector].m_pSector->m_dMaterial[pThisMat->m_materialID].m_bIsVisible = false;
+		}
+	}
+	for (unsigned int i = 0; i < TOctTreeNode::NUM_CHILDREN; i++)
+	{
+		if (pNode->m_children[i])
+			ResetVisiblityOnOctNode(pNode->m_children[i], iSector);
+	}
+}
 
 
 

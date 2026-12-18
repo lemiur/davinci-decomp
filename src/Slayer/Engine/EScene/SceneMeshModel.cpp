@@ -5,7 +5,7 @@
 #include "EGInterface.h"
 bool TMeshModel::s_baseLoadComplete;
 #include "EMBoneName.h"
-
+#include "EMClasses.h"
 
 
 
@@ -194,33 +194,33 @@ bool TMeshModel::s_baseLoadComplete;
 // }
 
 
-// UNWRITTEN: void TStreamingStub_Mesh::Serialize(TArchive& archive)
-// {
-//   int i;
+void TStreamingStub_Mesh::Serialize(TArchive& archive)
+{
+	archive << m_modelTransformIsIdentity;
+	if (!m_modelTransformIsIdentity)
+	{
+		if (archive.IsReading())
+			m_pModelTransform = new TMatrix4;
+		m_pModelTransform->Serialize(archive);
+	}
+	archive << m_associatedSegment;
+	archive << m_hasAlphaChannel;
+	archive << m_hasAlphaDescriptors;
+	archive << m_nMesh;
+	archive << m_nBone;
+	archive << m_stringTable;
 
+	if (archive.IsReading())
+	{
+		m_dMesh = new TSubMesh[m_nMesh];
+		m_rebindedMaterials = false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	for (int i = 0; i < m_nMesh; i++)
+	{
+		archive.Serialize(&m_dMesh[i], sizeof(TSubMesh));
+	}
+}
 
 
 
@@ -356,46 +356,46 @@ TMeshModel::~TMeshModel() // NONMATCHING: retail inlines ~THashAllocator, which 
 
 
 
-// UNWRITTEN: void TMeshModel::_Stream_In(TArchive* pArchive, const TFileName* filename, TTrivialMemoryPool* pMemoryPool)
-// {
-//   TMMSHFile file;
-//   int i;
-//   int i;
-//   int i;
+void TMeshModel::_Stream_In(TArchive* pArchive, const TFileName* filename, TTrivialMemoryPool* pMemoryPool)
+{
+	m_loaded = true;
+
+	if (pArchive)
+	{
+
+		TMMSHFile file;
+
+		IStandard->base.m_pMemoryPool = pMemoryPool;
+		file.Serialize(*pArchive);
+		IStandard->base.m_pMemoryPool = 0;
+
+		if (file.ModelList.Length() == 1)
+		{
+			for (int i = 0; i < m_nMeshes; i++)
+				m_pMeshes = &file.ModelList[0]->dMeshes[0];
+		}
+		else
+		{
+			for (int i = 1; i < file.ModelList.Length(); i++)
+			{
+				file.ModelList[0]->dMeshes.Add(file.ModelList[i]->dMeshes[0]);
+				file.ModelList[i]->dMeshes.Remove(0);
+			}
+
+			m_pMeshes = &file.ModelList[0]->dMeshes[0];
+		}
 
 
+		for (int i = 0; i < m_nMeshes; i++)
+		{
+			m_pMeshes[i]->m_pModel->filename = *filename;
+			m_pMeshes[i]->TexturesConstruct(0, 0, 0);
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		m_pFileName = &m_pMeshes[0]->m_pModel->filename;
+		m_pNameOnly = m_pFileName->GetFile();
+	}
+}
 
 
 
@@ -1192,7 +1192,7 @@ void TMeshModel::InitFromMeshData(TMMesh** pMeshes, int nMeshes, bool skinned)
 {
 	TMeshModel* pModel = new TMeshModel;
 	pModel->m_pFileName = 0;
-	pModel->m_pNameOnly = const_cast<char*>(pNameOnly);
+	pModel->m_pNameOnly = pNameOnly;
 	pModel->m_basis.Serialize(archive);
 
 	pModel->InitFromMeshData(0, pModel->m_basis.m_nMesh, false);
