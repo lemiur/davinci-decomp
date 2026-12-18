@@ -118,9 +118,9 @@ void ITileMesh::Render(const TGRenderParams& params)
 
 
 
-// The integer overload of MAbs. Its home is StdMathTrig.h beside MAbs(float) and MAbs(double); that header
-// is the shell lane's this pass, so it waits here until it can move (proposed in the puzzles lane report).
-inline int MAbs(int value) { return value < 0 ? -value : value; }
+
+
+
 
 
 

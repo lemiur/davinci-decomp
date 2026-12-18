@@ -19,13 +19,13 @@ inline float MClamp(float value, float minValue, float maxValue)
 	return result;
 }
 
-
-
-
-
-
-
-
+// MClamp -- The integer overload compares in C (inlined in IGridPuzzle::SelectKey and ICombinationLockPuzzleTrigger::Trigger).
+inline int MClamp(int value, int minValue, int maxValue)
+{
+	if (value < minValue) return minValue;
+	if (value > maxValue) return maxValue;
+	return value;
+}
 
 
 
@@ -441,8 +441,8 @@ inline float MACos(float value)
 
 
 
-
-
+// MAbs -- The integer overload negates a negative value.
+inline int MAbs(int value) { return value < 0 ? -value : value; }
 // MAbs -- The single-precision overload clears the sign bit with one EE instruction.
 inline float MAbs(float value) { float retVal; asm { abs.s retVal, value } return retVal; }
 // MAbs -- The double-precision overload uses a comparison.
