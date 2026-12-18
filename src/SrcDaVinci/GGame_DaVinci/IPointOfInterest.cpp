@@ -36,24 +36,24 @@ IPointOfInterest::IPointOfInterest()
 	m_state = 0;
 }
 
-// UNWRITTEN: void IPointOfInterest::Prop_Serialize()
-// {
-//   TScriptDef* pScriptDef;
+void IPointOfInterest::Prop_Serialize()
+{
+	TScriptDef* pScriptDef = &__s_IPointOfInterestScriptDef;
+	IObject::Prop_Serialize();
 
 
+	pScriptDef->Prop_AddFlt("Radius", m_radius, 0, 1.0f, 1.0e38f)->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddInt("Priority", m_priority, 0, 0, 0x7fffffff);
+	pScriptDef->Prop_AddBool("Player sees?", m_playerLooksAt, 0);
+	pScriptDef->Prop_AddInstList<ICharacter>("Characters interested", m_CharactersInterest, 16, 0)->nSlayEdPropType = 2;
 
-
-
-
-
-
-
-
-
-
-
-
-// }
+	pScriptDef->Prop_AddFlt("Time", m_timer, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddInstList<IObject>("Look Triggers", m_lookTrigger, 8, 0)->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddBool("Look Trigger Once?", m_onTriggerOnce, 0);
+	pScriptDef->Prop_AddInstList<IObject>("Release Triggers", m_releaseTrigger, 8, 0)->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddBool("Release Trigger Once?", m_offTriggerOnce, 0);
+	pScriptDef->Prop_AddFlt("Reset Time", m_resetTimer, 0, -1.0e38f, 1.0e38f);
+}
 
 // UNWRITTEN: void IPointOfInterest::Ghost()
 // {
