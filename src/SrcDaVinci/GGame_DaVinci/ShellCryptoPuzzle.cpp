@@ -82,7 +82,7 @@ bool ICryptoPuzzleTrigger::Init()
 
 
 
-TShellCryptoBase::TShellCryptoBase(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TSound in Types_Instance.h
+TShellCryptoBase::TShellCryptoBase(TNewGui* pGui, TNewScreenItem* pParent)
 	: TNewScreenItem(pGui, pParent), m_renderCryptoBox(false), m_bWordWrap(false),
 	  m_bUseAlternateAlphabet(false), m_pulseElapsed(0.0f), m_currentIndex(0), m_maxWidth(16),
 	  m_minCoord(1.0e37f, 1.0e37f), m_maxCoord(-1.0f, -1.0f), m_mousePressed(0), m_canExitPuzzle(false), m_alphabetMoveMode(false)

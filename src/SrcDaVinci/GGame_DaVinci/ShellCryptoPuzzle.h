@@ -2,7 +2,7 @@
 #define SHELLCRYPTOPUZZLE_H
 
 #include "ShellCommonScreenItems.h"
-
+#include "Types_Instance.h"
 
 
 
@@ -70,8 +70,8 @@ public:
 	void* m_cryptoLetterGlow;
 	void* m_cryptoUsedGlow;
 	bool m_renderCryptoBox;
-	unsigned char unk78[96]; // TSound m_soundMove
-	unsigned char unkD8[96]; // TSound m_soundSelect
+	TSound m_soundMove;
+	TSound m_soundSelect;
 	int m_charSize;
 	bool m_useCharOffset;
 	int m_vertOffset;
