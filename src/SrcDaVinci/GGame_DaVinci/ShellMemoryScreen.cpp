@@ -44,46 +44,46 @@ void TDaVinciMemoryScreen::Init()
 
 
 
-// UNWRITTEN: void TDaVinciMemoryScreen::StartTransitionIn()
-// {
-//   int i;
+void TDaVinciMemoryScreen::StartTransitionIn()
+{
+	TGuiScreen::StartTransitionIn();
 
+	if (GetManager()->GetLastGui() && GetManager()->GetLastGui()->m_name == TIDStringLiteral("start_screen"))
+	{
+		m_bNeedsToFadeIn = true;
+		m_transitionTime = 1.0f;
+	}
+	else
+	{
+		m_bNeedsToFadeIn = false;
+		m_transitionTime = 0.25f;
+	}
 
+	if (m_bNeedsToFadeIn == true)
+	{
+		for (int i = 0; i < m_dItemsToFade.Length(); i++)
+		{
+			m_dItemsToFade[i]->SetRunTimeAlpha(0.0f);
+			m_dItemsToFade[i]->SetVisible(false);
+		}
+	}
+}
 
+void TDaVinciMemoryScreen::TransitionTick(float elapsed)
+{
+	TGuiScreen::TransitionTick(elapsed);
 
+	if (m_bNeedsToFadeIn == true)
+	{
+		float alpha = m_totalElapsed / m_transitionTime;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TDaVinciMemoryScreen::TransitionTick(float elapsed)
-// {
-//   float alpha;
-//   int i;
-
-
-
-
-
-
-
-
-
-
-// }
+		for (int i = 0; i < m_dItemsToFade.Length(); i++)
+		{
+			m_dItemsToFade[i]->SetRunTimeAlpha(alpha);
+			m_dItemsToFade[i]->SetVisible(true);
+		}
+	}
+}
 
 // UNWRITTEN: void TDaVinciMemoryScreen::OnTransitionInCompleted()
 // {
