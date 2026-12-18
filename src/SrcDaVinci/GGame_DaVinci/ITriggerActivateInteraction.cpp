@@ -227,20 +227,20 @@ void ITriggerActivateInteraction::EnableRootRel(ICharacterDaVinci* actor, bool e
 		m_rootRelActor = 0;
 }
 
-void ITriggerActivateInteraction::DamageActors(ICharacterDaVinci* attacker, float damage) // NONMATCHING: 45/49 instructions; the body is one row longer than the recorded frame (rows 230-243)
+void ITriggerActivateInteraction::DamageActors(ICharacterDaVinci* attacker, float damage)
 {
 	TGDamage d;
-	int i;
-	d.pObject = m_interactionObject;
-	d.pObjectAttacker = (IObject*)attacker;
+	d.pObjectAttacker = attacker;
 	d.damage = damage;
+	d.pObject = m_interactionObject;
 	TGO::Object_Damage(m_interactionObject, d);
-	for (i = 0; i < m_actors.Length(); ++i)
+	for (int i = 0; i < m_actors.Length(); ++i)
 	{
 		d.pObject = m_actors[i].m_object;
 		TGO::Object_Damage(m_actors[i].m_object, d);
 	}
 }
+
 
 
 void ITriggerActivateInteraction::Ghost()
