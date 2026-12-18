@@ -1803,7 +1803,7 @@ void TInstanceProperty_Controller::AccumulateInstanceRef(void* aPropertyDataPtr,
 
 
 
-// UNWRITTEN: int TInstanceProperty_Sound::GetResourceManagerType() { }
+int TInstanceProperty_Sound::GetResourceManagerType() { return 7; }
 
 
 
@@ -1812,7 +1812,7 @@ void TInstanceProperty_Controller::AccumulateInstanceRef(void* aPropertyDataPtr,
 
 
 
-// UNWRITTEN: int TInstanceProperty_Music::GetResourceManagerType() { }
+int TInstanceProperty_Music::GetResourceManagerType() { return 8; }
 
 
 

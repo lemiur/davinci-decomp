@@ -2049,18 +2049,23 @@ TProperty* TScriptDef::Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix,
 
 
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddSnd(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags)
-// {
-//   TInstanceProperty_Sound aProperty;
-//   TInstanceProperty_Sound* pProperty;
+TProperty* TScriptDef::Prop_AddSnd(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags)
+{
 
 
+	TInstanceProperty_Sound aProperty;
+	TInstanceProperty_Sound* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	pProperty->pszPath = pszPath;
+	pProperty->pszInitialFolder = pszInitialFolder;
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
 
 
 
-// }
 
 
 
@@ -2086,15 +2091,21 @@ TProperty* TScriptDef::Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix,
 
 
 
+TProperty* TScriptDef::Prop_AddMusic(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags)
+{
 
 
+	TInstanceProperty_Music aProperty;
+	TInstanceProperty_Music* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	pProperty->pszPath = pszPath;
+	pProperty->pszInitialFolder = pszInitialFolder;
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddMusic(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags)
-// {
-//   TInstanceProperty_Music aProperty;
-//   TInstanceProperty_Music* pProperty;
 
 
 
@@ -2102,14 +2113,24 @@ TProperty* TScriptDef::Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix,
 
 
 
-// }
 
 
 
 
 
+TProperty* TScriptDef::Prop_AddRes(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, const char* pszExt, TString& field, unsigned short flags)
+{
 
 
+	TInstanceProperty_ResourceString aProperty;
+	TInstanceProperty_ResourceString* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	pProperty->pszPath = pszPath;
+	pProperty->pszInitialFolder = pszInitialFolder;
+	pProperty->pszExt = pszExt;
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
 
@@ -2118,10 +2139,6 @@ TProperty* TScriptDef::Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix,
 
 
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddRes(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, const char* pszExt, TString& field, unsigned short flags)
-// {
-//   TInstanceProperty_ResourceString aProperty;
-//   TInstanceProperty_ResourceString* pProperty;
 
 
 
@@ -2130,35 +2147,18 @@ TProperty* TScriptDef::Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix,
 
 
 
-// }
+TProperty* TScriptDef::Prop_AddImg(const char* pFieldName, const char* pszPath, TString& field, unsigned short flags)
+{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddImg(const char* pFieldName, const char* pszPath, TString& field, unsigned short flags)
-// {
-//   TInstanceProperty_Image aProperty;
-//   TInstanceProperty_Image* pProperty;
-
-
-
-
-
-
-
-// }
+	TInstanceProperty_Image aProperty;
+	TInstanceProperty_Image* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	pProperty->pszPath = pszPath;
+	pProperty->pszInitialFolder = "";
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
 

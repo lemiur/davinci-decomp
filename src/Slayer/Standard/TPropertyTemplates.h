@@ -1693,7 +1693,7 @@ public:
 	virtual void SetValue(void*, TString, short) = 0;
 	virtual const char* GetTypeName() const { return "Resource"; }
 	virtual unsigned int GetType() const { return 14; }
-	TProperty_Resource() : pszPath(0), pszInitialFolder(0), pszExt(0) {}
+	TProperty_Resource() { pszPath = 0; pszInitialFolder = 0; pszExt = 0; }
 };
 
 
