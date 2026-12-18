@@ -197,6 +197,25 @@ public:
 
 
 
+
+
+
+
+
+
+
+	TCrashDataContext PushCrashDataContext(const TCrashDataContext& _context)
+	{
+		TCrashDataContext ret = context;
+		context = _context;
+		return ret;
+	}
+	void PopCrashDataContext(const TCrashDataContext& _context)
+	{
+		context = _context;
+	}
+
+
 	TEInterface()
 	{
 		pStaticParams = 0;
@@ -241,25 +260,6 @@ public:
 		context.m_crashArea = TCrashArea(0);
 		context.m_pCrashData = 0;
 	}
-
-
-	// DWARF: recorded at EGInterface.h lines 208-216, where the constructor now sits.
-	TCrashDataContext PushCrashDataContext(const TCrashDataContext& _context)
-	{
-		TCrashDataContext ret = context;
-		context = _context;
-		return ret;
-	}
-	void PopCrashDataContext(const TCrashDataContext& _context)
-	{
-		context = _context;
-	}
-
-
-
-
-
-
 
 
 
