@@ -303,6 +303,7 @@ public:
 		pParent = 0;
 		pOwner = 0;
 	}
+	~TCBone() {}
 	TCBoneNodeAnim* GetBoneNodeAnim(short anim);
 	void FindBoneToModelTMsRecursiveFast(short animIndex, short frame, TMatrix4& parentTM, TArray<TMatrix4>& boneTMs, TArray<TBoneRotKeyFrameSearch>& dRotSearch, TArray<TBoneTranKeyFrameSearch>& dTranSearch);
 	static TCBone* DefineFromBaseMesh(TMeshModel* pOwner, TMMesh* pMesh, int srcBoneIdx, TArray<TCBone*>& dBone, const TMatrix4& parentTMInverse);
@@ -495,7 +496,13 @@ public:
 #include "StdHashString.h"
 
 class TCBanFile;
-class TFacialAnimationBoneList;
+// DWARF: recorded in IDaVinciGameShell.cpp; SceneMeshModel.cpp deletes it inline.
+class TFacialAnimationBoneList
+{
+public:
+	TArray<short> m_dGroup[4];
+	TArray<short> m_dMapToAnimData[4];
+};
 class TSkinnedData
 {
 public:
@@ -509,6 +516,14 @@ public:
 	TArray<unsigned char> m_dAnim_IndexSkeletonRemap; // DWARF: element type not recorded
 	TCBanFile* m_pBanFile;
 	TFacialAnimationBoneList* m_pFacialBoneList;
+
+	TSkinnedData()
+	{
+		m_pAnimHash = 0;
+		m_pAnimHashNode = 0;
+		m_pBanFile = 0;
+		m_pFacialBoneList = 0;
+	}
 };
 
 #endif

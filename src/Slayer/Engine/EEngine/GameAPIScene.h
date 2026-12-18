@@ -381,7 +381,7 @@ public:
 	void FrameAnimate(float elapsed);
 	bool UpdateRenderModes(bool textures, bool lightmaps, bool onlyFirstLayer);
 	void UnregisterMaterial(TMaterial* pMaterial);
-	// Data members not yet reconstructed.
+	void RegisterMaterial(TMaterial* pMaterial, TETexture* pTexture); // Data members not yet reconstructed.
 };
 
 class TLightHandle;

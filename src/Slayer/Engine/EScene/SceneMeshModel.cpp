@@ -4,7 +4,7 @@
 #include "ESMModelStaticInst.h"
 #include "EGInterface.h"
 bool TMeshModel::s_baseLoadComplete;
-
+#include "EMBoneName.h"
 
 
 
@@ -399,26 +399,26 @@ TMeshModel::TMeshModel()
 
 
 
-// UNWRITTEN: void TMeshModel::_Stream_Out(bool unloadFromMemory)
-// {
-//   int i;
+void TMeshModel::_Stream_Out(bool unloadFromMemory)
+{	int nBones = m_basis.m_nBone; // the count is held across the name lookup (no row of its own); the debug info does not record it
+	if (nBones > 1)
+		IStandard->base.pAbort(TString("You are attempting to 'stream' a skinned mesh (filename %s, bone count = %d), and this will break the streaming system!  Make sure this mesh is marked to _not_ stream", Name(), nBones).GetBufPtr());
+	m_loaded = false;
 
+	m_basis.m_rebindedMaterials = false;
 
+	if (unloadFromMemory)
+	{
 
+		for (int i = m_nMeshes - 1; i >= 0; i--)
+		{
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+			delete m_pMeshes[i];
+		}
+		m_pMeshes = 0;
+		m_pFileName = 0;
+	}
+}
 
 
 
@@ -505,32 +505,32 @@ void TMeshModel::TexturesRelease()
 
 
 
-// UNWRITTEN: void TMeshModel::MergeBoneAnim(TCBoneAnim* pTree, short idx, bool fHash)
-// {
+void TMeshModel::MergeBoneAnim(TCBoneAnim* pTree, short idx, bool fHash)
+{
+
+	m_pSkinned->dBoneAnims[idx] = pTree;
+
+	if (!pTree) return;
+
+
+	if (m_pSkinned->m_pAnimHash && fHash)
+
+
+		m_pSkinned->m_pAnimHash->Insert(pTree->name, idx);
+
+
+
+	if (m_pSkinned->m_dBone.Length() > 1)
+	{
+		TMBoneName::s_pErrorAnim = pTree->name;
+		BindNewAnim(pTree);
+		TMBoneName::s_pErrorAnim = 0;
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
@@ -603,39 +603,39 @@ void TMeshModel::TexturesRelease()
 
 
 
-// UNWRITTEN: short TMeshModel::BindAdditionalBoneAnim(TCBoneAnim* pAnim, bool bCinematic)
-// {
-//   int i;
-//   int nBoneAnims;
-//   short index;
+short TMeshModel::BindAdditionalBoneAnim(TCBoneAnim* pAnim, bool bCinematic)
+{
 
 
 
+	for (int i = 0; i < m_pSkinned->dBoneAnims.Length(); i++)
+		if (m_pSkinned->dBoneAnims[i] == pAnim)
+			return i;
+
+	int nBoneAnims = m_pSkinned->dBoneAnims.Length() + 1;
+	m_hasBoneAnimBindings = true;
+
+	short index = m_pSkinned->dBoneAnims.Length();
 
 
+	m_pSkinned->dBoneAnims.SetLength(nBoneAnims, 0);
+	m_pSkinned->dBoneAnims[nBoneAnims - 1] = 0;
 
 
+	SetAllowableNumAnims(nBoneAnims, false);
 
 
+	MergeBoneAnim(pAnim, index, false);
 
 
+	m_pSkinned->dBoundBoneAnims.SetLength(nBoneAnims, 0);
+	m_pSkinned->dBoundBoneAnims[index] = 0;
 
 
+	m_pSkinned->dBoundBoneAnims[index] = TCBoundBoneAnim::BindAnim(index, pAnim, *this, bCinematic, 0.0f, false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return index;
+}
 
 
 // UNWRITTEN: TCBanFile* TMeshModel::PreBindBoneAnims(int nBoneAnims, TCBoneAnim** pAnims, const TArray<const char*>& dPackages, int nNames, const char** pNames, const TArray<const char*>* dOverloadDir, float verticalOffset, bool forceBindZero)
@@ -970,10 +970,24 @@ void TMeshModel::TexturesRelease()
 
 
 
-// UNWRITTEN: void TMeshModel::InitFromMeshData(TMMesh** pMeshes, int nMeshes, bool skinned)
-// {
-//   int i;
-//   int end;
+void TMeshModel::InitFromMeshData(TMMesh** pMeshes, int nMeshes, bool skinned)
+{
+	m_nMeshes = nMeshes;
+	m_pMeshes = pMeshes;
+
+
+	if (skinned)
+	{
+		m_pSkinned = new TSkinnedData;
+		TCBone::DefineFromBaseMesh(this, m_pMeshes[0], 0, m_pSkinned->m_dBone, m4Identity);
+	}
+
+	if (m_pSkinned)
+	{
+		m_pSkinned->m_BoneNames.Reserve(m_pSkinned->m_dBone.Length());
+		for (int i = 0, end = m_pSkinned->m_dBone.Length(); i != end; i++)
+			m_pSkinned->m_BoneNames.Add(m_pSkinned->m_dBone[i]->pNodeName);
+	}
 
 
 
@@ -995,21 +1009,7 @@ void TMeshModel::TexturesRelease()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
@@ -1348,35 +1348,35 @@ TCBoneAnim* TMeshModel::QueryBoneAnim(int idx) const
 }
 
 
-// UNWRITTEN: void TMeshModel::ClearBoneAnims()
-// {
+void TMeshModel::ClearBoneAnims() // NONMATCHING: retail inlines ~THashAllocator, which StdHashString.h:65 defines without inline (shared header; see report)
+{
+
+	m_pSkinned->dBoneAnims.Clear();
+
+	m_hasBoneAnimBindings = false;
+
+	m_pSkinned->dBoundBoneAnims.Clear();
+
+	delete[] (unsigned char*)m_pSkinned->m_pBanFile;
+	m_pSkinned->m_pBanFile = 0;
 
 
+	ClearAndDelete(m_pSkinned->m_dBone);
 
 
+	if (m_pSkinned->m_pFacialBoneList)
+	{
+		delete m_pSkinned->m_pFacialBoneList;
+		m_pSkinned->m_pFacialBoneList = 0;
+	}
 
 
+	delete m_pSkinned->m_pAnimHash;
+	m_pSkinned->m_pAnimHash = 0;
+	delete m_pSkinned->m_pAnimHashNode;
+	m_pSkinned->m_pAnimHashNode = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 

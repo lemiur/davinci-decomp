@@ -313,33 +313,33 @@ unsigned char TEMMeshInst::IsThereACustomizedMaterial(int index)
 	return GetCustomized()->m_dModifiedMaterial[index] != 0;
 }
 
-// UNWRITTEN: TMaterial* TEMMeshInst::GetCustomizedMaterial(int index)
-// {
-//   int k;
-//   int m;
-//   TMaterial* pMaterial;
-//   short save;
+TMaterial* TEMMeshInst::GetCustomizedMaterial(int index) // NONMATCHING: register allocation from the first statement on, and a MemCpy on line 336 is not yet traced (251/360 words)
+{
+	if (!GetCustomized()->m_dModifiedMaterial.Length())
+	{
+		GetCustomized()->m_dModifiedMaterial.SetLength(m_pTemplate->QueryMesh(m_indexMesh)->m_dMaterial.Length(), 0);
+		for (int k = 0; k < GetCustomized()->m_dModifiedMaterial.Length(); k++)
+			GetCustomized()->m_dModifiedMaterial[k] = 0;
 
+		int m = m_pTemplate->QueryMesh(m_indexMesh)->m_dMaterial.Length(); GetCustomized()->m_dModifiedTexture = new TETexture*[m];
+		for (int k = 0; k < m_pTemplate->QueryMesh(m_indexMesh)->m_dMaterial.Length(); k++)
+			GetCustomized()->m_dModifiedTexture[k] = 0;
+	}
 
+	if (!GetCustomized()->m_dModifiedMaterial[index])
+	{
+		TMaterial* pMaterial;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		pMaterial = &m_pTemplate->QueryMesh(m_indexMesh)->m_dMaterial[index];
+		short save = pMaterial->m_tableAnimated;
+		pMaterial->m_tableAnimated = -1;
+		GetCustomized()->m_dModifiedMaterial[index] = new TMaterial; // retail also calls MemCpy on this line after the constructor; not yet traced
+		pMaterial->m_tableAnimated = save;
+		if (IStandard->base.pIF->pScene)
+			IStandard->base.pIF->pScene->RegisterMaterial(GetCustomized()->m_dModifiedMaterial[index], 0);
+	}
+	return GetCustomized()->m_dModifiedMaterial[index];
+}
 // UNWRITTEN: void TEMMeshInst::TemplateWasStreamed()
 // {
 //   int i;

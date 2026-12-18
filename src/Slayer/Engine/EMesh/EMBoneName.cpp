@@ -10,28 +10,28 @@
 #include <algorithm>
 
 
-class TMBoneName
-{
-public:
-	struct TEntry
-	{
-		TIDString key;
-		unsigned short boneIndex;
-		TEntry(const TIDString& _key, unsigned short _boneIndex = 0) : key(_key), boneIndex(_boneIndex) {}
-		bool operator<(const TEntry& other) const { return key.m_CRC < other.key.m_CRC; }
-	};
-	TArray<TEntry> m_BoneNames;
-	TArray<unsigned short> m_BoneIndex;
-	static TMBoneName* s_pSingleton;
-	static int GetMaxBone();
-	static unsigned short GetIndex(const TIDString& name);
-	static unsigned char IsNameInList(const TIDString& name);
-	static TIDString& GetName(unsigned short index);
-	static void Term();
-	static void Init(TTextReader* pText);
-	static void Init(TEResInterface* pRes);
-};
+#include "EMBoneName.h"
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+char* TMBoneName::s_pErrorAnim;
 TMBoneName* TMBoneName::s_pSingleton;
 
 TTextReaderParams L_Params()
