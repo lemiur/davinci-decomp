@@ -1,7 +1,7 @@
 // Which element types the sequence helpers (StdSequenceOptimizers) may treat as plain memory.
 #ifndef ISPOD_H
 #define ISPOD_H
-
+class TMatrix4;
 class TVector;
 class TVector2;
 class TRGB;
@@ -30,6 +30,7 @@ namespace opt
 	template <> struct IsPOD<TRGB> { static const bool value = true; };
 	template <> struct IsPOD<TVector> { static const bool value = true; };
 	template <> struct IsPOD<TVector2> { static const bool value = true; };
+	template <> struct IsPOD<TMatrix4> { static const bool value = true; };
 }
 
 #endif
