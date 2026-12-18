@@ -10,6 +10,52 @@ public:
 	static bool IsCurrentFastForwarding();
 	static bool s_bLastCutsceneWasSkipped;
 	// Instance members and overrides not yet reconstructed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	ENTITY_RTTI(ICutscene, IEntity)
 };
 
 #endif
