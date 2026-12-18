@@ -2,8 +2,8 @@
 #include "InstanceManager.h"
 #include "IDaVinciGameShell.h"
 #include "PuzzleHUD.h"
-
-
+#include "EGlobalInterfaceTexture.h"
+#include "EGInterface.h"
 
 
 
@@ -557,22 +557,22 @@ TShellMemoryPuzzleUnscrambledText::TShellMemoryPuzzleUnscrambledText(TNewGui* pG
 	m_vertOffset = 10;
 }
 
-// UNWRITTEN: void TShellMemoryPuzzleUnscrambledText::Init()
-// {
-//   int width;
-//   int height;
+void TShellMemoryPuzzleUnscrambledText::Init()
+{
+	TShellCryptoBase::Init();
+	m_bUseAlternateAlphabet = true;
+	int width;
+	int height;
 
+	m_letterFrameBottom = StdGetInterface()->base.pIF->pTexture->Cache(TFileName("interfc\\front_end\\olame_puzzle\\dvc_ohlame_lettercell_frame_bottom"), &width, &height, true, false, true);
+	m_letterFrameTop = StdGetInterface()->base.pIF->pTexture->Cache(TFileName("interfc\\front_end\\olame_puzzle\\dvc_ohlame_lettercell_frame_top"), &width, &height, true, false, true);
+	m_letterCellFrame = StdGetInterface()->base.pIF->pTexture->Cache(TFileName("interfc\\front_end\\olame_puzzle\\dvc_ohlame_lettercell_select_purple"), &width, &height, true, false, true);
+	m_letterCellFrameBottom = StdGetInterface()->base.pIF->pTexture->Cache(TFileName("interfc\\front_end\\olame_puzzle\\dvc_ohlame_lettercell_select_gold"), &width, &height, true, false, true);
+	m_letterGlow = StdGetInterface()->base.pIF->pTexture->Cache(TFileName("interfc\\front_end\\olame_puzzle\\dvc_ohlame_letterglow"), &width, &height, true, false, true);
+	m_letterGlowBottom = StdGetInterface()->base.pIF->pTexture->Cache(TFileName("interfc\\front_end\\olame_puzzle\\dvc_ohlame_blackglow"), &width, &height, true, false, true);
 
-
-
-
-
-
-
-
-
-
-// }
+	m_pScrambledText = rtti_cast<TShellMemoryPuzzleScrambledText>(GetParentGui()->FindItem(TIDStringLiteral("Puzzle")));
+}
 
 // UNWRITTEN: TString TShellMemoryPuzzleUnscrambledText::ProcessText(TString text)
 // {

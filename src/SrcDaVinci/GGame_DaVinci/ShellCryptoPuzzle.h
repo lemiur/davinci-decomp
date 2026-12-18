@@ -176,7 +176,7 @@ public:
 	virtual TRGBA& GetTextureColor(int index);
 	TShellCryptoAlphabet(TNewGui* pGui, TNewScreenItem* pParent);
 	TShellCryptoPuzzle* m_pPuzzle;
-	TArray<TVector2> m_letterPos;
+	TArray<TNewScreenItem*> m_letterPos;
 	TRGBA m_usedLetterColor;
 	TRGBA m_usedSelectedLetterColor;
 };

@@ -180,17 +180,17 @@ TDaVinciMissionSelectItem::TDaVinciMissionSelectItem(TNewGui* pGui, TNewScreenIt
 
 }
 
-// UNWRITTEN: void TDaVinciMissionSelectItem::Init()
-// {
+void TDaVinciMissionSelectItem::Init()
+{
+	m_pRomanNumeral = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("RomanNumeral")));
 
+	m_pRightMissionBar = GetParentGui()->FindItem(TIDStringLiteral("RightMissionBar"));
+	m_pLeftMissionBar = GetParentGui()->FindItem(TIDStringLiteral("LeftMissionBar"));
+	m_pRightNumeralBar = GetParentGui()->FindItem(TIDStringLiteral("RightNumeralBar"));
+	m_pLeftNumeralBar = GetParentGui()->FindItem(TIDStringLiteral("LeftNumeralBar"));
 
-
-
-
-
-
-
-// }
+	TDaVinciScrollingSelectItem::Init();
+}
 
 // UNWRITTEN: void TDaVinciMissionSelectItem::OnScreenSetFocus()
 // {

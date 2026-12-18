@@ -118,33 +118,33 @@ void TDaVinciPopupMessage::UpdateAlpha() // NONMATCHING: needs the PS2 float cla
 
 // }
 
-// UNWRITTEN: void TDaVinciPopupMessage::UpdateButtons()
-// {
-//   TNewScreenItem* pSelectButton;
+void TDaVinciPopupMessage::UpdateButtons()
+{
+	TNewScreenItem* pSelectButton = FindChild(TIDStringLiteral("SelectButton"));
 
+	if (pSelectButton)
+	{
+		pSelectButton->m_verticalOffset = GetPopupHeight() - 76.0f;
 
+		if (m_autoDeactivateTime > 0.0f)
+			pSelectButton->SetVisible(false);
+		else
+			pSelectButton->SetVisible(true);
+	}
+}
 
+void TDaVinciPopupMessage::UpdateSize()
+{
+	float popupHeight = GetPopupHeight();
 
+	m_verticalOffset = -popupHeight / 2.0f;
 
+	if (m_pWindow)
+		m_pWindow->ResizeHeight((int)popupHeight);
 
-
-
-
-
-// }
-
-// UNWRITTEN: void TDaVinciPopupMessage::UpdateSize()
-// {
-//   float popupHeight;
-
-
-
-
-
-
-
-
-// }
+	if (m_pWindowBackground)
+		m_pWindowBackground->ResizeHeight((int)(popupHeight - 64.0f));
+}
 
 // UNWRITTEN: void TDaVinciPopupMessage::OnActivated()
 // {
