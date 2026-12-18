@@ -1196,10 +1196,10 @@ void* TShellCryptoAlphabet::RemapLetter(char letter)
 }
 
 
-// UNWRITTEN: void TShellCryptoAlphabet::OnSetFocus()
-// {
-
-
-
-
-// }
+void TShellCryptoAlphabet::OnSetFocus()
+{
+	while (m_pPuzzle->IsLetterUsed(m_currentIndex) == true && m_currentIndex < 25)
+	{
+		m_currentIndex = MClamp(++m_currentIndex, 0, 25);
+	}
+}

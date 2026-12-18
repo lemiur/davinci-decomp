@@ -138,6 +138,7 @@ public:
 	TShellCryptoPuzzle(TNewGui* pGui, TNewScreenItem* pParent);
 	TString ProcessText(TString text);
 	void Trigger(const TString& cryptoText, IObject* pObjectToTriggerWhenComplete, IObject* pTriggerOnExit, IPuzzleHint* pPuzzleHint, bool puzzleExit);
+	bool IsLetterUsed(int letter) const { for (int i = 0; i < 27; i++) { if (m_dLetterRemap[i].m_bMapToSymbol == true) continue; if (m_dLetterRemap[i].m_letterRemap == letter) return true; } return false; }
 	bool m_active;
 	TLetterRemap m_dLetterRemap[27];
 	IObject* m_pObjectToTriggerOnExit;
@@ -145,7 +146,6 @@ public:
 	IPuzzleHint* m_pPuzzleHint;
 	bool m_bSolved;
 };
-
 
 
 
