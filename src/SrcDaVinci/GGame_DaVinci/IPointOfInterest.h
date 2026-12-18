@@ -33,6 +33,7 @@ public:
 	void StopTracking(ICharacter*);
 	void StartTracking(ICharacter*);
 	bool CanTrack(ICharacter* pCharacter);
+	void ReleaseHeadTracking();
 	IPointOfInterest();
 	static TScriptDef* GetClassScriptDef();
 };

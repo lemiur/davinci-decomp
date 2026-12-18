@@ -2,17 +2,17 @@
 #include "InstanceManager.h"
 #include "GO.h"
 #include "ICharacter.h"
-
+#include "ICharacterDaVinci.h"
 IMPLEMENT_OBJECT(IPointOfInterest, IEntity)
-
-
-
-
-
-
-
-
-
+inline void IPointOfInterest::ReleaseHeadTracking()
+{
+	if (m_playerLooksAt)
+		rtti_cast<ICharacterDaVinci>(TGO::GetPlayer())->m_headTarget = 0;
+	int id = GetID();
+	for (int n = 0; n < m_CharactersInterest.Length(); n++)
+		if (id == m_CharactersInterest[n]->m_headTarget)
+			m_CharactersInterest[n]->ResetHeadTracking(0.1f);
+}
 IPointOfInterest::IPointOfInterest()
 {
 
@@ -55,17 +55,17 @@ void IPointOfInterest::Prop_Serialize()
 	pScriptDef->Prop_AddFlt("Reset Time", m_resetTimer, 0, -1.0e38f, 1.0e38f);
 }
 
-// UNWRITTEN: void IPointOfInterest::Ghost()
-// {
+void IPointOfInterest::Ghost() // NONMATCHING: 55/56, the inlined ReleaseHeadTracking compares m_headTarget against the ID with its operands swapped (bne v1, s1)
+{
+	IObject::Ghost();
+	ReleaseHeadTracking();
+}
 
-
-// }
-
-// UNWRITTEN: void IPointOfInterest::UnGhost()
-// {
-
-
-// }
+void IPointOfInterest::UnGhost() // NONMATCHING: 55/56, as Ghost: the inlined comparison has its operands swapped
+{
+	IObject::UnGhost();
+	ReleaseHeadTracking();
+}
 
 
 
