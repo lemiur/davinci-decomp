@@ -17,7 +17,7 @@ TDaVinciMemoryScreen::TDaVinciMemoryScreen(TNewGui* pGui, TNewScreenItem* pParen
 {
 
 }
-
+#include "Main.h"
 void TDaVinciMemoryScreen::Init()
 {
 
@@ -35,7 +35,7 @@ void TDaVinciMemoryScreen::Init()
 	AddScreenItemToFade(TIDStringLiteral("SelectButton"));
 	AddScreenItemToFade(TIDStringLiteral("DPadIcon"));
 }
-
+#include "StdGlobalIDStringTable.h"
 
 
 
@@ -561,32 +561,32 @@ TDaVinciLoadGameMenuItem::TDaVinciLoadGameMenuItem(TNewGui* pGui, TNewScreenItem
 void TDaVinciLoadGameMenuItem::OnFinishedLoading() { OnNavigateNextPage(); }
 
 
-// UNWRITTEN: unsigned char TDaVinciLoadGameMenuItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
-// {
-//   TPlayerSessionHeader header;
-//   TGuiPopupMessage* pPopupMessage;
+bool TDaVinciLoadGameMenuItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+{
+	if (command == COMMAND_UI_SELECT)
+	{
+		if (TManager_DaVinci::m_gameMode == GAMEMODE_Game)
+			GetManager()->PlaySound(8, false); // "keypad_enter" in IDaVinciGameShell::InitSounds
+		else
+			GetManager()->PlaySound(2, false); // "keypad_enter" in IDaVinciShell::InitSounds
+
+		TPlayerSessionHeader header;
+		if (FindSavedGameHeader(header) == false)
+		{
+			TGuiPopupMessage* pPopupMessage = GetManager()->GetPopupMessage(TIDStringLiteral("DefaultPopup"));
+			pPopupMessage->Activate(this, IStandard->base.pIF->pStringTable->GetLocalText(TIDStringLiteral("IDS_SHELL_LOADING_EMPTY"), 0));
+			return true;
+		}
+
+		TDaVinciMemoryUnitManager::GetInstance()->StartSessionLoading(this, SLOT_NAMES[m_slotIndex], 0);
+		return true;
+	}
 
 
+	return TDaVinciMenuItem::ProcessInput(command, inputStream) == true;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
