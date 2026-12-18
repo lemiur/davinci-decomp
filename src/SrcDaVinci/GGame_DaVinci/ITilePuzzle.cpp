@@ -702,39 +702,39 @@ void ITilePuzzle::SwapTiles(ITileMesh* swapTile, bool interpolate)
 	}
 }
 
-// UNWRITTEN: void ITilePuzzle::SwapMulTiles(ITileMesh* swapTile1, ITileMesh* swapTile2, bool interpolate)
-// {
-//   TMatrix4 dest;
-//   TMatrix4 src;
-//   float destY;
-//   float srcY;
-//   TilePosition t;
-//   int swap_index;
+void ITilePuzzle::SwapMulTiles(ITileMesh* swapTile1, ITileMesh* swapTile2, bool interpolate)
+{
+	if (swapTile1 && swapTile2)
+	{
+		TMatrix4 dest = swapTile1->Mtx_GetWorld();
+		TMatrix4 src = swapTile2->Mtx_GetWorld();
+		float destY = src.rl.y;
+		float srcY = dest.rl.y;
+		if (interpolate)
+		{
+			src.rl.y = srcY;
+			dest.rl.y = destY;
+			swapTile1->BeginInterpolation(src.rl);
+			swapTile2->BeginInterpolation(dest.rl);
+		}
+		else
+		{
+			swapTile1->SetWorldAndStart(src);
+			swapTile2->SetWorldAndStart(dest);
+		}
+		TilePosition t = swapTile1->m_pos;
+		swapTile1->m_pos = swapTile2->m_pos;
+		swapTile2->m_pos = t;
 
+		int swap_index = swapTile1->m_index;
+		swapTile1->m_index = swapTile2->m_index;
+		swapTile2->m_index = swap_index;
 
+		m_moving = true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		PlaySlideSound();
+	}
+}
 
 
 
