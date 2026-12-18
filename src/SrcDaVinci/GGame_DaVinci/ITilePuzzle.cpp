@@ -118,9 +118,9 @@ void ITileMesh::Render(const TGRenderParams& params)
 
 
 
-
-
-
+// The integer overload of MAbs. Its home is StdMathTrig.h beside MAbs(float) and MAbs(double); that header
+// is the shell lane's this pass, so it waits here until it can move (proposed in the puzzles lane report).
+inline int MAbs(int value) { return value < 0 ? -value : value; }
 
 
 
@@ -610,34 +610,34 @@ void ITilePuzzle::Untrigger()
 
 // }
 
-// UNWRITTEN: unsigned char ITilePuzzle::CanMove(ITileMesh* tile) const
-// {
-//   int emptyRow;
-//   int emptyCol;
-//   int row;
-//   int col;
+bool ITilePuzzle::CanMove(ITileMesh* tile) const
+{
+	if (tile && tile != (ITileMesh*)m_tiles[m_blankTile])
+	{
+
+		int emptyRow = m_blankPos.m_row;
+		int emptyCol = m_blankPos.m_col;
+		int row = tile->m_pos.m_row;
+		int col = tile->m_pos.m_col;
+
+		if (emptyRow != row || emptyCol != col)
+		{
+			row = MAbs(row - emptyRow);
+			col = MAbs(col - emptyCol);
+			if (m_allowAllMoves)
+			{
+				return true;
+			}
 
 
+			if (row < 2 && col < 2)
+				if ((row == 1) ^ (col == 1))
+					return true;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return false;
+}
 
 
 
