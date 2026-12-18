@@ -150,6 +150,20 @@ public:
 };
 
 
+// TCBanFile: a mesh model's block of bound animations as streamed from its .ban file; recorded in CBoundBoneAnim.cpp only.
+class TCBanFile
+{
+public:
+	unsigned int version;
+	int size;
+	unsigned short nBoundAnims;
+	unsigned int meshTimeAndDate;
+	unsigned int meshSize;
+	int offsetBoundAnimOffsets;
+
+	static TCBanFile* Create(TArray<TCBoundBoneAnim*>& boundAnims);
+};
+
 #endif
 
 

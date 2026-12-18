@@ -49,7 +49,7 @@ void PS2_UninitializeRenderableData(void*) { }
 
 
 
-void* PS2_BindMeshLight(int id, const TMMesh* pMesh, int iMaterial, TColor& ambientIfFail) // NONMATCHING: the dColorStream length condition is lowered with a duplicated guard (ours 384 bytes, retail 360)
+void* PS2_BindMeshLight(int id, const TMMesh* pMesh, int iMaterial, TColor& ambientIfFail)
 {
 	TArray<TMeshLightInstanceRef>& dRef = s_pWorld->m_dMeshLightRef;
 
@@ -79,7 +79,7 @@ void* PS2_BindMeshLight(int id, const TMMesh* pMesh, int iMaterial, TColor& ambi
 
 
 		if (pMesh && (pAssoc->dColorStream.Length() == 0 || pAssoc->dColorStream.Length() != pMesh->m_dMaterial.Length()))
-		if (pMesh && pAssoc->dColorStream.Length() && pAssoc->dColorStream.Length() != pMesh->m_dMaterial.Length())
+
 
 
 
@@ -96,12 +96,12 @@ void* PS2_BindMeshLight(int id, const TMMesh* pMesh, int iMaterial, TColor& ambi
 
 
 	if (iMaterial >= pAssoc->dColorStream.Length())
-	{
-		return 0;
-	}
 
-	if (pAssoc->valid)
-		return pAssoc->dColorStream[iMaterial];
+		return 0;
+
+
+	return pAssoc->valid ? pAssoc->dColorStream[iMaterial] : 0;
+
 }
 
 

@@ -1,7 +1,7 @@
 // EMMesh.cpp -- the mesh-instance texture and customization helpers.
 #include "SceneMeshModelInstance.h"
-
-
+#include "EGInterface.h"
+#include "GameAPIScene.h"
 
 
 
@@ -286,21 +286,21 @@ void TEMMeshInst::Set(const TMeshModel* pModel, short iMesh)
 // }
 
 
-// UNWRITTEN: void TEMMeshInst::TexturesRelease()
-// {
-//   int i;
+void TEMMeshInst::TexturesRelease()
+{
+	if (!m_pCustomized) return;
 
 
-
-
-
-
-
-
-
-
-
-// }
+	if (IStandard->base.pIF->pScene)
+	{
+		for (int i = 0; i < GetCustomized()->m_dModifiedMaterial.Length(); i++)
+		{
+			if (GetCustomized()->m_dModifiedMaterial[i])
+				IStandard->base.pIF->pScene->UnregisterMaterial(GetCustomized()->m_dModifiedMaterial[i]);
+		}
+	}
+	ClearAndDelete(GetCustomized()->m_dModifiedMaterial);
+}
 
 unsigned char TEMMeshInst::IsThereACustomizedMaterial(int index)
 {

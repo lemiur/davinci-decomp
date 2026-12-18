@@ -39,7 +39,7 @@ public:
 	unsigned int m_UpdateCount;
 	class TFacialAnimation* m_pFacialAnimation;
 	TArray<TMatrix4*> m_pRotationTMs;
-
+	TMeshAnimModelInstance(TMeshModel* pTemplate);
 	void AllocateBones();
 	void TrashBones();
 	bool GetOwnedVertexIndices(short bone, signed char mesh, TArray<int>& indexArrayOut);

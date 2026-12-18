@@ -243,17 +243,17 @@ public:
 	}
 
 
-
-
-
-
-
-
-
-
-
-
-
+	// DWARF: recorded at EGInterface.h lines 208-216, where the constructor now sits.
+	TCrashDataContext PushCrashDataContext(const TCrashDataContext& _context)
+	{
+		TCrashDataContext ret = context;
+		context = _context;
+		return ret;
+	}
+	void PopCrashDataContext(const TCrashDataContext& _context)
+	{
+		context = _context;
+	}
 
 
 

@@ -1,9 +1,9 @@
 // Line table: StdHashString.h, StdDynArray.hpp, StdDynArray.h
 #include "SceneMeshModelInstance.h"
-
+#include <algorithm>
+#include "ESMModelStaticInst.h"
+#include "EGInterface.h"
 bool TMeshModel::s_baseLoadComplete;
-
-
 
 
 
@@ -305,25 +305,25 @@ const char* TStreamingStub_Mesh::Mesh_TextureName(int iMesh, int iMaterial, cons
 
 
 
-// UNWRITTEN: TMeshModel::TMeshModel()
-// {
+TMeshModel::TMeshModel()
+{
 
 
 
 
+	m_hAppData = 0;
+	m_pSkinned = 0;
 
+	m_loaded = true;
 
+	m_nMeshes = 0;
+	m_pMeshes = 0;
 
+	m_hasBoneAnimBindings = false;
 
-
-
-
-
-
-
-
-
-// }
+	m_pFileName = 0;
+	m_pNameOnly = 0;
+}
 
 
 
@@ -432,43 +432,20 @@ bool TMeshModel::Loaded() const
 
 
 
-// UNWRITTEN: TMeshModelInstance* TMeshModel::CreateRenderableData(unsigned int key, bool IsSimpleMesh) const
-// {
-//   TMeshModel* pThisMutable;
-//   TSceneBoneAnimImp* pIAnim;
+TMeshModelInstance* TMeshModel::CreateRenderableData(unsigned int key, bool IsSimpleMesh) const
+{
+	TMeshModel* pThisMutable = const_cast<TMeshModel*>(this);
 
+	TMeshModelInstance* pInstance; if (IsSimpleMesh) pInstance = new TMeshModelInstance(pThisMutable); else if (m_basis.m_nBone > 1) pInstance = new TMeshAnimModelInstance(pThisMutable); else pInstance = new TESMModelStaticInst(pThisMutable); pInstance->SetBaseMesh(0); // one recorded row for the whole creation
+	if (m_basis.m_nBone > 1)
+	{
+		TSceneBoneAnimImp* pIAnim = static_cast<TSceneBoneAnimImp*>(gI->pBoneAnim);
+		if (pIAnim && key)
+			pIAnim->AddModel(key, pThisMutable, static_cast<TMeshAnimModelInstance*>(pInstance));
+	}
 
-
-
-
-
-
-
-
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: unsigned char TMeshModel::TexturesConstruct(const TString&, TETexture* (*callback_GetTexture)(const TFileName&), TETexture* (*callback_GetDefaultTexture)(), bool (*callback_ReleaseTexture)(TETexture*))
-// {
-//   int m;
-//   TMMesh* pMesh;
+	return pInstance;
+}
 
 
 
@@ -484,7 +461,30 @@ bool TMeshModel::Loaded() const
 
 
 
-// }
+
+
+
+
+bool TMeshModel::TexturesConstruct(const TString&, TETexture* (*callback_GetTexture)(const TFileName&), TETexture* (*callback_GetDefaultTexture)(), bool (*callback_ReleaseTexture)(TETexture*))
+{
+	if (!m_pMeshes)
+		return true;
+
+
+	if (m_pSkinned)
+		InitFacialBoneList();
+
+	for (int m = 0; m < m_nMeshes; m++)
+	{
+		if (TMMesh* pMesh = m_pMeshes[m])
+		{
+			pMesh->TexturesConstruct(callback_GetTexture, callback_GetDefaultTexture, callback_ReleaseTexture);
+			if (!pMesh->bShadowMesh)
+				pMesh->StripData();
+		}
+	}
+	return true;
+}
 
 
 
@@ -570,36 +570,36 @@ void TMeshModel::TexturesRelease()
 
 
 
-// UNWRITTEN: /* static, or a member that never reads this */ void* TMeshModel::SerializeInBanFile(const TFileName&, TArchive& archive)
-// {
-//   unsigned int version;
-//   int size;
-//   unsigned char* pBuffer;
-//   TCBanFile* pBan;
+/* static */ void* TMeshModel::SerializeInBanFile(const TFileName&, TArchive& archive)
+{
+	unsigned int version = 0;
+	archive << version;
+
+
+	if (version < Version_GetTech())
+		return 0;
+
+
+	int size = 0;
+	archive << size;
+
+
+	unsigned char* pBuffer = new unsigned char[size];
+
+	TCBanFile* pBan = (TCBanFile*)pBuffer;
+	pBan->version = version;
+	pBan->size = size;
 
 
 
 
+	archive.Serialize(pBuffer + 8, size - 8); // the rest of the file after the version and size words
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return pBan;
+}
 
 
 
@@ -1188,17 +1188,17 @@ void TMeshModel::TexturesRelease()
 
 
 
-// UNWRITTEN: /* static, or a member that never reads this */ TMeshModel* TMeshModel::CreateFromStub(TArchive& archive, const TFileName&, const char* pNameOnly)
-// {
+/* static */ TMeshModel* TMeshModel::CreateFromStub(TArchive& archive, const TFileName&, const char* pNameOnly)
+{
+	TMeshModel* pModel = new TMeshModel;
+	pModel->m_pFileName = 0;
+	pModel->m_pNameOnly = const_cast<char*>(pNameOnly);
+	pModel->m_basis.Serialize(archive);
 
-
-
-
-
-
-
-
-// }
+	pModel->InitFromMeshData(0, pModel->m_basis.m_nMesh, false);
+	pModel->m_loaded = false;
+	return pModel;
+}
 
 
 
@@ -1292,22 +1292,22 @@ TCBone* TMeshModel::QueryBone(int idx) const
 	return m_pSkinned->m_dBone[idx];
 }
 
-// UNWRITTEN: unsigned char TMeshModel::QueryBoneIndex(const TIDString& pName, short& index) const
-// {
+bool TMeshModel::QueryBoneIndex(const TIDString& pName, short& index) const // NONMATCHING: register choice: retail loads the bone count into v1, ours into v0
+{
+	TArray<TIDString>& dBoneNames = m_pSkinned->m_BoneNames;
+
+	TIDString* pFound = std::find(dBoneNames.Begin(), dBoneNames.End(), pName);
+	if (dBoneNames.End() == pFound)
+	{
+		index = -1;
+		return false;
+	}
 
 
+	index = pFound - dBoneNames.Begin();
+	return true;
 
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 

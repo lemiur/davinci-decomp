@@ -3,8 +3,8 @@
 #include "EGInterface.h"
 TMeshModelInstance* TMeshModelInstance::s_pAll;
 
-
-
+// The engine keeps file-local float Max helpers (see ESound/gensound.cpp); this one picks the first operand on ties.
+static inline float Max(float a, float b) { return a >= b ? a : b; }
 
 
 
@@ -737,43 +737,43 @@ void TMeshModelFullInstance::LightMesh(signed char mesh, int nLights, TLightDesc
 	LightMeshComputation(m_pMeshes[mesh].m_boundSphereCenter, m_lightAmbient, m_nLights, m_dLights, nLights, dLights);
 }
 
-// UNWRITTEN: void TMeshModelFullInstance::UpdateMesh(const TMatrix4& model2World, float)
-// {
-//   TVector modelScale;
-//   float maxAxisScale;
-//   TCrashDataContext context;
-//   int i;
-//   TEMMeshInst* pIMesh;
-//   TVector center;
-//   float radius;
-//   TEMMeshInst* pScan;
+void TMeshModelFullInstance::UpdateMesh(const TMatrix4& model2World, float) // NONMATCHING: register choice: retail computes the z scale into f0 and reloads y into f1, ours swaps them
+{
+	m_updatedScale = m_scaleFactor;
+
+	if (gI->bSlayEd) return;
+
+	m_model2World = model2World;
+
+	if (!m_nMeshes) return;
 
 
+	TVector modelScale; modelScale.x = model2World.rx.Length(); modelScale.y = model2World.ry.Length(); modelScale.z = model2World.rz.Length();
+	float maxAxisScale = Max(Max(modelScale.x, modelScale.y), modelScale.z);
+
+	TCrashDataContext context = IStandard->base.pIF->PushCrashDataContext(TCrashDataContext(IStandard->base.pIF->context.m_crashArea, IStandard->base.pIF->context.m_crashId, "UpdateMesh"));
+	for (int i = 0; i < m_nMeshes; i++)
+	{
+		TEMMeshInst* pIMesh = &m_pMeshes[i];
+		TVector center;
+		float radius;
+		pTemplate->m_basis.Mesh_BoundSphere(i, center, radius);
+
+		pIMesh->m_boundSphereCenter = model2World * center;
+		pIMesh->m_boundSphereRadius = maxAxisScale * radius;
+
+		if (pTemplate->Loaded() && pIMesh->m_pCustomized)
+		{
+			for (TEMMeshInst* pScan = pIMesh->GetCustomized()->m_pLinkRenderNext; pScan; pScan = pScan->GetCustomized()->m_pLinkRenderNext)
+			{
+				pIMesh->m_boundSphereRadius = Max(pIMesh->m_boundSphereRadius, maxAxisScale * pScan->Template()->boundSphereRadius);
+			}
+		}
+	}
+	IStandard->base.pIF->PopCrashDataContext(context);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 // UNWRITTEN: unsigned char TMeshModelFullInstance::Material_SetVis(const char* materialName, bool vis)
 // {

@@ -6,7 +6,7 @@
 class TESMModelStaticInst : public TMeshModelFullInstance
 {
 public:
-
+	TESMModelStaticInst(TMeshModel* pTemplate);
 	PROPERTY_RTTI(TESMModelStaticInst, TMeshModelFullInstance)
 };
 

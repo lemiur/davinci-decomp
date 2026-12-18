@@ -29,13 +29,13 @@ template<class Iterator> inline Iterator min_element(Iterator first, Iterator la
 }
 
 
-
-
-
-
-
-
-
+template<class InputIterator, class T>
+inline InputIterator find(InputIterator first, InputIterator last, const T& value)
+{
+	while (first != last && !(*first == value))
+		++first;
+	return first;
+}
 
 
 

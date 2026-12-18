@@ -57,7 +57,7 @@ public:
 	virtual void LightMesh(signed char mesh, int nLights, TLightDescriptor** dLights);
 	virtual bool RenderMesh(signed char, const TMatrix4&, const TRGBA&, unsigned int, TDebugRender);
 	virtual void RenderAsShadow(signed char, const TVector&, const TVector&, bool, bool, const TMatrix4&) {}
-	virtual void RenderAsSimpleShadow(signed char, const TMatrix4&);
+	virtual void RenderAsSimpleShadow(signed char, const TMatrix4&) {}
 	virtual void RenderAsShadowGPU(signed char, const TVector&, const TVector&);
 	virtual bool RenderTrivialMesh(signed char, const TMatrix4&, const TRGBA&, unsigned int, const TTrivialMeshRenderList*, TDebugRender);
 
@@ -157,7 +157,7 @@ public:
 	bool m_rebindedMaterials;
 	TStrTable m_stringTable;
 	TSubMesh* m_dMesh;
-
+	TStreamingStub_Mesh() : m_stringTable(512) {}
 	void Initialize(TMeshModel* pSource, int iSegment);
 	void Serialize(TArchive& archive);
 	TIDString Mesh_Name(int iMesh) const;
@@ -489,7 +489,7 @@ public:
 	void RemoveModel(unsigned int key);
 	void UpdateModel(unsigned int key, TMeshModel* pTemplateModel, TMeshAnimModelInstance* pModel);
 	void* GetModel(unsigned int key);
-	// Package and model tables not yet reconstructed.
+	void AddModel(unsigned int key, TMeshModel* pTemplateModel, TMeshAnimModelInstance* pModel); // Package and model tables not yet reconstructed.
 };
 
 #include "StdHashString.h"
