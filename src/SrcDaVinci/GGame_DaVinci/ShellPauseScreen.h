@@ -30,7 +30,7 @@ public:
 };
 
 
-
+enum PauseMenuType { PauseMenuType_Default, PauseMenuType_Resume, PauseMenuType_Quit, PauseMenuType_Restart, PauseMenuType_SaveGame, PauseMenuType_Continue };
 
 
 
@@ -57,7 +57,7 @@ public:
 	virtual void OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage);
 	virtual void OnFinishedLoadingPreviews();
 	TDaVinciPauseMenuItem(TNewGui* pGui, TNewScreenItem* pParent);
-	int m_eMenuType; // PauseMenuType
+	PauseMenuType m_eMenuType;
 };
 
 
