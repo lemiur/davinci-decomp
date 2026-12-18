@@ -83,9 +83,9 @@ public:
 	TProperty* Prop_AddStrList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags);
 	TProperty* Prop_AddTfm(const char* pFieldName, TMatrix4& matrix, unsigned short flags);
 	TProperty* Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix, unsigned short flags);
-
-
-
+	TProperty* __Prop_Group_Init(short nOffset, const char* pFieldName, unsigned short flags, const char* pFile, int line, bool& bShared);
+	void __Prop_Group_Begin(TProperty* pProperty);
+	TProperty* _fl_Prop_ControllerList_Begin(const char* pFieldName, TArray<TControllerInterface<int, void> >& field, short nMaxItems, unsigned short flags, const char* pFile, int line);
 
 
 

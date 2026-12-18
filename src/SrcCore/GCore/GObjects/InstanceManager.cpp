@@ -2215,27 +2215,27 @@ TProperty* TScriptDef::Prop_AddFlgBit(const char* pFieldName, unsigned int& fiel
 	return pProperty;
 }
 
-// UNWRITTEN: TProperty* TScriptDef::_fl_Prop_AddFlg_Begin(const char* pFieldName, unsigned int& field, unsigned short flags, const char* pFile, int line)
-// {
-//   TInstanceProperty_Flags aProperty;
-//   TInstanceProperty_Flags* pProperty;
+TProperty* TScriptDef::_fl_Prop_AddFlg_Begin(const char* pFieldName, unsigned int& field, unsigned short flags, const char* pFile, int line)
+{
 
 
+	TInstanceProperty_Flags aProperty(pFile, line);
+	TInstanceProperty_Flags* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
 
+	if (Prop_StandardPropertyAdd((TProperty*&)pProperty, 0))
+	{
+		__Prop_Group_Begin(pProperty);
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		m_ignoreFlagAdds = false;
+	}
+	else {
+		m_ignoreFlagAdds = true;
+		m_flagsQuickProp = pProperty;
+		m_flagsQuickIdx = 0;
+	}
+	return pProperty;
+}
 
 
 
@@ -2266,27 +2266,27 @@ void TScriptDef::Prop_AddFlg_End()
 		GetWorkingScriptDef()->m_aPropertyStack.Pop();
 }
 
-// UNWRITTEN: TProperty* TScriptDef::__Prop_Group_Init(short nOffset, const char* pFieldName, unsigned short flags, const char* pFile, int line, bool& bShared)
-// {
-//   TInstanceProperty_Group aProperty;
-//   TInstanceProperty_Group* pProperty;
+TProperty* TScriptDef::__Prop_Group_Init(short nOffset, const char* pFieldName, unsigned short flags, const char* pFile, int line, bool& bShared)
+{
+	TInstanceProperty_Group aProperty(pFile, line);
+	TInstanceProperty_Group* pProperty = &aProperty;
 
+	pProperty->Init(nOffset, pFieldName, flags | PROPERTY_STATIC);
 
+	bShared = !Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
 
+	return pProperty;
+}
 
+void TScriptDef::__Prop_Group_Begin(TProperty* pProperty)
+{
+	GetWorkingScriptDef()->m_aPropertyStack.Add(TPropertyInstanceInfo(pProperty, GetWorkingScriptDef()->m_aPropertyStack.Back().aPropertyDataPtr));
+}
 
-
-// }
-
-// UNWRITTEN: void TScriptDef::__Prop_Group_Begin(TProperty* pProperty)
-// {
-
-// }
-
-// UNWRITTEN: void TScriptDef::__Prop_GroupList_Begin(TProperty* pProperty)
-// {
-
-// }
+void TScriptDef::__Prop_GroupList_Begin(TProperty* pProperty)
+{
+	GetWorkingScriptDef()->m_aPropertyStack.Add(TPropertyInstanceInfo(pProperty, static_cast<TProperty_GroupInterface*>(pProperty)->GetPropertyDataPtrForItem(GetWorkingScriptDef()->m_aPropertyStack.Back().aPropertyDataPtr, 0)));
+}
 
 void TScriptDef::__Prop_Group_End()
 {
@@ -2340,47 +2340,47 @@ void TScriptDef::__Prop_Group_End()
 
 
 
-// UNWRITTEN: TProperty* TScriptDef::_fl_Prop_Controller_Begin(const char* pFieldName, TControllerInterface<int, void>& field, unsigned short flags, const char* pFile, int line)
-// {
-//   TInstanceProperty_Controller aProperty;
-//   TInstanceProperty_Controller* pProperty;
+TProperty* TScriptDef::_fl_Prop_Controller_Begin(const char* pFieldName, TControllerInterface<int, void>& field, unsigned short flags, const char* pFile, int line)
+{
+	TInstanceProperty_Controller aProperty(pFile, line);
+	TInstanceProperty_Controller* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
 
+	if (Prop_StandardPropertyAdd((TProperty*&)pProperty, 0))
+	{
 
+		__Prop_Group_Begin(pProperty);
 
+		m_ignoreControllerAdds = false;
+	}
+	else {
+		m_ignoreControllerAdds = true;
+		m_controllerQuickProp = pProperty;
+		m_controllerQuickIdx = 0;
+	}
+	return pProperty;
+}
 
+TProperty* TScriptDef::_fl_Prop_ControllerList_Begin(const char* pFieldName, TArray<TControllerInterface<int, void> >& field, short nMaxItems, unsigned short flags, const char* pFile, int line)
+{
+	TInstanceProperty_Controller aProperty(pFile, line);
+	TInstanceProperty_Controller* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	pProperty->maxItem = nMaxItems;
 
+	if (Prop_StandardPropertyAdd((TProperty*&)pProperty, 0))
+	{
+		__Prop_Group_Begin(pProperty);
 
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: TProperty* TScriptDef::_fl_Prop_ControllerList_Begin(const char* pFieldName, TArray<TControllerInterface<int, void> >& field, short nMaxItems, unsigned short flags, const char* pFile, int line)
-// {
-//   TInstanceProperty_Controller aProperty;
-//   TInstanceProperty_Controller* pProperty;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		m_ignoreControllerAdds = false;
+	}
+	else {
+		m_ignoreControllerAdds = true;
+		m_controllerQuickProp = pProperty;
+		m_controllerQuickIdx = 0;
+	}
+	return pProperty;
+}
 
 TProperty* TScriptDef::__Prop_Controller_Add_NextRef()
 {

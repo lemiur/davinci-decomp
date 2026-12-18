@@ -213,6 +213,11 @@ struct TInstanceProperty_DataDropList : public TInstancePropertyTemplate<TProper
 
 
 
+struct TInstanceProperty_Group : public TInstancePropertyTemplate<TProperty_Group>
+{
+	PROPERTY_RTTI(TInstanceProperty_Group, TProperty_Group)
+
+	TInstanceProperty_Group(const char* _file, int _line) : pCreatedFile(_file), nCreatedLine(_line) { nSlayEdPropType = 2; }
 
 
 
@@ -220,19 +225,14 @@ struct TInstanceProperty_DataDropList : public TInstancePropertyTemplate<TProper
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_Group(pCreatedFile, nCreatedLine); }
+	virtual void UpdateIDLinks(TIDLinkHash& aIDLinkHash, void* aPropertyDataPtr);
+	virtual bool IsInstanceRef(IInstance* pInstance, void* aPropertyDataPtr);
+	virtual void UpdateInstanceRef(void* aPropertyDataPtr, IInstance* pInstanceOld, IInstance* pInstanceNew);
+	virtual void AccumulateInstanceRef(void* aPropertyDataPtr, TArray<IInstance*>& aInstanceArray);
+	const char* pCreatedFile;
+	int nCreatedLine;
+};
 
 
 
@@ -249,43 +249,43 @@ struct TInstanceProperty_FlagBit : public TInstancePropertyTemplate<TProperty_Fl
 
 
 
+struct TInstanceProperty_Flags : public TInstancePropertyTemplate<TProperty_Flags>
+{
+	PROPERTY_RTTI(TInstanceProperty_Flags, TProperty_Flags)
+
+	TInstanceProperty_Flags(const char* _file, int _line) : pCreatedFile(_file), nCreatedLine(_line) {}
 
 
 
 
 
 
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_Flags(pCreatedFile, nCreatedLine); }
+	const char* pCreatedFile;
+	int nCreatedLine;
+};
+
+
+
+struct TInstanceProperty_Controller : public TInstancePropertyTemplate<TProperty_Controller>
+{
+	PROPERTY_RTTI(TInstanceProperty_Controller, TProperty_Controller)
+
+	TInstanceProperty_Controller(const char* _file, int _line) : pCreatedFile(_file), nCreatedLine(_line) {}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_Controller(pCreatedFile, nCreatedLine); }
+	virtual void UpdateIDLinks(TIDLinkHash& aIDLinkHash, void* aPropertyDataPtr);
+	virtual bool IsInstanceRef(IInstance* pInstance, void* aPropertyDataPtr);
+	virtual void UpdateInstanceRef(void* aPropertyDataPtr, IInstance* pInstanceOld, IInstance* pInstanceNew);
+	virtual void AccumulateInstanceRef(void* aPropertyDataPtr, TArray<IInstance*>& aInstanceArray);
+	const char* pCreatedFile;
+	int nCreatedLine;
+};
 
 
 
