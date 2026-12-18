@@ -4,7 +4,7 @@
 #include "IInstance.h"
 #include "StdString.h"
 #include "TPropertySystem.h"
-template <class T> class THash; class TProperty;
+template <class T> class THash; class TProperty; class TGMMeshSpec;
 class IObject;
 class TScriptDef;
 class IInstance;
