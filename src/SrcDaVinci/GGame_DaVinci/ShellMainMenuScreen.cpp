@@ -582,10 +582,10 @@ TDaVinciCreditsItem::TDaVinciCreditsItem(TNewGui* pGui, TNewScreenItem* pParent)
 
 }
 
-// UNWRITTEN: TDaVinciCreditsItem::~TDaVinciCreditsItem()
-// {
-
-// }
+TDaVinciCreditsItem::~TDaVinciCreditsItem()
+{
+	ClearAndDelete(m_dPages);
+}
 
 // UNWRITTEN: void TDaVinciCreditsItem::Init()
 // {
