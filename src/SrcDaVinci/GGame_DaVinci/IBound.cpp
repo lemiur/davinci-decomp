@@ -463,7 +463,7 @@ void IBound::Render_Debug(const TGRenderParams&, const TDebugDrawOptions&) { }
 
 
 
-TVector IBound::GetRandomPointInBound() // NONMATCHING: 112/130, line 489 wants an inline TVector2::operator*=(float) (scale in place, then reload); StdMathVector.h has no free line in TVector2 for it
+TVector IBound::GetRandomPointInBound()
 {
 	TMatrix4& mat = Mtx_GetWorld();
 	TVector output;
@@ -486,7 +486,7 @@ TVector IBound::GetRandomPointInBound() // NONMATCHING: 112/130, line 489 wants 
 		output = mat.rl;
 		output.y += TGO::Rand(m_BoundHeight);
 		circle = TGO::RandInUnitCircle();
-		circle.Set(circle.x * m_BoundRadius, circle.y * m_BoundRadius);
+		circle *= m_BoundRadius;
 		output.x += circle.x;
 		output.y += circle.y; // BUG: the circle's second axis lands on y, the height axis, not z
 
