@@ -1473,19 +1473,19 @@ TDaVinciHealthChalice::TDaVinciHealthChalice(TNewGui* pGui, TNewScreenItem* pPar
 
 }
 
-// UNWRITTEN: void TDaVinciHealthChalice::Init()
-// {
+void TDaVinciHealthChalice::Init()
+{
+	TTextureScreenItem::Init();
 
+	m_pHealthGlow = GetParentGui()->FindItem(TIDStringLiteral("HeaderSymbolGlow"));
 
-
-
-
-
-
-
-
-
-// }
+	if (m_pHealthGlow)
+	{
+		TScreenItemPulser* pPulser = new TScreenItemPulser(m_pHealthGlow);
+		m_pHealthGlow->AddScreenItemHelper(pPulser);
+		pPulser->Start(4.0f, 0.5f);
+	}
+}
 
 // UNWRITTEN: void TDaVinciHealthChalice::Tick(float elapsed)
 // {
@@ -1539,17 +1539,17 @@ TDavinciDirectoryHeader::TDavinciDirectoryHeader(TNewGui* pGui, TNewScreenItem* 
 
 }
 
-// UNWRITTEN: void TDavinciDirectoryHeader::Init()
-// {
+void TDavinciDirectoryHeader::Init()
+{
 
 
+	m_pLeftArrow = FindChild(TIDStringLiteral("HeaderLeftArrow"));
+	m_pRightArrow = FindChild(TIDStringLiteral("HeaderRightArrow"));
 
+	m_pRightLine = rtti_cast<TTextureScreenItem>(FindChild(TIDStringLiteral("HeaderRightLine")));
+	m_pLeftLine = rtti_cast<TTextureScreenItem>(FindChild(TIDStringLiteral("HeaderLeftLine")));
 
-
-
-
-
-// }
+}
 
 // UNWRITTEN: void TDavinciDirectoryHeader::Tick(float elapsed)
 // {

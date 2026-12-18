@@ -332,19 +332,19 @@ TDPadIcon::TDPadIcon(TNewGui* pGui, TNewScreenItem* pParent)
 
 }
 
-// UNWRITTEN: void TDPadIcon::Init()
-// {
+void TDPadIcon::Init()
+{
+
+
+	m_pUpArrow = FindChild(TIDStringLiteral("DPadUpArrow"));
+	m_pDownArrow = FindChild(TIDStringLiteral("DPadDownArrow"));
+	m_pLeftArrow = FindChild(TIDStringLiteral("DPadLeftArrow"));
+	m_pRightArrow = FindChild(TIDStringLiteral("DPadRightArrow"));
 
 
 
-
-
-
-
-
-
-
-// }
+	SetDPadInfo(m_dpadInfo);
+}
 
 void TDPadIcon::SetRunTimeAlpha(float alpha) // NONMATCHING: needs the PS2 float clamp in StdMath.h
 {
@@ -1496,11 +1496,11 @@ TDaVinciResizableBackgroundWindow::TDaVinciResizableBackgroundWindow(TNewGui* pG
 
 }
 
-// UNWRITTEN: void TDaVinciResizableBackgroundWindow::Init()
-// {
-
-
-// }
+void TDaVinciResizableBackgroundWindow::Init()
+{
+	m_pInside = rtti_cast<TTextureScreenItem>(FindChild(TIDStringLiteral("WindowInside")));
+	TDaVinciResizableWindow::Init();
+}
 
 // UNWRITTEN: void TDaVinciResizableBackgroundWindow::UpdateSize()
 // {

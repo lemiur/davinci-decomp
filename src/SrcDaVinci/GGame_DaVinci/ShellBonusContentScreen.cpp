@@ -241,16 +241,16 @@ TDaVinciEnlightenmentItem::TDaVinciEnlightenmentItem(TNewGui* pGui, TNewScreenIt
 
 }
 
-// UNWRITTEN: void TDaVinciEnlightenmentItem::Init()
-// {
+void TDaVinciEnlightenmentItem::Init()
+{
+	TTextureScreenItem::Init();
 
+	m_pItemName = rtti_cast<TDaVinciTitleItem>(GetParentGui()->FindItem(TIDStringLiteral("ItemName")));
+	m_pSelectionBox = FindChild(TIDStringLiteral("SelectionBox"));
 
-
-
-
-
-
-// }
+	if (m_pSelectionBox)
+		m_pSelectionBox->SetVisible(false);
+}
 
 
 
