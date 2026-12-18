@@ -4,7 +4,7 @@
 #include "PuzzleHUD.h"
 #include "EGlobalInterfaceTexture.h"
 #include "EGInterface.h"
-
+#include "StdGlobalIDStringTable.h"
 
 
 
@@ -692,8 +692,23 @@ TString TShellMemoryPuzzleUnscrambledText::ProcessText(TString text)
 
 // }
 
-// UNWRITTEN: void TShellMemoryPuzzleUnscrambledText::Tick(float elapsed)
-// {
+void TShellMemoryPuzzleUnscrambledText::Tick(float elapsed)
+{
+	TShellCryptoBase::Tick(elapsed);
+
+	if (IsFocus())
+	{
+		SetRunTimeAlpha(1.0f);
+		if (m_deleteButton)
+			m_deleteButton->SetAlpha(1.0f);
+		if (m_actionText)
+			m_actionText->SetText(IStandard->base.pIF->pStringTable->GetLocalText(TIDStringLiteral("IDS_PLACE"), 0));
+	}
+	else
+	{
+		SetRunTimeAlpha(0.5f);
+		m_selectedLetterColor.a = 1.0f;
+	}
 
 
 
@@ -726,22 +741,7 @@ TString TShellMemoryPuzzleUnscrambledText::ProcessText(TString text)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 // UNWRITTEN: TRGBA& TShellMemoryPuzzleUnscrambledText::GetTextureColor(int index)
 // {
