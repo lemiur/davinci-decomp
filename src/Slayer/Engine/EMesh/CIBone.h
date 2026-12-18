@@ -3,16 +3,16 @@
 
 // The key-frame searches over a TCBoneNodeAnim's compressed rotation and translation keys.
 // CBoneAnim.h includes this file after TCBoneNodeAnim; TCIBone itself is declared in SceneMeshModelInstance.h.
-
-
-
-
-
-
-
-
-
-
+class TBoneUpdateContext
+{
+public:
+	bool bCalcingRenderMatrices;
+	const TMatrix4* scaleTM;
+	const TMatrix4* modelToWhateverTM;
+	const TMatrix4* thisBoneTM;
+	const TMatrix4* worldToCameraTM;
+	const TMatrix4* parent;
+};
 class TBoneRotKeyFrameSearch : public TKeyFrameSearch<TQuat>
 {
 public:
