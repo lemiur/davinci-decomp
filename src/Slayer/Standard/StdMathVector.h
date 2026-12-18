@@ -62,10 +62,10 @@ public:
 	float Normalize();
 	float Length() const;
 	float Dot(const TVector2& v) const;
+	TVector2& operator*=(float f) { x *= f; y *= f; return *this; }
 	float x;
 	float y;
 };
-
 TVector2 Normal(const TVector2& source);
 inline TVector2 TVector2::operator-(const TVector2& source) const
 {
