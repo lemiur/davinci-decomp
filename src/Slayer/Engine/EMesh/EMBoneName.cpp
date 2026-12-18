@@ -58,15 +58,15 @@ void TMBoneName::Init(TEResInterface* pRes)
 	pRes->Unlock(pText);
 }
 
-void TMBoneName::Init(TTextReader* pText) // NONMATCHING: needs int TTextReader::TTextLine::indexFirstString in StdTextReader.h
+void TMBoneName::Init(TTextReader* pText)
 {
 	TMBoneName* pDst = new TMBoneName;
 	s_pSingleton = pDst;
 
 
 	unsigned int n = 0;
-	for (int i = 0; i < (int)pText->nLines; i++)
-		if (pText->dLine[i].indexFirstString >= 0 && pText->dLine[i].indexStringCount != 0)
+	for (int i = 0, end = pText->nLines; i != end; i++)
+		if ((int)pText->dLine[i].indexFirstString >= 0 && pText->dLine[i].indexStringCount != 0)
 			n++;
 	pDst->m_BoneNames.Reserve(n);
 	pDst->m_BoneIndex.SetLength(n, 0);
@@ -74,62 +74,62 @@ void TMBoneName::Init(TTextReader* pText) // NONMATCHING: needs int TTextReader:
 
 
 	unsigned short boneIndex = 0;
-	for (int i = 0; i < (int)pText->nLines; i++)
+	for (int i = 0, end = pText->nLines; i != end; i++)
 	{
-		if (pText->dLine[i].indexFirstString >= 0 && pText->dLine[i].indexStringCount != 0)
+		if ((int)pText->dLine[i].indexFirstString >= 0 && pText->dLine[i].indexStringCount != 0)
 		{
-			TIDString strLine(pText->GetString(pText->dLine[i].indexFirstString));
+			char* textLine = pText->GetString(pText->dLine[i].indexFirstString);
+			TIDString strLine(textLine);
 
-			// The table keeps one entry per bone name, sorted by name. Equal
-			// names are numbered in file order below; m_BoneIndex then maps a
-			// bone's file index back to its entry.
-			//
-			// (The original left this span of lines free; the entry is added
-			// on line 98.)
-			//
-			//
-			//
-			//
-			//
-			//
-			//
 
-			TEntry temp(strLine, boneIndex);
-			pDst->m_BoneNames.Add(temp);
+
+
+
+
+
+
+
+
+
+
+
+
+
+			pDst->m_BoneNames.Add(TEntry(strLine, boneIndex));
 			boneIndex++;
 		}
 	}
 	std::sort(pDst->m_BoneNames.Begin(), pDst->m_BoneNames.End());
 
+	// Equal names are ordered by bone index, and m_BoneIndex maps each bone to the first entry of its name.
 
 
-
+	int iScan = 0;
 	int nItem = pDst->m_BoneNames.Length();
-	for (int iScan = 0; iScan < nItem; )
+	while (iScan < nItem)
 	{
 		int iNext = iScan + 1;
-		while (iNext < nItem && pDst->m_BoneNames[iNext].key == pDst->m_BoneNames[iScan].key)
+		while (iNext < nItem && pDst->m_BoneNames[iScan].key == pDst->m_BoneNames[iNext].key)
 			iNext++;
+
 		for (int i = iScan; i < iNext - 1; i++)
+		{
 			for (int j = i + 1; j < iNext; j++)
-				if (pDst->m_BoneNames[j].boneIndex < pDst->m_BoneNames[i].boneIndex)
+			{
+				if (pDst->m_BoneNames[i].boneIndex > pDst->m_BoneNames[j].boneIndex)
 				{
 					TEntry temp = pDst->m_BoneNames[i];
 					pDst->m_BoneNames[i] = pDst->m_BoneNames[j];
 					pDst->m_BoneNames[j] = temp;
 				}
+			}
+		}
 		for (int i = iScan; i < iNext; i++)
-			pDst->m_BoneIndex[pDst->m_BoneNames[i].boneIndex] = (unsigned short)i;
+		{
+			pDst->m_BoneIndex[pDst->m_BoneNames[i].boneIndex] = iScan;
+		}
 		iScan = iNext;
 	}
-
-
-
-
-
-
-
-
 
 
 
