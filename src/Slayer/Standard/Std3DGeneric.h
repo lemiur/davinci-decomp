@@ -2792,18 +2792,18 @@ template <class T> void CKeyframeManager<T>::GetEdges(int iFrame, int& iFrom, in
 
 
 
+// ChangedFloatSign -- Did the sign of a track's slope change at cur? Each slope is quantised to diffEps first.
+// Inline (not recorded in this build); the engine's 2006 PC tool maps name it bool ChangedFloatSign(float, float,
+// float, float) in Std3DGeneric. The parameter names are ChangeSign's.
 
-
-
-
-
-
-
-
-
-
-
-
+inline bool ChangedFloatSign(float prev, float cur, float next, float diffEps)
+{
+	float prevSlope = diffEps * (int)((cur - prev) / diffEps);
+	int prevSign = prevSlope < 0.0f ? -1 : (prevSlope > 0.0f ? 1 : 0);
+	float nextSlope = diffEps * (int)((next - cur) / diffEps);
+	int nextSign = nextSlope < 0.0f ? -1 : (nextSlope > 0.0f ? 1 : 0);
+	return prevSign != nextSign;
+}
 
 
 
@@ -2828,8 +2828,8 @@ public:
 	}
 
 
-	virtual bool ChangeSign(const float& prev, const float& cur, const float& next, float diffEps) { // NONMATCHING: each sign goes through an int-returning inline helper whose name is not recorded, and next loads early
-		return (diffEps * (int)((cur - prev) / diffEps) < 0.0f ? -1 : (diffEps * (int)((cur - prev) / diffEps) > 0.0f ? 1 : 0)) != (diffEps * (int)((next - cur) / diffEps) < 0.0f ? -1 : (diffEps * (int)((next - cur) / diffEps) > 0.0f ? 1 : 0));
+	virtual bool ChangeSign(const float& prev, const float& cur, const float& next, float diffEps) { // NONMATCHING: ChangedFloatSign's second sign test compiles to a bool and loads next late (13/40 words)
+		return ChangedFloatSign(prev, cur, next, diffEps);
 	}
 };
 
