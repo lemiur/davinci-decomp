@@ -8,8 +8,8 @@
 #include "GMMesh.h"
 #include "PuzzleHUD.h"
 #include "StdMathTrig.h"
-
-
+// flags: -sdatathreshold 4
+// (retail addresses TRandomSequence::Rand's 8-byte static table through HI16/LO16, not gp)
 GUI_IMPLEMENT_SCRIPT(ITileMesh, IStatic)
 GUI_IMPLEMENT_SCRIPT(ITilePuzzle, IEntity)
 
