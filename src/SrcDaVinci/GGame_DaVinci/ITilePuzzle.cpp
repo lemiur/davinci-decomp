@@ -149,27 +149,27 @@ void ITileMesh::Render(const TGRenderParams& params)
 
 
 
-// UNWRITTEN: ITilePuzzle::ITilePuzzle()
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+ITilePuzzle::ITilePuzzle()
+{
+	managerFlags |= 0x8;
+	m_rows = 0;
+	m_cols = 0;
+	m_swaps = 11;
+	m_totalTiles = 0;
+	m_blankTile = 0;
+	m_cameraControl = 0;
+	m_triggerOnComplete = 0;
+	m_triggerOnExit = 0;
+	m_rand = TRandomSequence(0);
+	m_isActive = false;
+	m_direction = TILE_Count;
+	m_moving = false;
+	m_allowAllMoves = false;
+	m_liftedTile = 0;
+	m_puzzleMode = SWAP_BLANK;
+	m_selectDelay = 0.0f;
+	m_pPuzzleHint = 0;
+}
 
 // UNWRITTEN: unsigned char ITilePuzzle::Init()
 // {
