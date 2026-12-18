@@ -5,9 +5,9 @@
 #include "EGInterface.h"
 #include "IDaVinciGameShell.h"
 #include "ShellGameScreen.h"
-
-
-
+#include "ICameraControl.h"
+#include "GO.h"
+#include "Manager_Object.h"
 
 
 
@@ -61,39 +61,39 @@ bool ITip::Init()
 }
 
 
-// UNWRITTEN: void ITip::Tick(const TGTickParams& params)
-// {
-//   float OldTime;
-//   TTipEventList* ArrayIndex;
-//   TTipEventList* EndIndex;
+void ITip::Tick(const TGTickParams& params)
+{
+	float OldTime = m_EventTimer;
+	m_EventTimer += params.elapsed;
 
+	TTipEventList* ArrayIndex = m_dTipEventList.Begin();
+	TTipEventList* EndIndex = m_dTipEventList.End();
 
+	for (; ArrayIndex != EndIndex; ArrayIndex++)
+	{
 
+		if (ArrayIndex->m_TriggerTime >= 0.0f && OldTime <= ArrayIndex->m_TriggerTime && m_EventTimer > ArrayIndex->m_TriggerTime)
+		{
+			if (ArrayIndex->m_pTrigger)
+			{
+				if (ArrayIndex->m_pTrigger->IsTypeOf(ICameraControl::GetRTTI()))
+					TGO::FreezeCamera(false);
+				SendTrigger(ArrayIndex->m_pTrigger, false);
+			}
+		}
 
+		if (ArrayIndex->m_UnTriggerTime >= 0.0f && OldTime <= ArrayIndex->m_UnTriggerTime && m_EventTimer > ArrayIndex->m_UnTriggerTime)
+		{
+			if (ArrayIndex->m_pTrigger)
+			{
+				SendTrigger(ArrayIndex->m_pTrigger, true);
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (m_EventTimer > m_time)
+		SetManagerFlags(managerFlags & ~0x408);
+}
 
 
 void ITip::Trigger()
