@@ -193,7 +193,7 @@ public:
 	TProperty* Prop_AddSnd(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags);
 	bool Prop_StandardPropertyAdd(TProperty*& pProperty, void* pItemData);
 	void __Prop_GroupList_Begin(TProperty* pProperty);
-	template <class T> void _fl_Prop_AddGrpList(const char* pszDesc, TArray<T>& field, short nMaxItems, unsigned short flags, const char* pFile, int line);
+	template <class T> TProperty* _fl_Prop_AddGrpList(const char* pszDesc, TArray<T>& field, short nMaxItems, unsigned short flags, const char* pFile, int line);
 	TProperty* Prop_AddMeshList(const char* pFieldName, const char* pszPath, TArray<TGMMeshSpec>& field, short nMaxItems, unsigned short flags);
 
 
@@ -450,7 +450,7 @@ inline TProperty* TScriptDef::Prop_AddInstList(const char* pFieldName, TArray<in
 // file-and-line variants (_fl_Prop_Controller_Add). The property lives on this stack, so it is always added as
 // PROPERTY_STATIC; one default item stands in while the element type serializes its fields into the group.
 template <class T> inline
-void TScriptDef::_fl_Prop_AddGrpList(const char* pszDesc, TArray<T>& field, short nMaxItems, unsigned short flags, const char* pFile, int line)
+TProperty* TScriptDef::_fl_Prop_AddGrpList(const char* pszDesc, TArray<T>& field, short nMaxItems, unsigned short flags, const char* pFile, int line)
 {
 	TInstanceProperty_GroupList<T> aProperty(pFile, line);
 	TProperty* pProperty = &aProperty;
@@ -472,8 +472,8 @@ void TScriptDef::_fl_Prop_AddGrpList(const char* pszDesc, TArray<T>& field, shor
 		if (!nLength)
 			field.Remove(0);
 	}
+	return pProperty;
 }
-
 
 
 

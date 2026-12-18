@@ -673,14 +673,14 @@ bool ILightEffectsManager::Init()
 
 // }
 
-// UNWRITTEN: void ILightEffectsManager::Prop_Serialize()
-// {
+void ILightEffectsManager::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
 
-
-
-
-
-// }
+	GetScriptDef()->Prop_AddInt("Template to Render", m_nRenderTemplateIndex, 0, -1, 255)->nSlayEdPropType = 2;
+	GetScriptDef()->_fl_Prop_AddGrpList("LightFX Templates", m_dLightEffectTemplates, 250, 0, __FILE__, __LINE__)->nSlayEdPropType = 3;
+	GetScriptDef()->_fl_Prop_AddGrpList("LightFX Instances", m_dLightEffectInstances, 250, 0, __FILE__, __LINE__)->nSlayEdPropType = 3;
+}
 
 bool ILightEffectsManager::Render_Init(TRenderGameData* pData)
 {

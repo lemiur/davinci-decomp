@@ -1,8 +1,8 @@
 #include "IBackupManager.h"
 #include "InstanceManager.h"
 #include <algorithm>
-// Stand in for the property list's AddItem.
-template void detail::TArrayImpl<TBackupCharacter>::Add<const TBackupCharacter*>(const TBackupCharacter*, const TBackupCharacter*);
+
+
 
 
 
@@ -180,45 +180,45 @@ IBackupManager::~IBackupManager()
 
 
 
-// UNWRITTEN: void IBackupManager::Prop_Serialize() // NONMATCHING: needs TScriptDef property registration in InstanceManager.h
-// {
+void IBackupManager::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
 
 
 
+	__s_IBackupManagerScriptDef.Prop_AddBool("Call for backup once", m_OnlyOnce, 0);
 
 
+	__s_IBackupManagerScriptDef.Prop_AddBool("Player position always known", m_PlayersPositionIsKnown, 0);
 
 
+	__s_IBackupManagerScriptDef.Prop_AddFlt("Search time", m_TimeToSearch, 0, -1.0e38f, 1.0e38f);
 
 
+	TProperty* pProperty = __s_IBackupManagerScriptDef.Prop_AddInstList("Triggers", m_dTriggerWhenBackupCalled, 16, 0);
+	pProperty->nSlayEdPropType = 2;
 
 
+	pProperty = __s_IBackupManagerScriptDef.Prop_AddInstList("Trigger On Recall", m_dTriggerWhenBackupRecalled, 16, 0);
+	pProperty->nSlayEdPropType = 2;
 
 
+	pProperty = __s_IBackupManagerScriptDef.Prop_AddInstList("Trigger when all dead", m_dTriggerWhenAllBackupDead, 16, 0);
+	pProperty->nSlayEdPropType = 2;
 
 
+	__s_IBackupManagerScriptDef._fl_Prop_AddGrpList("Backup", m_dBackupList, 16, 0, __FILE__, __LINE__)->nSlayEdPropType = 2;
+
+	pProperty = __s_IBackupManagerScriptDef.Prop_AddInstList("Backup Managers", m_dBUMList, 16, 0);
+	pProperty->nSlayEdPropType = 2;
 
 
+	__s_IBackupManagerScriptDef.Prop_AddInt("Total Backup Responders", m_TotalBackupCharsPerCall, 0, 0, 8);
 
 
+	__s_IBackupManagerScriptDef.Prop_AddFlt("Delay Before Backup Is Triggered", m_DelayBeforeBackup, 0, 0.0f, 1.0e38f);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
@@ -923,7 +923,7 @@ TBackupCharacter::TBackupCharacter()
 
 
 
-// UNWRITTEN: void TBackupCharacter::Prop_Serialize(TScriptDef* pScriptDef) // NONMATCHING: needs TScriptDef property functions in InstanceManager.h
+// UNWRITTEN: void TBackupCharacter::Prop_Serialize(TScriptDef* pScriptDef) // NONMATCHING: needs IBackupPoint.h (IBackupPoint : ICharacterGoto) for IBackupPoint::GetRTTI
 // {
 //   TArray focusTypes;
 
