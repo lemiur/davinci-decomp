@@ -1,4 +1,5 @@
 // Line table: StdMathQuat.h, EGlobalAnimKeys.h, Std3DGeneric.h, CBoneAnim.h, StdMathTrig.h, CIBone.h, CBoundBoneAnim.h
+#include "SceneMeshModelInstance.h"
 
 
 
@@ -6,23 +7,13 @@
 
 
 
+TCIBoneRootAnim::TCIBoneRootAnim()
+{
+	m_pTemplateBoundBoneAnim = 0; m_boundBoneValSearch.SetCurrAnim(0); m_boundRootRotSearch.SetCurrAnim(0); m_boundRootTranSearch.SetCurrAnim(0); m_boundOriginRotSearch.SetCurrAnim(0); m_boundOriginTranSearch.SetCurrAnim(0);
 
-// UNWRITTEN: TCIBoneRootAnim::TCIBoneRootAnim()
-// {
-//   int i;
-
-
-
-// }
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < 6; i++)
+		m_attachedKeys[i] = 0;
+}
 
 
 
@@ -44,9 +35,6 @@
 
 
 
-// UNWRITTEN: TCIBoneRootAnim::~TCIBoneRootAnim()
-// {
-//   int i;
 
 
 
@@ -54,7 +42,19 @@
 
 
 
-// }
+
+
+TCIBoneRootAnim::~TCIBoneRootAnim()
+{
+	for (int i = 0; i < 6; i++)
+	{
+		if (m_attachedKeys[i])
+		{
+			delete m_attachedKeys[i];
+			m_attachedKeys[i] = 0;
+		}
+	}
+}
 
 
 // UNWRITTEN: void TCIBoneRootAnim::FreezeSrc()

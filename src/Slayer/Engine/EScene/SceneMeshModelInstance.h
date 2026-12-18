@@ -23,10 +23,10 @@ public:
 	typedef void (*TDebugRender)(const TMatrix4*, int, TMeshModel*);
 	PROPERTY_RTTI(TMeshModelInstance, TRTTI)
 
-
-
-
-
+	TMeshModelInstance(TMeshModel* pTemplate);
+	static void TemplatesStreamed(int iSegment);
+	static void TemplateWasDeleted(TMeshModel* pTemplate);
+	static TMeshModelInstance* s_pAll;
 
 
 
@@ -96,7 +96,20 @@ class TMeshModelFullInstance : public TMeshModelInstance
 public:
 
 
-	static TTypeInfoPrim GetRTTI() { return TTypeInfoPrim((unsigned int)GetRTTI); }
+	PROPERTY_RTTI(TMeshModelFullInstance, TMeshModelInstance)
+	TMeshModelFullInstance(TMeshModel* pTemplate);
+	virtual void UpdateMesh(const TMatrix4& model2World, float);
+	virtual bool Material_SetVis(const char*, bool);
+	virtual void LightMesh(signed char mesh, int nLights, TLightDescriptor** dLights);
+	virtual void RenderAsShadow(signed char, const TVector&, const TVector&, bool, bool, const TMatrix4&);
+	virtual void RenderAsSimpleShadow(signed char, const TMatrix4&);
+	virtual bool RenderTrivialMesh(signed char, const TMatrix4&, const TRGBA&, unsigned int, const TTrivialMeshRenderList*, TDebugRender);
+	virtual void SetScaleFactor(float scale);
+	virtual float GetScaleFactor();
+	virtual void TexturesConstruct(bool (*)(const TString&, TString&, const char*), TETexture* (*)(const TFileName&), TETexture* (*)(), bool (*)(TETexture*));
+	virtual ~TMeshModelFullInstance();
+	virtual void RenderAsShadowGPU(signed char, const TVector&, const TVector&, unsigned int);
+	bool RenderTrivialMeshAsNonInstancedMesh(signed char, const TMatrix4&, const TRGBA&, unsigned int, const TTrivialMeshRenderList*, TDebugRender);
 	static void LightMeshComputation(const TVector&, TRGBA&, short&, TRLight*, int, TLightDescriptor**);
 	TRLight m_dLights[4];
 	short m_nLights;
@@ -105,9 +118,35 @@ public:
 	int m_boundLightingHandle;
 };
 
+// DWARF: recorded in GameAPIMesh.cpp and SceneMeshModelInstance.cpp only; its users both reach this header.
+class TCMeshStats
+{
+public:
+	int nSrcTriangle;
+	int nVertex;
+	int nTriangle;
+	int nBone;
+};
+
 class TStreamingStub_Mesh
 {
 public:
+	class TSubMesh
+	{
+	public:
+		unsigned short m_name;
+		unsigned short m_nTriangle;
+		unsigned short m_nMaterial;
+		bool m_shadow;
+		bool m_containsDistortionMaterial;
+		unsigned short m_textureNameFirstIndex;
+		unsigned short m_textureNameCount;
+		TVectorP m_sphereCenter;
+		float m_sphereRadius;
+		TVectorP m_boundBoxMin;
+		TVectorP m_boundBoxMax;
+	};
+
 	TMatrix4* m_pModelTransform;
 	bool m_modelTransformIsIdentity;
 	short m_associatedSegment;
@@ -116,15 +155,27 @@ public:
 	unsigned char m_nMesh;
 	unsigned char m_nBone;
 	bool m_rebindedMaterials;
-	unsigned char unkD[0x2b]; // m_stringTable, m_dMesh
+	TStrTable m_stringTable;
+	TSubMesh* m_dMesh;
 
+	void Initialize(TMeshModel* pSource, int iSegment);
+	void Serialize(TArchive& archive);
 	TIDString Mesh_Name(int iMesh) const;
-	void Mesh_BoundSphere(int i, TVector& center, float& radius) const;
+	const char* Mesh_NameCharPtr(int iMesh) const;
+	int Mesh_Polys(int iMesh) const;
 	int Mesh_MatCount(int iMesh) const;
+	void Mesh_BoundSphere(int iMesh, TVector& vector, float& radius) const;
 	bool Mesh_IsShadow(int iMesh) const;
 	bool Mesh_Distortion(int iMesh) const;
+	const char* Mesh_TextureName(int iMesh, int iMaterial, const TMeshModel*) const;
 };
 
+class TCBoneAnim;
+class TCBoundBoneAnim;
+class TCBone;
+class TCBanFile;
+class TFacialAnimationBoneList;
+class TTrivialMemoryPool;
 class TMeshModel
 {
 public:
@@ -137,16 +188,44 @@ public:
 	int m_nMeshes;
 	TMMesh** m_pMeshes;
 	TSkinnedData* m_pSkinned;
+	static bool s_baseLoadComplete;
 
 	const char* Name() const { return m_pFileName ? m_pFileName->GetFilePath() : (m_pNameOnly ? m_pNameOnly : "?"); }
-	TMMesh* QueryMesh(int iMesh) const;
-	int QueryMeshCount() const;
-	TMeshModelInstance* CreateRenderableData(unsigned int key, bool IsSimpleMesh) const;
+	TMeshModel();
+	~TMeshModel();
+	void _Stream_In(TArchive* pArchive, const TFileName* filename, TTrivialMemoryPool* pMemoryPool);
+	void _Stream_Out(bool unloadFromMemory);
 	bool Loaded() const;
+	TMeshModelInstance* CreateRenderableData(unsigned int key, bool IsSimpleMesh) const;
+	bool TexturesConstruct(const TString&, TETexture* (*callback_GetTexture)(const TFileName&), TETexture* (*callback_GetDefaultTexture)(), bool (*callback_ReleaseTexture)(TETexture*));
+	void TexturesRelease();
+	void MergeBoneAnim(TCBoneAnim* pTree, short idx, bool fHash);
+	void MergeBoneAnimList(TCBoneAnim** dAnim, int nAnim);
+	static void* SerializeInBanFile(const TFileName&, TArchive& archive);
+	short BindAdditionalBoneAnim(TCBoneAnim* pAnim, bool bCinematic);
+	TCBanFile* PreBindBoneAnims(int nBoneAnims, TCBoneAnim** pAnims, const TArray<const char*>& dPackages, int nNames, const char** pNames, const TArray<const char*>* dOverloadDir, float verticalOffset, bool forceBindZero);
+	void SetAllowableNumAnims(int count, bool fHash);
+	void BindBoneAnims(int nBoneAnims, TCBoneAnim** pAnims, TCBanFile* pBanFile);
+	void InitFromMeshData(TMMesh** pMeshes, int nMeshes, bool skinned);
+	void InitFacialBoneList();
+	static TMeshModel* CreateFromStub(TArchive& archive, const TFileName&, const char* pNameOnly);
+	static TMeshModel* Create(TArchive& archive, const TFileName& filename, int iSegment);
 	bool UsesBones() const;
+	int QueryMeshCount() const;
+	TMMesh* QueryMesh(int idx) const;
+	int QueryBoneCount() const;
+	TCBone* QueryBone(int idx) const;
+	bool QueryBoneIndex(const TIDString& pName, short& index) const;
+	TFacialAnimationBoneList* QueryFacialBoneList();
+	bool QueryAnimIndex(const char* pName, short& index) const;
+	int QueryBoneAnimCount() const;
 	TCBoneAnim* QueryBoneAnim(int idx) const;
+	void ClearBoneAnims();
+	TCBoundBoneAnim* QueryBoundBoneAnim(int idx) const;
+	void SetBANFile(TCBanFile* pFile);
 	bool QueryLocalBoundingBox(int iMesh, TBoundBox& box) const;
 	bool QueryLocalBoundingSphere(int iMesh, TVector& center, float& radius) const;
+	void BindNewAnim(TCBoneAnim* pAnim);
 };
 class TEMMeshInst
 {
@@ -280,12 +359,35 @@ public:
 	TRTKey nextKey;
 };
 
+class TCharTMUpdate;
 class TCIBoneRootAnim
 {
 public:
 	TCIBoneTreeAnimKeys m_originKeys;
 	TCIBoneTreeAnimKeys m_rootKeys;
-	// Remaining animation search members not yet reconstructed.
+	TBoundHeightKeyFrameSearch m_boundBoneValSearch;
+	TCIBoneRootAnim();
+	TBoneRotKeyFrameSearch m_boundRootRotSearch;
+	TBoneTranKeyFrameSearch m_boundRootTranSearch;
+	TBoneRotKeyFrameSearch m_boundOriginRotSearch;
+	TBoneTranKeyFrameSearch m_boundOriginTranSearch;
+	int m_priority;
+	bool m_bUseRootRel;
+	TCIBoneTreeAnimKeys* m_attachedKeys[6];
+	virtual ~TCIBoneRootAnim();
+	unsigned int m_tmodeTrans;
+	unsigned int m_tmodeRot;
+	TCBoundBoneAnim* m_pTemplateBoundBoneAnim;
+
+	void FreezeSrc();
+	void Init(TCBoundBoneAnim* pTemplateAnim, const TCAnimTime& time, int priority, bool bUseRootRel);
+	void Transition(TCBoundBoneAnim* pTemplateAnim, const TCAnimTime& time, TCharTMUpdate* pUpdate);
+	void SetDst(const TCAnimTime& tickTimeIn, unsigned int loop, TCharTMUpdate* pUpdate);
+	TVector GetOriginTranFast(short tickTime);
+	TQuat GetOriginRotFast(short tickTime);
+	TVector GetRootTranFast(short tickTime);
+	TQuat GetRootRotFast(short tickTime);
+	void Interp(float t);
 };
 
 class TBoneSnapshot
@@ -390,8 +492,8 @@ class TSkinnedData
 {
 public:
 	TArray<TCBone*> m_dBone; // DWARF: element type not recorded
-	THashString<TIDString, 37>* m_pAnimHash; // DWARF: template arguments not recorded
-	THashAllocator<TIDString>* m_pAnimHashNode; // DWARF: template arguments not recorded
+	THashString<short, 83>* m_pAnimHash; // DWARF: template arguments not recorded; SceneMeshModel.cpp's THashString<short, 83> instances give them
+	THashAllocator<short>* m_pAnimHashNode; // DWARF: template arguments not recorded
 	TArray<TIDString> m_BoneNames; // DWARF: element type not recorded
 	TArray<TCBoneAnim*> dBoneAnims; // DWARF: element type not recorded
 	TArray<TCBoundBoneAnim*> dBoundBoneAnims; // DWARF: element type not recorded
