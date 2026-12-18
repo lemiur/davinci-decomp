@@ -1551,28 +1551,28 @@ void TDavinciDirectoryHeader::Init()
 
 }
 
-// UNWRITTEN: void TDavinciDirectoryHeader::Tick(float elapsed)
-// {
-//   float percentage;
+void TDavinciDirectoryHeader::Tick(float elapsed)
+{
+	TNewScreenItem::Tick(elapsed);
+	float percentage;
+	if (!m_bTriggered)
+		return;
 
+	if (m_elapsedAnimatonTime < m_maxAnimationTime)
+	{
+		m_elapsedAnimatonTime += elapsed;
 
+		percentage = 1.0f - MClamp(0.5f * (1.0f + Vu0Cosine(3.14159274f * (m_elapsedAnimatonTime / m_maxAnimationTime))), 0.0f, 1.0f);
 
+		m_pLeftArrow->m_horizontalOffset = -percentage * m_maxAnimationOffset;
+		m_pRightArrow->m_horizontalOffset = percentage * m_maxAnimationOffset;
 
+		m_pLeftLine->m_horizontalOffset = -percentage * m_maxAnimationOffset;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		m_pRightLine->m_widthScale = percentage;
+		m_pLeftLine->m_widthScale = percentage;
+	}
+}
 
 
 
