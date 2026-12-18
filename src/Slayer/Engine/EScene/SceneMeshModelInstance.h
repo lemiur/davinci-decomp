@@ -397,6 +397,33 @@ public:
 	TVector GetRootTranFast(short tickTime);
 	TQuat GetRootRotFast(short tickTime);
 	void Interp(float t);
+	// Inline helper: retail expands it on one row in the ctor, Init and Transition. No name survives; it is
+	// named after the SetCurrAnim of the searches it forwards to (param pNew as theirs is recorded).
+	void SetCurrAnim(TCBoundBoneAnim* pNew)
+	{
+		m_pTemplateBoundBoneAnim = pNew;
+		if (pNew == 0)
+		{
+			m_boundBoneValSearch.SetCurrAnim(0);
+			m_boundRootRotSearch.SetCurrAnim(0);
+			m_boundRootTranSearch.SetCurrAnim(0);
+			m_boundOriginRotSearch.SetCurrAnim(0);
+			m_boundOriginTranSearch.SetCurrAnim(0);
+		}
+		else
+		{
+			m_boundBoneValSearch.SetCurrAnim(pNew);
+			m_boundBoneValSearch.Reset();
+			m_boundRootRotSearch.SetCurrAnim(pNew->pTemplateAnim->GetBone(1));
+			m_boundRootRotSearch.Reset();
+			m_boundRootTranSearch.SetCurrAnim(pNew->pTemplateAnim->GetBone(1));
+			m_boundRootTranSearch.Reset();
+			m_boundOriginRotSearch.SetCurrAnim(pNew->pTemplateAnim->GetBone(0));
+			m_boundOriginRotSearch.Reset();
+			m_boundOriginTranSearch.SetCurrAnim(pNew->pTemplateAnim->GetBone(0));
+			m_boundOriginTranSearch.Reset();
+		}
+	}
 };
 
 class TBoneSnapshot

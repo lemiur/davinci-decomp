@@ -9,7 +9,7 @@
 
 TCIBoneRootAnim::TCIBoneRootAnim()
 {
-	m_pTemplateBoundBoneAnim = 0; m_boundBoneValSearch.SetCurrAnim(0); m_boundRootRotSearch.SetCurrAnim(0); m_boundRootTranSearch.SetCurrAnim(0); m_boundOriginRotSearch.SetCurrAnim(0); m_boundOriginTranSearch.SetCurrAnim(0);
+	SetCurrAnim(0);
 
 	for (int i = 0; i < 6; i++)
 		m_attachedKeys[i] = 0;
@@ -68,42 +68,42 @@ void TCIBoneRootAnim::FreezeSrc()
 	}
 }
 
-// UNWRITTEN: void TCIBoneRootAnim::Init(TCBoundBoneAnim* pTemplateAnim, const TCAnimTime& time, int priority, bool bUseRootRel)
-// {
-//   int i;
-//   int i;
+void TCIBoneRootAnim::Init(TCBoundBoneAnim* pTemplateAnim, const TCAnimTime& time, int priority, bool bUseRootRel)
+{
+	m_priority = priority;
+	m_bUseRootRel = bUseRootRel;
+
+	SetCurrAnim(pTemplateAnim);
+
+	SetDst(time, 0, 0);
+
+	m_tmodeTrans = 0;
+	m_tmodeRot = 0;
 
 
+	m_originKeys.curKey = m_originKeys.nextKey;
+	m_rootKeys.curKey = m_rootKeys.nextKey;
+
+	for (int i = 0; i < 6; i++)
+	{
+		if (m_attachedKeys[i])
+		{
+			m_attachedKeys[i]->curKey = m_attachedKeys[i]->nextKey;
+		}
+	}
 
 
+	m_originKeys.cur = m_originKeys.curKey;
+	m_rootKeys.cur = m_rootKeys.curKey;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	for (int i = 0; i < 6; i++)
+	{
+		if (m_attachedKeys[i])
+		{
+			m_attachedKeys[i]->cur = m_attachedKeys[i]->curKey;
+		}
+	}
+}
 
 // UNWRITTEN: void TCIBoneRootAnim::Transition(TCBoundBoneAnim* pTemplateAnim, const TCAnimTime& time, TCharTMUpdate* pUpdate)
 // {
