@@ -27,6 +27,7 @@ public:
 	float m_meshAlpha; // +0x26c
 	ISegmentLoadTrigger();
 	static TScriptDef* GetClassScriptDef();
+	static bool m_sbSegmentLoading;
 };
 
 #endif

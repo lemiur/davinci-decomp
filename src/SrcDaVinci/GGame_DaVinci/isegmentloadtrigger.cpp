@@ -1,9 +1,9 @@
 #include "ISegmentLoadTrigger.h"
 #include "InstanceManager.h"
 #include "IStreamSegment.h"
-
-
-
+#include "GO.h"
+#include "ICharacterDaVinci.h"
+#include "CommandManager.h"
 
 
 
@@ -82,14 +82,31 @@ void ISegmentLoadTrigger::Prop_Serialize()
 
 
 
-// UNWRITTEN: void ISegmentLoadTrigger::Trigger()
-// {
+void ISegmentLoadTrigger::Trigger()
+{
 
 
+	UnGhost();
+	m_state = 1;
 
+	m_sbSegmentLoading = true;
 
+	if (!m_inputStreamLocked)
+	{
+		ICharacterDaVinci* pPlayer = rtti_cast<ICharacterDaVinci>(TGO::GetPlayer());
+		static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream((INPUT_STREAM)pPlayer->inputId, true, true, "ISegmentLoadTrigger::Trigger");
+		TGO::FreezeCamera(true);
+		m_inputStreamLocked = true;
 
+		m_meshAlpha = 0.0f;
+		TGORender::SetBlurParams(0.0f, 0.0f, 0.0f, 0.0f);
+		TGORender::SetBlurEnable(true);
+		TGO::TimeScalePush(3, 0.75f);
+	}
 
+	if (m_preEffect)
+	{
+		m_timer = 1.5f;
 
 
 
@@ -126,30 +143,13 @@ void ISegmentLoadTrigger::Prop_Serialize()
 
 
 
+	}
+	else
+	{
+		m_timer = 0.0f;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 // UNWRITTEN: void ISegmentLoadTrigger::Tick(const TGTickParams& params)
 // {
