@@ -2,7 +2,7 @@
 #define SHELLMAINMENUSCREEN_H
 
 #include "ShellCommonScreenItems.h"
-
+#include "TDaVinciLoadSaveInterface.h"
 
 class TDaVinciMainMenuItem : public TDaVinciMenuItem
 {
@@ -56,6 +56,12 @@ public:
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void SetColorID(short colorID);
 	virtual void TurnOnElements();
+	bool IsUnlocked() const // name not recorded
+	{
+		if (TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession()->m_bLevelsCheatEnabled == true) return true;
+		if (TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession()->m_bEverythingUnlockedCheatEnabled == true) return true;
+		return TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession()->IsLevelUnlocked(m_mapIndex);
+	}
 	TDaVinciMissionSelectItem(TNewGui* pGui, TNewScreenItem* pParent);
 	TString m_mapLaunchName;
 	int m_mapIndex;
@@ -65,12 +71,6 @@ public:
 	TNewScreenItem* m_pLeftMissionBar;
 	TNewScreenItem* m_pRightMissionBar;
 };
-
-
-
-
-
-
 
 class TDaVinciConceptArtSelectItem : public TDaVinciScrollingSelectItem
 {
