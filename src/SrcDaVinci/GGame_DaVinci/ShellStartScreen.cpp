@@ -411,7 +411,7 @@ const TRGBA& TDaVinciPressStartText::GetColor() const { return m_interpolatedCol
 
 
 
-void TDaVinciPressStartText::Tick(float elapsed) // NONMATCHING: row 428 computes all three channels before any store, as an inlined three-float RGB setter on TRGBA would; no such setter has an evidenced name
+void TDaVinciPressStartText::Tick(float elapsed) // NONMATCHING: row 428 computes all three channels before any store; retail's float registers are those of an inlined three-float RGB setter whose second parameter is blue (a probe with (red, blue, green) reaches 69/70, the rest being alpha's mul operand order at 0x68), and no natural form found gives that
 {
 	TTextScreenItem::Tick(elapsed);
 	float alpha;
