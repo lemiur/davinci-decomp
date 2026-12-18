@@ -4,6 +4,10 @@
 #include "Main.h"
 #include "IDaVinciGameShell.h"
 #include "PuzzleHUD.h"
+#include "EGInterface.h"
+#include "StdGlobalParams.h"
+#include "StdSimple.h"
+#include "EngineMain.h"
 
 
 
@@ -86,18 +90,14 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
+char* CRYPTEX_SOLUTIONS[CRYPTEX_Count + 1] = { "GRAIL", "MAGDALENE", "RICHARD", "PAYENS", 0 };
+char* DUTCH_CRYPTEX_SOLUTIONS[CRYPTEX_Count + 1] = { "GRAAL", "MAGDALENA", "RICHARD", "PAYENS", 0 };
+char* FRENCH_CRYPTEX_SOLUTIONS[CRYPTEX_Count + 1] = { "GRAAL", "MADELEINE", "RICHARD", "PAYENS", 0 };
+char* GERMAN_CRYPTEX_SOLUTIONS[CRYPTEX_Count + 1] = { "GRAL", "MAGDALENA", "RICHARD", "PAYENS", 0 };
+char* ITALIAN_CRYPTEX_SOLUTIONS[CRYPTEX_Count + 1] = { "GRAAL", "MADDALENA", "RICHARD", "PAYENS", 0 };
+char* SPANISH_CRYPTEX_SOLUTIONS[CRYPTEX_Count + 1] = { "GRIAL", "MAGDALENA", "RICHARD", "PAYENS", 0 };
 TIDString hudname;
-const char* CRYPTEX_SOLUTIONS[CRYPTEX_Count + 1] = { "GRAIL", "MAGDALENE", "RICHARD", "PAYENS", 0 };
+
 
 IMPLEMENT_INSTANCE(ICryptexPuzzleTrigger, "IEntity")
 ICryptexPuzzleTrigger::ICryptexPuzzleTrigger() : m_solution(CRYPTEX_Magdalene) {
@@ -161,25 +161,25 @@ ICryptexPuzzleTrigger::ICryptexPuzzleTrigger() : m_solution(CRYPTEX_Magdalene) {
 
 
 
-// UNWRITTEN: char* GetLocalizedSoultionText(int index)
-// {
+char* GetLocalizedSoultionText(int index)
+{
+
+	const char* language = *IStandard->base.pIF->pStaticParams->strLanguage_text;
 
 
+	if (StrICmp(language, "dutch") == 0)
+		return DUTCH_CRYPTEX_SOLUTIONS[index];
+	if (StrICmp(language, "french") == 0)
+		return FRENCH_CRYPTEX_SOLUTIONS[index];
+	if (StrICmp(language, "german") == 0)
+		return GERMAN_CRYPTEX_SOLUTIONS[index];
+	if (StrICmp(language, "italian") == 0)
+		return ITALIAN_CRYPTEX_SOLUTIONS[index];
+
+	return StrICmp(language, "spanish") ? CRYPTEX_SOLUTIONS[index] : SPANISH_CRYPTEX_SOLUTIONS[index];
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 void ICryptexPuzzleTrigger::Prop_Serialize()
 {
