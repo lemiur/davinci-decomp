@@ -2,7 +2,7 @@
 #define ITRIGGERACTION_H
 #include "ITrigger.h"
 class ICharacterDaVinci;
-#include "GO.h"
+
 class ITriggerAction : public ITrigger
 {
 public:

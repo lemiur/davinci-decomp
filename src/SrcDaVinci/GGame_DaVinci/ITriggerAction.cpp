@@ -29,7 +29,7 @@ void ITriggerAction::Trigger()
 	}
 }
 
-void ITriggerAction::Prop_Serialize()
+void ITriggerAction::Prop_Serialize() // NONMATCHING: 81/83, the two IsPODTag<0> stack slots of the TArray destructors (sp+104, sp+108) are swapped
 {
 	ITrigger::Prop_Serialize();
 

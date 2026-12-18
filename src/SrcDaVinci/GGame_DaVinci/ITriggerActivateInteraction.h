@@ -51,6 +51,7 @@ public:
 
 
 
+
 		TActor() : m_object(0) { }
 	};
 
