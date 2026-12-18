@@ -410,7 +410,7 @@ IMPLEMENT_INSTANCE(ICryptexPuzzle, "IEntity")
 
 
 
-// UNWRITTEN: void ICryptexPuzzle::InitInLevel() { }
+void ICryptexPuzzle::InitInLevel() { }
 
 
 
