@@ -4,8 +4,8 @@
 #include "GO.h"
 #include "IMesh.h"
 #include "ICharacterDaVinci.h"
-
-
+#include "IDirectorInteractive.h"
+#include "Standard.h"
 
 
 
@@ -166,13 +166,13 @@ bool ITriggerActivateInteraction::Init()
 
 
 // }
-// UNWRITTEN: unsigned char ITriggerActivateInteraction::IsInteractionCinePlaying()
-// {
 
+bool ITriggerActivateInteraction::IsInteractionCinePlaying()
+{
 
+	return m_interactionCine ? m_interactionCine->m_isPlaying : false;
 
-
-// }
+}
 
 // UNWRITTEN: void ITriggerActivateInteraction::Tick(const TGTickParams& params)
 // {
@@ -392,14 +392,14 @@ void ITriggerActivateInteraction::UnlockPosition() { m_locked = false; }
 
 // }
 
-// UNWRITTEN: void ITriggerActivateInteraction::CancelInteraction(bool rewind)
-// {
+void ITriggerActivateInteraction::CancelInteraction(bool rewind)
+{
+	m_rootRelActor = 0;
 
-
-
-
-
-// }
+	if (rewind)
+		{ m_rewinding = true; m_interactionCine->m_tickedByOtherObject = false; if (m_interactionCine) m_interactionCine->Rewind(2.0f); }
+	OnStopped();
+}
 
 void ITriggerActivateInteraction::StopInteraction()
 {
@@ -497,25 +497,25 @@ TString ITriggerActivateInteraction::GetSequenceName()
 
 void ITriggerActivateInteraction::PostRender(const TGRenderParams&) { }
 
-// UNWRITTEN: void ITriggerActivateInteraction::StartInteraction()
-// {
+void ITriggerActivateInteraction::StartInteraction()
+{
+	if (m_interactionCine)
+	{
+		m_interactionCine->m_tickedByOtherObject = true;
+		m_interactionCine->PlayStreamedCinematic();
+		if (m_lastStoppedFrame)
+			m_interactionCine->m_iTime = (float)m_lastStoppedFrame / TTickTime::m_tps;
+	}
 
+}
 
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void ITriggerActivateInteraction::ScriptUpdate(int tick)
-// {
-
-
-
-
-// }
+void ITriggerActivateInteraction::ScriptUpdate(int tick)
+{
+	if (tick < 0)
+		tick = 0;
+	if (m_interactionCine)
+		m_interactionCine->m_iTime = (float)tick / TTickTime::m_tps;
+}
 
 
 
