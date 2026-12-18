@@ -59,10 +59,10 @@ public:
 	virtual void Tick(float elapsed);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	TDaVinciFlashingTexture(TNewGui* pGui, TNewScreenItem* pParent);
+	void Restart() { SetVisible(true); SetRunTimeAlpha(0.0f); m_flashElapsed = 0.0f; } // name not recorded
 	float m_flashElapsed;
 	float m_flashSpeed;
 };
-
 
 
 

@@ -689,6 +689,7 @@ public:
 	void SetWidth(unsigned short width);
 	void SetHeight(unsigned short height);
 	void RemoveTexture(TNewTexture* pTexture);
+	void SetRotation(float rotation) { m_rotation = rotation; if (m_rotation > 360.0f) m_rotation -= 360.0f; if (m_rotation < 0.0f) m_rotation += 360.0f; } // name not recorded
 	bool m_renderChangeParameters;
 	TArray<TNewTexture*> m_dTextureList;
 	float m_heightScale;
@@ -705,7 +706,6 @@ public:
 	TColor m_color;
 	TRGBA m_trgba;
 };
-
 
 
 
