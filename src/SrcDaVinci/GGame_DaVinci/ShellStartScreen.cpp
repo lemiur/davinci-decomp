@@ -1,10 +1,10 @@
 #include "ShellStartScreen.h"
 #include "StdMathTrig.h"
 float TDaVinciScrollingTexture::m_sGlobalOffset;
-
-
-
-
+#include "EGInterface.h"
+#include "EngineMain.h"
+#include "TXMLPropertyFormatter.h"
+#include "GO.h"
 
 
 
@@ -288,11 +288,11 @@ void TDaVinciFlashingTexture::Tick(float elapsed)
 		SetRunTimeAlpha(alpha);
 }
 
-// UNWRITTEN: void TDaVinciFlashingTexture::XML_Serialize(TXMLPropertyFormatter& f)
-// {
-
-
-// }
+void TDaVinciFlashingTexture::XML_Serialize(TXMLPropertyFormatter& f) // NONMATCHING: XML_Attr<float> is inlined here; retail calls it out of line (TXMLPropertyFormatter.h's template differs)
+{
+	TTextureScreenItem::XML_Serialize(f);
+	f.XML_Attr("FlashSpeed", m_flashSpeed);
+}
 
 
 
@@ -333,11 +333,11 @@ void TDaVinciRotatingTexture::Init()
 
 // }
 
-// UNWRITTEN: void TDaVinciRotatingTexture::XML_Serialize(TXMLPropertyFormatter& f)
-// {
-
-
-// }
+void TDaVinciRotatingTexture::XML_Serialize(TXMLPropertyFormatter& f) // NONMATCHING: XML_Attr<float> is inlined here; retail calls it out of line (TXMLPropertyFormatter.h's template differs)
+{
+	TTextureScreenItem::XML_Serialize(f);
+	f.XML_Attr("RotationSpeed", m_rotationSpeed);
+}
 
 
 
@@ -361,13 +361,13 @@ void TDaVinciPlanet::Tick(float elapsed)
 	m_horizontalOffset = horizontalOffset;
 }
 
-// UNWRITTEN: void TDaVinciPlanet::XML_Serialize(TXMLPropertyFormatter& f)
-// {
-
-
-
-
-// }
+void TDaVinciPlanet::XML_Serialize(TXMLPropertyFormatter& f) // NONMATCHING: XML_Attr<float> is inlined here; retail calls it out of line (TXMLPropertyFormatter.h's template differs)
+{
+	TTextureScreenItem::XML_Serialize(f);
+	f.XML_Attr("OrbitRadius", m_orbitRadius);
+	f.XML_Attr("OrbitSpeed", m_orbitSpeed);
+	f.XML_Attr("OrbitElapsed", m_orbitElapsed);
+}
 
 
 
@@ -384,17 +384,17 @@ void TDaVinciPressStartText::Init()
 	m_pGlow = rtti_cast<TTextureScreenItem>(GetParentGui()->FindItem(TIDStringLiteral("StartGlow")));
 }
 
-// UNWRITTEN: void TDaVinciPressStartText::OnScreenSetFocus()
-// {
-//   float width;
+void TDaVinciPressStartText::OnScreenSetFocus()
+{
 
 
-
-
-
-
-
-// }
+	if (m_pGlow)
+	{
+		float width = 2.0f * TGOFont::GetStringWidth(m_fontID, m_text, 1.0f);
+		m_pGlow->m_widthScale = width / m_pGlow->GetCurrentTexture()->m_width;
+		m_pGlow->m_horizontalOffset = -width / 2.0f;
+	}
+}
 
 
 
@@ -436,18 +436,18 @@ TDaVinciLocalizedTexture::TDaVinciLocalizedTexture(TNewGui* pGui, TNewScreenItem
 
 }
 
-// UNWRITTEN: void TDaVinciLocalizedTexture::Init()
-// {
+void TDaVinciLocalizedTexture::Init()
+{
+	TTextureScreenItem::Init();
 
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (StrICmp(*IStandard->base.pIF->pStaticParams->strLanguage_text, "english") == 0)
+		SetTextureIndex(0);
+	else if (StrICmp(*IStandard->base.pIF->pStaticParams->strLanguage_text, "french") == 0)
+		SetTextureIndex(1);
+	else if (StrICmp(*IStandard->base.pIF->pStaticParams->strLanguage_text, "german") == 0)
+		SetTextureIndex(2);
+	else if (StrICmp(*IStandard->base.pIF->pStaticParams->strLanguage_text, "italian") == 0)
+		SetTextureIndex(3);
+	else if (StrICmp(*IStandard->base.pIF->pStaticParams->strLanguage_text, "spanish") == 0)
+		SetTextureIndex(4);
+}
