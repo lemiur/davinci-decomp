@@ -2,9 +2,9 @@
 #include "InstanceManager.h"
 #include "GO.h"
 #include "INewGuiManager.h"
-
-
-
+#include "IDaVinciGameShell.h"
+#include "EGInterface.h"
+#include "StdGlobalIDStringTable.h"
 
 IMPLEMENT_INSTANCE(ITriggerInfo, "ITriggerBound")
 
@@ -28,44 +28,44 @@ ITriggerInfo::ITriggerInfo()
 	m_headerAlphaFadeAmount = 0.0f;
 }
 
-// UNWRITTEN: unsigned char ITriggerInfo::Init()
-// {
-//   TString id;
-//   int i;
-//   TText text;
+bool ITriggerInfo::Init()
+{
+	if (!ITriggerBound::Init())
+		return false;
+	int i;
+	TString id;
+	for (i = 0; ; i++)
+	{
+		id.Set("%s_%d", *m_InfoTextIDBase, i);
+		localization::TText text = IStandard->base.pIF->pStringTable->GetLocalText(TIDStringLiteral(*id), 0);
+		if (text.IsEmpty())
+			break;
+
+		m_infoTextList.Add(text);
+	}
+
+	if (m_infoTextList.Length() <= 0)
+	{
+
+		return false;
+	}
+
+	m_NextButton = rtti_cast<TNewScreenItem>(IDaVinciGameShell::m_instance->GetCurrentGui()->FindItem(TIDStringLiteral("InfoNextButton")));
+	m_ExitButton = rtti_cast<TNewScreenItem>(IDaVinciGameShell::m_instance->GetCurrentGui()->FindItem(TIDStringLiteral("InfoExitButton")));
+	m_NextButtonText = rtti_cast<TTextScreenItem>(IDaVinciGameShell::m_instance->GetCurrentGui()->FindItem(TIDStringLiteral("InfoNextButtonText")));
+	m_ExitButtonText = rtti_cast<TTextScreenItem>(IDaVinciGameShell::m_instance->GetCurrentGui()->FindItem(TIDStringLiteral("InfoExitButtonText")));
+	m_headerText = rtti_cast<TTextScreenItem>(IDaVinciGameShell::m_instance->GetCurrentGui()->FindItem(TIDStringLiteral("OldInfoHeaderText")));
+	m_TextItem = rtti_cast<TLineWrappedTextScreenItem>(IDaVinciGameShell::m_instance->GetCurrentGui()->FindItem(TIDStringLiteral("InfoTriggerText")));
+
+
+	if (!m_NextButton || !m_ExitButton || !m_NextButtonText || !m_ExitButtonText || !m_TextItem || !m_headerText)
+		return false;
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 void ITriggerInfo::Prop_Serialize()
 {
