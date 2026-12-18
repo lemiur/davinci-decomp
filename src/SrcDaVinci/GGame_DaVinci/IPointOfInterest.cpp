@@ -94,15 +94,15 @@ void IPointOfInterest::Prop_Serialize()
 
 
 
-// UNWRITTEN: void IPointOfInterest::PostRender(const TGRenderParams&)
-// {
-//   TMatrix4 world;
+void IPointOfInterest::PostRender(const TGRenderParams&)
+{
 
 
 
-
-
-// }
+	TMatrix4 world(true);
+	world.rl = Mtx_GetWorld().rl;
+	TGORender::PrimSphere(world, 10.0f, TRGBA(1.0f, 0.5f, 0.5f, 1.0f), 10, 10, true, false);
+}
 
 
 
