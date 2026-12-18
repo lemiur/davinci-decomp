@@ -411,22 +411,22 @@ const TRGBA& TDaVinciPressStartText::GetColor() const { return m_interpolatedCol
 
 
 
-// UNWRITTEN: void TDaVinciPressStartText::Tick(float elapsed)
-// {
-//   float alpha;
-//   TRGBA& white;
-//   TRGBA& yellow;
+void TDaVinciPressStartText::Tick(float elapsed) // NONMATCHING: row 428 computes all three channels before any store, as an inlined three-float RGB setter on TRGBA would; no such setter has an evidenced name
+{
+	TTextScreenItem::Tick(elapsed);
+	float alpha;
+	m_pulseElapsed += elapsed;
 
+	alpha = 0.5f * (1.0f + Vu0Sine(m_pulseElapsed)) * m_runTimeAlpha;
 
+	if (m_pGlow)
+		m_pGlow->SetRunTimeAlpha(alpha);
 
+	const TRGBA& white = GetManager()->GetColor(0);
+	const TRGBA& yellow = GetManager()->GetColor(7);
 
-
-
-
-
-
-
-// }
+	m_interpolatedColor.r = yellow.r + alpha * (white.r - yellow.r); m_interpolatedColor.g = yellow.g + alpha * (white.g - yellow.g); m_interpolatedColor.b = yellow.b + alpha * (white.b - yellow.b);
+}
 
 
 
