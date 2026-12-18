@@ -54,25 +54,25 @@ IMPLEMENT_INSTANCE(IBound, "IEntity")
 
 
 
-// UNWRITTEN: IBound::IBound()
-// {
+IBound::IBound()
+{
+	m_CreateCollision = true;
+
+	m_BoundRadius = 16.0f;
+	m_BoundWidth = 64.0f;
+	m_BoundHeight = 64.0f;
+	m_BoundDepth = 64.0f;
+
+	m_BoundType = 2;
+
+	m_bCollideWithObjects = false;
+
+	managerFlags = 0xC0;
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
