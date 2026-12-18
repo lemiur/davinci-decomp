@@ -46,9 +46,21 @@ bool IWallAmbushPoint::Init()
 // }
 
 
-// UNWRITTEN: void IWallAmbushPoint::Prop_Serialize()
-// {
-//   char* ambushDirectionNames[4];
+void IWallAmbushPoint::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
+
+	static char* ambushDirectionNames[4] = { "Left", "Right", "Both", 0 };
+
+
+
+
+
+
+	__s_IWallAmbushPointScriptDef.Prop_AddDrp("Ambush direction", (unsigned int&)m_ambushDirection, 0, ambushDirectionNames)->nSlayEdPropType = 2;
+
+	m_collisionPoint.Prop_Serialize(&__s_IWallAmbushPointScriptDef);
+}
 
 
 
@@ -60,7 +72,6 @@ bool IWallAmbushPoint::Init()
 
 
 
-// }
 
 
 
@@ -68,15 +79,4 @@ bool IWallAmbushPoint::Init()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: void IWallAmbushPoint::PostRender(const TGRenderParams&) { }
+void IWallAmbushPoint::PostRender(const TGRenderParams&) { }
