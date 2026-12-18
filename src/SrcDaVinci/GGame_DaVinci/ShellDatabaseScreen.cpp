@@ -266,11 +266,11 @@ void TDaVinciDatabaseCell::Reset()
 		m_pTextItem->m_text = 0;
 }
 
-// UNWRITTEN: void TDaVinciDatabaseCell::XML_Serialize(TXMLPropertyFormatter& f)
-// {
-
-
-// }
+void TDaVinciDatabaseCell::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TDaVinciDirectoryCell::XML_Serialize(f);
+	f.XML_Attr("MaxTextLength", m_maxTextLength);
+}
 
 
 
