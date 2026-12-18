@@ -9,6 +9,7 @@ typedef struct {
 	int sec, sym;
 	LineRow *rows; /* from the object's .line, when compiled with -g */
 	int nrows, has_lines;
+	char lines_why[64]; /* why the lines compile's rows were not adopted, when it has the function */
 } ObjFunc;
 
 typedef struct {
@@ -275,16 +276,38 @@ static const Rel *obj_rel_at(const Obj *o, int sec, u32 off)
 	return NULL;
 }
 
+/* The first word where the lines compile's copy of a function differs from the bytes compile's, apart from relocated
+   fields; -1 when none does. Its rows place this code only if the code is the same. */
+static int lines_copy_differs(const Obj *o, const ObjFunc *of, const Obj *lo, const ObjFunc *lf)
+{
+	const u8 *a = o->elf.b.data + o->elf.sec[of->sec].offset + of->value;
+	const u8 *b = lo->elf.b.data + lo->elf.sec[lf->sec].offset + lf->value;
+	u32 i;
+	for (i = 0; i + 4 <= of->size; i += 4)
+		if (memcmp(a + i, b + i, 4) && !obj_rel_at(o, of->sec, of->value + i) && !obj_rel_at(lo, lf->sec, lf->value + i))
+			return (int)i;
+	return -1;
+}
+
 /* Line-table rows from the lines compile, mapped to source files and lines, replace the bytes compile's. */
 static void adopt_rows(Obj *o, const Obj *lo, const LineMap *map)
 {
-	int i, j, k;
+	int i, j, k, at;
 	for (i = 0; i < o->nf; i++) {
 		o->f[i].has_lines = 0;
 		o->f[i].nrows = 0;
 		for (j = 0; j < lo->nf; j++) {
-			if (strcmp(lo->f[j].name, o->f[i].name) || lo->f[j].size != o->f[i].size || !lo->f[j].has_lines)
+			if (strcmp(lo->f[j].name, o->f[i].name) || !lo->f[j].has_lines)
 				continue;
+			if (lo->f[j].size != o->f[i].size) {
+				snprintf(o->f[i].lines_why, sizeof o->f[i].lines_why, "the lines compile's copy is %u bytes",
+				         lo->f[j].size);
+				continue;
+			}
+			if ((at = lines_copy_differs(o, &o->f[i], lo, &lo->f[j])) >= 0) {
+				snprintf(o->f[i].lines_why, sizeof o->f[i].lines_why, "the lines compile's copy differs at +0x%x", at);
+				continue;
+			}
 			o->f[i].rows = xmalloc(sizeof *o->f[i].rows * (lo->f[j].nrows + 1));
 			for (k = 0; k < lo->f[j].nrows; k++) {
 				u32 line = 0;
@@ -459,7 +482,7 @@ static int line_status(const Target *t, const Func *tf, const ObjFunc *of, char 
 		return -1;
 	}
 	if (!of->has_lines) {
-		snprintf(msg, n, "no line table in the object");
+		snprintf(msg, n, "%s", of->lines_why[0] ? of->lines_why : "no line table in the object");
 		return -1;
 	}
 	return lines_compare(tr, nt, of->rows, of->nrows, msg, n);

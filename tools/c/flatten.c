@@ -134,6 +134,9 @@ typedef struct {
 	int nonce;
 	int directives; /* write #line directives */
 	LineMap *map;   /* each output line's source file and line, when not NULL */
+	u32 nout;       /* lines written so far */
+	int macro_pos;  /* second pass of the lines compile: define the stand-ins below */
+	int saw_macro_pos; /* a #define body uses __LINE__ or __FILE__ */
 } Flat;
 
 static int map_file(LineMap *m, const char *rel)
@@ -180,6 +183,115 @@ void linemap_free(LineMap *m)
 	memset(m, 0, sizeof *m);
 }
 
+/* The lines compile (no #line directives, with a line map) would give __LINE__ the flattened text's line and
+ * __FILE__ cromper's file name. A __LINE__ past 65,535 then takes two instructions, so the function's size differs
+ * from the bytes compile's and its rows can't be used; any other value still differs in the code. So each one is
+ * given the bytes compile's value: a direct use becomes its original line or file. A use in a #define body is
+ * expanded where the macro is used, so it becomes (__LINE__-__dvc_line) and __dvc_file, two macros redefined
+ * where each stretch of one file starts: the flattened line minus the original line, and the file. Only units
+ * with such a macro get them (a second pass), so other units' text is unchanged. */
+static int ident_char(char c)
+{
+	return c == '_' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
+}
+
+/* whether "##" is next to the token [s, e): a pasted __LINE__ is not expanded, so it stays */
+static int pasted(const char *b, const char *s, const char *e, const char *le)
+{
+	while (s > b && (s[-1] == ' ' || s[-1] == '\t'))
+		s--;
+	while (e < le && (*e == ' ' || *e == '\t'))
+		e++;
+	return (s - b >= 2 && s[-1] == '#' && s[-2] == '#') || (le - e >= 2 && e[0] == '#' && e[1] == '#');
+}
+
+/* Writes one source line of the lines compile, giving __LINE__ and __FILE__ outside comments and literals their
+ * bytes-compile values. Returns whether a #define body used one. */
+static int put_positions(Flat *f, const char *p, const char *le, int in_block, u32 line, const char *rel, int define)
+{
+	const char *s = p, *done = p;
+	char q = 0;
+	int used = 0;
+	while (s < le) {
+		if (in_block) {
+			if (s[0] == '*' && s + 1 < le && s[1] == '/') {
+				in_block = 0;
+				s++;
+			}
+			s++;
+		} else if (q) {
+			if (*s == '\\')
+				s++;
+			else if (*s == q)
+				q = 0;
+			s++;
+		} else if (*s == '"' || *s == '\'') {
+			q = *s++;
+		} else if (s[0] == '/' && s + 1 < le && s[1] == '/') {
+			break;
+		} else if (s[0] == '/' && s + 1 < le && s[1] == '*') {
+			in_block = 1;
+			s += 2;
+		} else if (ident_char(*s)) {
+			const char *e = s;
+			int is_line, is_file;
+			while (e < le && ident_char(*e))
+				e++;
+			is_line = e - s == 8 && !strncmp(s, "__LINE__", 8);
+			is_file = e - s == 8 && !strncmp(s, "__FILE__", 8);
+			if ((is_line || is_file) && !(define && pasted(p, s, e, le))) {
+				sb_putn(f->out, done, (size_t)(s - done));
+				if (define) {
+					used = 1;
+					sb_puts(f->out, !f->macro_pos ? (is_line ? "__LINE__" : "__FILE__")
+					                              : is_line ? "(__LINE__-__dvc_line)" : "__dvc_file");
+				} else if (is_line)
+					sb_printf(f->out, "%u", line);
+				else
+					sb_printf(f->out, "\"%s\"", rel);
+				done = e;
+			}
+			s = e;
+		} else
+			s++;
+	}
+	sb_putn(f->out, done, (size_t)(le - done));
+	return used;
+}
+
+/* "#define" at the start of a line */
+static int is_define(const char *s, const char *e)
+{
+	while (s < e && (*s == ' ' || *s == '\t'))
+		s++;
+	if (s >= e || *s++ != '#')
+		return 0;
+	while (s < e && (*s == ' ' || *s == '\t'))
+		s++;
+	return e - s >= 6 && !strncmp(s, "define", 6) && (e - s == 6 || !ident_char(s[6]));
+}
+
+/* a line ending in a backslash continues a directive */
+static int continues(const char *s, const char *e)
+{
+	while (e > s && e[-1] == '\r')
+		e--;
+	return e > s && e[-1] == '\\';
+}
+
+/* The stand-ins' values for a stretch of rel that starts at its line `line` (second pass only). */
+static void stretch_start(Flat *f, const char *rel, u32 line)
+{
+	int i;
+	if (!f->macro_pos || f->directives || !f->map)
+		return;
+	sb_printf(f->out, "#undef __dvc_line\n#define __dvc_line (%lld)\n#undef __dvc_file\n#define __dvc_file \"%s\"\n",
+	          (long long)f->nout + 5 - (long long)line, rel);
+	for (i = 0; i < 4; i++)
+		map_line(f->map, -1, 0);
+	f->nout += 4;
+}
+
 static int has_pragma_once(const char *text)
 {
 	const char *p = text;
@@ -199,7 +311,7 @@ static int flatten_file(Flat *f, const char *rel, int depth, int is_unit)
 	char *abs = path_join(repo_root(), rel), *dir = path_dir(rel);
 	Blob b;
 	const char *p, *e;
-	int line = 1, in_block = 0, i, fid = f->map ? map_file(f->map, rel) : -1;
+	int line = 1, in_block = 0, in_define = 0, i, fid = f->map ? map_file(f->map, rel) : -1;
 	if (depth > 64) {
 		sb_printf(f->err, "%s: includes nested deeper than 64\n", rel);
 		return -1;
@@ -220,12 +332,15 @@ static int flatten_file(Flat *f, const char *rel, int depth, int is_unit)
 	if (f->directives) {
 		sb_printf(f->out, "#line 1 \"%s\"\n", rel);
 		map_line(f->map, -1, 0);
+		f->nout++;
 	}
+	stretch_start(f, rel, 1);
 	for (p = (const char *)b.data, e = p + b.size; p < e; line++) {
 		const char *nl = memchr(p, '\n', (size_t)(e - p)), *le = nl ? nl : e;
 		char name[512];
-		int quoted, was_block = in_block;
+		int quoted, was_block = in_block, define = in_define || (!was_block && is_define(p, le));
 		in_block = block_state(p, le, in_block);
+		in_define = define && continues(p, le);
 		if (is_unit && line <= 40) {
 			const char *fl = p;
 			while (fl < le && (*fl == ' ' || *fl == '\t'))
@@ -252,15 +367,21 @@ static int flatten_file(Flat *f, const char *rel, int depth, int is_unit)
 				if (f->directives) {
 					sb_printf(f->out, "#line %d \"%s\"\n", line + 1, rel);
 					map_line(f->map, -1, 0);
+					f->nout++;
 				}
+				stretch_start(f, rel, (u32)line + 1);
 				p = nl ? nl + 1 : e;
 				continue;
 			}
 			/* not ours: left for the compiler, which reports it (cromper passes -nostdinc) */
 		}
-		sb_putn(f->out, p, (size_t)(le - p));
+		if (!f->directives && f->map)
+			f->saw_macro_pos |= put_positions(f, p, le, was_block, (u32)line, rel, define);
+		else
+			sb_putn(f->out, p, (size_t)(le - p));
 		sb_putc(f->out, '\n');
 		map_line(f->map, fid, (u32)line);
+		f->nout++;
 		p = nl ? nl + 1 : e;
 	}
 done:
@@ -275,14 +396,40 @@ fail:
 	return -1;
 }
 
+static void flat_once_free(Flat *f)
+{
+	int i;
+	for (i = 0; i < f->nonce; i++)
+		free(f->once[i]);
+	free(f->once);
+	f->once = NULL;
+	f->nonce = 0;
+}
+
 int flatten_unit(const char *path, int directives, Str *out, Str *flags, Str *err, LineMap *map)
 {
-	Flat f = {out, flags, err, NULL, 0, directives, map};
+	Flat f = {out, flags, err, NULL, 0, directives, map, 0, 0, 0};
 	char *rel = path_rel(path);
-	int rc = flatten_file(&f, rel, 0, 1), i;
-	for (i = 0; i < f.nonce; i++)
-		free(f.once[i]);
-	free(f.once);
+	size_t out0 = out->len, flags0 = flags->len, err0 = err->len;
+	int rc = flatten_file(&f, rel, 0, 1);
+	flat_once_free(&f);
+	if (!rc && f.saw_macro_pos && !directives && map) {
+		/* a macro uses __LINE__ or __FILE__: again, with their stand-ins */
+		out->len = out0;
+		flags->len = flags0;
+		err->len = err0;
+		if (out->s)
+			out->s[out0] = 0;
+		if (flags->s)
+			flags->s[flags0] = 0;
+		if (err->s)
+			err->s[err0] = 0;
+		linemap_free(map);
+		f.nout = 0;
+		f.macro_pos = 1;
+		rc = flatten_file(&f, rel, 0, 1);
+		flat_once_free(&f);
+	}
 	free(rel);
 	return rc;
 }
