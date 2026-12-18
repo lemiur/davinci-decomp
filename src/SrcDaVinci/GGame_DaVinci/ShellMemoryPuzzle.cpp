@@ -599,28 +599,28 @@ TString TShellMemoryPuzzleUnscrambledText::ProcessText(TString text)
 
 
 
-// UNWRITTEN: void TShellMemoryPuzzleUnscrambledText::Reset()
-// {
-//   int i;
-//   int i;
+void TShellMemoryPuzzleUnscrambledText::Reset()
+{
+	m_currentIndex = 0;
+	m_currentString.Empty();
 
+	for (int i = 0; i < m_unscrambledString.Length(); i++)
+	{
+		if (m_unscrambledString[i] == ' ')
+			m_currentString.Append(" ");
+		else if (m_unscrambledString[i] == '$')
+			m_currentString.Append("$");
+		else
+			m_currentString.Append("_");
+	}
 
+	for (int i = 0; i < 100; i++)
+	{
+		m_dLetterRemap[i] = -1;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	SetCryptoText(m_currentString);
+}
 
 // UNWRITTEN: void TShellMemoryPuzzleUnscrambledText::Render()
 // {
