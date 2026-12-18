@@ -57,14 +57,14 @@ void ICombinationLockPuzzleTrigger::TumblerSound(const int& number)
 	m_soundTumbler.Play(1, 1, 100.0f, 1.1f - TGO::Rand(0.1f), true, 0);
 }
 
-void ICombinationLockPuzzleTrigger::Trigger() // NONMATCHING: 53/55; retail inlines an integer MClamp(m_code[i] - '0', 0, 9) of the form if (value < min) return min; if (value > max) return max; return value; (tested: bytes match), which waits for StdMathTrig.h, the shell lane's this pass
+void ICombinationLockPuzzleTrigger::Trigger()
 {
 	unsigned char buf[32];
 	for (int i = 0; i < m_numTumblers; i++)
 		buf[i] = 0;
-
+	// Line 67 starts at +0x50 here and at +0x40 in retail, with equal bytes: the row of the inlined MClamp, open while the line check of inlined rows is reviewed.
 	for (int i = 0; i < m_code.Length(); i++)
-		{ int v = m_code[i] - '0'; if (v < 0) v = 0; else if (v > 9) v = 9; buf[i] = v; }
+		buf[i] = MClamp(m_code[i] - '0', 0, 9);
 
 	static_cast<ICombinationLockPuzzle*>(ICombinationLockPuzzle::GetSingleton())->Trigger(true, buf, this);
 }

@@ -380,7 +380,7 @@ void IGridPuzzle::UnTrigger()
 
 // }
 
-int IGridPuzzle::SelectKey() // NONMATCHING: 84/87; retail inlines an integer MClamp(value, 0, m_letterGrid.Length() - 1) of the form if (value < min) return min; if (value > max) return max; return value; (tested: 87/87), which waits for StdMathTrig.h, the shell lane's this pass
+int IGridPuzzle::SelectKey()
 {
 	int nextKey = m_currentIndex;
 	INPUT_STREAM stream = (INPUT_STREAM)IStandard->base.pIF->pDynamicParams->inputstream;
@@ -400,7 +400,7 @@ int IGridPuzzle::SelectKey() // NONMATCHING: 84/87; retail inlines an integer MC
 	{
 		nextKey += 5;
 	}
-	if (nextKey < 0) nextKey = 0; else if (nextKey > m_letterGrid.Length() - 1) nextKey = m_letterGrid.Length() - 1;
+	nextKey = MClamp(nextKey, 0, m_letterGrid.Length() - 1);
 	return nextKey;
 }
 
