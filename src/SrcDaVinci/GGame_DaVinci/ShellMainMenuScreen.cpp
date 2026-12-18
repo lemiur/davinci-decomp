@@ -192,15 +192,15 @@ void TDaVinciMissionSelectItem::Init()
 	TDaVinciScrollingSelectItem::Init();
 }
 
-// UNWRITTEN: void TDaVinciMissionSelectItem::OnScreenSetFocus()
-// {
+void TDaVinciMissionSelectItem::OnScreenSetFocus() // NONMATCHING: the cheat/unlock test is a bool value tested after the fact (andi, bne v0) as from an inlined helper returning bool (also used by ProcessInput); its name has no evidence
+{
 
 
-
-
-
-
-// }
+	if (!(TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession()->m_bLevelsCheatEnabled == true || TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession()->m_bEverythingUnlockedCheatEnabled == true || TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession()->IsLevelUnlocked(m_mapIndex)))
+		m_pThumbnail->SetTextureIndex(1);
+	else
+		m_pThumbnail->SetTextureIndex(0);
+}
 
 void TDaVinciMissionSelectItem::SetColorID(short colorID)
 {

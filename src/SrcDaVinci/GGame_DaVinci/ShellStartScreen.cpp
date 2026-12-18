@@ -316,22 +316,22 @@ void TDaVinciRotatingTexture::Init()
 	m_pSymbolItem = rtti_cast<TDaVinciFlashingTexture>(FindChild(TIDStringLiteral("ChildSymbol")));
 }
 
-// UNWRITTEN: void TDaVinciRotatingTexture::Tick(float elapsed)
-// {
-//   float newRotation;
+void TDaVinciRotatingTexture::Tick(float elapsed) // MATCH-PENDING: R17, the symbol local and the one-line blocks on 330 and 333 stand in for inlined helpers (a TDaVinciFlashingTexture restart, a rotation-wrap setter) whose names have no evidence; row 329 lands on 328
+{
+	TTextureScreenItem::Tick(elapsed);
+	float newRotation;
 
 
+	newRotation = m_rotation + elapsed * m_rotationSpeed;
 
-
-
-
-
-
-
-
-
-
-// }
+	if (m_runTimeAlpha == 1.0f && (newRotation >= 360.0f || newRotation <= 0.0f))
+	{ TDaVinciFlashingTexture* symbol = m_pSymbolItem;
+		if (symbol)
+		{ symbol->SetVisible(true); symbol->SetRunTimeAlpha(0.0f); symbol->m_flashElapsed = 0.0f;
+		}
+	}
+	m_rotation = newRotation; if (newRotation > 360.0f) m_rotation = newRotation - 360.0f; if (m_rotation < 0.0f) m_rotation += 360.0f;
+}
 
 void TDaVinciRotatingTexture::XML_Serialize(TXMLPropertyFormatter& f)
 {
