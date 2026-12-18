@@ -5,7 +5,7 @@
 #include "EMResourceHeader.h"
 #include "StdSimpleMemoryImageManager.h"
 
-
+bool TCBoneAnim::s_fixupBonenames = true;
 
 
 

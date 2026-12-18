@@ -267,7 +267,7 @@ public:
 	// The bone offsets and secondary animations follow the structure.
 	void MemImage_Define(TSimpleMemoryImageManager* pImage);
 	void MemImage_Loaded(int length);
-	//
+	static bool s_fixupBonenames;
 	//
 	//
 	//
