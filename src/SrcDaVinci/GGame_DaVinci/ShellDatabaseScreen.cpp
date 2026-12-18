@@ -1,5 +1,5 @@
 #include "ShellDatabaseScreen.h"
-
+#include "TXMLPropertyFormatter.h"
 TIDString TDaVinciDatabaseScreen::m_sAutomaticOpenCategory;
 int TDaVinciDatabaseLineWrappedText::m_imbeddedTextureHeight;
 int TDaVinciDatabaseLineWrappedText::m_imbeddedTextureWidth;

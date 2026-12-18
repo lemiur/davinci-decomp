@@ -16,7 +16,7 @@ static TRGBA s_defaultColor;
 // flags: -inline deferred,auto,level=8,bottomup
 #include "NewAudio.h"
 #include "GO.h"
-
+#include "TXMLPropertyFormatter.h"
 static int GetMaxLineWidth(const TLineWrappedText& text)
 {
 	int width = 0;

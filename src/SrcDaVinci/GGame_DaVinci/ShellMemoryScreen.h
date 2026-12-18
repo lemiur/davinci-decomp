@@ -5,7 +5,7 @@
 class TPlayerSessionHeader;
 class TDaVinciMemoryScreenHeader;
 enum MemoryScreenType { MemoryScreen_NewGame, MemoryScreen_LoadGame, MemoryScreen_QuitGame };
-
+#include "TXMLPropertyFormatter.h"
 
 
 

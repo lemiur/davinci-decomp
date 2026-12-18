@@ -4,7 +4,7 @@
 #include "ShellPopupMessages.h"
 #include "EGInterface.h"
 #include "EGlobalInterfaceTexture.h"
-
+#include "TXMLPropertyFormatter.h"
 
 
 

@@ -1,7 +1,7 @@
 #include "ShellInventoryScreen.h"
 #include "InstanceManager.h"
 #include "IDaVinciGameShell.h"
-
+#include "TXMLPropertyFormatter.h"
 
 
 
