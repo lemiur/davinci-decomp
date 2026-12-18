@@ -2,7 +2,7 @@
 #include "InstanceManager.h"
 #include "GO.h"
 #include "IDirectorInteractive.h"
-
+#include "ICharacterDaVinci.h"
 IMPLEMENT_INSTANCE(IEnvironmentalAmbush, "IStatic")
 IMPLEMENT_INSTANCE(ISingleAnimAmbushObject, "IEnvironmentalAmbush")
 
@@ -241,34 +241,34 @@ bool ISingleAnimAmbushObject::Init()
 	return true;
 
 }
-// UNWRITTEN: void ISingleAnimAmbushObject::ActivateAmbush(ICharacterDaVinci* instigator)
-// {
-//   float angle;
-//   TMatrix4 rot;
+void ISingleAnimAmbushObject::ActivateAmbush(ICharacterDaVinci* instigator)
+{
+	IEnvironmentalAmbush::ActivateAmbush(instigator);
 
+	float angle = 0.0f;
+	switch (instigator->m_envAmbushDir)
+	{
+	case AMBUSH_ANGLE_Backwards: angle = 180.0f; break;
+	case AMBUSH_ANGLE_Right: angle = 90.0f; break;
+	case AMBUSH_ANGLE_Left: angle = 270.0f; break;
+	}
 
+	angle *= 0.0174532924f;
 
+	TMatrix4 rot(true);
+	rot.rx.x = MCos(angle);
+	rot.rx.z = -MSin(angle);
+	rot.rz.x = MSin(angle);
+	rot.rz.z = MCos(angle);
 
+	if (m_AmbushCine)
+	{
+		m_AmbushCine->m_optionalTransform = rot * Mtx_GetWorld();
+		m_AmbushCine->AssignMeshInstance(m_cineMesh, this, false);
+		m_AmbushCine->PlayStreamedCinematic();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 void ISingleAnimAmbushObject::Prop_Serialize()
 {
