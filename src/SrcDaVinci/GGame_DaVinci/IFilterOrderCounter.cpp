@@ -7,29 +7,29 @@
 
 IMPLEMENT_INSTANCE(IFilterOrderCounter, "ITrigger")
 
-// UNWRITTEN: IFilterOrderCounter::IFilterOrderCounter()
-// {
+IFilterOrderCounter::IFilterOrderCounter()
+{
+	m_Counter = 0;
+}
 
-// }
 
-// UNWRITTEN: void IFilterOrderCounter::Prop_Serialize()
-// {
 
-// }
-
+void IFilterOrderCounter::Prop_Serialize() { ITrigger::Prop_Serialize(); }
 
 
 
 
 
 
-// UNWRITTEN: void IFilterOrderCounter::Trigger()
-// {
 
 
-
-
-// }
+void IFilterOrderCounter::Trigger()
+{
+	if (m_Counter < dTriggerInstance.Length())
+	{
+		SendTrigger(dTriggerInstance[m_Counter++], false);
+	}
+}
 
 // UNWRITTEN: void IFilterOrderCounter::UnTrigger()
 // {
