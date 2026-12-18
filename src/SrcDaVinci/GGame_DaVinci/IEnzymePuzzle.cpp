@@ -132,11 +132,28 @@ void IEnzymePuzzle::Prop_Serialize()
 //     return true;
 // }
 
-// void MoveMesh(float& timer, float moveTime, float elapsed, const TVector& from, const TVector& to, IMesh* mesh) // NONMATCHING: reconstruction incomplete
-// {
-//     float t;
-//     TMatrix4 world;
-// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+void MoveMesh(float& timer, float moveTime, float elapsed, const TVector& from, const TVector& to, IMesh* mesh) // NONMATCHING: 77/80, retail loads the clamp's 0.0f early and runs min.s and max.s straight into t; ours stages the min.s result in another register
+{
+	timer -= elapsed;
+	float t = MClamp(1.0f - timer / moveTime, 0.0f, 1.0f);
+	t = 1.0f - 0.5f * (1.0f + Vu0Cosine(3.14159274f * t));
+	TMatrix4 world = mesh->Mtx_GetWorld();
+	world.rl = from * (1.0f - t) + to * t;
+	mesh->Mtx_SetWorld(world);
+}
 
 // void IEnzymePuzzle::Tick(const TGTickParams& params) // NONMATCHING: reconstruction incomplete
 // {
@@ -146,23 +163,6 @@ void IEnzymePuzzle::Prop_Serialize()
 //     int i;
 //     IPickup* p;
 // }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
