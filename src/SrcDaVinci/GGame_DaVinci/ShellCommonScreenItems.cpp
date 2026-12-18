@@ -1234,13 +1234,13 @@ void TDaVinciMenuItem::OnNavigateUp()
 
 // }
 
-// UNWRITTEN: void TDaVinciMenuItem::XML_Serialize(TXMLPropertyFormatter& f)
-// {
+void TDaVinciMenuItem::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TLineWrappedTextScreenItem::XML_Serialize(f);
 
-
-
-
-// }
+	f.XML_Attr("OnColor", m_onColor);
+	f.XML_Attr("OffColor", m_offColor);
+}
 
 
 
