@@ -1,8 +1,8 @@
 #include "ITipTrigger.h"
 #include "InstanceManager.h"
-
-
-
+#include "StdSimple.h"
+#include "StdGlobalIDStringTable.h"
+#include "EGInterface.h"
 
 
 
@@ -45,20 +45,20 @@ void ITip::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
 // }
 
 
-// UNWRITTEN: unsigned char ITip::Init()
-// {
-//   TText localizeTest;
+bool ITip::Init()
+{
+	if (IObject::Init() == false)
+		return false;
+
+	localization::TText localizeTest = IStandard->base.pIF->pStringTable->GetLocalText(m_text, 0); // QUIRK: the debug info records localizeTest; the original looks the tip text up and never uses the result
 
 
 
 
 
 
-
-
-
-
-// }
+	return true;
+}
 
 
 // UNWRITTEN: void ITip::Tick(const TGTickParams& params)
@@ -160,9 +160,9 @@ ITip::TTipEventList::TTipEventList()
 }
 
 
-// UNWRITTEN: void ITip::TTipEventList::Prop_Serialize(TScriptDef* pScriptDef)
-// {
-
-
-
-// }
+void ITip::TTipEventList::Prop_Serialize(TScriptDef* pScriptDef)
+{
+	pScriptDef->Prop_AddFlt("Trigger Time", m_TriggerTime, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("UnTrigger Time", m_UnTriggerTime, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddInst("Trigger", m_pTrigger, 0);
+}
