@@ -1,7 +1,7 @@
 #include "IWallAmbushPoint.h"
 #include "InstanceManager.h"
-
-
+#include "ICharacterDaVinci.h"
+#include "IDaVinciGameShell.h"
 
 IMPLEMENT_INSTANCE(IWallAmbushPoint, "IEntity")
 
@@ -25,25 +25,25 @@ bool IWallAmbushPoint::Init()
 
 }
 
-// UNWRITTEN: void IWallAmbushPoint::Event_Touch(const TEventParams_Touch& params)
-// {
+void IWallAmbushPoint::Event_Touch(const TEventParams_Touch& params)
+{
+	if (ICharacterDaVinci* pPlayer = rtti_cast<ICharacterDaVinci>(params.m_pObject))
+	{
+		pPlayer->m_InAmbushBound = true;
+		pPlayer->m_ambushDirection = m_ambushDirection;
+	}
+}
 
-
-
-
-
-// }
-
-// UNWRITTEN: void IWallAmbushPoint::Event_UnTouch(const TEventParams_UnTouch& params)
-// {
-
-
-
-
-
-
-
-// }
+void IWallAmbushPoint::Event_UnTouch(const TEventParams_UnTouch& params)
+{
+	if (ICharacterDaVinci* pPlayer = rtti_cast<ICharacterDaVinci>(params.m_pObject))
+	{
+		TNewScreenItem* pItem = rtti_cast<TNewScreenItem>(IDaVinciGameShell::m_instance->GetCurrentGui()->FindItem(TIDStringLiteral("WallHug")));
+		if (pItem)
+			pItem->SetHierarchyVisible(false);
+		pPlayer->m_InAmbushBound = false;
+	}
+}
 
 
 void IWallAmbushPoint::Prop_Serialize()
