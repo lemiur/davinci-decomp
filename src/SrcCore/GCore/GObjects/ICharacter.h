@@ -467,7 +467,7 @@ public:
 	float m_DistanceToGround;
 	int m_sameSlopedContactPointCount;
 	IPointSpawnPlayer* m_pPointSpawnPlayer;
-	unsigned char unk640[0xa50 - 0x640]; // m_minTween, m_applyAutoMinTween, m_peekingTargets, m_bLoadedDefaultInventory, m_desttorsoIKPosition
+	unsigned char unk640[0x854 - 0x640]; // m_minTween, m_applyAutoMinTween, m_peekingTargets, m_bLoadedDefaultInventory, m_desttorsoIKPosition
 	// m_lastTorsoIKPosition, m_bTorsoIK, m_bTurnIK, m_bFloating, m_dynamicHeightData, m_dItems
 	// m_alwaysOnGroundHack, m_saveHoming, m_antiHoming, m_bWallAnimationsRotated, m_wallDistance
 	// bAddedVerticalVelocityThisTick, m_dDelayedScripts, m_bIgnoreCharacterCollisions
@@ -481,7 +481,8 @@ public:
 	// m_counterFeeezeTicks, m_freezeScriptTicks, m_nextDamageBurnType, m_hitScriptExecute
 	// m_preventAutoUnfadeHeldItemTime, m_bBlockCarryRuleThisTick, m_animateHead, m_animateHeadMaxCamDist
 	// m_headTrack, m_checkHeadTrackLOS, m_spineBoneIndex, m_spine2BoneIndex, m_torsoTweenPercent
-	// m_renderDisabledTickCount, m_headPosition, m_headBoneIndex, m_bForceHeadTarget, m_headTarget
+	// m_renderDisabledTickCount, m_headPosition, m_headBoneIndex, m_bForceHeadTarget
+	int m_headTarget; // +0x854
 	// m_headTween, m_headTargetTimer, m_headZ, m_intendedHeadZ, m_talkY, m_intendedTalkY, m_talkTargetTimer
 	// m_lastPhonemeFrame, m_minDepthToSwim, m_swimSurfaceOffset, m_lastDieDialogThread
 	// m_cutSceneUnTriggered, m_blurEffect, m_bInitialCapsuleDefensiveEnabled, m_bOverrideTargetImmunity
@@ -497,6 +498,7 @@ public:
 	// m_pCharLighting, m_timeSinceLastUpdate, m_lod, m_notifiedKillerOfDeath, m_lightProfile
 	// m_dFadeSequence, m_bScriptTicked, m_timeSinceScriptTicked, m_pInventory, m_nTeleportBehavior
 	// m_dTeleportTarget, m_nLastTeleportIx, m_pTriggerSequence
+	unsigned char unk858[0xa50 - 0x858];
 
 	TAI* ai;
 	// m_pAIData, m_speakerTag, m_pSpeakerName, m_dBumpList, m_bFrictionSnap, m_friction, m_hitsThisSequence
@@ -509,6 +511,7 @@ public:
 	// The virtuals from slot 198 on (Health_Change is 197) and the overrides are not yet reconstructed.
 
 	IObject* GetHeadTracking();
+	void ResetHeadTracking(float delayBeforeTrackAgain);
 	bool GetHeadBoneWorldMatrix(TMatrix4& m);
 	TCollisionParams* GetPrimaryBound() const;
 	float GetPrimaryBoundHeight() const;
