@@ -15,7 +15,7 @@ static TRGBA s_defaultColor;
 // Deferred inlining expands later navigation helpers. Bottom-up inlining reproduces GetAllChildren.
 // flags: -inline deferred,auto,level=8,bottomup
 #include "NewAudio.h"
-
+#include "GO.h"
 
 static int GetMaxLineWidth(const TLineWrappedText& text)
 {
@@ -709,13 +709,13 @@ void TTextScreenItem::SetColorID(short colorID) { m_colorID = colorID; }
 const TRGBA& TTextScreenItem::GetColor() const { return GetManager()->GetColor(m_colorID); }
 
 
-// float TTextScreenItem::GetWidth() const // NONMATCHING: needs TGOFont::GetStringWidth in GO.h
-// {
+float TTextScreenItem::GetWidth() const
+{
 
-// 	return m_text ? TGOFont::GetStringWidth(m_fontID, m_text, GetWidthScale()) : 0.0f;
+	return m_text ? TGOFont::GetStringWidth(m_fontID, m_text, GetWidthScale()) : 0.0f;
 
 
-// }
+}
 
 void TTextScreenItem::HandleJustification(TVector2& location) // NONMATCHING: center case lacks the second constant load and divide delay
 {
@@ -736,54 +736,54 @@ void TTextScreenItem::HandleJustification(TVector2& location) // NONMATCHING: ce
 	}
 }
 
-// void TTextScreenItem::Render() // NONMATCHING: needs TGOFont::DrawString in GO.h
-// {
-// 	if (!m_bIsVisible)
-// 		return;
+void TTextScreenItem::Render() // NONMATCHING: 329/338 words; from row 762 the code sits two lines later than retail
+{
+	if (!m_bIsVisible)
+		return;
 
-// 	if (!m_text)
-// 		return;
+	if (!m_text)
+		return;
 
-// 	TRGBA color = GetColor();
+	TRGBA color = GetColor();
 
-// 	TVector2 location;
-// 	GetRenderPosition(location);
-// 	HandleJustification(location);
-
-
-// 	if (location.x < 0.0f)
-// 	{
-// 		if (location.x + GetWidth() < 0.0f)
-// 			return;
-// 	}
+	TVector2 location;
+	GetRenderPosition(location);
+	HandleJustification(location);
 
 
+	if (location.x < 0.0f)
+	{
+		if (location.x + GetWidth() < 0.0f)
+			return;
+	}
 
-// 	color.a *= GetAlpha();
 
-// 	if (m_bRenderDropShadow)
-// 	{
-// 		TRGBA shadow(1.0f, 0.0f, 0.0f, 0.0f);
-// 		shadow.a *= GetAlpha();
-// 		TGOFont::DrawString(m_fontID, 2.0f + location.x, 2.0f + location.y, m_text, shadow, m_scale * GetWidthScale(), m_scale * GetHeightScale(), GetRotation());
-// 	}
-// 	TGOFont::DrawString(m_fontID, location.x, location.y, m_text, color, m_scale * GetWidthScale(), m_scale * GetHeightScale(), GetRotation());
-// }
 
-// void TTextScreenItem::GetItemBounds(TVector2& min, TVector2& max) // NONMATCHING: needs TGOFont::GetHeight in GO.h
-// {
+	color.a *= GetAlpha();
 
-// 	TVector2 location;
-// 	GetRenderPosition(location);
-// 	HandleJustification(location);
+	if (m_bRenderDropShadow)
+	{
+		TRGBA shadow(1.0f, 0.0f, 0.0f, 0.0f);
+		shadow.a *= GetAlpha();
+		TGOFont::DrawString(m_fontID, 2.0f + location.x, 2.0f + location.y, m_text, shadow, m_scale * GetWidthScale(), m_scale * GetHeightScale(), GetRotation());
+	}
+	TGOFont::DrawString(m_fontID, location.x, location.y, m_text, color, m_scale * GetWidthScale(), m_scale * GetHeightScale(), GetRotation());
+}
 
-// 	float height = TGOFont::GetHeight(m_fontID, GetHeightScale());
-// 	float width = GetWidth();
-// 	min = location;
-// 	max = location;
-// 	max.x += width;
-// 	max.y += height;
-// }
+void TTextScreenItem::GetItemBounds(TVector2& min, TVector2& max)
+{
+
+	TVector2 location;
+	GetRenderPosition(location);
+	HandleJustification(location);
+
+	float height = TGOFont::GetHeight(m_fontID, GetHeightScale());
+	float width = GetWidth();
+	min = location;
+	max = location;
+	max.x += width;
+	max.y += height;
+}
 
 // UNWRITTEN: void TTextScreenItem::XML_Serialize(TXMLPropertyFormatter& f)
 // {
@@ -976,48 +976,48 @@ void TAsciiTextScreenItem::SetColorID(short colorID) { m_colorID = colorID; }
 
 const TRGBA& TAsciiTextScreenItem::GetColor() const { return GetManager()->GetColor(m_colorID); }
 
-// void TAsciiTextScreenItem::HandleJustification(TVector2& location) // NONMATCHING: needs TGOFont::GetASCIIStringWidth in GO.h
-// {
-// 	if (m_eTextJustification == Left)
-// 		return;
-//
-// 	float width = TGOFont::GetASCIIStringWidth(m_fontID, *m_text, 1.0f);
-// 	switch (m_eTextJustification)
-// 	{
-// 	case Right:
-// 		location.x -= width;
-// 		break;
-// 	case Center:
-// 		location.x -= width / 2.0f;
-// 		break;
-// 	}
-// }
+void TAsciiTextScreenItem::HandleJustification(TVector2& location)
+{
+	if (m_eTextJustification == Left)
+		return;
+
+	float width = TGOFont::GetASCIIStringWidth(m_fontID, *m_text, 1.0f);
+	switch (m_eTextJustification)
+	{
+	case Right:
+		location.x -= width;
+		break;
+	case Center:
+		location.x -= width / 2.0f;
+		break;
+	}
+}
 
 
 
 
-// void TAsciiTextScreenItem::Render() // NONMATCHING: needs TGOFont::DrawASCIIString in GO.h
-// {
-// 	if (!m_bIsVisible)
-// 		return;
+void TAsciiTextScreenItem::Render() // NONMATCHING: 55/286 words; diverges at row 1012 (the inlined HandleJustification differs)
+{
+	if (!m_bIsVisible)
+		return;
 
-// 	TRGBA color = GetColor();
+	TRGBA color = GetColor();
 
-// 	TVector2 location;
-// 	GetRenderPosition(location);
-// 	HandleJustification(location);
+	TVector2 location;
+	GetRenderPosition(location);
+	HandleJustification(location);
 
 
 
-// 	color.a *= GetAlpha();
+	color.a *= GetAlpha();
 
-// 	if (m_bRenderDropShadow == true)
-// 	{
-// 		TRGBA shadow(GetAlpha(), 0.0f, 0.0f, 0.0f);
-// 		TGOFont::DrawASCIIString(m_fontID, 2.0f + location.x, 2.0f + location.y, *m_text, shadow, 1.0f, 1.0f, 0.0f);
-// 	}
-// 	TGOFont::DrawASCIIString(m_fontID, location.x, location.y, *m_text, color, 1.0f, 1.0f, 0.0f);
-// }
+	if (m_bRenderDropShadow == true)
+	{
+		TRGBA shadow(GetAlpha(), 0.0f, 0.0f, 0.0f);
+		TGOFont::DrawASCIIString(m_fontID, 2.0f + location.x, 2.0f + location.y, *m_text, shadow, 1.0f, 1.0f, 0.0f);
+	}
+	TGOFont::DrawASCIIString(m_fontID, location.x, location.y, *m_text, color, 1.0f, 1.0f, 0.0f);
+}
 
 // UNWRITTEN: void TAsciiTextScreenItem::XML_Serialize(TXMLPropertyFormatter& f)
 // {
@@ -1238,17 +1238,17 @@ void TTextureScreenItem::ClearTextureList()
 		ClearAndDelete(m_dTextureList);
 }
 
-// void TTextureScreenItem::Init() // NONMATCHING: needs TGORender::QueryResolution in GO.h
-// {
-// 	for (int i = 0; i < m_dTextureList.Length(); ++i)
-// 		m_dTextureList[i]->Init();
+void TTextureScreenItem::Init()
+{
+	for (int i = 0; i < m_dTextureList.Length(); ++i)
+		m_dTextureList[i]->Init();
 
 
-// 	if (!m_screenResolutionHeight || !m_screenResolutionWidth)
+	if (!m_screenResolutionHeight || !m_screenResolutionWidth)
 
-// 		TGORender::QueryResolution(&m_screenResolutionWidth, &m_screenResolutionHeight);
+		TGORender::QueryResolution(&m_screenResolutionWidth, &m_screenResolutionHeight);
 
-// }
+}
 
 void TTextureScreenItem::DelayedInitTextures()
 {
