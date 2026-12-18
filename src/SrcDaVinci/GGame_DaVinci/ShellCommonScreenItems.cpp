@@ -1480,13 +1480,13 @@ void TDaVinciResizableWindow::ResizeHeight(int newHeight)
 
 // }
 
-// UNWRITTEN: void TDaVinciResizableWindow::XML_Serialize(TXMLPropertyFormatter& f)
-// {
+void TDaVinciResizableWindow::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TNewScreenItem::XML_Serialize(f);
 
-
-
-
-// }
+	f.XML_Attr("DefaultHeight", m_resizedHeight);
+	f.XML_Attr("DefaultWidth", m_resizedWidth);
+}
 
 
 

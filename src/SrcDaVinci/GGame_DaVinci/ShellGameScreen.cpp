@@ -1,5 +1,5 @@
 #include "ShellGameScreen.h"
-
+#include "TXMLPropertyFormatter.h"
 
 
 
@@ -1445,12 +1445,12 @@ void TDaVinciInfoIcon::Init()
 
 // }
 
-// UNWRITTEN: void TDaVinciInfoIcon::XML_Serialize(TXMLPropertyFormatter& f)
-// {
+void TDaVinciInfoIcon::XML_Serialize(TXMLPropertyFormatter& f) // NONMATCHING: the inlined bool attribute keeps each StrICmp test as a materialized bool (XML_DeserializationDelegate(bool&) shape open)
+{
+	TTextureScreenItem::XML_Serialize(f);
 
-
-
-// }
+	f.XML_Attr("RightSide", m_bRightSide);
+}
 
 
 

@@ -1,7 +1,7 @@
 #include "ShellMainMenuScreen.h"
 #include "ShellPopupMessages.h"
 #include "TDaVinciLoadSaveInterface.h"
-
+#include "TXMLPropertyFormatter.h"
 TIDString TDaVinciConceptArtSelectItem::m_sActiveGallery;
 #include "StdSimple.h"
 #include "StdGlobalIDStringTable.h"
@@ -353,11 +353,11 @@ void TDaVinciConceptArtSelectItem::TurnOnElements()
 
 // }
 
-// UNWRITTEN: void TDaVinciConceptArtSelectItem::XML_Serialize(TXMLPropertyFormatter& f)
-// {
-
-
-// }
+void TDaVinciConceptArtSelectItem::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TDaVinciMenuItem::XML_Serialize(f);
+	f.XML_Attr("GalleryName", m_galleryName);
+}
 
 
 
