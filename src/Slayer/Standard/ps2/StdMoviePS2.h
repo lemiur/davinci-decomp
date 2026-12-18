@@ -5,7 +5,7 @@ class TFileName;
 struct TMovieCallbacks
 {
 	bool (*m_pSubtitles)(unsigned int);
-	bool (*m_pMusic)(unsigned int);
+	bool (*m_pMusic)(int);
 	bool (*m_pInput)();
 
 	void Clear()
