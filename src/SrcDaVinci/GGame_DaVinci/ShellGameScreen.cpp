@@ -94,7 +94,7 @@
 TLineWrappedTextButtonIcon TDaVinciTip::m_buttonIcons[27];
 bool TDaVinciTip::m_bIconsCached;
 
-TDaVinciTip::TDaVinciTip(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TLineWrappedText constructor in StdGlobalLineWrappedText.h
+TDaVinciTip::TDaVinciTip(TNewGui* pGui, TNewScreenItem* pParent)
 	: TNewScreenItem(pGui, pParent), m_bTriggered(false), m_bFreezeGame(false),
 	  m_displayCountdown(0.0f), m_pText(0)
 {
@@ -1013,7 +1013,7 @@ void TDaVinciSubtitleItem::Render()
 
 
 
-TDaVinciObjectiveItem::TDaVinciObjectiveItem(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TLineWrappedText constructor in StdGlobalLineWrappedText.h
+TDaVinciObjectiveItem::TDaVinciObjectiveItem(TNewGui* pGui, TNewScreenItem* pParent)
 	: TNewScreenItem(pGui, pParent), m_maxFadeTime(0.5f), m_maxDisplayTime(5.0f), m_bTriggered(false)
 {
 

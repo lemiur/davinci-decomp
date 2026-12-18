@@ -842,7 +842,7 @@ void TTextScreenItem::GetItemBounds(TVector2& min, TVector2& max)
 
 CFontInterface_TGOFont TLineWrappedTextScreenItem::m_fontInterface;
 
-TLineWrappedTextScreenItem::TLineWrappedTextScreenItem(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TLineWrappedText constructor in StdGlobalLineWrappedText.h
+TLineWrappedTextScreenItem::TLineWrappedTextScreenItem(TNewGui* pGui, TNewScreenItem* pParent)
 	: TTextScreenItem(pGui, pParent), m_pLineBreakCallback(0), m_pCustomGlyphCallback(0),
 	  m_maxWidth(100), m_lineHeightOverride(0)
 {
@@ -1935,7 +1935,7 @@ void TGuiDynamicLoadingScreen::OnScreenRemoveFocus()
 
 
 
-TGuiPopupMessage::TGuiPopupMessage(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TLineWrappedText constructor in StdGlobalLineWrappedText.h
+TGuiPopupMessage::TGuiPopupMessage(TNewGui* pGui, TNewScreenItem* pParent)
 	: TLineWrappedTextScreenItem(pGui, pParent), m_popupReturnCode(0), m_pCaller(0)
 {
 
