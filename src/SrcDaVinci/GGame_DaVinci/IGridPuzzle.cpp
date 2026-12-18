@@ -380,7 +380,7 @@ void IGridPuzzle::UnTrigger()
 
 // }
 
-int IGridPuzzle::SelectKey() // NONMATCHING: clamp delay slot - retail fills the bgez delay slot with the Length load and retargets the branch to 0x12c, b52 leaves a nop (352 bytes vs 348, 73/88 words); reversed compare, local and ternary spellings tried
+int IGridPuzzle::SelectKey() // NONMATCHING: 84/87; retail inlines an integer MClamp(value, 0, m_letterGrid.Length() - 1) of the form if (value < min) return min; if (value > max) return max; return value; (tested: 87/87), which waits for StdMathTrig.h, the shell lane's this pass
 {
 	int nextKey = m_currentIndex;
 	INPUT_STREAM stream = (INPUT_STREAM)IStandard->base.pIF->pDynamicParams->inputstream;
