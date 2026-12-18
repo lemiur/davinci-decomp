@@ -12,17 +12,17 @@
 #include "IWallAmbushPoint.h"
 class IBehaviorEnabler; class TDaVinciBumpBoundManager; class TPositioner; class IInvestigationMode; class IEnvironmentalAmbush; class ITriggerActivateInteraction; class IBackupManager; class IAllyManagerDaVinci; class TProjectorLight; class TNewScreenItem; class TTextScreenItem;
 enum TAmbushAngleDirection { AMBUSH_ANGLE_Forward, AMBUSH_ANGLE_Backwards, AMBUSH_ANGLE_Right, AMBUSH_ANGLE_Left, AMBUSH_ANGLE_Count };
+#include "aidata.h"
 
-
-
-
-
-
-
-
-
-
-
+// TAIDataDaVinci -- The game's AI data adds the ally ability switches (Prop_Serialize is in ICharacterDaVinci.cpp).
+class TAIDataDaVinci : public TAIData
+{
+public:
+	virtual void Prop_Serialize(TScriptDef* scriptDef);
+	bool m_bAllowStayAbility; // +0x2d4
+	bool m_bAllowFollowAbility; // +0x2d5
+	bool m_bAllowCharacterSwitching; // +0x2d6
+};
 
 
 
@@ -129,8 +129,8 @@ public:
 	TString m_szBumpFile; // +0xae0
 	unsigned char m_EnableBumpBounds; // +0xae4
 	TDaVinciBumpBoundManager* m_pBumpManager; // +0xae8
-	// m_AIDataDaVinci
-	unsigned char unkAEC[0xdc4 - 0xaec];
+	TAIDataDaVinci m_AIDataDaVinci; // +0xaec
+
 	int m_PointOfInterest; // +0xdc4
 	// m_navResult
 	unsigned char unkDC8[0xe20 - 0xdc8];
