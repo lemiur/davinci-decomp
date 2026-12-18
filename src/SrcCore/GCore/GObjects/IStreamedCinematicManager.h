@@ -3,7 +3,7 @@
 #include "IEntity.h"
 #include "StdDynArray.h"
 
-// The members up to m_autoLoadUnfoundObjects, the virtuals to slot 134 and two mesh calls are declared;
+// The members up to m_autoLoadUnfoundObjects, the virtuals to slot 139 and three calls are declared;
 // the rest of the layout is a span named by comment, and later virtuals and inline functions are not yet.
 class IStreamedCinematicManager : public IEntity
 {
@@ -17,6 +17,12 @@ public:
 	virtual bool LoadStreamedCinematic();
 	virtual void InitStreamedCinematic();
 	virtual bool PlayStreamedCinematic(); // slot 134
+	virtual void StopStreamedCinematic(bool allowLoop, bool);
+	virtual void SetCameraTransformOffset(const TMatrix4& offset);
+	virtual int GetStreamedCinematicLength();
+	virtual bool Played();
+	virtual void RenderAllObjects(TObjectLightingState* pLightState, const TGRenderParams& params); // slot 139
+	void HideAll(bool hide);
 	TString m_strCinematicStream; // +0x1e0
 	bool m_bMuteMusicBus;
 	bool m_bMuteAmbianceBus;
