@@ -29,12 +29,12 @@ extern TRGBA GUI_TEXT_COLORS[17];
 		TAudioItemManaged* music = new TAudioItemManaged; \
 		music->m_layerType = TAudioItemManaged::ALT_MUSIC; \
 		music->m_triggerType = ATT_EVENT_TRIGGERED; \
-		music->m_params.m_minVolume = 80.0f; \
-		music->m_params.m_maxVolume = 80.0f; \
+		music->m_params.SetVolume(80.0f); \
 		music->m_params.m_b3D = false; \
 		music->Init(name, 0); \
 		m_dGuiMusic.Add(music); \
 	}
+
 
 
 

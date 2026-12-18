@@ -172,7 +172,7 @@ void IDaVinciGameShell::InitSounds()
 	ADD_GUI_SOUND("keypad_enter");
 }
 
-void IDaVinciGameShell::InitMusic() // NONMATCHING: reloads music between the two volume stores; retail sets both through one inline TAudioPlayParams setter (not in NewAudio.h yet)
+void IDaVinciGameShell::InitMusic()
 {
 	ADD_GUI_MUSIC("puzzle_solve_1");
 	ADD_GUI_MUSIC("puzzle_solve_2");

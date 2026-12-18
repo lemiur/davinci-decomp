@@ -134,7 +134,7 @@ bool UpdateShellMovieMusic(int)
 
 
 
-bool UpdateShellMovieInput() // NONMATCHING: needs TIF_Input::GetDevice to test Length() <= bDevID (operands swapped in input.h; proposal)
+bool UpdateShellMovieInput()
 {
 
 	bool bStopMovie = false;
@@ -204,7 +204,7 @@ bool UpdateShellMovieInput() // NONMATCHING: needs TIF_Input::GetDevice to test 
 
 // }
 
-void IDaVinciShell::InitMusic() // NONMATCHING: reloads music between the two volume stores; retail sets both through one inline TAudioPlayParams setter (not in NewAudio.h yet)
+void IDaVinciShell::InitMusic()
 {
 	ADD_GUI_MUSIC("mainmenu_lp");
 }
