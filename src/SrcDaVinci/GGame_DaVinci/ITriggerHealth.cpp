@@ -24,7 +24,7 @@ void ITriggerHealth::Prop_Serialize()
 
 
 
-void ITriggerHealth::Trigger() // NONMATCHING: needs ICharacter::Health_Change virtual declaration (slot 197) in ICharacter.h
+void ITriggerHealth::Trigger()
 {
 
 	if (m_player)
