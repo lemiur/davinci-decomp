@@ -26,4 +26,79 @@ public:
 	unsigned int Rand() const;
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// genrand_int32 of the MT19937 reference (N = 624, M = 397), emitted out of line in ITilePuzzle.cpp,
+// the one unit that includes this header.
+unsigned int TRandomSequence::Rand() const // NONMATCHING: 115/121, retail names the static @LOCAL@Rand__15TRandomSequenceCFv@detSwitch (inline linkage) where ours is detSwitch$
+{
+	static unsigned int detSwitch[2] = { 0x0, 0x9908b0df };
+	unsigned int ret;
+	int ii;
+	if (m_curIdx >= 624)
+	{
+
+
+		for (ii = 0; ii < 624 - 397; ii++)
+		{
+			ret = (m_states[ii] & 0x80000000UL) | (m_states[ii + 1] & 0x7fffffffUL);
+			m_states[ii] = m_states[ii + 397] ^ (ret >> 1) ^ detSwitch[ret & 0x1UL];
+		}
+
+		for (; ii < 624 - 1; ii++)
+		{
+			ret = (m_states[ii] & 0x80000000UL) | (m_states[ii + 1] & 0x7fffffffUL);
+			m_states[ii] = m_states[ii + (397 - 624)] ^ (ret >> 1) ^ detSwitch[ret & 0x1UL];
+		}
+
+		ret = (m_states[624 - 1] & 0x80000000UL) | (m_states[0] & 0x7fffffffUL);
+		m_states[624 - 1] = m_states[397 - 1] ^ (ret >> 1) ^ detSwitch[ret & 0x1UL];
+
+		m_curIdx = 0;
+	}
+
+	ret = m_states[m_curIdx++];
+
+	// Tempering
+	ret ^= (ret >> 11);
+	ret ^= (ret << 7) & 0x9d2c5680UL;
+	ret ^= (ret << 15) & 0xefc60000UL;
+	ret ^= (ret >> 18);
+
+	return ret;
+}
+
 #endif // STDRANDOMSEQUENCE_H
