@@ -10,14 +10,14 @@ inline float MMax(float a, float b) { float result; asm { max.s result, a, b } r
 inline float MMin(float a, float b) { float result; asm { min.s result, a, b } return result; } // ORIGINAL-ASM
 inline float MClamp(float value, float minValue, float maxValue)
 {
-	return MMax(MMin(value, maxValue), minValue);
+	float result;
+	asm
+	{
+		min.s result, value, maxValue
+		max.s result, result, minValue
+	}
+	return result;
 }
-
-
-
-
-
-
 
 
 
