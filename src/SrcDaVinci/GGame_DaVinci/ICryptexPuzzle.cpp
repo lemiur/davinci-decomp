@@ -97,7 +97,7 @@
 
 
 
-
+const char* CRYPTEX_SOLUTIONS[CRYPTEX_Count + 1] = { "GRAIL", "MAGDALENE", "RICHARD", "PAYENS", 0 };
 
 IMPLEMENT_INSTANCE(ICryptexPuzzleTrigger, "IEntity")
 ICryptexPuzzleTrigger::ICryptexPuzzleTrigger() : m_solution(CRYPTEX_Magdalene) {
@@ -181,13 +181,13 @@ ICryptexPuzzleTrigger::ICryptexPuzzleTrigger() : m_solution(CRYPTEX_Magdalene) {
 
 // }
 
-// UNWRITTEN: void ICryptexPuzzleTrigger::Prop_Serialize()
-// {
-
-
-
-
-// }
+void ICryptexPuzzleTrigger::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
+	__s_ICryptexPuzzleTriggerScriptDef.Prop_AddDrp("Solution", (unsigned int&)m_solution, 0, CRYPTEX_SOLUTIONS);
+	__s_ICryptexPuzzleTriggerScriptDef.Prop_AddInst<IObject>("Trigger When Complete", m_triggerWhenComplete, 0)->nSlayEdPropType = 2;
+	__s_ICryptexPuzzleTriggerScriptDef.Prop_AddInst<IPuzzleHint>("Puzzle Hint Object", m_pPuzzleHint, 0);
+}
 
 void ICryptexPuzzleTrigger::Trigger()
 {
@@ -979,25 +979,25 @@ IMPLEMENT_INSTANCE(ICryptexPuzzle, "IEntity")
 
 
 
-// UNWRITTEN: TQuestion::TQuestion()
-// {
+TQuestion::TQuestion()
+	: m_time(10.0f), m_choice(0), m_correctAnswer(1)
+{
 
 
 
+}
 
-// }
-
-// UNWRITTEN: void TQuestion::Prop_Serialize(TScriptDef* pScriptDef)
-// {
-
-
-
-
-
-
-
-
-// }
+void TQuestion::Prop_Serialize(TScriptDef* pScriptDef)
+{
+	pScriptDef->Prop_AddStr("Question Tag", m_question, 0);
+	pScriptDef->Prop_AddStr("Answer1 Tag", m_answer[0], 0);
+	pScriptDef->Prop_AddStr("Answer2 Tag", m_answer[1], 0);
+	pScriptDef->Prop_AddStr("Answer3 Tag", m_answer[2], 0);
+	pScriptDef->Prop_AddInt("Correct Answer", m_correctAnswer, 0, 1, 3);
+	pScriptDef->Prop_AddStr("Roberts Line", m_robertsQue, 0);
+	pScriptDef->Prop_AddStr("Teabing Retort", m_teabingRetort, 0);
+	pScriptDef->Prop_AddFlt("Cyptex time", m_time, 0, 0.0f, 1000.0f);
+}
 
 
 
@@ -1019,15 +1019,15 @@ IMPLEMENT_INSTANCE(ICryptexPuzzle, "IEntity")
 
 
 IMPLEMENT_INSTANCE(ITeabingCryptexPuzzleTrigger, "ICryptexPuzzleTrigger")
-// UNWRITTEN: ITeabingCryptexPuzzleTrigger::ITeabingCryptexPuzzleTrigger()
-// {
+ITeabingCryptexPuzzleTrigger::ITeabingCryptexPuzzleTrigger()
+	: m_state(TEABING_STATE_STOP), m_questionIndex(0), m_pTriggerOnFail(0), m_playingThread(0)
+{
 
 
 
 
-
-
-// }
+	managerFlags |= 0x8;
+}
 
 // UNWRITTEN: void ITeabingCryptexPuzzleTrigger::Prop_Serialize()
 // {
