@@ -11,7 +11,7 @@
 #include "GameAPIScene.h"
 #include "ICutscene.h"
 static int s_checkpointId[8];
-
+#include "IDaVinciGameShell.h"
 IMPLEMENT_INSTANCE(IDaVinciCheckpointSpawn, "IPointSpawnPlayer")
 
 IDaVinciCheckpointSpawn::IDaVinciCheckpointSpawn()
@@ -21,8 +21,8 @@ IDaVinciCheckpointSpawn::IDaVinciCheckpointSpawn()
 }
 
 
-
-
+#include "ShellGameScreen.h"
+#include "StdGlobalIDStringTable.h"
 
 
 
@@ -104,34 +104,34 @@ void IDaVinciCheckpointSpawn::ActivateTriggers()
 		SendTrigger(m_triggers[i], false);
 }
 
-// UNWRITTEN: void IDaVinciCheckpointSpawn::PostRender(const TGRenderParams&)
-// {
-//   TNewGui* infoScreen;
-//   float alpha;
-//   TText text;
-//   int xCordinate;
+void IDaVinciCheckpointSpawn::PostRender(const TGRenderParams& params) // NONMATCHING: 171/217, this and the short-lived values trade s0/s1, and retail builds the TColor argument before the second UnicodeString()
+{
+	if (m_fontTimer > 0.0f)
+	{
+		TNewGui* infoScreen = static_cast<IDaVinciGameShell*>(IDaVinciGameShell::GetSingleton())->GetGui(TIDStringLiteral("info_hud"));
 
+		TDaVinciObjectiveItem* pItem = rtti_cast<TDaVinciObjectiveItem>(infoScreen->FindItem(TIDStringLiteral("ObjectiveItem")));
 
+		if (pItem && pItem->m_bTriggered)
+			return;
 
+		float alpha = 1.0f;
 
+		if (m_fontTimer > 3.0f)
+			m_fontTimer = 3.0f;
 
+		if (m_fontTimer > 2.5f)
+			alpha = 1.0f - 2.0f * (m_fontTimer - 2.5f);
+		else if (m_fontTimer < 0.5f)
+			alpha = 2.0f * m_fontTimer;
 
+		localization::TText text = IStandard->base.pIF->pStringTable->GetLocalText(TIDStringLiteral("IDS_SHELL_CHECKPOINT"), 0);
+		int xCordinate = (int)(320.0f - TGOFont::GetStringWidth(4, text.UnicodeString(), 1.0f) / 2.0f);
+		TGOFont::DrawString(4, (float)xCordinate, 85.0f, text.UnicodeString(), TColor(TRGBA(alpha, 1.0f, 1.0f, 1.0f)), 1.0f, 1.0f, 0.0f);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		m_fontTimer -= TGO::Time_GetModifiedElapsed();
+	}
+}
 
 IDaVinciCheckpointSpawn* FindCheckpointSpawn(int id)
 {
