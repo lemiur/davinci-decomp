@@ -21,7 +21,11 @@ public:
 class TOctTreeVisibilityMap
 {
 public:
-	struct TNodeTable;
+	struct TNodeTable
+	{
+		TSplitNodeOctTreeExportData** m_dNodes;
+		unsigned int m_nNodes;
+	};
 	TNodeTable** m_dMaterialTable;
 	unsigned int m_nMaterialTable;
 	TSplitNodeOctTreeExportData* FindNode(unsigned int materialID, unsigned int segmentID) const;

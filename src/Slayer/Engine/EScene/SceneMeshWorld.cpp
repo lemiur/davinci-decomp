@@ -813,12 +813,12 @@ void TMeshWorld::TexturesRelease()
 
 
 
-// UNWRITTEN: TSplitNodeOctTreeExportData* TOctTreeVisibilityMap::FindNode(unsigned int materialID, unsigned int segmentID) const
-// {
-//   TNodeTable* pTbl;
+TSplitNodeOctTreeExportData* TOctTreeVisibilityMap::FindNode(unsigned int materialID, unsigned int segmentID) const
+{
+	TNodeTable* pTbl = m_dMaterialTable[materialID];
 
-
-// }
+	return segmentID < pTbl->m_nNodes ? pTbl->m_dNodes[segmentID] : 0;
+}
 
 
 
