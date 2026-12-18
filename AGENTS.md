@@ -348,5 +348,11 @@ bytes and the debug info, like every other function.
   worktrees `E:\davinci-decomp-wt\dsh1` to `dsh3` with an explicit full-control grant, not for `slot1` to `slot3`.
   The sandbox confines writes only; git metadata lies outside the worktree, so the orchestrator commits. Web tools
   and subagents are disabled for workers; every tool call is logged and audited as for CommandCode lanes.
+- **Opus lanes (owner request 2026-12-18):** each lane is led by Claude Opus 5.5 at xhigh effort, which runs
+  headless Claude Haiku 5.5 workers at max effort (`claude -p --model claude-haiku-5-5 --effort max --autocompact
+  100000`), each with its context kept under 100k tokens, as many as the lane needs. Workers edit only the files
+  their job names, never run `report` and never write git. The lead checks every job before committing it: an
+  audit of its tool calls, its diff read against the reader test, and `match --lines` and `rules --strict` rerun
+  by the lead.
 - The compile service is shared by every slot. When `dvc` reports that cromper is not answering, stop and report
   it; don't work around it.
