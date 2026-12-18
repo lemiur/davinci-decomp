@@ -35,6 +35,7 @@ public:
 	virtual void Prop_Serialize();
 	virtual bool Init();
 	IStatic();
+	virtual ~IStatic();
 };
 
 #endif // ISTATIC_H

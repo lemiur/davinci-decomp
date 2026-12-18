@@ -1,5 +1,5 @@
 // Line table: IStatic.h, InstanceManager.h
-
+#include "IStatic.h"
 
 
 
@@ -182,9 +182,9 @@
 // }
 
 
-// UNWRITTEN: IStatic::~IStatic()
-// {
-// }
+IStatic::~IStatic()
+{
+}
 
 
 // UNWRITTEN: void IStatic::LightState_Init()
