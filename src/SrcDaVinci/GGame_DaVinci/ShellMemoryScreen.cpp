@@ -18,23 +18,23 @@ TDaVinciMemoryScreen::TDaVinciMemoryScreen(TNewGui* pGui, TNewScreenItem* pParen
 
 }
 
-// UNWRITTEN: void TDaVinciMemoryScreen::Init()
-// {
+void TDaVinciMemoryScreen::Init()
+{
 
 
+	AddScreenItemToFade(TIDStringLiteral("NewGame"));
+	AddScreenItemToFade(TIDStringLiteral("LoadGame"));
+	AddScreenItemToFade(TIDStringLiteral("QuitGame"));
 
+	AddScreenItemToFade(TIDStringLiteral("Title"));
 
+	AddScreenItemToFade(TIDStringLiteral("MenuHightlightLeftPointer"));
+	AddScreenItemToFade(TIDStringLiteral("MenuHightlightRightPointer"));
 
-
-
-
-
-
-
-
-
-
-// }
+	AddScreenItemToFade(TIDStringLiteral("ScrollText"));
+	AddScreenItemToFade(TIDStringLiteral("SelectButton"));
+	AddScreenItemToFade(TIDStringLiteral("DPadIcon"));
+}
 
 
 

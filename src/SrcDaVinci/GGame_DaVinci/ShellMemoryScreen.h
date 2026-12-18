@@ -26,14 +26,14 @@ public:
 	TDaVinciMemoryScreen(TNewGui* pGui, TNewScreenItem* pParent);
 	TArray<TNewScreenItem*> m_dItemsToFade;
 	bool m_bNeedsToFadeIn;
+	void AddScreenItemToFade(TIDString screenItem)
+	{
+		TNewScreenItem* pScreenItem = GetParentGui()->FindItem(screenItem);
+
+		if (pScreenItem)
+			m_dItemsToFade.Add(pScreenItem);
+	}
 };
-
-
-
-
-
-
-
 class TDaVinciMemoryScreenMenuItem : public TDaVinciMenuItem
 {
 public:
