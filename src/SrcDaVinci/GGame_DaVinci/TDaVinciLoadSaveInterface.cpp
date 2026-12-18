@@ -655,11 +655,11 @@ void TDaVinciLoadSaveInterface::BeginLevel()
 
 }
 
-// UNWRITTEN: void TDaVinciLoadSaveInterface::EndLevel()
-// {
-
-
-// }
+void TDaVinciLoadSaveInterface::EndLevel()
+{
+	m_pCurrentSession->CompleteCurrentLevel();
+	ClearCheckpoint();
+}
 
 void TDaVinciLoadSaveInterface::UnlockCurrentLevelArtifact() // NONMATCHING: 12/27, retail keeps &m_checkpointData in a register across the inlined IsCurrentLevel*Unlocked and tests its result with branches
 {

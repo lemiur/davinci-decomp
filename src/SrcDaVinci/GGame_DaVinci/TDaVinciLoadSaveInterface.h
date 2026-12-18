@@ -2,6 +2,7 @@
 #define TDAVINCILOADSAVEINTERFACE_H
 
 #include "TDaVinciDeviceManager.h"
+#include "Main.h"
 
 class TFileInterface;
 
@@ -50,7 +51,25 @@ public:
 	bool m_bEverythingUnlockedCheatEnabled;
 
 	unsigned int m_dUnlockedVisualDatabaseFields[300];
-	TLevelData m_dLevelData[12];
+	TLevelData m_dLevelData[LEVEL_Count];
+	// CompleteCurrentLevel -- Banks the level's collectibles and unlocks the next level, plus the bonus
+	// levels after M01 and M09 (name not recorded: inlined in TDaVinciLoadSaveInterface::EndLevel).
+	void CompleteCurrentLevel()
+	{
+		int levelIndex = m_header.m_currentLevelIndex;
+		if (m_checkpointData.m_bLevelArtifactUnlocked == true)
+			m_dLevelData[levelIndex].m_bArtifactUnlocked = true;
+		if (m_checkpointData.m_bLevelCoinUnlocked == true)
+			m_dLevelData[levelIndex].m_bCoinUnlocked = true;
+		if (m_checkpointData.m_bLevelPlanetUnlocked == true)
+			m_dLevelData[levelIndex].m_bPlanetUnlocked = true;
+		m_dLevelData[levelIndex + 1].m_bUnlocked = true;
+		m_header.m_currentLevelIndex = levelIndex + 1;
+		if (levelIndex == LEVEL_M01)
+			m_dLevelData[LEVEL_M10].m_bUnlocked = true;
+		if (levelIndex == LEVEL_M09)
+			m_dLevelData[LEVEL_M11].m_bUnlocked = true;
+	}
 
 	void Debug_UnlockEntireVisualDatabase();
 	int CountPlanetsUnlocked() const;
