@@ -1051,12 +1051,12 @@ public:
 
 	virtual bool IsPopupMessageActive() const { return m_dPopupMessageStack.Length() > 0; }
 	virtual void LaunchMap(const char* mapName);
-
-
-
-
-
-
+	template <class T> bool IsPopupMessageActive() const
+	{
+		if (m_dPopupMessageStack.Length() <= 0) return false;
+		if (rtti_cast<T>(m_dPopupMessageStack[m_dPopupMessageStack.Length() - 1])) return true;
+		return false;
+	}
 	virtual void BeginShellSession() { }
 	virtual void EndShellSession() { }
 

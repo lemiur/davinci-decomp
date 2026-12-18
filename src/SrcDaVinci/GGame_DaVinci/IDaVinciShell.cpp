@@ -1,8 +1,8 @@
 #include "IDaVinciShell.h"
 #include "InstanceManager.h"
-
+#include "GO.h"
 TRGBA GUI_TEXT_COLORS[17];
-
+#include "StdGlobalIDStringTable.h"
 #include "KeyboardHUD.h"
 #include "ShellBonusContentScreen.h"
 #include "ShellCommonScreenItems.h"
@@ -233,44 +233,44 @@ bool IDaVinciShell::InputAllowed(COMMAND command, INPUT_STREAM inputStream) // N
 	return false;
 }
 
-// UNWRITTEN: void IDaVinciShell::Tick(const TGTickParams& params)
-// {
-//   INPUT_STREAM primaryStream;
+void IDaVinciShell::Tick(const TGTickParams& params)
+{
+	if (static_cast<IAudioManager*>(IAudioManager::GetSingleton())->IsTypePlaying(TAudioItemManaged::ALT_MUSIC) == false)
+	{
+		PlayMusic(0);
+	}
+
+	INPUT_STREAM primaryStream;
+
+	if (TGO::GetTotalElapsedGameTime() > 1.0f && ((primaryStream = TDaVinciControllerManager::GetInstance()->GetPrimaryStream()) != INPUT_STREAM_INVALID) == true)
+	{
+
+
+		if (TDaVinciControllerManager::GetInstance()->IsControllerAvailable(primaryStream) == false)
+		{
+			if (IsPopupMessageActive<TDaVinciControllerPopupMessage>() == false)
+			{
+
+				if (IsPopupMessageActive<TDaVinciMemoryCardPopup>() == false)
+				{
+					TDaVinciControllerPopupMessage* pPopupMessage = rtti_cast<TDaVinciControllerPopupMessage>(GetPopupMessage(TIDStringLiteral("Controller")));
+
+					if (pPopupMessage)
+					{
+						m_controllerRemovedText.Clear();
+						m_controllerRemovedText.AppendText(IStandard->base.pIF->pStringTable->GetLocalText(TIDStringLiteral("IDS_SHELL_CONTROLLER_REMOVED"), 0));
+						m_controllerRemovedText.ReplaceCharacterWithString('%', TString("%d", primaryStream + 1));
+						pPopupMessage->Activate(0, m_controllerRemovedText.UnicodeString(), m_controllerRemovedText.Length());
+					}
+				}
+			}
+		}
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	INewGuiManager::Tick(params);
+}
 
 
 
