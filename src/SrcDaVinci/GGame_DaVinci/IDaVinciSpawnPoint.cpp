@@ -9,8 +9,8 @@
 #include "ICharacterDaVinci.h"
 #include "EGInterface.h"
 #include "GameAPIScene.h"
-
-
+#include "ICutscene.h"
+static int s_checkpointId[8];
 
 IMPLEMENT_INSTANCE(IDaVinciCheckpointSpawn, "IPointSpawnPlayer")
 
@@ -26,40 +26,40 @@ IDaVinciCheckpointSpawn::IDaVinciCheckpointSpawn()
 
 
 
-// UNWRITTEN: unsigned char IDaVinciCheckpointSpawn::Init()
-// {
-//   int i;
+bool IDaVinciCheckpointSpawn::Init() // NONMATCHING: 113/114, retail loads m_spawnIndex into t0 and copies it to a2 for the first TString; ours loads it straight into a2
+{
+	if (m_spawnIndex > 7 || m_spawnIndex < 0)
+	{
+		IStandard->base.pAbort(*TString("Checkpoint with id=%d has spawn index of %d - this value should be in the range of 0 to 7", m_spawnIndex)); // BUG: one argument for the two %d; the id is missing
+		return false;
+	}
 
+	if (s_checkpointId[m_spawnIndex])
+		IStandard->base.pAbort(*TString("You have at least two checkpoints (id=%d and id=%d) that share the same 'spawn index' value of %d", s_checkpointId[m_spawnIndex], id)); // BUG: no argument for the third %d (the spawn index)
 
+	s_checkpointId[m_spawnIndex] = id;
 
+	if (!IPointSpawnPlayer::Init())
+		return false;
 
+	if (!m_pStartSegment && m_tieToSegment)
+	{
+		m_pStartSegment = m_tieToSegment;
+	}
 
+	for (int i = m_triggers.Length() - 1; i >= 0; i--)
+	{
+		if (rtti_cast<ICutscene>(m_triggers[i]))
+		{
+			m_dInitialTrigger.InsertAtIndex(0, m_triggers[i]);
+			m_triggers.Remove(i);
+		}
+	}
 
+	m_fontTimer = 0.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 void IDaVinciCheckpointSpawn::Trigger()
 {
