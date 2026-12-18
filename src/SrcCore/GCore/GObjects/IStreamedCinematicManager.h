@@ -36,7 +36,12 @@ public:
 	IStreamedCinematicManager* m_pStreamingCinToSkipIfSkipped; // +0x238
 	bool m_abortedCinematicByPredecessor; // +0x23c
 	bool m_autoLoadUnfoundObjects; // +0x23d
-	unsigned char unk23e[0x540 - 0x23e]; // padding, then m_iTick (+0x240) through m_cameraControlledCine (+0x53c)
+	unsigned char unk23e[0x240 - 0x23e]; // padding
+	int m_iTick; // +0x240
+	float m_iTime; // +0x244
+	unsigned char unk248[0x524 - 0x248]; // m_fracTick (+0x248) through m_pEventManager (+0x520)
+	bool m_isPlaying; // +0x524
+	unsigned char unk525[0x540 - 0x525]; // padding, then m_assetData (+0x528) through m_cameraControlledCine (+0x53c)
 };
 
 #endif
