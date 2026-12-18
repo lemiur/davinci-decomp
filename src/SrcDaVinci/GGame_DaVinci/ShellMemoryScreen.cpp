@@ -283,13 +283,13 @@ void TDaVinciMemoryScreenMenuItem::OnContinueWithoutSaving()
 
 
 
-// UNWRITTEN: void TDaVinciMemoryFlowItem::Init()
-// {
+void TDaVinciMemoryFlowItem::Init()
+{
+	m_pNumber = rtti_cast<TAsciiTextScreenItem>(FindChild(TIDStringLiteral("SlotNumber")));
+	m_pHeader = rtti_cast<TDaVinciMemoryScreenHeader>(GetParentGui()->FindItem(TIDStringLiteral("MemoryScreenHeader")));
 
-
-
-
-// }
+	TDaVinciMenuItem::Init();
+}
 
 // UNWRITTEN: void TDaVinciMemoryFlowItem::OnSetFocus()
 // {
