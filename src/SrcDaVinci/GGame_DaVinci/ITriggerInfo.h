@@ -5,14 +5,14 @@
 class TNewScreenItem;
 class TTextScreenItem;
 class TLineWrappedTextScreenItem;
-
+#include "INewGuiManager.h"
 
 
 class ITriggerInfo : public ITriggerBound
 {
 public:
 	ENTITY_RTTI(ITriggerInfo, ITriggerBound)
-	virtual const char* XML_GetInstName() const { return "TLineWrappedTextScreenItem"; }
+	GUI_XML_NAME("TLineWrappedTextScreenItem")
 	virtual void Prop_Serialize();
 	virtual TScriptDef* GetScriptDef();
 	virtual unsigned int GetScriptSize();
