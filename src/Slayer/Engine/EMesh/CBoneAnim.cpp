@@ -1,8 +1,8 @@
 // Line table: StdCinematics.h, StdStringTable.h, StdDynArray.h, StdDynArray.hpp, StdSequenceOptimizers.hpp, EMResourceHeader.h
 
-
-
-
+#include "CBoneAnim.h"
+#include "StdCinematics.h"
+#include "EMResourceHeader.h"
 
 
 
@@ -754,12 +754,12 @@
 
 // }
 
-// UNWRITTEN: /* static */ TMCINFile* TMCINFile::CreateFromArchive(TArchive& archive)
-// {
-
-
-
-// }
+/* static */ TMCINFile* TMCINFile::CreateFromArchive(TArchive& archive)
+{
+	TMCINFile* pFile = new TMCINFile;
+	pFile->Serialize(archive);
+	return pFile;
+}
 
 
 
