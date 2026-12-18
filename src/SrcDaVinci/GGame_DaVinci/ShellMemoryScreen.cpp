@@ -85,25 +85,25 @@ void TDaVinciMemoryScreen::TransitionTick(float elapsed)
 	}
 }
 
-// UNWRITTEN: void TDaVinciMemoryScreen::OnTransitionInCompleted()
-// {
-//   int i;
+void TDaVinciMemoryScreen::OnTransitionInCompleted()
+{
+	TGuiScreen::OnTransitionInCompleted();
+
+	if (m_bNeedsToFadeIn == true)
+	{
+		for (int i = 0; i < m_dItemsToFade.Length(); i++)
+		{
+			m_dItemsToFade[i]->SetRunTimeAlpha(1.0f);
+		}
+	}
+
+	m_bNeedsToFadeIn = false;
+	m_transitionTime = 0.25f;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	GetManager()->ResetGuiStack();
+	TDaVinciMemoryUnitManager::GetInstance()->ClearLastKnownMemoryCard();
+}
 
 
 
@@ -633,18 +633,18 @@ void TDaVinciMemoryScreenHeader::OnScreenSetFocus() { SetChildrenVisible(false);
 
 
 
-// UNWRITTEN: void TDaVinciMemoryScreenHeader::UpdateDateTime(TPlayerSessionHeader& header)
-// {
-//   TString time;
-//   TString date;
-//   TString sessionName;
+void TDaVinciMemoryScreenHeader::UpdateDateTime(TPlayerSessionHeader& header)
+{
+	TString time;
+	TString date;
+	TString sessionName;
+	header.GetSessionName(sessionName);
 
+	TDaVinciMemoryUnitManager::GetInstance()->GetSessionLastModifiedTimestamp(sessionName, date, time, 0);
 
+	if (m_pTime)
+		m_pTime->SetText(time);
 
-
-
-
-
-
-
-// }
+	if (m_pDate)
+		m_pDate->SetText(date);
+}
