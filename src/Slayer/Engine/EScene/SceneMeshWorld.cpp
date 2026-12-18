@@ -420,10 +420,10 @@ void TMeshWorld::_Stream_PartialLoad(TStreamableWorldMesh& item, TArchive& archi
 
 
 		item.m_pSector->TexturesConstruct(0, 0, 0);
-
 		TMMesh::s_pTrivialMemoryPoolForLightmaps = 0;
-	} else {
-
+	}
+	else
+	{
 		if (pMemoryPool)
 		{
 			IStandard->base.m_pMemoryPool = pMemoryPool;

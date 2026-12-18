@@ -108,10 +108,10 @@ static inline float Max(float a, float b) { return a >= b ? a : b; }
 
 			TMeshModelInstance* pOld = pScan;
 			pScan = pScan->m_pNext;
-			pOld->m_pNext = 0;
-			pOld->m_pPrev = 0;
+			pOld->m_pPrev = pOld->m_pNext = 0;
 		}
-		else pScan = pScan->m_pNext;
+		else
+			pScan = pScan->m_pNext;
 	}
 }
 
