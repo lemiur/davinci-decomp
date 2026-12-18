@@ -1,6 +1,6 @@
 #ifndef SCENEMESHMODELINSTANCE_H
 #define SCENEMESHMODELINSTANCE_H
-
+#include "EGlobalAnimKeys.h"
 #include "GameAPIRender.h"
 #include "StdRtti.h"
 #include "StdFileName.h"
@@ -354,12 +354,12 @@ public:
 	static TCAnimElapsedState* s_dDirtyAnim[16];
 	static int s_nDirtyAnim;
 };
-class TRTKey
-{
-public:
-	TQuat rotation;
-	TVector translation;
-};
+
+
+
+
+
+
 class TCIBoneTreeAnimKeys
 {
 public:
