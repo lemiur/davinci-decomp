@@ -298,21 +298,21 @@ void TDaVinciEnlightenmentItem::OnRemoveFocus()
 		m_pSelectionBox->SetVisible(false);
 }
 
-// UNWRITTEN: void TDaVinciEnlightenmentItem::Tick(float elapsed)
-// {
+void TDaVinciEnlightenmentItem::Tick(float elapsed)
+{
+	TTextureScreenItem::Tick(elapsed);
 
+	if (IsFocus() != false)
+	{
 
+		m_pulseElapsed += elapsed;
 
+		if (m_pSelectionBox)
 
+			m_pSelectionBox->SetRunTimeAlpha(0.5f + 0.5f * (0.5f * (1.0f + MCos(8.0f * m_pulseElapsed))));
 
-
-
-
-
-
-
-
-// }
+	}
+}
 
 bool TDaVinciEnlightenmentItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
 {
