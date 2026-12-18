@@ -5,8 +5,8 @@
 #include "SceneMeshWorld.h"
 #include "StdGlobalMaterial.hpp"
 
-
-
+TWeatherGrid* TMeshWorld::pWeatherGrid;
+TMeshWorld* TMeshWorld::s_pGlobalInstance;
 
 
 
@@ -231,32 +231,32 @@
 
 
 
-// UNWRITTEN: TMeshWorld::TMeshWorld()
-// {
+TMeshWorld::TMeshWorld()
+{
+	TPlatformRenderData::s_pWorld = this;
+	pBsp = 0;
+	fogScale = 0.0f;
+	iSegmentCount = 0;
+	dWireColor[0].Set(1.0f, 1.0f, 1.0f, 1.0f);
+	dWireColor[1].Set(1.0f, 1.0f, 0.0f, 0.0f);
+	dWireColor[2].Set(1.0f, 0.0f, 1.0f, 0.0f);
+	dWireColor[3].Set(1.0f, 0.0f, 0.0f, 1.0f);
+	dWireColor[4].Set(1.0f, 0.5f, 0.5f, 0.5f);
 
+	if (gI && gI->pScene)
+		gI->pScene->forceUpdate = true;
 
+	s_pGlobalInstance = this;
+	m_bObjectsVisibleInSector = false;
 
+	m_collisionRegistrationRender = -1;
 
+	m_filePositionStartOctree = 0;
 
+	iSkyboxSector = -1;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	pWeatherGrid = 0;
+}
 // UNWRITTEN: TMeshWorld::~TMeshWorld()
 // {
 //   int i;
@@ -517,31 +517,31 @@ void TMeshWorld::Animate(float) const { }
 
 
 void TMeshWorld::UpdateRenderableList() { }
-// UNWRITTEN: void TMeshWorld::RegisterGlobalCollisionInstance(int index, unsigned int registration)
-// {
-//   int i;
+void TMeshWorld::RegisterGlobalCollisionInstance(int index, unsigned int registration)
+{
+	if (m_dCollisionRegistrationOfType.Length() == 0)
+	{
+		m_dCollisionRegistrationOfType.SetLength(dCollision.Length(), 0);
+		m_dCollisionRegistrationGhosted.SetLength(dCollision.Length(), 0);
+		for (int i = 0; i < m_dCollisionRegistrationOfType.Length(); i++)
+		{
+			m_dCollisionRegistrationOfType[i] = 0;
+			m_dCollisionRegistrationGhosted[i] = 0;
+		}
+	}
+
+	if (index >= 0 && index < m_dCollisionRegistrationOfType.Length())
+		m_dCollisionRegistrationOfType[index] = registration;
+}
+void TMeshWorld::RegisterGlobalCollisionInstance_Ghost(int index, bool ghosted)
+{
+	if (index >= 0 && index < m_dCollisionRegistrationOfType.Length())
+		m_dCollisionRegistrationGhosted[index] = ghosted;
+}
 
 
 
-
-
-
-
-
-
-
-
-
-// }
-// UNWRITTEN: void TMeshWorld::RegisterGlobalCollisionInstance_Ghost(int index, bool ghosted)
-// {
-
-
-// }
-
-
-
-// UNWRITTEN: void TMeshWorld::RegisterGlobalCollisionDisplayParams(unsigned int registration) { }
+void TMeshWorld::RegisterGlobalCollisionDisplayParams(unsigned int registration) { m_collisionRegistrationRender = registration; }
 
 
 
@@ -1142,7 +1142,7 @@ void TMeshWorld::TexturesRelease()
 
 
 
-bool TMeshWorld::MaterialsVisible() const // NONMATCHING: retail returns the flag byte as is; GameAPIScene.h declares m_bObjectsVisibleInSector unsigned char (likely bool), so ours normalises it
+bool TMeshWorld::MaterialsVisible() const
 {
 	return m_dOctTreeNodes.Length() > 0 ? m_bObjectsVisibleInSector : true;
 

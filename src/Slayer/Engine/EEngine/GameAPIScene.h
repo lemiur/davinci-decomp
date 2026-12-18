@@ -212,6 +212,7 @@ public:
 class TFogMode
 {
 public:
+	TFogMode() { enabled = false; color.r = color.g = color.b = 1.0f; nearDistance = farDistance = 0.0f; density = 1.0f; }
 	bool enabled;
 	TRGB color;
 	float nearDistance;
@@ -236,6 +237,7 @@ public:
 	int m_archivePos;
 	TMMeshSector* m_pSector;
 	TMMesh* m_pSolid;
+	void Delete();
 };
 
 class TOctTreeNode;
@@ -262,8 +264,10 @@ public:
 	static TArray<TSectorStatus*>* AllocateArray();
 	static void FreeArray(TArray<TSectorStatus*>* dStatus);
 	static void Free(TSectorStatus* pStatus);
+	static TSectorStatus* GetReflectionPortalStatus(TSectorStatus* pSector, TReflectionInfo* pRefInfo, const TRenderMatrix& matrix);
 };
 
+class TWeatherGrid;
 class TMeshWorld
 {
 public:
@@ -272,7 +276,7 @@ public:
 	TArray<int> dBspTree_Unbound; // DWARF: element type not recorded
 	TArray<TMeshLightInstanceRef> m_dMeshLightRef;
 	TArray<TCollisionInterface*> dCollision;
-	TArray<int> m_dCollisionRegistrationGhosted; // DWARF: element type not recorded
+	TArray<char> m_dCollisionRegistrationGhosted;
 	TArray<int> m_dCollisionRegistrationOfType; // DWARF: element type not recorded
 	unsigned int m_collisionRegistrationRender;
 	TArray<int> m_dDisabledPortalHandle; // DWARF: element type not recorded
@@ -280,7 +284,7 @@ public:
 	TArray<int> m_dSectorPrimInfo; // DWARF: element type not recorded
 	TArray<int> m_dVisibilityMap; // DWARF: element type not recorded
 	int m_filePositionStartOctree;
-	unsigned char m_bObjectsVisibleInSector;
+	bool m_bObjectsVisibleInSector;
 	TArray<int> m_visibleSectors; // DWARF: element type not recorded
 	TBspTree* pBsp;
 	TFogMode fogMode;
@@ -298,7 +302,7 @@ public:
 	void SetFogScale(float scale);
 	void EnablePortal(int id, bool enabled);
 	void ResetContextVisibleMaterials();
-	void ComputeSectorMaterialVisibility(int idx);
+	bool ComputeSectorMaterialVisibility(int iCameraSector);
 	bool MaterialsVisible() const;
 	void QuerySectorRenderInfo(int iSector, TArray<TSectorStatus*>& result, const TRenderMatrix& camera, TSectorStatus* initial) const;
 	void SetSectorRenderInfo(TContextViewInfo& info, TSectorStatus* pData);
@@ -307,6 +311,20 @@ public:
 	void UpdateRenderableList();
 	void Render_CollisionInfo(const TRenderMatrix&, unsigned int) const;
 	TBoundBox* GetSectorBounds(int iSectorID) const;
+	void ResetVisiblityOnOctNode(TOctTreeNode* pNode, int iSector);
+	bool InitializeOctTreeVisibilityLookup();
+	void InitializeProjectorLightingManager();
+	void TexturesConstruct(const TString&, TETexture* (*callback_GetTexture)(const TFileName&), TETexture* (*callback_GetDefaultTexture)(), bool (*callback_ReleaseTexture)(TETexture*));
+	void RegisterGlobalCollisionDisplayParams(unsigned int registration);
+	void RegisterGlobalCollisionInstance_Ghost(int index, bool ghosted);
+	void RegisterGlobalCollisionInstance(int index, unsigned int registration);
+	static void _Stream_PartialLoad(TStreamableWorldMesh& item, TArchive& archive, TTrivialMemoryPool* pMemoryPool, bool packReadMode);
+	void _Stream_Out(int iSegment, bool emulationMode);
+	void _Stream_In(int iSegment, TArchive* pArchive, TTrivialMemoryPool* pMemoryPool, bool packReadMode, unsigned int category);
+	TMeshWorld();
+	~TMeshWorld();
+	static TMeshWorld* s_pGlobalInstance;
+	static TWeatherGrid* pWeatherGrid;
 };
 
 #include "SceneRes.h"
