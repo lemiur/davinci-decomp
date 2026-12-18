@@ -389,13 +389,13 @@ TNotePageThroughItem::TNotePageThroughItem(TNewGui* pGui, TNewScreenItem* pParen
 
 }
 
-// UNWRITTEN: void TNotePageThroughItem::Init()
-// {
+void TNotePageThroughItem::Init()
+{
 
 
-
-
-// }
+	m_pNextButton = rtti_cast<TButtonPrompt>(GetParentGui()->FindItem(TIDStringLiteral("NextButton")));
+	m_pPreviousButton = rtti_cast<TButtonPrompt>(GetParentGui()->FindItem(TIDStringLiteral("PreviousButton")));
+}
 
 // UNWRITTEN: void TNotePageThroughItem::OnScreenSetFocus()
 // {
