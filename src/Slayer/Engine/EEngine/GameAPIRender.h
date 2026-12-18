@@ -183,9 +183,11 @@ public:
 	unsigned int* m_ProjectorLighting;
 	unsigned int* m_staticProjectorLighting;
 	unsigned int m_ProjectorLightingVersion;
+	TMMeshSector() { m_nOpaqueMaterial = 0; m_portalTraceDepth = 0; m_pVisibilityMap = 0; m_ProjectorLighting = 0; m_staticProjectorLighting = 0; m_ProjectorLightingVersion = 0; }
 	~TMMeshSector() { delete m_ProjectorLighting; delete m_staticProjectorLighting; }
 	void CombineLikePortals();
 };
+TArchive& operator<<(TArchive& archive, TMMesh& mesh);
 TArchive& operator<<(TArchive& archive, TMMesh*& pMesh);
 TArchive& operator<<(TArchive& archive, TMMeshSector*& pSector);
 class TProjectorLightCache;

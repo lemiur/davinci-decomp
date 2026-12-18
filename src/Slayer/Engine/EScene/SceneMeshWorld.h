@@ -17,6 +17,7 @@ public:
 	unsigned int flags;
 	bool enabled;
 };
+TArchive& operator<<(TArchive& archive, TPortal*& pPortal); // NONMATCHING: inline in retail (TArray<TPortal*>'s archive operator expands it); its body is not written yet
 
 // THeaderSLS and TMeshWorld_File: the debug info records them in TMaterialSplitter.cpp; SceneMeshWorld.cpp
 // defines TMeshWorld_File's destructor and streams it.

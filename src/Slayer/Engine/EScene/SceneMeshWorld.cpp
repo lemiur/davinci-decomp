@@ -1719,30 +1719,30 @@ void TMeshWorld::Render_CollisionInfo(const TRenderMatrix&, unsigned int) const 
 
 
 
-// UNWRITTEN: TArchive& operator<<(TArchive& archive, TMMeshSector*& pSector)
-// {
+TArchive& operator<<(TArchive& archive, TMMeshSector*& pSector) // NONMATCHING: retail constructs the two TArray<TPortal*> members out of line inside the inlined TMMeshSector constructor; ours inlines them (as in Delete)
+{
+	if (archive.IsReading())
+		pSector = new TMMeshSector;
+
+	archive << *pSector;
+
+	archive << pSector->dPortal;
+	archive << pSector->dPortalReflection;
+
+	if (archive.version >= 0x9000e)
+	{
+		archive << pSector->m_nOpaqueMaterial;
+	}
+	else
+		pSector->m_nOpaqueMaterial = pSector->m_dMaterial.Length();
+
+	if (archive.IsReading())
+
+		pSector->CombineLikePortals();
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return archive;
+}
 
 
 
