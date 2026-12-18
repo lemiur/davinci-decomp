@@ -694,7 +694,7 @@ void TKeyboardHUD::MoveAlphaNum()
 
 }
 
-void TKeyboardHUD::MoveAlphaOnly() // NONMATCHING: down-chain codegen: retail hoists a dead key<29 test and a nop (ours 780 vs 788 bytes; calls, constants and CFG otherwise equal)
+void TKeyboardHUD::MoveAlphaOnly()
 {
 	INPUT_STREAM stream = (INPUT_STREAM)IStandard->base.pIF->pDynamicParams->inputstream;
 	TVector2 rp;
@@ -751,7 +751,7 @@ void TKeyboardHUD::MoveAlphaOnly() // NONMATCHING: down-chain codegen: retail ho
 
 	if (down)
 	{
-		unsigned int diff;
+		unsigned int diff = 0;
 		if (m_currentKey < 13)
 		{
 			diff = 13;
@@ -765,12 +765,12 @@ void TKeyboardHUD::MoveAlphaOnly() // NONMATCHING: down-chain codegen: retail ho
 			else
 				diff = 28 - m_currentKey;
 		}
-		else
+		else if (m_currentKey < 29)
 			diff = 0;
 
 
 
-		if (diff != 0 && diff + m_currentKey < 29)
+		if (diff != 0 && m_currentKey + diff < 29)
 		{
 			m_nextKey = diff;
 		}
