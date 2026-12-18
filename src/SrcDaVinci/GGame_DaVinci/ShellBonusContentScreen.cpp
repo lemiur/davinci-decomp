@@ -274,21 +274,21 @@ void TDaVinciEnlightenmentItem::Init()
 
 // }
 
-// UNWRITTEN: void TDaVinciEnlightenmentItem::OnSetFocus()
-// {
+void TDaVinciEnlightenmentItem::OnSetFocus() // NONMATCHING: row 285 copies m_itemName through a by-value stack temporary before storing it, as an inlined by-value TIDString accessor or setter would (TDaVinciTitleItem::Init shows the same step); its name has no evidence
+{
 
 
+	m_pulseElapsed = 0.0f;
 
+	if (m_pItemName)
+	{
+		m_pItemName->m_originalText = m_itemName;
+		m_pItemName->Trigger();
+	}
 
-
-
-
-
-
-
-
-
-// }
+	if (m_pSelectionBox)
+		m_pSelectionBox->SetVisible(true);
+}
 
 void TDaVinciEnlightenmentItem::OnRemoveFocus()
 {
