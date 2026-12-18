@@ -1,6 +1,6 @@
 #include "ICryptexPuzzle.h"
 #include "ShellCommonScreenItems.h"
-
+#include "GO.h"
 
 
 
@@ -100,12 +100,12 @@
 
 
 IMPLEMENT_INSTANCE(ICryptexPuzzleTrigger, "IEntity")
-// UNWRITTEN: ICryptexPuzzleTrigger::ICryptexPuzzleTrigger() {
+ICryptexPuzzleTrigger::ICryptexPuzzleTrigger() : m_solution(CRYPTEX_Magdalene) {
 
 
-
-
-// }
+	m_triggerWhenComplete = 0;
+	m_pPuzzleHint = 0;
+}
 
 
 
@@ -189,25 +189,25 @@ IMPLEMENT_INSTANCE(ICryptexPuzzleTrigger, "IEntity")
 
 // }
 
-// UNWRITTEN: void ICryptexPuzzleTrigger::Trigger()
-// {
+void ICryptexPuzzleTrigger::Trigger()
+{
+	static_cast<ICryptexPuzzle*>(ICryptexPuzzle::GetSingleton())->Trigger(m_solution, this, false);
+	TGO::FreezeCamera(true);
+}
 
-
-// }
-
-// UNWRITTEN: void ICryptexPuzzleTrigger::OnSolved()
-// {
-
-// }
-
-
-
+void ICryptexPuzzleTrigger::OnSolved()
+{
+	SendTrigger(m_triggerWhenComplete, false);
+}
 
 
 
 
 
-// UNWRITTEN: void ICryptexPuzzleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
+
+
+
+void ICryptexPuzzleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) { }
 
 
 IMPLEMENT_INSTANCE(ICryptexPuzzle, "IEntity")
@@ -1286,4 +1286,4 @@ IMPLEMENT_INSTANCE(ITeabingCryptexPuzzleTrigger, "ICryptexPuzzleTrigger")
 
 
 
-// UNWRITTEN: void ITeabingCryptexPuzzleTrigger::OnSolved() { }
+void ITeabingCryptexPuzzleTrigger::OnSolved() { }
