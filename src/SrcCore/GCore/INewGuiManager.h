@@ -221,7 +221,7 @@ public:
 
 
 
-	virtual void SetRunTimeAlpha(float alpha) { m_runTimeAlpha = alpha < 0.0f ? 0.0f : (alpha > 1.0f ? 1.0f : alpha); } // NONMATCHING: needs PS2 min.s and max.s clamp in StdMath.h
+	virtual void SetRunTimeAlpha(float alpha) { m_runTimeAlpha = MClamp(alpha, 0.0f, 1.0f); } // NONMATCHING: MClamp schedules the lower bound after min.s (proposal: one asm block in StdMathTrig.h MClamp)
 	virtual void SetRenderPosition(int x, int y);
 
 

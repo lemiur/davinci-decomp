@@ -19,19 +19,19 @@ TDaVinciPauseScreen::TDaVinciPauseScreen(TNewGui* pGui, TNewScreenItem* pParent)
 
 }
 
-// UNWRITTEN: void TDaVinciPauseScreen::Init()
-// {
+void TDaVinciPauseScreen::Init()
+{
+	TDaVinciDirectoryScreen::Init();
 
-
-
-
-
-
-
-
-
-
-// }
+	AddScreenItemToFade(TIDStringLiteral("PauseScreenWindowBackground"));
+	AddScreenItemToFade(TIDStringLiteral("PauseScreenWindow"));
+	AddScreenItemToFade(TIDStringLiteral("Resume"));
+	AddScreenItemToFade(TIDStringLiteral("Objectives"));
+	AddScreenItemToFade(TIDStringLiteral("Options"));
+	AddScreenItemToFade(TIDStringLiteral("Secrets"));
+	AddScreenItemToFade(TIDStringLiteral("Restart"));
+	AddScreenItemToFade(TIDStringLiteral("Quit"));
+}
 
 
 
@@ -214,7 +214,7 @@ void TDaVinciPauseMenuItem::OnRemoveFocus()
 
 
 
-TDaVinciPauseObjectivesList::TDaVinciPauseObjectivesList(TNewGui* pGui, TNewScreenItem* pParent) // NONMATCHING: needs TObjective in ITriggerObjective.h
+TDaVinciPauseObjectivesList::TDaVinciPauseObjectivesList(TNewGui* pGui, TNewScreenItem* pParent)
 	: TNewScreenItem(pGui, pParent)
 {
 

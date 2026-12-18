@@ -3,7 +3,7 @@
 
 #include "ShellInventoryScreen.h"
 #include "FontInterface_TGOFont.h"
-
+#include "ITriggerObjective.h"
 
 
 
@@ -72,7 +72,7 @@ public:
 	virtual void OnScreenSetFocus();
 	TDaVinciPauseObjectivesList(TNewGui* pGui, TNewScreenItem* pParent);
 	void RenderHeading(int yCordinate, bool bCompleted);
-	unsigned char unk60[12]; // TArray m_dObjectives
+	TArray<TObjective> m_dObjectives;
 	TArray<TLineWrappedText> m_dLineWrappedObjectives;
 	TRGBA m_activeColor;
 	TRGBA m_completeColor;
