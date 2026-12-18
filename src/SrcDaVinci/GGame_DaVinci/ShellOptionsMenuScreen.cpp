@@ -948,29 +948,29 @@ void TDaVinciKeyboardConfigList::OnScreenSetFocus()
 
 }
 
-// UNWRITTEN: void TDaVinciKeyboardConfigList::UpdateLists()
-// {
-//   int i;
+void TDaVinciKeyboardConfigList::UpdateLists()
+{
+	m_verticalOffset = -(m_currentIndex * 20);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	for (int i = 0; i < m_dCommandsList.Length(); i++)
+	{
+		if (i < m_currentIndex)
+		{
+			m_dCommandsList[i]->SetVisible(false);
+			m_dCommandsList[i]->SetChildrenVisible(false);
+		}
+		else if (m_currentIndex + 10 < i)
+		{
+			m_dCommandsList[i]->SetVisible(false);
+			m_dCommandsList[i]->SetChildrenVisible(false);
+		}
+		else
+		{
+			m_dCommandsList[i]->SetVisible(true);
+			m_dCommandsList[i]->SetChildrenVisible(true);
+		}
+	}
+}
 
 bool TDaVinciKeyboardConfigList::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
 {
