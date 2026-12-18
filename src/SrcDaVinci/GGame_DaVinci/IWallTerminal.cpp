@@ -1,12 +1,12 @@
 #include "IWallTerminal.h"
 #include "InstanceManager.h"
+#include "PuzzleHUD.h"
+#include "GO.h"
 
 
 
 
-
-
-
+char* KEYBOARD_TYPES[4] = { "AlphaNum", "Alpha Only", "Numeric Only", 0 };
 
 IMPLEMENT_INSTANCE(IWallTerminal, "IEntity")
 
@@ -21,18 +21,18 @@ IWallTerminal::IWallTerminal()
 	m_keyboardShowing = false;
 }
 
-// UNWRITTEN: unsigned char IWallTerminal::Init()
-// {
+bool IWallTerminal::Init()
+{
+	if (IObject::Init() == false)
+		return false;
 
+	TKeyboardHUDManager::Initialize();
 
+	m_soundKeyEnter.name.Set("sfx\\%s", "keypad_enter");
+	m_soundKeyEnter.Init(GetID());
 
-
-
-
-
-
-
-// }
+	return true;
+}
 
 void IWallTerminal::InitInLevel()
 {
@@ -74,17 +74,17 @@ void IWallTerminal::InitInLevel()
 
 // }
 
-// UNWRITTEN: void IWallTerminal::UnTrigger()
-// {
+void IWallTerminal::UnTrigger()
+{
+	m_isActive = false;
+	m_keyboardShowing = false;
+	TPuzzleHUDManager::GetHUD()->Hide(true);
+	TKeyboardHUDManager::GetHUD()->Hide();
 
-
-
-
-
-
-
-
-// }
+	TGO::FreezeCamera(false);
+	IObject::UnTrigger();
+	Ghost();
+}
 
 
 
@@ -294,11 +294,11 @@ void IWallTerminal::InitInLevel()
 
 
 
-// UNWRITTEN: void IWallTerminal::Prop_Serialize()
-// {
-
-
-
-
-
-// }
+void IWallTerminal::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
+	__s_IWallTerminalScriptDef.Prop_AddDrp("Keyboard Type", (unsigned int&)m_keyboardMode, 0, KEYBOARD_TYPES);
+	__s_IWallTerminalScriptDef.Prop_AddInst<IObject>("Trigger When Complete", m_triggerWhenComplete, 0)->nSlayEdPropType = 2;
+	Prop_AddPuzzleHint(__s_IWallTerminalScriptDef, m_pPuzzleHint);
+	__s_IWallTerminalScriptDef.Prop_AddStr("Solution Text", m_solution, 0)->nSlayEdPropType = 2;
+}
