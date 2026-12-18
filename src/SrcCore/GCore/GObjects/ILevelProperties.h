@@ -23,9 +23,10 @@ public:
 	// m_physicalDuelistMaxDistance, m_removeGhostSectors, m_EnableBloom, m_EnableWeather, m_bloomProps,
 	// m_bEnablePostNoise, m_aPostNoiseData, m_depthBlur, m_depthBlurNear, m_depthBlurFar,
 	// m_nSmallLightmapCombining, pPathSystem, m_dOriginalPathFlags, m_dSegment, m_tripleSegmentMode,
-	// m_dSectorToSegmentList, m_pForcedSegment, m_segmentToLoad, m_iSegmentPlayer, m_dStreamError,
-	// m_postCinematic_DelayTime, m_postCinematic_Audio
-	unsigned char unkAC[0x17c - 0xac];
+	// m_dSectorToSegmentList, m_pForcedSegment, m_segmentToLoad (to +0x164);
+	unsigned char unkAC[0x164 - 0xac];
+	int m_iSegmentPlayer; // +0x164
+	unsigned char unk168[0x17c - 0x168]; // m_dStreamError, m_postCinematic_DelayTime, m_postCinematic_Audio
 	TReactionTable* m_pReactionTable;
 	// Members from m_pProjectileTable onward are not yet reconstructed.
 
@@ -42,7 +43,6 @@ public:
 
 
 	virtual void Tick(const TGTickParams& params);
-
 
 	PROPERTY_RTTI(ILevelProperties, IInstance)
 };
