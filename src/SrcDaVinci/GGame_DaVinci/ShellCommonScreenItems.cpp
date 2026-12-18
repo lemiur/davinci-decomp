@@ -465,14 +465,14 @@ TButtonPrompt::TButtonPrompt(TNewGui* pGui, TNewScreenItem* pParent)
 	m_manualAlpha = false;
 }
 
-// UNWRITTEN: TButtonPrompt::~TButtonPrompt()
-// {
-
-
-
-
-
-// }
+TButtonPrompt::~TButtonPrompt()
+{
+	m_text = 0;
+	m_textItem = 0;
+	m_buttonItem = 0;
+	m_glowItem = 0;
+	m_textureTextItem = 0;
+}
 
 // UNWRITTEN: void TButtonPrompt::Init()
 // {
