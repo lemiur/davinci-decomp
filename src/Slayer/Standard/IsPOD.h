@@ -5,6 +5,7 @@ class TMatrix4;
 class TVector;
 class TVector2;
 class TRGB;
+class TQuat;
 namespace opt
 {
 	namespace detail
@@ -31,6 +32,7 @@ namespace opt
 	template <> struct IsPOD<TVector> { static const bool value = true; };
 	template <> struct IsPOD<TVector2> { static const bool value = true; };
 	template <> struct IsPOD<TMatrix4> { static const bool value = true; };
+	template <> struct IsPOD<TQuat> { static const bool value = true; };
 }
 
 #endif
