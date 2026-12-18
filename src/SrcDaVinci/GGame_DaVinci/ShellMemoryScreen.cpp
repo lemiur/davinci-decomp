@@ -416,11 +416,11 @@ void TDaVinciMemoryFlowItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage
 
 }
 
-// UNWRITTEN: void TDaVinciMemoryFlowItem::XML_Serialize(TXMLPropertyFormatter& f)
-// {
-
-
-// }
+void TDaVinciMemoryFlowItem::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TDaVinciMenuItem::XML_Serialize(f);
+	f.XML_Attr("SlotIndex", m_slotIndex);
+}
 
 
 
