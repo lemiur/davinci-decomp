@@ -5,7 +5,7 @@
 #include "StdSimple.h"
 #include "StdGlobalIDStringTable.h"
 #include "Main.h"
-
+#include "IDaVinciGameShell.h"
 // Trigger is inlined by OnScreenSetFocus before its definition.
 // flags: -inline deferred,auto,level=8
 
@@ -1527,23 +1527,23 @@ void TDaVinciResizableBackgroundWindow::Init()
 
 // }
 
-// UNWRITTEN: unsigned char ITriggerXMLFile::Init()
-// {
+bool ITriggerXMLFile::Init()
+{
+	if (ITrigger::Init() == false)
+		return false;
 
+	if (IDaVinciGameShell::GetInstance()->LoadXMLFile(m_xmlFileName.GetBufPtr(), true) == false)
+	{
 
+		return false;
+	}
 
+	m_xmlName = m_xmlFileName;
+	m_xmlName.Path_StripPath();
+	m_xmlName.Path_StripExt();
 
-
-
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 // UNWRITTEN: void ITriggerXMLFile::Trigger()
 // {
