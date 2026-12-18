@@ -611,7 +611,7 @@ public:
 	void Set(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }
 	float Length() const;
 	TVector Normal() const;
-
+	TVector& operator/=(float f);
 	TVector operator*(float f) const;
 	TVector operator+(const TVector& v1) const;
 	TVector& operator*=(float f);

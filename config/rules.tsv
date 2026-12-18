@@ -13,3 +13,4 @@ src/Slayer/Standard/Std3DGeneric.cpp	SyncPipeline	EE sync.p at 00406e08 before D
 src/Slayer/Engine/ERender/R_PS2/Math/ps2_vu0.h	Vu0ACos	VU0 polynomial and square root in MACos at 0033cc60 and MQuatScale at 00415bd8.
 src/Slayer/Engine/ERender/R_PS2/Math/ps2_vu0.h	Vu0Negate4	VU0 four-lane negation lqc2/vmulx/vsub/qmfc2 at 00416b94 and 00416bfc.
 src/Slayer/Engine/ERender/R_PS2/Math/ps2_vu0.h	Vu0Scale4	VU0 row scale with qmtc2 and vmulx.xyzw repeated for x, y and z in GetFullPrim at 00419140, 0041915c and 00419178.
+src/Slayer/Standard/ps2/ps2StdMathVector.h	TVector::operator/=	VU0 macro-mode divide (vdiv Q, vf0w, vf6x; vwaitq; vmulq; sqc2 back to the vector), which C cannot express; inlined into IPointOfInterest::CanTrack (0x00247e28-0x00247e40); no retail copy of its own.

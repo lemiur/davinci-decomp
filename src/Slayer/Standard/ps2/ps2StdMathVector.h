@@ -695,4 +695,21 @@ inline TVector TVector::operator/(float f) const // ORIGINAL-ASM
 	return result;
 }
 
+inline TVector& TVector::operator/=(float f) // ORIGINAL-ASM
+{
+	float divisor = f;
+	asm volatile
+	{
+		.set noreorder
+		lqc2 vf4, 0(this)
+		mfc1 t0, divisor
+		qmtc2 t0, vf6
+		vdiv Q, vf0w, vf6x
+		vwaitq
+		vmulq.xyzw vf4, vf4, Q
+		sqc2 vf4, 0(this)
+	}
+	return *this;
+}
+
 #endif
