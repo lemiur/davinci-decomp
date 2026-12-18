@@ -464,19 +464,19 @@ TShellMemoryPuzzleScrambledText::TShellMemoryPuzzleScrambledText(TNewGui* pGui, 
 
 
 
-// UNWRITTEN: TString TShellMemoryPuzzleScrambledText::ProcessText(TString text)
-// {
-//   TString newText;
-//   int i;
-
-
-
-
-
-
-
-
-// }
+TString TShellMemoryPuzzleScrambledText::ProcessText(TString text)
+{
+	TString newText(text);
+	for (int i = 0; i < text.Length() - 1; i++)
+	{
+		if (newText[i] == '\\' && newText[i + 1] == 'n')
+		{
+			newText.ReplaceSingleCharacter(i, '$');
+			newText.Remove(i + 1, 1);
+		}
+	}
+	return RemapPuzzleString(newText);
+}
 
 // UNWRITTEN: void TShellMemoryPuzzleScrambledText::Trigger(const TString& scrambledText, const TString& completeText, IObject* pTriggerWhenComplete, IPuzzleHint* pPuzzleHint, bool puzzleExit)
 // {
@@ -574,20 +574,20 @@ void TShellMemoryPuzzleUnscrambledText::Init()
 	m_pScrambledText = rtti_cast<TShellMemoryPuzzleScrambledText>(GetParentGui()->FindItem(TIDStringLiteral("Puzzle")));
 }
 
-// UNWRITTEN: TString TShellMemoryPuzzleUnscrambledText::ProcessText(TString text)
-// {
-//   TString newText;
-//   int i;
-
-
-
-
-
-
-
-
-
-// }
+TString TShellMemoryPuzzleUnscrambledText::ProcessText(TString text)
+{
+	TString newText(text);
+	int i;
+	for (i = 0; i < text.Length() - 1; i++)
+	{
+		if (newText[i] == '\\' && newText[i + 1] == 'n')
+		{
+			newText.ReplaceSingleCharacter(i, '$');
+			newText.Remove(i + 1, 1);
+		}
+	}
+	return RemapPuzzleString(newText);
+}
 
 
 

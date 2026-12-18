@@ -4,8 +4,8 @@
 #include "ShellCryptoPuzzle.h"
 class TShellMemoryPuzzleUnscrambledText;
 
-
-
+// Defined in IWallTerminal.cpp, whose header does not declare it yet.
+TString RemapPuzzleString(TString text);
 
 
 
