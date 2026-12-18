@@ -29,4 +29,18 @@ enum
 	AI_CONTROLLER_RUNAWAY
 };
 
+class TArchive; class TScriptDef; class ICharacter;
+
+// TAIData -- A character's AI settings (size 0x2d4). Only the vtable and the owner are declared so far;
+// the span stands for the recorded members m_AIClassName (+0x0) through the flags at +0x2c8..+0x2ca.
+class TAIData
+{
+public:
+	unsigned char unk0[0x2cc];
+	virtual void SerializeProperties(TArchive& archive);
+	virtual void Prop_Serialize(TScriptDef* scriptDef);
+	virtual bool Init();
+	ICharacter* m_pOwner; // +0x2d0
+};
+
 #endif
