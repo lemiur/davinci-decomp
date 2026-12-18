@@ -57,26 +57,26 @@ ITriggerActivateInteraction::ITriggerActivateInteraction()
 
 // }
 
-// UNWRITTEN: unsigned char ITriggerActivateInteraction::Init()
-// {
+bool ITriggerActivateInteraction::Init()
+{
+	if (!ITriggerActivateDVC::Init())
+		return false;
 
+	m_bGhostAfterTrigger = false;
+	m_useFacingAngle = false;
 
+	if (!m_interactionObject)
+	{
 
+		return false;
+	}
 
+	m_originalTM = Mtx_GetWorld();
 
+	m_delayTime = 0.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 // UNWRITTEN: void ITriggerActivateInteraction::InitInLevel()
 // {
