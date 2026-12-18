@@ -4,44 +4,44 @@
 #include "Std3DGeneric.h"
 #include "StdMathQuat.h"
 
-class TPrecisionInfo
-{
-public:
-	unsigned char p;
-};
+// TPrecisionInfo and TKeyFrameSearch are in Std3DGeneric.h.
+
+
+
+
 
 class TCBoneNodeAnim;
 class TCBoneAnim;
 class TCBoundBoneAnim;
 class TCAnimTime;
 
-template <class T>
-class TKeyFrameSearch
-{
-public:
-	T m_lastLowKeyVal;
-	T m_lastVal;
-	T m_lastHighKeyVal;
-	unsigned short m_lastLowKeyIndex;
-	unsigned short m_lastLowKeyTime;
-	unsigned short m_lastTime;
-	unsigned short m_lastHighKeyTime;
-	float m_invKeyIntervalDuration;
-	unsigned char m_bSet;
-	unsigned short m_nKey;
 
-	TKeyFrameSearch()
-	{
-		m_bSet = 0;
-		m_nKey = 0;
-	}
-	virtual T GetDefaultValue() = 0;
-	virtual bool CheckValid(T& value) = 0;
-	virtual unsigned short GetKeyTime(unsigned short tick) = 0;
-	virtual T GetKeyVal(unsigned short tick) = 0;
-	virtual T Interpolate(T&, T&, float) = 0;
-	virtual bool Close(T&, T&) = 0;
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // TBoneRotKeyFrameSearch and TBoneTranKeyFrameSearch are in CIBone.h, TBoundHeightKeyFrameSearch in CBoundBoneAnim.h:
 // both are included at the end of this file, after TCBoneNodeAnim and TCBoneAnim.
