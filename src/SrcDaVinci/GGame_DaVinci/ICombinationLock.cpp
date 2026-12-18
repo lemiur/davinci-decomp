@@ -36,14 +36,14 @@ ICombinationLockPuzzleTrigger::ICombinationLockPuzzleTrigger()
 	m_soundTumbler.range = 8000.0f;
 }
 
-void ICombinationLockPuzzleTrigger::Prop_Serialize() // MATCH-PENDING: R17, three calls open-code Prop_AddInst so the base stays out of line in IBronzePlacardTrigger::Prop_Serialize
+void ICombinationLockPuzzleTrigger::Prop_Serialize()
 {
 	IObject::Prop_Serialize();
 	TScriptDef* pScript = ICombinationLockPuzzleTrigger::GetScriptDef();
 	pScript->Prop_AddStr("Code", m_code, 0);
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = pScript->__Prop_AddInst("Trigger On Exit", *(int*)&m_triggerOnExit, false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IObject::GetRTTI()); p = pScript->__Prop_AddInst("Trigger When Complete", *(int*)&m_triggerWhenComplete, false, 0, aTypes); } p->nSlayEdPropType = 2; }
-	{ TProperty* p; { TArray<TTypeInfoPrim> aTypes; aTypes.Add(IPuzzleHint::GetRTTI()); p = pScript->__Prop_AddInst("Puzzle Hint Object", *(int*)&m_pPuzzleHint, false, 0, aTypes); } }
+	pScript->Prop_AddInst("Trigger On Exit", m_triggerOnExit, 0)->nSlayEdPropType = 2;
+	pScript->Prop_AddInst("Trigger When Complete", m_triggerWhenComplete, 0)->nSlayEdPropType = 2;
+	pScript->Prop_AddInst("Puzzle Hint Object", m_pPuzzleHint, 0);
 }
 
 bool ICombinationLockPuzzleTrigger::Init()
