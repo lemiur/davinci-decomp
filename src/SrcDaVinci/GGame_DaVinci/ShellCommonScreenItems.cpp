@@ -1185,9 +1185,9 @@ void TDaVinciMenuItem::OnNavigateDown()
 	TNewScreenItem::OnNavigateDown();
 
 	if (TManager_DaVinci::m_gameMode == GAMEMODE_Game)
-		GetManager()->PlaySound(6, false);
+		GetManager()->PlaySound(6, false); // "menu_move" in IDaVinciGameShell::InitSounds
 	else
-		GetManager()->PlaySound(0, false);
+		GetManager()->PlaySound(0, false); // "menu_move" in IDaVinciShell::InitSounds
 }
 
 void TDaVinciMenuItem::OnNavigateUp()
@@ -1195,9 +1195,9 @@ void TDaVinciMenuItem::OnNavigateUp()
 	TNewScreenItem::OnNavigateUp();
 
 	if (TManager_DaVinci::m_gameMode == GAMEMODE_Game)
-		GetManager()->PlaySound(6, false);
+		GetManager()->PlaySound(6, false); // "menu_move" in IDaVinciGameShell::InitSounds
 	else
-		GetManager()->PlaySound(0, false);
+		GetManager()->PlaySound(0, false); // "menu_move" in IDaVinciShell::InitSounds
 }
 
 // UNWRITTEN: unsigned char TDaVinciMenuItem::ProcessInput(COMMAND command, INPUT_STREAM inputStream)

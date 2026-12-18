@@ -1272,7 +1272,7 @@ void TCheatProtector::Finalize()
 	Update(bits, 8);
 
 	Encode(m_digest, m_state, 16);
-
+	// QUIRK: clears one byte (retail passes 1 at 001fe890); MD5Final clears the whole 64-byte buffer
 	MemSet(m_buffer, 0, sizeof(*m_buffer));
 
 	m_finalized = true;

@@ -28,9 +28,9 @@ bool TDaVinciPopupMessage::ProcessInput(COMMAND command, INPUT_STREAM)
 	if (command == COMMAND_UI_SELECT)
 	{
 		if (TManager_DaVinci::m_gameMode == GAMEMODE_Game)
-			GetManager()->PlaySound(8, false);
+			GetManager()->PlaySound(8, false); // "keypad_enter" in IDaVinciGameShell::InitSounds
 		else
-			GetManager()->PlaySound(2, false);
+			GetManager()->PlaySound(2, false); // "keypad_enter" in IDaVinciShell::InitSounds
 
 		Deactivate();
 		return true;
