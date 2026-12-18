@@ -153,12 +153,12 @@ IShowMaterialTrigger::IShowMaterialTrigger()
 	m_objectPtr = 0;
 }
 
-// UNWRITTEN: void IShowMaterialTrigger::Prop_Serialize()
-// {
-
-
-
-// }
+void IShowMaterialTrigger::Prop_Serialize()
+{
+	ITrigger::Prop_Serialize();
+	__s_IShowMaterialTriggerScriptDef.Prop_AddInst<IObject>("Affected Object", m_objectPtr, 0);
+	__s_IShowMaterialTriggerScriptDef.Prop_AddStr("Material Name", m_matName, 0);
+}
 
 
 
