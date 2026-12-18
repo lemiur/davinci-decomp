@@ -349,8 +349,12 @@ bytes and the debug info, like every other function.
   The sandbox confines writes only; git metadata lies outside the worktree, so the orchestrator commits. Web tools
   and subagents are disabled for workers; every tool call is logged and audited as for CommandCode lanes.
 - **Opus lanes (owner request 2026-12-18):** each lane is led by Claude Opus 5.5 at xhigh effort, which runs
-  headless Claude Haiku 5.5 workers at max effort (`claude -p --model claude-haiku-5-5 --effort max`), as many as
-  the lane needs, each with its context kept under 100k tokens. Workers never compact: auto-compaction is off, and
+  headless Claude Haiku 5.5 workers at high effort (`claude -p --model claude-haiku-5-5 --effort high`), as many
+  as the lane needs, each with its context kept under 100k tokens. Effort may go down to high, never below (owner
+  ruling 2026-12-18): a worker's thinking stays in its context, and one reconstruction step thought about 98k
+  tokens at max, 84k at xhigh and 40k at high. Workers work in small steps (decode about 30 instructions, write
+  them into the file, check with `match`, repeat), which kept the largest step near 13k. Workers never compact:
+  auto-compaction is off, and
   a context-watch hook makes a worker stop and hand off to its lead (a "CONTEXT LOW: HANDOFF" report) when its
   context runs low; the lead continues from the handoff in a fresh worker. Workers edit only the files
   their job names, never run `report` and never write git. The lead checks every job before committing it: an
