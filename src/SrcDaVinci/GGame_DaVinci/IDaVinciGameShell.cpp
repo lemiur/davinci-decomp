@@ -30,7 +30,7 @@ template void TXMLPropertyTextStreamReader::XML_ElementList<TCombineItems>(TXMLP
 // flags: -inline deferred,auto,level=8
 #include "GO.h"
 #include "TDaVinciDeviceManager.h"
-
+#include "NewAudio.h"
 
 
 
@@ -159,27 +159,27 @@ IMPLEMENT_SINGLETON(IDaVinciGameShell, INewGuiManager)
 
 // }
 
-// UNWRITTEN: void IDaVinciGameShell::InitSounds()
-// {
-//   TAudioItemManaged* sound;
-//   TAudioItemManaged* sound;
-//   TAudioItemManaged* sound;
-//   TAudioItemManaged* sound;
-//   TAudioItemManaged* sound;
-//   TAudioItemManaged* sound;
-//   TAudioItemManaged* sound;
-//   TAudioItemManaged* sound;
-//   TAudioItemManaged* sound;
-// }
+void IDaVinciGameShell::InitSounds()
+{
+	ADD_GUI_SOUND("button_win");
+	ADD_GUI_SOUND("button_fail");
+	ADD_GUI_SOUND("inventory_open");
+	ADD_GUI_SOUND("inventory_close");
+	ADD_GUI_SOUND("inventory_move");
+	ADD_GUI_SOUND("inventory_expand");
+	ADD_GUI_SOUND("menu_move");
+	ADD_GUI_SOUND("keypad_move");
+	ADD_GUI_SOUND("keypad_enter");
+}
 
-// UNWRITTEN: void IDaVinciGameShell::InitMusic()
-// {
-//   TAudioItemManaged* music;
-//   TAudioItemManaged* music;
-//   TAudioItemManaged* music;
-//   TAudioItemManaged* music;
-//   TAudioItemManaged* music;
-// }
+void IDaVinciGameShell::InitMusic() // NONMATCHING: reloads music between the two volume stores; retail sets both through one inline TAudioPlayParams setter (not in NewAudio.h yet)
+{
+	ADD_GUI_MUSIC("puzzle_solve_1");
+	ADD_GUI_MUSIC("puzzle_solve_2");
+	ADD_GUI_MUSIC("puzzle_solve_3");
+	ADD_GUI_MUSIC("puzzle_solve_4");
+	ADD_GUI_MUSIC("puzzle_success");
+}
 
 const TRGBA& IDaVinciGameShell::GetColor(int index) const
 {
