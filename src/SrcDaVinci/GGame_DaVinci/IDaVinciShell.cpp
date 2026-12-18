@@ -134,9 +134,23 @@ bool UpdateShellMovieMusic(int)
 
 
 
-// UNWRITTEN: unsigned char UpdateShellMovieInput()
-// {
-//   unsigned char bStopMovie;
+bool UpdateShellMovieInput() // NONMATCHING: needs TIF_Input::GetDevice to test Length() <= bDevID (operands swapped in input.h; proposal)
+{
+
+	bool bStopMovie = false;
+
+	IStandard->base.pIF->pInput->Update(1);
+
+	TInputDevice* pDevice = IStandard->base.pIF->pInput->GetDevice(INPUT_DEVICE_CONTROLLER, 0);
+
+	if (pDevice)
+	{
+		if (pDevice->GetObjectState(INPUT_OBJECT_BUTTON, 14)->m_lOn || pDevice->GetObjectState(INPUT_OBJECT_BUTTON, 3)->m_lOn)
+		{
+
+			bStopMovie = true;
+		}
+	}
 
 
 
@@ -158,28 +172,14 @@ bool UpdateShellMovieMusic(int)
 
 
 
+	if (bStopMovie == true)
+	{
+		IStandard->base.pIF->pRender->Movie_Stop();
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 
 
