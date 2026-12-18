@@ -256,29 +256,29 @@ void TDaVinciChoicePopupMessage::OnActivated()
 
 // }
 
-// UNWRITTEN: unsigned char TDaVinciChoicePopupMessage::ProcessInput(COMMAND command, INPUT_STREAM)
-// {
+bool TDaVinciChoicePopupMessage::ProcessInput(COMMAND command, INPUT_STREAM inputStream)
+{
+	if (m_ePopupAnimationState != POPUP_Displaying)
+		return true;
 
+	if (TDaVinciPopupMessage::ProcessInput(command, inputStream) == true)
+		return true;
 
+	if (command == COMMAND_UI_RIGHT || command == COMMAND_UI_LEFT)
+	{
+		if (m_bSelectedYes == true)
+			m_bSelectedYes = false;
+		else
+			m_bSelectedYes = true;
 
+		GetParentGui()->m_pGuiMan->PlaySound(1, false); // "keypad_move" in IDaVinciShell::InitSounds ("button_fail" in IDaVinciGameShell's)
+		UpdateReturnCode();
 
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return false;
+}
 
 // UNWRITTEN: void TDaVinciChoicePopupMessage::ProcessClick(TVector2& pos)
 // {
