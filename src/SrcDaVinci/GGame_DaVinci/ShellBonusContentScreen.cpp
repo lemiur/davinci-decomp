@@ -274,7 +274,7 @@ void TDaVinciEnlightenmentItem::Init()
 
 // }
 
-void TDaVinciEnlightenmentItem::OnSetFocus() // NONMATCHING: row 285 copies m_itemName through a by-value stack temporary before storing it, as an inlined by-value TIDString accessor or setter would (TDaVinciTitleItem::Init shows the same step); its name has no evidence
+void TDaVinciEnlightenmentItem::OnSetFocus()
 {
 
 
@@ -282,7 +282,7 @@ void TDaVinciEnlightenmentItem::OnSetFocus() // NONMATCHING: row 285 copies m_it
 
 	if (m_pItemName)
 	{
-		m_pItemName->m_originalText = m_itemName;
+		m_pItemName->SetTitle(m_itemName);
 		m_pItemName->Trigger();
 	}
 

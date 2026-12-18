@@ -248,6 +248,10 @@ public:
 	virtual void OnScreenSetFocus();
 	TDaVinciTitleItem(TNewGui* pGui, TNewScreenItem* pParent);
 	void Trigger();
+	void SetTitle(TIDString title) // name not recorded
+	{
+		m_originalText = title;
+	}
 	TTextureScreenItem* m_pLeftTitleBar;
 	TTextureScreenItem* m_pRightTitleBar;
 	TIDString m_originalText;
@@ -258,10 +262,6 @@ public:
 	int m_currentIndex;
 	bool m_bTriggerOnScreenFocus;
 };
-
-
-
-
 
 
 
