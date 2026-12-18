@@ -1620,16 +1620,16 @@ TTiledTexture::TTiledTexture(TNewGui* pGui, TNewScreenItem* pParent)
 
 // }
 
-// UNWRITTEN: void TTiledTexture::XML_Serialize(TXMLPropertyFormatter& f)
-// {
+void TTiledTexture::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TTextureScreenItem::XML_Serialize(f);
 
 
-
-
-
-
-
-// }
+	f.XML_Attr("NumberToTileHorizontally", m_numberToTileHorizontally);
+	f.XML_Attr("NumberToTileVertically", m_numberToTileVertically);
+	f.XML_Attr("HorizontalTileOffset", m_horizontalTileOffset);
+	f.XML_Attr("VerticalTileOffset", m_verticalTileOffset);
+}
 
 
 
