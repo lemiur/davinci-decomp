@@ -46,7 +46,7 @@ public:
 	static TDaVinciMemoryUnitManager* GetInstance() { return m_spInstance; }
 	static void Init();
 	static void Release();
-
+	void ClearLastKnownMemoryCard();
 	int GetMemoryCardPort() const { return m_memoryCardPort; }
 	const TString& GetNameToLoad() const { return m_nameToLoad; }
 	const TString& GetNameToDelete() const { return m_nameToDelete; }
@@ -61,6 +61,7 @@ public:
 	bool StartSessionPreviewsLoading(TNewScreenItem* pCaller, int memoryCardPort, bool bSaveFlow);
 	bool StartSessionSaving(TNewScreenItem* pCaller, const TString& nameToSave, int memoryCardPort, bool bOverWriteConfirmed, bool autosave);
 	bool PollForMemoryCardStatus(TNewScreenItem* pCaller, int memoryCardPort);
+	void GetSessionLastModifiedTimestamp(const TString& sessionName, TString& date, TString& time, int memoryCardPort);
 
 	MemoryUnitState m_memoryUnitState;
 	TString m_nameToSave;
