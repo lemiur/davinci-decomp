@@ -456,8 +456,28 @@ void TNotePageThroughItem::OnScreenSetFocus()
 void TNotePageThroughItem::OnRemoveFocus() { SetVisible(false); }
 
 
-// UNWRITTEN: unsigned char TNotePageThroughItem::ProcessInput(COMMAND command, INPUT_STREAM)
-// {
+bool TNotePageThroughItem::ProcessInput(COMMAND command, INPUT_STREAM)
+{
+	if (command == COMMAND_UI_SELECT && (m_nextPage == TIDString()) == false)
+	{
+		TDaVinciLDScreen* pScreen = rtti_cast<TDaVinciLDScreen>(GetParentGui()->GetScreen());
+
+		if (pScreen)
+			if (pScreen->m_pTriggerWhenPageNext) IObject::GlobalSendTrigger(pScreen->m_pTriggerWhenPageNext, false, 0, false, 0, false);
+
+		GetParentGui()->SetFocus(m_nextPage);
+		return true;
+	}
+
+	if (command == COMMAND_UI_BACK && (m_previousPage == TIDString()) == false)
+	{
+		GetParentGui()->SetFocus(m_previousPage);
+		return true;
+	}
+
+	if (command == COMMAND_UI_SELECT)
+	{
+		IDaVinciGameShell::GetInstance()->CloseGameHud(GetParentGui());
 
 
 
@@ -469,31 +489,11 @@ void TNotePageThroughItem::OnRemoveFocus() { SetVisible(false); }
 
 
 
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return false;
+}
 
 void TNotePageThroughItem::XML_Serialize(TXMLPropertyFormatter& f)
 {
