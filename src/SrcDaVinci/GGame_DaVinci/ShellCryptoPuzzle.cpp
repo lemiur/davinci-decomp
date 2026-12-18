@@ -1009,32 +1009,32 @@ TShellCryptoAlphabet::TShellCryptoAlphabet(TNewGui* pGui, TNewScreenItem* pParen
 	m_alphabetMoveMode = true;
 }
 
-// UNWRITTEN: void TShellCryptoAlphabet::Init()
-// {
-//   int i;
-//   TString letter;
-//   int i;
+void TShellCryptoAlphabet::Init()
+{
+	TShellCryptoBase::Init();
+
+	SetCryptoText(TString("abcdefghijklmnopqrstuvwxyz"));
+
+	m_pPuzzle = rtti_cast<TShellCryptoPuzzle>(GetParentGui()->FindItem(TIDStringLiteral("Puzzle")));
+
+	m_usedLetterColor = TRGBA(0.2f, 1.0f, 1.0f, 1.0f);
+	m_usedSelectedLetterColor = TRGBA(0.4f, 1.0f, 1.0f, 1.0f);
+
+	for (int i = 0; i < 26; i++)
+	{
+		TString letter;
 
 
+		letter.Set("Letter%c", (char)('a' + i));
+		m_letterPos.Add(rtti_cast<TNewScreenItem>(GetParentGui()->FindItem(letter.GetBufPtr())));
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_lineIndices[0] = 0; // QUIRK: the loop below clears it again; retail stores it on its own row
+	for (int i = 0; i < 10; i++)
+	{
+		m_lineIndices[i] = 0;
+	}
+}
 
 // UNWRITTEN: TRGBA& TShellCryptoAlphabet::GetTextureColor(int index)
 // {
