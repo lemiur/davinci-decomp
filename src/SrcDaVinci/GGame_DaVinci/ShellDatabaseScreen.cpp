@@ -188,16 +188,16 @@ TDaVinciDatabaseCell::TDaVinciDatabaseCell(TNewGui* pGui, TNewScreenItem* pParen
 
 }
 
-// UNWRITTEN: void TDaVinciDatabaseCell::Init()
-// {
+void TDaVinciDatabaseCell::Init()
+{
+	TDaVinciDirectoryCell::Init();
 
+	m_pTextItem = rtti_cast<TTextScreenItem>(FindChild(TIDStringLiteral("CellText")));
+	m_pGlowStreak = FindChild(TIDStringLiteral("GlowStreak"));
 
-
-
-
-
-
-// }
+	if (m_pGlowStreak)
+		m_pGlowStreak->SetVisible(false);
+}
 
 // UNWRITTEN: void TDaVinciDatabaseCell::Render()
 // {
@@ -281,11 +281,11 @@ void TDaVinciDatabaseCell::Reset()
 
 
 
-// UNWRITTEN: void TDaVinciDatabaseMenu::Init()
-// {
-
-
-// }
+void TDaVinciDatabaseMenu::Init()
+{
+	TDaVinciDirectoryMenu::Init();
+	m_pScreen = rtti_cast<TDaVinciDatabaseScreen>(GetParentGui()->m_pScreen);
+}
 
 void TDaVinciDatabaseMenu::OnSetFocus()
 {

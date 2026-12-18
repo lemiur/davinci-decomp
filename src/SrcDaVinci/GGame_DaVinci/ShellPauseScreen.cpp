@@ -2,8 +2,8 @@
 #include "TDaVinciLoadSaveInterface.h"
 #include "IDaVinciGameShell.h"
 #include "ShellPopupMessages.h"
-
-
+#include "EGInterface.h"
+#include "EGlobalInterfaceTexture.h"
 
 
 
@@ -220,20 +220,20 @@ TDaVinciPauseObjectivesList::TDaVinciPauseObjectivesList(TNewGui* pGui, TNewScre
 
 }
 
-// UNWRITTEN: void TDaVinciPauseObjectivesList::Init()
-// {
-//   int dummyHeight;
-//   int dummyWidth;
+void TDaVinciPauseObjectivesList::Init()
+{
+	int dummyHeight;
+	int dummyWidth;
 
 
 
+	m_shieldOffTexture = StdGetInterface()->base.pIF->pTexture->Cache(TFileName("interfc\\front_end\\objectives\\dvc_obj_shield_off"), &dummyWidth, &dummyHeight, true, false, true);
+	m_shieldOnTexture = StdGetInterface()->base.pIF->pTexture->Cache(TFileName("interfc\\front_end\\objectives\\dvc_obj_shield_on"), &dummyWidth, &dummyHeight, true, false, true);
+	m_lineTexture = StdGetInterface()->base.pIF->pTexture->Cache(TFileName("interfc\\front_end\\objectives\\dvc_obj_streamline"), &dummyWidth, &dummyHeight, true, false, true);
 
-
-
-
-
-
-// }
+	m_activeColor = GetManager()->GetColor(10);
+	m_completeColor = GetManager()->GetColor(9);
+}
 
 // UNWRITTEN: void SortObjectives(TArray<TObjective>& dObjectives)
 // {
