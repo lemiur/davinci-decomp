@@ -62,7 +62,7 @@ void ICombinationLockPuzzleTrigger::Trigger()
 	unsigned char buf[32];
 	for (int i = 0; i < m_numTumblers; i++)
 		buf[i] = 0;
-	// Line 67 starts at +0x50 here and at +0x40 in retail, with equal bytes: the row of the inlined MClamp, open while the line check of inlined rows is reviewed.
+
 	for (int i = 0; i < m_code.Length(); i++)
 		buf[i] = MClamp(m_code[i] - '0', 0, 9);
 
