@@ -48,7 +48,7 @@ public:
 	int GetLineWidth(int lineNum) const;
 	unsigned int GetNumLines() const { return m_numLines; }
 	void Initialize(CFontInterfaceAbstractor*, int, int&, const unsigned char*, int, unsigned char, unsigned char, unsigned char, bool, CustomGlyphCB, LineBreakCB, void*, float);
+	TLineWrappedText() : m_bCenterJustify(false), m_bRightJustify(false), m_numLines(0) {}
 };
-
 
 #endif
