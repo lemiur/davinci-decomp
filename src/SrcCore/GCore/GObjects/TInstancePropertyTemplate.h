@@ -641,45 +641,45 @@ struct TInstanceProperty_ResourceString : public TInstancePropertyTemplate<TProp
 
 
 
+struct TInstanceProperty_Instance : public TInstancePropertyTemplate<TProperty>
+{
+	PROPERTY_RTTI(TInstanceProperty_Instance, TProperty)
+
+	TArray<TTypeInfoPrim> aRuntimeIDList;
+	bool bKeepID;
+
+	TInstanceProperty_Instance() { nSlayEdPropType = 2; }
+	virtual void SetConstraints(const TArray<TTypeInfoPrim>& _aRuntimeIDList, bool _bKeepID);
+	virtual void InitProperty(const TProperty* pProperty);
+	virtual ~TInstanceProperty_Instance() {}
+	virtual bool Equals(const TProperty* pProperty, bool bCompareDesc) const;
+	virtual TString GetString(void* pCurrent, short nArrayIndex) const;
+	virtual TString GetConstraintsString() const;
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_Instance; }
+
+	virtual int GetSize() const { return maxItem ? sizeof(TArray<IInstance*>) : sizeof(IInstance*); }
+	virtual const char* GetTypeName() const { return "Instance"; }
+	virtual unsigned int GetType() const { return 25; }
+	virtual void Serialize(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nIndex);
+	virtual void SerializeItem(TArchive& aArchive, void* aPropertyDataPtr, short nArrayIndex);
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	virtual TArray<IInstance*>* GetList(void* aPropertyDataPtr) const { return (TArray<IInstance*>*)GetPropertyDataPtr(aPropertyDataPtr); }
+	virtual int GetListLength(void* aPropertyDataPtr) const { return GetList(aPropertyDataPtr)->Length(); }
+	virtual IInstance* GetDefaultValue(void* aPropertyDataPtrDefault) const;
+	virtual void AddItem(void* aPropertyDataPtr, void* aPropertyDataPtrDefault) { GetList(aPropertyDataPtr)->Add(GetValue(aPropertyDataPtrDefault, 0)); }
+	virtual void RemoveItem(void* aPropertyDataPtr, short nArrayIndex) { GetList(aPropertyDataPtr)->Remove(nArrayIndex); }
+	virtual IInstance* GetValue(void* aPropertyDataPtr, short nArrayIndex) const;
+	virtual void SetValue(void* aPropertyDataPtr, IInstance* pNewValue, short nArrayIndex);
+	virtual void UpdateIDLinks(TIDLinkHash& aIDLinkHash, void* aPropertyDataPtr);
+	virtual bool IsInstanceRef(IInstance* pInstance, void* aPropertyDataPtr);
+	virtual void UpdateInstanceRef(void* aPropertyDataPtr, IInstance* pInstanceOld, IInstance* pInstanceNew);
+	virtual void AccumulateInstanceRef(void* aPropertyDataPtr, TArray<IInstance*>& aInstanceArray);
+};
 
 
 

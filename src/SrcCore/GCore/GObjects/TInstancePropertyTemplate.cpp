@@ -1,7 +1,7 @@
 // Line table: TInstancePropertyTemplate.h, StdDynArray.hpp, StdDynArray.h
 #include "TInstancePropertyTemplate.h"
-
-
+#include "InstanceManager.h"
+#include "StdSimple.h"
 
 
 
@@ -1005,128 +1005,128 @@ void TInstanceProperty_Controller::AccumulateInstanceRef(void* aPropertyDataPtr,
 
 
 
-// UNWRITTEN: void TInstanceProperty_Instance::SetConstraints(const TArray<TTypeInfoPrim>& _aRuntimeIDList, bool _bKeepID)
-// {
-
-
-// }
-
-// UNWRITTEN: void TInstanceProperty_Instance::InitProperty(const TProperty* pProperty)
-// {
-//   TInstanceProperty_Instance* pPropertyInstance;
-
-
-// }
-
-// UNWRITTEN: unsigned char TInstanceProperty_Instance::Equals(const TProperty* pProperty, bool bCompareDesc) const
-// {
-//   unsigned char bReturn;
-//   TInstanceProperty_Instance* pPropertyInstance;
-//   int ii;
-//   int iTotal;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: IInstance* TInstanceProperty_Instance::GetDefaultValue(void* aPropertyDataPtrDefault) const { }
-
-
-// UNWRITTEN: IInstance* TInstanceProperty_Instance::GetValue(void* aPropertyDataPtr, short listIndex) const
-// {
-//   IInstance* pReturn;
-//   TArray& aList;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TInstanceProperty_Instance::SetValue(void* aPropertyDataPtr, IInstance* newValue, short listIndex)
-// {
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: TString TInstanceProperty_Instance::GetString(void*, short) const
-// {
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: TString TInstanceProperty_Instance::GetConstraintsString() const
-// {
-//   TString strReturn;
-//   unsigned char bFirst;
-//   int ii;
-//   int nTotal;
-//   TScriptDef* pScriptDef;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void TInstanceProperty_Instance::SetConstraints(const TArray<TTypeInfoPrim>& _aRuntimeIDList, bool _bKeepID)
+{
+	aRuntimeIDList.Add(_aRuntimeIDList);
+	bKeepID = _bKeepID;
+}
+
+void TInstanceProperty_Instance::InitProperty(const TProperty* pProperty)
+{
+	TInstancePropertyTemplate<TProperty>::InitProperty(pProperty);
+	TInstanceProperty_Instance* pPropertyInstance = (TInstanceProperty_Instance*)pProperty;
+	SetConstraints(pPropertyInstance->aRuntimeIDList, pPropertyInstance->bKeepID);
+}
+
+bool TInstanceProperty_Instance::Equals(const TProperty* pProperty, bool bCompareDesc) const
+{
+	bool bReturn = false;
+
+	if (TProperty::Equals(pProperty, bCompareDesc))
+	{
+		TInstanceProperty_Instance* pPropertyInstance = (TInstanceProperty_Instance*)pProperty;
+
+		if (bKeepID == pPropertyInstance->bKeepID && aRuntimeIDList.Length() == pPropertyInstance->aRuntimeIDList.Length())
+		{
+			bReturn = true;
+
+			for (int ii = 0, iTotal = aRuntimeIDList.Length(); ii < iTotal; ii++)
+			{
+				if (aRuntimeIDList[ii] != pPropertyInstance->aRuntimeIDList[ii])
+				{
+					bReturn = false;
+					break;
+				}
+			}
+		}
+	}
+
+	return bReturn;
+}
+
+
+
+IInstance* TInstanceProperty_Instance::GetDefaultValue(void* aPropertyDataPtrDefault) const { return GetValue(aPropertyDataPtrDefault, 0); }
+
+
+IInstance* TInstanceProperty_Instance::GetValue(void* aPropertyDataPtr, short listIndex) const
+{
+	IInstance* pReturn = 0;
+
+	if (aPropertyDataPtr)
+	{
+		if (maxItem)
+		{
+			TArray<IInstance*>& aList = *GetList(aPropertyDataPtr);
+
+			if (listIndex >= 0 && listIndex < aList.Length())
+			{
+				pReturn = aList[listIndex];
+			}
+		}
+		else
+		{
+			pReturn = *(IInstance**)GetPropertyDataPtr(aPropertyDataPtr);
+		}
+	}
+
+	return pReturn;
+}
+
+void TInstanceProperty_Instance::SetValue(void* aPropertyDataPtr, IInstance* newValue, short listIndex)
+{
+	if (maxItem)
+	{
+		if (listIndex < GetList(aPropertyDataPtr)->Length())
+		{
+			(*GetList(aPropertyDataPtr))[listIndex] = newValue;
+		}
+	}
+	else
+	{
+		*(IInstance**)GetPropertyDataPtr(aPropertyDataPtr) = newValue;
+	}
+}
+
+TString TInstanceProperty_Instance::GetString(void*, short) const
+{
+
+	IStandard->base.pAbort(*TString("This function not supported in final builds!"));
+	return TString();
+
+
+
+
+
+}
+
+TString TInstanceProperty_Instance::GetConstraintsString() const
+{
+	TString strReturn("{");
+	bool bFirst = true;
+
+	for (int ii = 0, nTotal = aRuntimeIDList.Length(); ii < nTotal; ii++)
+	{
+		if (TScriptDef* pScriptDef = TInstanceManager::FindScriptDef(aRuntimeIDList[ii]))
+		{
+			if (bFirst)
+			{
+				bFirst = false;
+			}
+			else
+			{
+				strReturn += " + ";
+			}
+
+			strReturn += static_cast<const char*>(pScriptDef->m_szScript);
+		}
+	}
+
+	strReturn += "} ";
+	strReturn += TProperty::GetConstraintsString();
+
+	return strReturn;
+}
 
 // UNWRITTEN: void TInstanceProperty_Instance::Serialize(TArchive& aArchive, void* aPropertyDataPtr, void*, short nIndex)
 // {
