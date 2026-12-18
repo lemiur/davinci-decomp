@@ -1,6 +1,6 @@
 #include "IBound.h"
 #include "InstanceManager.h"
-
+#include "GO.h"
 
 
 
@@ -131,38 +131,38 @@ bool IBound::Init()
 
 
 
-// UNWRITTEN: void IBound::CreateCollision()
-// {
-//   TCollisionParams_Cylinder Params;
-//   TCollisionParams_Sphere Params;
-//   TCollisionParams_OBB Params;
+void IBound::CreateCollision()
+{
+	if (!m_CreateCollision)
+	{
+		SetManagerFlags(managerFlags & ~0x40);
+		return;
+	}
 
+	TGO::Collision_SetParams(this, 2, 0);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	switch (m_BoundType)
+	{
+	case 1:
+	{
+		TCollisionParams_Cylinder Params(m_BoundRadius, m_BoundHeight, TVector(0.0f, 0.0f, 0.0f), 0, 8);
+		TGO::Collision_Create(this, Params);
+		break;
+	}
+	case 0:
+	{
+		TCollisionParams_Sphere Params(m_BoundRadius, 0, 8);
+		TGO::Collision_Create(this, Params);
+		break;
+	}
+	case 2:
+	{
+		TCollisionParams_OBB Params(TVector::ZERO, 0, 8);
+		Params.GeneratePoints(m_BoundDepth, m_BoundWidth, m_BoundHeight);
+		TGO::Collision_Create(this, Params);
+	}
+	}
+}
 
 
 
