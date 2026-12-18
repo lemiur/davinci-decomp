@@ -3,8 +3,8 @@
 #include "StdSimple.h"
 #include "StdGlobalIDStringTable.h"
 #include "EGInterface.h"
-
-
+#include "IDaVinciGameShell.h"
+#include "ShellGameScreen.h"
 
 
 
@@ -96,61 +96,61 @@ bool ITip::Init()
 // }
 
 
-// UNWRITTEN: void ITip::Trigger()
-// {
-//   TNewGui* gameScreen;
-//   TText localizedText;
+void ITip::Trigger()
+{
 
 
 
 
 
 
+	if (id == 2590713) // QUIRK: the original switches off two tip instances by their instance ids
+		return;
 
 
+	if (id == 2767480)
+		return;
+
+	if (m_bFreezesGame && m_dTipEventList.Length() > 0)
+		SetManagerFlags(managerFlags | 0x408);
+
+	TNewGui* gameScreen = IDaVinciGameShell::GetInstance()->GetGui(TIDStringLiteral("info_hud"));
+
+	localization::TText localizedText = IStandard->base.pIF->pStringTable->GetLocalText(m_text, 0);
+	if (localizedText.IsEmpty())
+		return;
+
+	if (gameScreen)
+	{
+		TDaVinciTip* pTip = rtti_cast<TDaVinciTip>(gameScreen->FindItem(TIDStringLiteral("Tip")));
+
+		if (pTip)
+		{
+			if (!m_bSkippable)
+				pTip->TriggerTip(m_text, m_time, m_bFreezesGame, COMMAND_INVALID, m_bYellowVersion);
+			else
+				pTip->TriggerTip(m_text, m_time, m_bFreezesGame, COMMAND_UI_SELECT, m_bYellowVersion);
+		}
+	}
+
+	m_EventTimer = 0.0f;
+}
 
 
+void ITip::UnTrigger()
+{
+	TNewGui* gameScreen = IDaVinciGameShell::GetInstance()->GetGui(TIDStringLiteral("info_hud"));
 
+	if (gameScreen)
+	{
+		TDaVinciTip* pTip = rtti_cast<TDaVinciTip>(gameScreen->FindItem(TIDStringLiteral("Tip")));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-// UNWRITTEN: void ITip::UnTrigger()
-// {
-//   TNewGui* gameScreen;
-
-
-
-
-
-
-
-
-
-
-// }
+		if (pTip)
+		{
+			pTip->UntriggerTip();
+		}
+	}
+}
 ITip::TTipEventList::TTipEventList()
 	: m_TriggerTime(-1.0f), m_UnTriggerTime(-1.0f), m_pTrigger(0)
 {
