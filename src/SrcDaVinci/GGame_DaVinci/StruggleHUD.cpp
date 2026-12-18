@@ -130,8 +130,8 @@ TDefendButtonIcon::TDefendButtonIcon(TNewGui* gui, TNewScreenItem* parent)
 
 
 
-TStruggleHUD::TStruggleHUD(TNewGui* gui, TNewScreenItem* parent) // NONMATCHING: implicit TString/TArray construction scheduling differs (50/57 words, same size)
-	: TGuiScreen(gui, parent) { m_isDirectorInteractive = false; m_active = false; m_displaySplash = false; m_paused = false; m_currentResult = 0; m_mode = (TGrappleGUIMode)0; m_modeTime = 0.0f; m_currentDefenseButton = 0; m_lastDefenseButtonHit = false; m_cmdString.m_numCommands = 0; m_hubSpark = 0; m_attackSpark = 0; m_greenTallySpark = 0; m_redTallySpark = 0; m_buddySplash = 0; m_buttonArrow = 0; m_throwArrow = 0; m_defendButton = 0; m_inputActive = false; m_mouseSlopTime = 0.25f; m_lockOutControl = false; m_healthBar = 0; m_validCmd = -1; m_attackHudElapsed = 0.0f; m_counterElapsed = 0.0f; m_attackMoveTime = 0.0f; m_lineScale = 0.0f; m_prevScale = 0.0f; m_bottomLineOffset = 0; m_maxArrowOffset = 0; m_dotCounter = 0; m_attackButtonCounter = 0; m_sizeOfAttackString = 0; m_bottomLine = 0; m_leftArrow = 0; m_rightArrow = 0; m_finishedAnimating = false;
+TStruggleHUD::TStruggleHUD(TNewGui* gui, TNewScreenItem* parent)
+	: TGuiScreen(gui, parent), m_isDirectorInteractive(false), m_active(false), m_displaySplash(false), m_paused(false), m_currentResult(0), m_mode((TGrappleGUIMode)0), m_modeTime(0.0f), m_currentDefenseButton(0), m_lastDefenseButtonHit(false), m_hubSpark(0), m_attackSpark(0), m_greenTallySpark(0), m_redTallySpark(0), m_buddySplash(0), m_buttonArrow(0), m_throwArrow(0), m_defendButton(0), m_inputActive(false), m_mouseSlopTime(0.25f), m_lockOutControl(false), m_healthBar(0), m_validCmd(-1), m_attackHudElapsed(0.0f), m_counterElapsed(0.0f), m_attackMoveTime(0.0f), m_lineScale(0.0f), m_prevScale(0.0f), m_bottomLineOffset(0), m_maxArrowOffset(0), m_dotCounter(0), m_attackButtonCounter(0), m_sizeOfAttackString(0), m_bottomLine(0), m_leftArrow(0), m_rightArrow(0), m_finishedAnimating(false) {
 
 
 

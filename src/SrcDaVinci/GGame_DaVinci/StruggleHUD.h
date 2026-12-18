@@ -33,6 +33,7 @@ public:
 	enum TGrappleGUIMode { };
 	struct TGrappleGUICmdString
 	{
+		TGrappleGUICmdString() : m_numCommands(0) {}
 		int m_numCommands;
 		int m_commands[5];
 	};
@@ -106,7 +107,6 @@ public:
 	void Pause(bool lockOut, int validCmd);
 	TStruggleHUD(TNewGui* gui, TNewScreenItem* parent);
 };
-
 
 
 
