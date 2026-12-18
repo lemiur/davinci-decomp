@@ -1,4 +1,5 @@
 // Line table: TInstancePropertyTemplate.h, StdDynArray.hpp, StdDynArray.h
+#include "TInstancePropertyTemplate.h"
 
 
 
@@ -29,25 +30,57 @@
 
 
 
+void TInstanceProperty_Group::UpdateIDLinks(TIDLinkHash& aIDLinkHash, void* aPropertyDataPtr)
+{
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+	{
+		for (int jj = 0, nCount = dChild.Length(); jj < nCount; jj++)
+		{
+			((TInstancePropertyData*)dChild[jj]->GetItemDataPtr())->UpdateIDLinks(aIDLinkHash, GetPropertyDataPtrForItem(aPropertyDataPtr, ii));
+		}
+	}
+}
 
-// UNWRITTEN: void TInstanceProperty_Group::UpdateIDLinks(TIDLinkHash& aIDLinkHash, void* aPropertyDataPtr)
-// {
-//   int ii;
-//   int nTotal;
-//   int jj;
-//   int nCount;
+bool TInstanceProperty_Group::IsInstanceRef(IInstance* pInstance, void* aPropertyDataPtr)
+{
+	bool bReturn = false;
 
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+	{
+		for (int jj = 0, nCount = dChild.Length(); jj < nCount; jj++)
+		{
+			if (((TInstancePropertyData*)dChild[jj]->GetItemDataPtr())->IsInstanceRef(pInstance, GetPropertyDataPtrForItem(aPropertyDataPtr, ii)))
+			{
+				bReturn = true;
+				break;
+			}
+		}
+	}
 
+	return bReturn;
+}
 
-// }
+void TInstanceProperty_Group::UpdateInstanceRef(void* aPropertyDataPtr, IInstance* pInstanceOld, IInstance* pInstanceNew)
+{
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+	{
+		for (int jj = 0, nCount = dChild.Length(); jj < nCount; jj++)
+		{
+			((TInstancePropertyData*)dChild[jj]->GetItemDataPtr())->UpdateInstanceRef(GetPropertyDataPtrForItem(aPropertyDataPtr, ii), pInstanceOld, pInstanceNew);
+		}
+	}
+}
 
-// UNWRITTEN: unsigned char TInstanceProperty_Group::IsInstanceRef(IInstance* pInstance, void* aPropertyDataPtr)
-// {
-//   unsigned char bReturn;
-//   int ii;
-//   int nTotal;
-//   int jj;
-//   int nCount;
+void TInstanceProperty_Group::AccumulateInstanceRef(void* aPropertyDataPtr, TArray<IInstance*>& aInstanceArray)
+{
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+	{
+		for (int jj = 0, nCount = dChild.Length(); jj < nCount; jj++)
+		{
+			((TInstancePropertyData*)dChild[jj]->GetItemDataPtr())->AccumulateInstanceRef(GetPropertyDataPtrForItem(aPropertyDataPtr, ii), aInstanceArray);
+		}
+	}
+}
 
 
 
@@ -58,29 +91,14 @@
 
 
 
-// }
 
-// UNWRITTEN: void TInstanceProperty_Group::UpdateInstanceRef(void* aPropertyDataPtr, IInstance* pInstanceOld, IInstance* pInstanceNew)
-// {
-//   int ii;
-//   int nTotal;
-//   int jj;
-//   int nCount;
 
 
 
-// }
 
-// UNWRITTEN: void TInstanceProperty_Group::AccumulateInstanceRef(void* aPropertyDataPtr, TArray<IInstance*>& aInstanceArray)
-// {
-//   int ii;
-//   int nTotal;
-//   int jj;
-//   int nCount;
 
 
 
-// }
 
 
 
@@ -852,87 +870,69 @@
 
 
 
+void TInstanceProperty_Controller::UpdateIDLinks(TIDLinkHash& aIDLinkHash, void* aPropertyDataPtr)
+{
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+	{
+		TControllerInterface<int, void>* pController = GetController(aPropertyDataPtr, ii);
+		TProperty_Group* pPropertyGroup = dChild[pController->m_nTrait];
 
+		if (pPropertyGroup && pPropertyGroup->dChild.Length())
+		{
+			((TInstancePropertyData*)pPropertyGroup->GetItemDataPtr())->UpdateIDLinks(aIDLinkHash, pController->GetController());
+		}
+	}
+}
 
+bool TInstanceProperty_Controller::IsInstanceRef(IInstance* pInstance, void* aPropertyDataPtr)
+{
+	bool bReturn = false;
 
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+	{
+		TControllerInterface<int, void>* pController = GetController(aPropertyDataPtr, ii);
+		TProperty_Group* pPropertyGroup = dChild[pController->m_nTrait];
 
+		if (pPropertyGroup && pPropertyGroup->dChild.Length())
+		{
+			if (((TInstancePropertyData*)pPropertyGroup->GetItemDataPtr())->IsInstanceRef(pInstance, pController->GetController()))
+			{
+				bReturn = true;
+				break;
+			}
+		}
+	}
 
+	return bReturn;
+}
 
+void TInstanceProperty_Controller::UpdateInstanceRef(void* aPropertyDataPtr, IInstance* pInstanceOld, IInstance* pInstanceNew)
+{
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+	{
+		TControllerInterface<int, void>* pController = GetController(aPropertyDataPtr, ii);
+		TProperty_Group* pPropertyGroup = dChild[pController->m_nTrait];
 
+		if (pPropertyGroup && pPropertyGroup->dChild.Length())
+		{
+			((TInstancePropertyData*)pPropertyGroup->GetItemDataPtr())->UpdateInstanceRef(pController->GetController(), pInstanceOld, pInstanceNew);
+		}
+	}
+}
 
+void TInstanceProperty_Controller::AccumulateInstanceRef(void* aPropertyDataPtr, TArray<IInstance*>& aInstanceArray)
+{
+	for (int ii = 0, nTotal = maxItem ? GetListLength(aPropertyDataPtr) : 1; ii < nTotal; ii++)
+	{
+		TControllerInterface<int, void>* pController = GetController(aPropertyDataPtr, ii);
+		TProperty_Group* pPropertyGroup = dChild[pController->m_nTrait];
 
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: void TInstanceProperty_Controller::UpdateIDLinks(TIDLinkHash& aIDLinkHash, void* aPropertyDataPtr)
-// {
-//   int ii;
-//   int nTotal;
-//   TControllerInterface* pController;
-//   TProperty_Group* pPropertyGroup;
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: unsigned char TInstanceProperty_Controller::IsInstanceRef(IInstance* pInstance, void* aPropertyDataPtr)
-// {
-//   unsigned char bReturn;
-//   int ii;
-//   TControllerInterface* pController;
-//   TProperty_Group* pPropertyGroup;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TInstanceProperty_Controller::UpdateInstanceRef(void* aPropertyDataPtr, IInstance* pInstanceOld, IInstance* pInstanceNew)
-// {
-//   int ii;
-//   int nTotal;
-//   TControllerInterface* pController;
-//   TProperty_Group* pPropertyGroup;
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TInstanceProperty_Controller::AccumulateInstanceRef(void* aPropertyDataPtr, TArray<IInstance*>& aInstanceArray)
-// {
-//   int ii;
-//   int nTotal;
-//   TControllerInterface* pController;
-//   TProperty_Group* pPropertyGroup;
-
-
-
-
-
-
-// }
+		if (pPropertyGroup && pPropertyGroup->dChild.Length())
+		{
+			((TInstancePropertyData*)pPropertyGroup->GetItemDataPtr())->AccumulateInstanceRef(pController->GetController(), aInstanceArray);
+		}
+	}
+}
 
 
 
