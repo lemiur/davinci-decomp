@@ -1,6 +1,6 @@
 #ifndef SHELLMEMORYSCREEN_H
 #define SHELLMEMORYSCREEN_H
-
+#include "ShellPopupMessages.h"
 #include "ShellCommonScreenItems.h"
 class TPlayerSessionHeader;
 class TDaVinciMemoryScreenHeader;

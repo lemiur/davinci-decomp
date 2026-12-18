@@ -2,16 +2,16 @@
 #include "ShellBonusContentScreen.h"
 #include "TDaVinciDeviceManager.h"
 #include "TDaVinciLoadSaveInterface.h"
-bool TDaVinciNewGameMenuItem::m_sbMissionEndSave;
-bool TDaVinciMemoryFlowItem::m_sbMemoryCardRemoved;
-
+#include "EGInterface.h"
+#include "GameAPI.h"
+#include "GameExec.h"
 const char* SLOT_NAMES[] =
 {
 	"Save1", "Save2", "Save3", "Save4", "Save5",
 	"Save6", "Save7", "Save8", "Save9", "Save10", 0
 };
-
-
+bool TDaVinciNewGameMenuItem::m_sbMissionEndSave;
+bool TDaVinciMemoryFlowItem::m_sbMemoryCardRemoved;
 TDaVinciMemoryScreen::TDaVinciMemoryScreen(TNewGui* pGui, TNewScreenItem* pParent)
 	: TGuiScreen(pGui, pParent)
 {
@@ -145,22 +145,22 @@ void TDaVinciMemoryScreenMenuItem::SetVisible(bool visible)
 	TNewScreenItem::SetVisible(visible);
 }
 
-// UNWRITTEN: void TDaVinciMemoryScreenMenuItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage)
-// {
+void TDaVinciMemoryScreenMenuItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage)
+{
 
 
+	if (m_eMemoryScreenType == MemoryScreen_QuitGame)
+	{
+		if (pPopupMessage->m_popupReturnCode == POPUP_YES)
+		{
+			g_pGInterface->pEngine->Sys_Quit();
+		}
 
+		return;
+	}
 
-
-
-
-
-
-
-
-
-
-// }
+	TDaVinciMemoryUnitManager::GetInstance()->HandlePopupReturnCode(this, pPopupMessage->m_popupReturnCode);
+}
 
 // UNWRITTEN: void TDaVinciMemoryScreenMenuItem::OnFinishedLoadingPreviews()
 // {
