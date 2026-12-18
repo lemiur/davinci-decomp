@@ -23,8 +23,8 @@ IDaVinciGameShell* IDaVinciGameShell::m_instance;
 #include "stdMemory.h"
 #include "TXMLPropertyTextStream.h"
 
-// The combination table serializer normally instantiates this reader.
-template void TXMLPropertyTextStreamReader::XML_ElementList<TCombineItems>(TXMLPropertyFormatter& f, const char* name, TArray<TCombineItems>& list, int max);
+
+
 
 // IsGameHudActive expands IsGameHudTransitioning, defined later in the unit.
 // flags: -inline deferred,auto,level=8
@@ -1265,11 +1265,11 @@ bool IDaVinciGameShell::GetCombinationResult(TIDString& result, const TIDString&
 	return false;
 }
 
-// void TItemCombinations::XML_Serialize(TXMLPropertyFormatter& f) // NONMATCHING: needs TXMLPropertyFormatter in TXMLPropertyFormatter.h
-// {
+void TItemCombinations::XML_Serialize(TXMLPropertyFormatter& f) // NONMATCHING: our CW inlines the write cases' Abort; retail calls it (its copy is at 001d91f0)
+{
 
-// 	f.XML_ElementList("CombineItems", m_combineItemList);
-// }
+	f.XML_ElementList("CombineItems", m_combineItemList);
+}
 
 
 
