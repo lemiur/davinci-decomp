@@ -1,7 +1,7 @@
 #include "IEnvironmentalAmbush.h"
 #include "InstanceManager.h"
 #include "GO.h"
-
+#include "IDirectorInteractive.h"
 
 IMPLEMENT_INSTANCE(IEnvironmentalAmbush, "IStatic")
 IMPLEMENT_INSTANCE(ISingleAnimAmbushObject, "IEnvironmentalAmbush")
@@ -211,36 +211,36 @@ void IEnvironmentalAmbush::ActivateAmbush(ICharacterDaVinci* instigator)
 
 ISingleAnimAmbushObject::ISingleAnimAmbushObject() { }
 
-// UNWRITTEN: unsigned char ISingleAnimAmbushObject::Init()
-// {
+bool ISingleAnimAmbushObject::Init()
+{
+	IEnvironmentalAmbush::Init();
 
 
+	if ((m_AmbushCine = (IDirectorInteractive*)TGO::Object_SpawnBegin(IDirectorInteractive::GetClassScriptDef())) != 0)
+	{
+		m_AmbushCine->m_autoLoadUnfoundObjects = false;
+		m_AmbushCine->m_StartTime = 1.0e38f;
+		m_AmbushCine->m_EndTime = 1.0e38f;
 
+		m_AmbushCine->m_strCinematicStream = m_cineName;
+		m_AmbushCine->m_useOptionalTransform = true;
 
+		if (!TGO::Object_SpawnEnd(m_AmbushCine, 0, m4Identity, true))
+		{
 
+			TGO::Object_Delete(m_AmbushCine);
+			m_AmbushCine = 0;
+			return false;
+		}
 
+		m_AmbushCine->ReserveMeshInstance(m_cineMesh);
+	}
+	if (!m_AmbushCine)
+		return false;
 
+	return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 // UNWRITTEN: void ISingleAnimAmbushObject::ActivateAmbush(ICharacterDaVinci* instigator)
 // {
 //   float angle;
