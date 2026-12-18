@@ -23,7 +23,7 @@ public:
 	bool m_bLevelArtifactUnlocked;
 	bool m_bLevelPlanetUnlocked;
 	bool m_bLevelCoinUnlocked;
-
+	void Clear() { m_checkpointIndex = -1; m_bLevelCoinUnlocked = false; m_bLevelArtifactUnlocked = false; m_bLevelPlanetUnlocked = false; } // name not recorded (always inlined)
 };
 
 class TPlayerSession
