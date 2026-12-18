@@ -10,7 +10,7 @@
 // onward (m_szBumpFile, m_EnableBumpBounds, m_AIDataDaVinci, ...); this header also
 // records THealthTrigger (107) and ITriggerInvestigate (530).
 #include "IWallAmbushPoint.h"
-class TDaVinciBumpBoundManager; class TPositioner; class IInvestigationMode; class IEnvironmentalAmbush; class ITriggerActivateInteraction; class IBackupManager; class IAllyManagerDaVinci; class TProjectorLight; class TNewScreenItem; class TTextScreenItem;
+class IBehaviorEnabler; class TDaVinciBumpBoundManager; class TPositioner; class IInvestigationMode; class IEnvironmentalAmbush; class ITriggerActivateInteraction; class IBackupManager; class IAllyManagerDaVinci; class TProjectorLight; class TNewScreenItem; class TTextScreenItem;
 enum TAmbushAngleDirection { AMBUSH_ANGLE_Forward, AMBUSH_ANGLE_Backwards, AMBUSH_ANGLE_Right, AMBUSH_ANGLE_Left, AMBUSH_ANGLE_Count };
 
 
@@ -166,7 +166,7 @@ public:
 	TNewScreenItem* exitButton; // +0xebc
 	// m_healthTriggers, m_playableAllies
 	unsigned char unkEC0[0xed8 - 0xec0];
-	TArray<int> m_behaviorTriggers; // DWARF: element type not recorded; the calls are TArrayImpl<int> // +0xed8
+	TArray<IBehaviorEnabler*> m_behaviorTriggers; // +0xed8 DWARF: element type not recorded (pointer arrays share TArrayImpl<int>)
 	unsigned char m_fadeDown; // +0xee4
 	float m_fadeTime; // +0xee8
 	// m_behaviorTextList

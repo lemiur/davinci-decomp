@@ -1,6 +1,6 @@
 #include "IBehaviorEnabler.h"
 #include "InstanceManager.h"
-
+#include "ICharacterDaVinci.h"
 
 
 
@@ -48,22 +48,22 @@ void IBehaviorEnabler::Prop_Serialize()
 
 
 
-// UNWRITTEN: void IBehaviorEnabler::Event_Touch(const TEventParams_Touch& params)
-// {
+void IBehaviorEnabler::Event_Touch(const TEventParams_Touch& params)
+{
+	ITriggerBound::Event_Touch(params);
+	ICharacterDaVinci* pPlayer = rtti_cast<ICharacterDaVinci>(TGO::GetPlayer());
+	if (params.m_pObject == pPlayer)
+	{
+		pPlayer->m_behaviorTriggers.Add(this);
+	}
+}
 
-
-
-
-
-
-// }
-
-// UNWRITTEN: void IBehaviorEnabler::Event_UnTouch(const TEventParams_UnTouch& params)
-// {
-
-
-
-
-
-
-// }
+void IBehaviorEnabler::Event_UnTouch(const TEventParams_UnTouch& params)
+{
+	ITriggerBound::Event_UnTouch(params);
+	ICharacterDaVinci* pPlayer = rtti_cast<ICharacterDaVinci>(TGO::GetPlayer());
+	if (params.m_pObject == pPlayer)
+	{
+		pPlayer->m_behaviorTriggers.Remove(pPlayer->m_behaviorTriggers.Idx(this));
+	}
+}
