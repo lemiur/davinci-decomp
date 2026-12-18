@@ -288,7 +288,7 @@ void TDaVinciFlashingTexture::Tick(float elapsed)
 		SetRunTimeAlpha(alpha);
 }
 
-void TDaVinciFlashingTexture::XML_Serialize(TXMLPropertyFormatter& f) // NONMATCHING: XML_Attr<float> is inlined here; retail calls it out of line (TXMLPropertyFormatter.h's template differs)
+void TDaVinciFlashingTexture::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	TTextureScreenItem::XML_Serialize(f);
 	f.XML_Attr("FlashSpeed", m_flashSpeed);
@@ -333,7 +333,7 @@ void TDaVinciRotatingTexture::Init()
 
 // }
 
-void TDaVinciRotatingTexture::XML_Serialize(TXMLPropertyFormatter& f) // NONMATCHING: XML_Attr<float> is inlined here; retail calls it out of line (TXMLPropertyFormatter.h's template differs)
+void TDaVinciRotatingTexture::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	TTextureScreenItem::XML_Serialize(f);
 	f.XML_Attr("RotationSpeed", m_rotationSpeed);
@@ -361,7 +361,7 @@ void TDaVinciPlanet::Tick(float elapsed)
 	m_horizontalOffset = horizontalOffset;
 }
 
-void TDaVinciPlanet::XML_Serialize(TXMLPropertyFormatter& f) // NONMATCHING: XML_Attr<float> is inlined here; retail calls it out of line (TXMLPropertyFormatter.h's template differs)
+void TDaVinciPlanet::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	TTextureScreenItem::XML_Serialize(f);
 	f.XML_Attr("OrbitRadius", m_orbitRadius);

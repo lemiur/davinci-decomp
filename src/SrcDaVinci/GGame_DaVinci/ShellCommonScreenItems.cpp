@@ -1,5 +1,5 @@
 #include "ShellCommonScreenItems.h"
-
+#include "TXMLPropertyFormatter.h"
 #include "InstanceManager.h"
 #include "EngineMain.h"
 #include "StdSimple.h"
@@ -50,16 +50,16 @@ TDarkeningVeil::TDarkeningVeil(TNewGui* pGui, TNewScreenItem* pParent)
 
 // }
 
-// UNWRITTEN: void TDarkeningVeil::XML_Serialize(TXMLPropertyFormatter& f)
-// {
+void TDarkeningVeil::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TTextureScreenItem::XML_Serialize(f);
 
 
-
-
-
-
-
-// }
+	f.XML_Attr("UpperLeftAlpha", m_upperLeftAlpha);
+	f.XML_Attr("UpperRightAlpha", m_upperRightAlpha);
+	f.XML_Attr("LowerLeftAlpha", m_lowerLeftAlpha);
+	f.XML_Attr("LowerRightAlpha", m_lowerRightAlpha);
+}
 
 
 
