@@ -12,14 +12,14 @@ IMPLEMENT_INSTANCE(IWallTerminal, "IEntity")
 
 
 
-// UNWRITTEN: IWallTerminal::IWallTerminal()
-// {
-
-
-
-
-
-// }
+IWallTerminal::IWallTerminal()
+	: m_isActive(false), m_pPuzzleHint(0)
+{
+	managerFlags |= 0x8;
+	m_triggerWhenComplete = 0;
+	m_keyboardMode = KEYBOARD_ALPHANUM;
+	m_keyboardShowing = false;
+}
 
 // UNWRITTEN: unsigned char IWallTerminal::Init()
 // {
