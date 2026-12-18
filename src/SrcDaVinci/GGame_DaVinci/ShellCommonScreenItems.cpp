@@ -1043,17 +1043,17 @@ TDaVinciTitleItem::TDaVinciTitleItem(TNewGui* pGui, TNewScreenItem* pParent)
 
 }
 
-// UNWRITTEN: void TDaVinciTitleItem::Init()
-// {
+void TDaVinciTitleItem::Init() // NONMATCHING: retail copies m_textTag through two stack temporaries (a by-value TIDString step not yet found); ours assigns directly
+{
 
 
+	m_originalText = m_textTag;
 
+	m_pLeftTitleBar = rtti_cast<TTextureScreenItem>(FindChild(TIDStringLiteral("LeftTitleBar")));
+	m_pRightTitleBar = rtti_cast<TTextureScreenItem>(FindChild(TIDStringLiteral("RightTitleBar")));
 
-
-
-
-
-// }
+	SetDropShadow(true);
+}
 
 void TDaVinciTitleItem::OnScreenSetFocus()
 {
