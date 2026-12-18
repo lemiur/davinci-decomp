@@ -6,7 +6,7 @@ bool TDaVinciOptionsMenuItem::m_sbSettingsHaveChanged;
 #include "StdSimple.h"
 #include "StdFileName.h"
 #include "EGlobalInterfaceTexture.h"
-
+#include <stdio.h>
 
 
 
@@ -1206,18 +1206,18 @@ void TDaVinciCodesItem::OnScreenRemoveFocus()
 
 
 // }
-// UNWRITTEN: TCheatProtector::TCheatProtector(unsigned char* input, unsigned int len)
-// {
-
-
-
-
-
-
-
-
-
-// }
+TCheatProtector::TCheatProtector(unsigned char* input, unsigned int len)
+	: m_finalized(false)
+{
+	m_count[0] = 0;
+	m_count[1] = 0;
+	m_state[0] = 0x67452301;
+	m_state[1] = 0xefcdab89;
+	m_state[2] = 0x98badcfe;
+	m_state[3] = 0x10325476;
+	Update(input, len);
+	Finalize();
+}
 
 // UNWRITTEN: void TCheatProtector::Update(unsigned char* input, unsigned int len)
 // {
@@ -1295,16 +1295,16 @@ void TDaVinciCodesItem::OnScreenRemoveFocus()
 
 
 
-// UNWRITTEN: TString TCheatProtector::ToString() const
-// {
-//   char buf[33];
-//   int i;
+TString TCheatProtector::ToString() const
+{
+	char buf[33];
 
 
+	for (int i = 0; i < 16; i++)
+		sprintf(buf + i * 2, "%02x", m_digest[i]);
 
-
-
-// }
+	return TString((const char*)buf); // the plain copy, not the printf-style TString(char*, ...)
+}
 
 
 

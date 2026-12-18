@@ -75,23 +75,23 @@ public:
 	Resolutions m_eLastResolution;
 };
 
+// MD5 message digest of a cheat code (TDaVinciCodesItem::ProcessInput hashes what the player types).
+class TCheatProtector
+{
+public:
+	TCheatProtector(unsigned char* input, unsigned int len);
+	void Update(unsigned char* input, unsigned int len);
+	void Finalize();
+	TString ToString() const;
+private:
+	void Transform(unsigned char* block);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int m_state[4];
+	unsigned int m_count[2];
+	unsigned char m_buffer[64];
+	unsigned char m_digest[16];
+	bool m_finalized;
+};
 
 
 class TDaVinciOptionToggleMenuItem : public TDaVinciMenuItem
