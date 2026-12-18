@@ -8,7 +8,7 @@
 TWeatherGrid* TMeshWorld::pWeatherGrid;
 TMeshWorld* TMeshWorld::s_pGlobalInstance;
 #include "StdTrivialMemoryPool.h"
-
+#include "EMClasses.h"
 
 
 
@@ -1719,7 +1719,7 @@ void TMeshWorld::Render_CollisionInfo(const TRenderMatrix&, unsigned int) const 
 
 
 
-TArchive& operator<<(TArchive& archive, TMMeshSector*& pSector) // NONMATCHING: retail constructs the two TArray<TPortal*> members out of line inside the inlined TMMeshSector constructor; ours inlines them (as in Delete)
+TArchive& operator<<(TArchive& archive, TMMeshSector*& pSector)
 {
 	if (archive.IsReading())
 		pSector = new TMMeshSector;
@@ -1870,7 +1870,7 @@ TArchive& operator<<(TArchive& archive, TMMeshSector*& pSector) // NONMATCHING: 
 
 
 
-void TStreamableWorldMesh::Delete() // NONMATCHING: retail calls TArray<TPortal*>::~TArray out of line for the sector's portal arrays; ours inlines it into the inlined ~TMMeshSector
+void TStreamableWorldMesh::Delete() // NONMATCHING: retail calls TArray<TPortal*>::~TArray out of line inside the inlined ~TMMeshSector; ours inlines it. CodeWarrior gives that shape once a big inline body has used up the function's inlining budget (the TMMeshSector constructor got it from the visible TMMesh constructor); what used it here is not found
 {
 	delete m_pSolid;
 	delete m_pSector;
