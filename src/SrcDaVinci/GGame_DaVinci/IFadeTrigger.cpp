@@ -1,5 +1,5 @@
 #include "IFadeTrigger.h"
-#include "InstanceManager.h"
+#include "GMMesh.h"
 IMPLEMENT_INSTANCE(IFadeTrigger, "ITrigger")
 
 IFadeTrigger::IFadeTrigger()
@@ -176,28 +176,28 @@ void IShowMaterialTrigger::Prop_Serialize()
 
 
 
-// UNWRITTEN: void IShowMaterialTrigger::Trigger()
-// {
-//   TGMMesh* pMesh;
-//   TGMMeshSpec* pSpec;
+void IShowMaterialTrigger::Trigger()
+{
+	if (m_objectPtr)
+	{
+		TGMMesh* pMesh = 0;
+		TGMMeshSpec* pSpec = 0;
+		if (m_objectPtr->Mesh_Get(pSpec, pMesh) && pMesh)
+		{
+			pMesh->m_IF->MaterialSetVis(*m_matName, true);
+		}
+	}
+}
 
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void IShowMaterialTrigger::UnTrigger()
-// {
-//   TGMMesh* pMesh;
-//   TGMMeshSpec* pSpec;
-
-
-
-
-
-
-
-// }
+void IShowMaterialTrigger::UnTrigger()
+{
+	if (m_objectPtr)
+	{
+		TGMMesh* pMesh = 0;
+		TGMMeshSpec* pSpec = 0;
+		if (m_objectPtr->Mesh_Get(pSpec, pMesh) && pMesh)
+		{
+			pMesh->m_IF->MaterialSetVis(*m_matName, false);
+		}
+	}
+}
