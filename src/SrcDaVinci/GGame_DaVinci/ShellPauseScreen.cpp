@@ -495,10 +495,10 @@ void TNotePageThroughItem::OnRemoveFocus() { SetVisible(false); }
 
 // }
 
-// UNWRITTEN: void TNotePageThroughItem::XML_Serialize(TXMLPropertyFormatter& f)
-// {
+void TNotePageThroughItem::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TLineWrappedTextScreenItem::XML_Serialize(f);
 
-
-
-
-// }
+	f.XML_Attr("NextPage", m_nextPage);
+	f.XML_Attr("PreviousPage", m_previousPage);
+}
