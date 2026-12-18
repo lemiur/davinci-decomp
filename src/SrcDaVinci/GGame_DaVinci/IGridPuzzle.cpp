@@ -8,8 +8,8 @@
 #include "PuzzleHUD.h"
 #include "ICameraControl.h"
 #include "StdMathTrig.h"
-
-
+#include "EGInterface.h"
+#include "StdGlobalParams.h"
 
 
 
@@ -380,37 +380,37 @@ void IGridPuzzle::UnTrigger() // NONMATCHING: register coloring only - retail ke
 
 // }
 
-// UNWRITTEN: int IGridPuzzle::SelectKey()
-// {
-//   int nextKey;
-//   INPUT_STREAM stream;
+int IGridPuzzle::SelectKey() // NONMATCHING: clamp delay slot - retail fills the bgez delay slot with the Length load and retargets the branch to 0x12c, b52 leaves a nop (352 bytes vs 348, 73/88 words); reversed compare, local and ternary spellings tried
+{
+	int nextKey = m_currentIndex;
+	INPUT_STREAM stream = (INPUT_STREAM)IStandard->base.pIF->pDynamicParams->inputstream;
+	if (TGO::GetButton(COMMAND_UI_LEFT, stream, true) || TGO::GetControl(COMMAND_LEFT, stream) < -0.5f)
+	{
+		nextKey -= 1;
+	}
+	if (TGO::GetButton(COMMAND_UI_RIGHT, stream, true) || TGO::GetControl(COMMAND_RIGHT, stream) > 0.5f)
+	{
+		nextKey += 1;
+	}
+	if (TGO::GetButton(COMMAND_UI_UP, stream, true) || TGO::GetControl(COMMAND_FORWARD, stream) > 0.5f)
+	{
+		nextKey -= 5;
+	}
+	if (TGO::GetButton(COMMAND_UI_DOWN, stream, true) || TGO::GetControl(COMMAND_BACKWARD, stream) < -0.5f)
+	{
+		nextKey += 5;
+	}
+	if (nextKey < 0) nextKey = 0; else if (nextKey > m_letterGrid.Length() - 1) nextKey = m_letterGrid.Length() - 1;
+	return nextKey;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void IGridPuzzle::Prop_Serialize()
-// {
-
-
-
-
-
-
-
-// }
+void IGridPuzzle::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
+	__s_IGridPuzzleScriptDef.Prop_AddStr("Solution Text", m_solutionText, 0);
+	__s_IGridPuzzleScriptDef.Prop_AddIDStr("Grid Text", m_gridTextString, 0);
+	__s_IGridPuzzleScriptDef.Prop_AddInst("Trigger On Complete", m_triggerOnComplete, 0);
+	__s_IGridPuzzleScriptDef.Prop_AddInst("Puzzle Hint Object", m_pPuzzleHint, 0);
+	__s_IGridPuzzleScriptDef.Prop_AddInst("Top Shield Trigger", m_topTrigger, 0);
+	__s_IGridPuzzleScriptDef.Prop_AddInst("Bottom Shield Trigger", m_bottomTrigger, 0);
+}
