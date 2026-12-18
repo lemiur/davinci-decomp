@@ -41,6 +41,6 @@ public:
 	IMapIndexer();
 	static bool s_mapWasCompleted;
 	static bool s_mapWasFailed;
+	static bool s_bPauseMapChange;
 };
-
 #endif
