@@ -16,15 +16,15 @@ TDaVinciMainMenuItem::TDaVinciMainMenuItem(TNewGui* pGui, TNewScreenItem* pParen
 
 }
 
-// UNWRITTEN: void TDaVinciMainMenuItem::Init()
-// {
+void TDaVinciMainMenuItem::Init()
+{
+	TDaVinciMenuItem::Init();
 
-
-
-
-
-
-// }
+	if (m_name == TIDStringLiteral("Exit"))
+		m_bExitVersion = true;
+	else if (m_name == TIDStringLiteral("Resume"))
+		m_bResumeVersion = true;
+}
 
 // UNWRITTEN: void TDaVinciMainMenuItem::OnScreenSetFocus()
 // {
@@ -102,14 +102,14 @@ void TDaVinciMainMenuItem::OnReturnedFromPopup(TGuiPopupMessage* pPopupMessage)
 
 
 
-// UNWRITTEN: void TDaVinciScrollingSelectItem::Init()
-// {
+void TDaVinciScrollingSelectItem::Init()
+{
+	m_pContainer = GetParentGui()->FindItem(TIDStringLiteral("MenuContainer"));
+	m_pMissionSelectSubWindow = GetParentGui()->FindItem(TIDStringLiteral("MissionSelectSubWindow"));
+	m_pThumbnail = rtti_cast<TTextureScreenItem>(FindChild(TIDStringLiteral("Thumbnail")));
 
-
-
-
-
-// }
+	TDaVinciMenuItem::Init();
+}
 
 void TDaVinciScrollingSelectItem::OnSetFocus()
 {
