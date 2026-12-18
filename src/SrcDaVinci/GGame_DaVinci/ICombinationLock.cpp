@@ -57,7 +57,7 @@ void ICombinationLockPuzzleTrigger::TumblerSound(const int& number)
 	m_soundTumbler.Play(1, 1, 100.0f, 1.1f - TGO::Rand(0.1f), true, 0);
 }
 
-void ICombinationLockPuzzleTrigger::Trigger() // NONMATCHING: retail leaves a nop in the clamp branch delay slot; ours duplicates the buffer offset add there (53/55 words, 220 bytes)
+void ICombinationLockPuzzleTrigger::Trigger() // NONMATCHING: 53/55; retail inlines an integer MClamp(m_code[i] - '0', 0, 9) of the form if (value < min) return min; if (value > max) return max; return value; (tested: bytes match), which waits for StdMathTrig.h, the shell lane's this pass
 {
 	unsigned char buf[32];
 	for (int i = 0; i < m_numTumblers; i++)
