@@ -70,13 +70,13 @@ public:
 	void* m_letterCellFrameBottom;
 	void* m_letterGlow;
 	void* m_letterGlowBottom;
+	void SelectLetter(unsigned char letter) // name not recorded
+	{
+		for (int i = 0; i < m_cryptoText.Length(); i++)
+			if (letter == m_cryptoText[i])
+				m_currentIndex = i;
+	}
 };
-
-
-
-
-
-
 
 
 

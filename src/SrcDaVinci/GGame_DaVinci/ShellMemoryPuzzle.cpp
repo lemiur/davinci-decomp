@@ -777,10 +777,10 @@ void* TShellMemoryPuzzleUnscrambledText::RemapLetter(char letter)
 
 
 
-
-void TShellMemoryPuzzleUnscrambledText::Delete() // NONMATCHING: 56/70; the search on row 801 has no recorded loop counter, so it is an inlined helper (with the dead Length() call on 785, another) whose name has no evidence
+void TShellMemoryPuzzleUnscrambledText::Delete() // MATCH-PENDING: R17, row 785 keeps a bare m_cryptoText.Length() call whose result is unused: the trace of an inlined helper not yet recovered
 {
-	char current = m_currentString[m_currentIndex]; if (current == ' ')
+	char current = m_currentString[m_currentIndex];
+	if (current == ' ')
 	{
 		m_cryptoText.Length(); m_currentIndex--;
 		return;
@@ -798,7 +798,7 @@ void TShellMemoryPuzzleUnscrambledText::Delete() // NONMATCHING: 56/70; the sear
 
 	m_pScrambledText->m_dLettersUsed[m_dLetterRemap[m_currentIndex]] = 0;
 	m_pScrambledText->m_lettersUsed--;
-	for (int i = 0; i < m_pScrambledText->m_cryptoText.Length(); i++) if (current == m_pScrambledText->m_cryptoText[i]) m_pScrambledText->m_currentIndex = i;
+	m_pScrambledText->SelectLetter(current);
 
 
 
