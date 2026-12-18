@@ -560,19 +560,19 @@ int TPlayerSession::CountPlanetsUnlocked() const
 
 
 
-// UNWRITTEN: TPlayerSession* TDaVinciLoadSaveInterface::GetCurrentSession() const { }
+TPlayerSession* TDaVinciLoadSaveInterface::GetCurrentSession() const { return m_pCurrentSession; }
 
-// UNWRITTEN: void TDaVinciLoadSaveInterface::SetCurrentSession(TPlayerSession* playerSession)
-// {
+void TDaVinciLoadSaveInterface::SetCurrentSession(TPlayerSession* playerSession)
+{
+	if (m_pCurrentSession)
+	{
+		delete m_pCurrentSession;
+		m_pCurrentSession = 0;
+	}
 
-
-
-
-
-
-
-
-// }
+	m_pCurrentSession = playerSession;
+	UpdateSessionSettings();
+}
 
 // UNWRITTEN: void TDaVinciLoadSaveInterface::UnloadCurrentSession()
 // {
@@ -660,69 +660,69 @@ int TPlayerSession::CountPlanetsUnlocked() const
 
 
 // }
-// UNWRITTEN: void TDaVinciLoadSaveInterface::UnlockCurrentLevelArtifact()
-// {
+
+void TDaVinciLoadSaveInterface::UnlockCurrentLevelArtifact() // NONMATCHING: retail inlines IsCurrentLevel*Unlocked (defined later in the unit) with its bool masks; ours calls it
+{
+	if (IsCurrentLevelArtifactUnlocked() != true)
+
+
+		m_pCurrentSession->m_checkpointData.m_bLevelArtifactUnlocked = true;
+}
+
+void TDaVinciLoadSaveInterface::UnlockCurrentLevelCoin() // NONMATCHING: retail inlines IsCurrentLevel*Unlocked (defined later in the unit) with its bool masks; ours calls it
+{
+	if (IsCurrentLevelCoinUnlocked() != true)
+
+
+		m_pCurrentSession->m_checkpointData.m_bLevelCoinUnlocked = true;
+}
+
+void TDaVinciLoadSaveInterface::UnlockCurrentLevelPlanet() // NONMATCHING: retail inlines IsCurrentLevel*Unlocked (defined later in the unit) with its bool masks; ours calls it
+{
+	if (IsCurrentLevelPlanetUnlocked() != true)
+
+
+		m_pCurrentSession->m_checkpointData.m_bLevelPlanetUnlocked = true;
+}
+
+bool TDaVinciLoadSaveInterface::IsCurrentLevelArtifactUnlocked() const
+{
+	if (m_pCurrentSession->m_checkpointData.m_bLevelArtifactUnlocked == true)
+		return true;
 
 
 
 
-
-// }
-// UNWRITTEN: void TDaVinciLoadSaveInterface::UnlockCurrentLevelCoin()
-// {
+	return m_pCurrentSession->IsLevelArtifactUnlocked(m_pCurrentSession->m_header.m_currentLevelIndex) == true;
 
 
+}
 
-
-
-// }
-// UNWRITTEN: void TDaVinciLoadSaveInterface::UnlockCurrentLevelPlanet()
-// {
+bool TDaVinciLoadSaveInterface::IsCurrentLevelCoinUnlocked() const
+{
+	if (m_pCurrentSession->m_checkpointData.m_bLevelCoinUnlocked == true)
+		return true;
 
 
 
 
-
-// }
-// UNWRITTEN: unsigned char TDaVinciLoadSaveInterface::IsCurrentLevelArtifactUnlocked() const
-// {
+	return m_pCurrentSession->IsLevelCoinUnlocked(m_pCurrentSession->m_header.m_currentLevelIndex) == true;
 
 
+}
 
-
-
-
-
-
-
-
-// }
-// UNWRITTEN: unsigned char TDaVinciLoadSaveInterface::IsCurrentLevelCoinUnlocked() const
-// {
+bool TDaVinciLoadSaveInterface::IsCurrentLevelPlanetUnlocked() const
+{
+	if (m_pCurrentSession->m_checkpointData.m_bLevelPlanetUnlocked == true)
+		return true;
 
 
 
 
+	return m_pCurrentSession->IsLevelPlanetUnlocked(m_pCurrentSession->m_header.m_currentLevelIndex) == true;
 
 
-
-
-
-
-// }
-// UNWRITTEN: unsigned char TDaVinciLoadSaveInterface::IsCurrentLevelPlanetUnlocked() const
-// {
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
@@ -742,10 +742,10 @@ int TPlayerSession::CountPlanetsUnlocked() const
 // }
 
 
-// UNWRITTEN: int TDaVinciLoadSaveInterface::GetLastCheckPoint()
-// {
-
-// }
+int TDaVinciLoadSaveInterface::GetLastCheckPoint()
+{
+	return m_pCurrentSession->m_checkpointData.m_checkpointIndex;
+}
 
 // UNWRITTEN: void TDaVinciLoadSaveInterface::RestoreLastCheckpoint()
 // {
