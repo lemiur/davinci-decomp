@@ -9,6 +9,7 @@ class IDirectorInteractive : public IDirector
 {
 public:
 	static TScriptDef* GetClassScriptDef();
+	void Rewind(float scalar);
 	float m_StartTime; // +0x580
 	float m_EndTime; // +0x584
 	unsigned char unk588[0x5d0 - 0x588]; // two flags, m_playModifier through m_CurrentTime, m_Button, m_Text, m_DisplayText, m_TriggerOnStart and m_TriggerOnEnd
