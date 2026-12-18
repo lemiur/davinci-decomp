@@ -4,7 +4,7 @@
 #include "ShellCommonScreenItems.h"
 enum ToggleTypes { ToggleType_Vibration, ToggleType_Subtitles };
 enum AudioType { AudioType_Dialogue, AudioType_Effects, AudioType_Music };
-enum Resolutions { };
+enum Resolutions { Resolution_640, Resolution_800, Resolution_1024, Resolution_1280, Resolution_1600, Resolution_Count };
 class TDaVinciOptionsMenuItem : public TDaVinciMenuItem
 {
 public:
