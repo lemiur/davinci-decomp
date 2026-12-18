@@ -1,6 +1,6 @@
 #include "ITriggerCharacterSwitch.h"
 #include "InstanceManager.h"
-
+#include "ICharacterDaVinci.h"
 
 
 IMPLEMENT_INSTANCE(ITriggerCharacterSwitch, "ITrigger")
@@ -20,11 +20,11 @@ void ITriggerCharacterSwitch::Prop_Serialize()
 
 
 
-// UNWRITTEN: void ITriggerCharacterSwitch::Trigger()
-// {
-
-
-// }
+void ITriggerCharacterSwitch::Trigger()
+{
+	ITrigger::Trigger();
+	static_cast<IDaVinciCharacterManager*>(IDaVinciCharacterManager::GetSingleton())->SwitchToAllyCharacter();
+}
 
 void ITriggerCharacterSwitch::UnTrigger()
 {

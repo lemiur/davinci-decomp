@@ -2,7 +2,7 @@
 #define ITRIGGERACTION_H
 #include "ITrigger.h"
 class ICharacterDaVinci;
-
+#include "GO.h"
 class ITriggerAction : public ITrigger
 {
 public:
@@ -17,6 +17,10 @@ public:
 	unsigned int m_characterID; // +0x254
 	unsigned int m_actionType; // +0x258
 	ITriggerAction();
+	enum ActionType { DISTRACT = 0, BEGINDRAG = 1, KNOCKOUT = 2 };
+	static void TriggerAll(ActionType actionType, int characterID);
+	static ICharacterDaVinci* m_curCharacter;
+	static unsigned int m_curActionType;
 };
 
 #endif

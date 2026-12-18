@@ -217,13 +217,13 @@ void ITriggerInfo::UnTrigger()
 	m_IsActive = false;
 }
 
-// UNWRITTEN: void ITriggerInfo::Event_UnTouch(const TEventParams_UnTouch& params)
-// {
+void ITriggerInfo::Event_UnTouch(const TEventParams_UnTouch& params)
+{
+	if (TGO::GetPlayer() != params.m_pObject) return;
 
+	UnTrigger();
 
-
-
-// }
+}
 
 
 

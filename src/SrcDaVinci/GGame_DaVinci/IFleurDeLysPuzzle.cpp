@@ -502,219 +502,219 @@ PuzzleControllerDirection IFleurDeLysPuzzle::GetControllerDirection(TVector2 con
 
 }
 
+void IFleurDeLysPuzzle::Tick(const TGTickParams& params)
+{
+	static TIDString hudName = TIDStringLiteral("puzzle_hud");
+	if (!IDaVinciGameShell::m_instance->IsGameHudActive(hudName)) return;
+	INPUT_STREAM stream;
+	bool isAllSolved;
+	stream = (INPUT_STREAM)IStandard->base.pIF->pDynamicParams->inputstream;
+	bool oldDiscActive;
+	if (!m_active) return;
+	PuzzleControllerDirection direction;
+	int oldDisc;
+	TButtonPrompt* hintPrompt = rtti_cast<TButtonPrompt>(TPuzzleHUDManager::GetGui()->FindItem(TIDStringLiteral("InvestigationHint")));
+	if (hintPrompt)
+		hintPrompt->SetHierarchyVisible(false);
+
+	oldDisc = m_currentDisc; isAllSolved = true;
+
+	oldDiscActive = ((IFleurDeLysDisc*)m_discList[oldDisc])->m_isSelected;
+
+	for (int i = 0; i < m_discList.Length(); i++)
+	{
+
+		isAllSolved = isAllSolved & ((IFleurDeLysDisc*)m_discList[i])->m_isSolved;
+	}
+
+	if (!isAllSolved)
+	{
+		if (((IFleurDeLysDisc*)m_discList[oldDisc])->m_isRotating) return;
+
+		TVector2 vControl(TGO::GetControl(COMMAND_LEFT, stream) + TGO::GetControl(COMMAND_RIGHT, stream), TGO::GetControl(COMMAND_BACKWARD, stream) + TGO::GetControl(COMMAND_FORWARD, stream));
+
+
+
+
+		direction = PUZZLE_CONTROL_NULL; if (vControl.LengthSquared() > 0.75f)
+			direction = GetControllerDirection(vControl);
+
+
+		if (direction == PUZZLE_CONTROL_LEFT)
+		{
+			if (!m_startCountdown)
+			{
+				m_selectionTime = 0.15f;
+				m_moveRight = false;
+			}
+		}
+
+		if (direction == PUZZLE_CONTROL_RIGHT)
+		{
+
+			if (!m_startCountdown)
+			{
+
+				m_selectionTime = 0.15f;
+				m_moveRight = true;
+			}
+		}
+	}
+
+		if (m_selectionTime > 0.0f)
+		{
+			m_selectionTime -= params.elapsed;
+			m_startCountdown = true;
+		}
+		else if (m_selectionTime < 0.0f)
+		{
+			if (m_moveRight)
+			{
+				((IFleurDeLysDisc*)m_discList[m_currentDisc])->m_isSelected = false;
+				m_currentDisc++;
+				if (m_currentDisc > m_discList.Length() - 1)
+					m_currentDisc = 0;
+				((IFleurDeLysDisc*)m_discList[m_currentDisc])->m_isSelected = true;
+				int current = m_currentDisc; for (int i = 0; i < m_discList.Length(); i++) { if (i == current) ((IFleurDeLysDisc*)m_discList[i])->m_isSelected = true; else ((IFleurDeLysDisc*)m_discList[i])->m_isSelected = false; }
+			}
+			else
+			{
+				((IFleurDeLysDisc*)m_discList[m_currentDisc])->m_isSelected = false;
+				m_currentDisc--;
+				if (m_currentDisc < 0)
+					m_currentDisc = m_discList.Length() - 1;
+				((IFleurDeLysDisc*)m_discList[m_currentDisc])->m_isSelected = true;
+				int current = m_currentDisc; for (int i = 0; i < m_discList.Length(); i++) { if (i == current) ((IFleurDeLysDisc*)m_discList[i])->m_isSelected = true; else ((IFleurDeLysDisc*)m_discList[i])->m_isSelected = false; }
+			}
+			m_selectionTime = 0.0f;
+			m_startCountdown = false;
+		}
+
+
+	if (isAllSolved)
+	{
+		for (int i = 0; i < m_discList.Length(); i++)
+		{
+			((IFleurDeLysDisc*)m_discList[i])->m_isSelected = false;
+			((IFleurDeLysDisc*)m_discList[i])->DisableGlow();
+		}
+		Solve();
+	}
+
+
+
+	if (TGO::GetButton(COMMAND_UI_BACK, stream, true))
+	{
+		for (int i = 0; i < m_discList.Length(); i++)
+		{
+			((IFleurDeLysDisc*)m_discList[i])->m_isSelected = false;
+			((IFleurDeLysDisc*)m_discList[i])->DisableGlow();
+		}
+		UnTrigger();
+	}
+
+	if (TGO::GetButton(COMMAND_UI_Y, stream, true))
+	{
+		if (m_pPuzzleHint)
+			m_pPuzzleHint->Trigger();
+	}
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+	if (m_currentDisc == oldDisc && oldDiscActive) return;
+
+	if (oldDiscActive)
+		((IFleurDeLysDisc*)m_discList[oldDisc])->UnTrigger();
+	((IFleurDeLysDisc*)m_discList[m_currentDisc])->Trigger();
+
+
+
+
+
+
+}
 
-// UNWRITTEN: void IFleurDeLysPuzzle::Tick(const TGTickParams& params)
-// {
-//   INPUT_STREAM stream;
-//   unsigned char isAllSolved;
-//   unsigned char oldDiscActive;
-//   int i;
-//   PuzzleControllerDirection direction;
-//   int i;
-//   int i;
-//   TIDString hudName;
-//   signed char @36901;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
 
 
 

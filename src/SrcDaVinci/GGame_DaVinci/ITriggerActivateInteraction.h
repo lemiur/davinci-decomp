@@ -37,8 +37,7 @@ public:
 	public:
 		IObject* m_object;
 		TString m_cineObjectName;
-
-
+		void Prop_Serialize(TScriptDef* scriptDef);
 
 
 

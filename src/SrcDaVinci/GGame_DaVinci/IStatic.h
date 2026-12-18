@@ -27,6 +27,7 @@ public:
 	float m_fVScrollingSpeed; // +0x3e4
 	unsigned char m_bManagementAllowed; // +0x3e8
 	unsigned int m_targetedByTeamFlags; // +0x3ec
+	virtual ~IStatic();
 	virtual void SlayEd_CanBeManaged();
 	virtual void SlayEd_CanBeManaged(TString& name);
 	virtual void UnGhost();

@@ -67,6 +67,7 @@ public:
 	virtual bool SerializeSaveGame(TArchive& archive);
 	virtual bool Init();
 	virtual void Prop_Serialize(); virtual void UnTrigger(); virtual void InitInLevel(); virtual void Trigger();
+	void Solve();
 	IInvestigationMode();
 };
 // Partial declaration reconstructed for IFleurDeLysPuzzle::Trigger; the complete recorded class also has its camera-component base layout.

@@ -13,11 +13,11 @@
 
 
 
-// UNWRITTEN: void ITriggerActivateInteraction::TActor::Prop_Serialize(TScriptDef* scriptDef)
-// {
-
-
-// }
+void ITriggerActivateInteraction::TActor::Prop_Serialize(TScriptDef* scriptDef)
+{
+	scriptDef->Prop_AddInst<IObject>("Actor Instance", m_object, 0)->nSlayEdPropType = 2;
+	scriptDef->Prop_AddStr("Cinematic Object Name", m_cineObjectName, 0);
+}
 
 
 
@@ -548,11 +548,11 @@ IInteractionComponent_LinkObject::IInteractionComponent_LinkObject()
 {
 }
 
-// UNWRITTEN: void IInteractionComponent_LinkObject::Prop_Serialize()
-// {
-
-
-// }
+void IInteractionComponent_LinkObject::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
+	__s_IInteractionComponent_LinkObjectScriptDef.Prop_AddInstList<IObject>("Objects", m_objects, 16, 0)->nSlayEdPropType = 2;
+}
 
 // UNWRITTEN: void IInteractionComponent_LinkObject::Setup(ITriggerActivateInteraction* interaction)
 // {
@@ -593,13 +593,13 @@ IInteractionComponent_StatueHack::IInteractionComponent_StatueHack() : m_statue(
 {
 }
 
-// UNWRITTEN: void IInteractionComponent_StatueHack::Prop_Serialize()
-// {
-
-
-
-
-// }
+void IInteractionComponent_StatueHack::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
+	__s_IInteractionComponent_StatueHackScriptDef.Prop_AddInst<IObject>("Statue", m_statue, 0)->nSlayEdPropType = 2;
+	__s_IInteractionComponent_StatueHackScriptDef.Prop_AddInt("Offset Rotation", m_offsetRotation, 0, -4, 4);
+	__s_IInteractionComponent_StatueHackScriptDef.Prop_AddInstList<IObject>("Trigger On Correct Facing", m_triggers, 16, 0)->nSlayEdPropType = 2;
+}
 
 // UNWRITTEN: unsigned char IInteractionComponent_StatueHack::Init()
 // {
@@ -662,12 +662,12 @@ IInteractionComponent_BridgeHack::IInteractionComponent_BridgeHack() : m_angular
 	m_bridge = 0;
 }
 
-// UNWRITTEN: void IInteractionComponent_BridgeHack::Prop_Serialize()
-// {
-
-
-
-// }
+void IInteractionComponent_BridgeHack::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
+	__s_IInteractionComponent_BridgeHackScriptDef.Prop_AddInst<IObject>("Bridge", m_bridge, 0)->nSlayEdPropType = 2;
+	__s_IInteractionComponent_BridgeHackScriptDef.Prop_AddFlt("Angular Distance", m_angularDistance, 0, -180.0f, 180.0f);
+}
 
 bool IInteractionComponent_BridgeHack::Init()
 {
