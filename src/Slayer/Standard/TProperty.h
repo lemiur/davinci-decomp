@@ -542,7 +542,7 @@ public:
 
 
 	virtual void* GetPropertyDataPtr(void* aPropertyDataPtr) const { return (char*)aPropertyDataPtr + offset; }
-	virtual bool IsPropertyReadOnly() { return (flags & 0x11) != 0; }
+	virtual bool IsPropertyReadOnly() { return (flags & 0x11) ? 1 : 0; }
 
 	virtual void* GetItemDataPtr() const { return 0; }
 	virtual bool IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex);

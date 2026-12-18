@@ -1158,9 +1158,9 @@ bool TFXParticleInstance::Init(TFXTemplate* pTemplate) { return SetTemplate(pTem
 
 
 
-bool TFXParticleInstance::IsFinished() const // NONMATCHING: final bool conversion differs
+bool TFXParticleInstance::IsFinished() const
 {
-	return TFXInstance::IsFinished() && m_nLivingParticleCount + m_nNormalLiving == 0;
+	return (TFXInstance::IsFinished() && m_nLivingParticleCount + m_nNormalLiving == 0) ? 1 : 0;
 }
 
 void TFXParticleInstance::Finish(float fTimeToFinish)
