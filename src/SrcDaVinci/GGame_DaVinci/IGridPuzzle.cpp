@@ -275,14 +275,14 @@ bool IGridPuzzle::SerializeSaveGame(TArchive& archive)
 
 // }
 
-void IGridPuzzle::UnTrigger() // NONMATCHING: register coloring only - retail keeps this=s0, shell/gui/valid=s1, item=s2; b52 allocates this=s2, gui/valid=s0, item=s1 (64/88 insns aligned, same calls/CFG/referents/lines, branch offsets shift); no authentic source lever found, permuter unavailable
+void IGridPuzzle::UnTrigger()
 {
 	m_active = 0;
-	TNewScreenItem* screenItem = rtti_cast<TNewScreenItem>(IDaVinciGameShell::m_instance->GetGui(TIDStringLiteral("grid_puzzle"))->FindItem(TIDStringLiteral("grid_puzzle")));
+	TNewScreenItem* screenItem = rtti_cast<TNewScreenItem>(IDaVinciGameShell::GetInstance()->GetGui(TIDStringLiteral("grid_puzzle"))->FindItem(TIDStringLiteral("grid_puzzle")));
 	if (screenItem)
-		screenItem->SetVisible(false);
+		screenItem->SetHierarchyVisible(false);
 	TPuzzleHUDManager::GetHUD()->Hide(true);
-	IDaVinciGameShell::m_instance->CloseGameHud(TIDStringLiteral("grid_puzzle"));
+	IDaVinciGameShell::GetInstance()->CloseGameHud(TIDStringLiteral("grid_puzzle"));
 	Ghost();
 	m_textPrompt->SetText(*m_prompt);
 	IObject* camera = TGO::GetCamera();
