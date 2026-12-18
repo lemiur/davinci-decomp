@@ -382,15 +382,33 @@ bool IDaVinciGameShell::InputAllowed(COMMAND, INPUT_STREAM inputStream) // NONMA
 	return false;
 }
 
-// UNWRITTEN: void IDaVinciGameShell::ScanInput()
-// {
+void IDaVinciGameShell::ScanInput() // NONMATCHING: retail keeps the line-406 compare with no branch (its body is not compiled); our CW drops the empty if
+{
+	if (IsPopupMessageActive<TDaVinciControllerPopupMessage>() == true)
+	{
+		INewGuiManager::ScanInput();
+		return;
+	}
 
+	if (TGO::IsGameFrozen() == false)
+	{
+		if (m_bForceInputScan == true)
+			INewGuiManager::ScanInput();
 
+	}
+	else
+	{
+		if (m_bInputScanDisabled != true || !TGO::IsGameFrozen() || m_pauseScreenActive)
+		{
 
+			INewGuiManager::ScanInput();
 
+			// Retail compares m_timeSinceLastInput with m_timeBetweenInputScans here (line 406) and discards the result.
 
 
 
+		}
+	}
 
 
 
@@ -572,25 +590,7 @@ bool IDaVinciGameShell::InputAllowed(COMMAND, INPUT_STREAM inputStream) // NONMA
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
