@@ -1584,21 +1584,21 @@ TDaVinciResizableBackgroundWindow::TDaVinciResizableBackgroundWindow(TNewGui* pG
 
 
 
-// UNWRITTEN: char* ITriggerPuzzleAnimation::GetScriptName() const { }
-// UNWRITTEN: ITriggerPuzzleAnimation::ITriggerPuzzleAnimation()
-// {
+GUI_IMPLEMENT_SCRIPT(ITriggerPuzzleAnimation, ITrigger)
+ITriggerPuzzleAnimation::ITriggerPuzzleAnimation()
+	: m_pTriggerWhenFinished(0)
+{
 
 
+}
 
-// }
+bool ITriggerPuzzleAnimation::Init()
+{
 
-// UNWRITTEN: unsigned char ITriggerPuzzleAnimation::Init()
-// {
-
-
+	return ITrigger::Init() != false;
 
 
-// }
+}
 
 // UNWRITTEN: void ITriggerPuzzleAnimation::Trigger()
 // {

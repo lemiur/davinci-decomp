@@ -4,7 +4,7 @@
 #include "INewGuiManager.h"
 class ITeabingCryptexPuzzleTrigger;
 class TInstRenderData;
-
+#include "ITrigger.h"
 
 
 
@@ -381,39 +381,39 @@ public:
 
 
 
+class ITriggerXMLFile : public ITrigger
+{
+public:
+	GUI_SCRIPT_RTTI(ITriggerXMLFile, ITrigger, true)
+	virtual void Prop_Serialize();
+	virtual TScriptDef* GetScriptDef();
+	virtual unsigned int GetScriptSize();
+	virtual const char* GetScriptName() const;
+	virtual bool Init();
+	virtual void Trigger();
+	ITriggerXMLFile();
+	TString m_xmlFileName;
+	TString m_xmlName;
+	IObject* m_pTriggerWhenFinished;
+	IObject* m_pTriggerWhenPageNext;
+	TIDString m_onscreenTextTag;
+};
 
-
-
-// UNWRITTEN: /* static */ TTypeInfoPrim ITriggerXMLFile::GetRTTI() { }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: /* static */ TTypeInfoPrim ITriggerPuzzleAnimation::GetRTTI() { }
-
-
-
-
-
-
-
-
-
-
-
+class ITriggerPuzzleAnimation : public ITrigger
+{
+public:
+	GUI_SCRIPT_RTTI(ITriggerPuzzleAnimation, ITrigger, true)
+	virtual void Prop_Serialize();
+	virtual TScriptDef* GetScriptDef();
+	virtual unsigned int GetScriptSize();
+	virtual const char* GetScriptName() const;
+	virtual bool Init();
+	virtual void Trigger();
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList);
+	ITriggerPuzzleAnimation();
+	IObject* m_pTriggerWhenFinished;
+	TIDString m_textTag;
+};
 
 class IPuzzleHint : public IEntity
 {
