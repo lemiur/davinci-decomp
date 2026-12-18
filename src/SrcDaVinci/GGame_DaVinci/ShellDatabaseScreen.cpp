@@ -932,17 +932,17 @@ TDaVinciDatabaseLineWrappedText::TDaVinciDatabaseLineWrappedText(TNewGui* pGui, 
 
 }
 
-// UNWRITTEN: void TDaVinciDatabaseLineWrappedText::Init()
-// {
+void TDaVinciDatabaseLineWrappedText::Init()
+{
 
 
+	m_pPageUpArrow = rtti_cast<TTextureScreenItem>(GetParentGui()->FindItem(TIDStringLiteral("PageUpArrow")));
+	m_pPageDownArrow = rtti_cast<TTextureScreenItem>(GetParentGui()->FindItem(TIDStringLiteral("PageDownArrow")));
 
+	m_pWindowTexture = rtti_cast<TTextureScreenItem>(GetParentGui()->FindItem(TIDStringLiteral("WindowTexture")));
 
-
-
-
-
-// }
+	m_pLineBreakCallback = OnLineBreak;
+}
 
 
 
