@@ -463,47 +463,47 @@ void IBound::Render_Debug(const TGRenderParams&, const TDebugDrawOptions&) { }
 
 
 
-// UNWRITTEN: TVector IBound::GetRandomPointInBound()
-// {
-//   TMatrix4& mat;
-//   TVector output;
-//   TVector2 circle;
+TVector IBound::GetRandomPointInBound() // NONMATCHING: 112/130, line 489 wants an inline TVector2::operator*=(float) (scale in place, then reload); StdMathVector.h has no free line in TVector2 for it
+{
+	TMatrix4& mat = Mtx_GetWorld();
+	TVector output;
+	TVector2 circle;
+
+
+	switch (m_BoundType)
+	{
+	default:
+		// sphere
+
+		output = TGO::RandInUnitSphere();
+		output *= m_BoundRadius;
+		output = mat.rl + output;
+
+		break;
+
+	case 1:
+		// cylinder
+		output = mat.rl;
+		output.y += TGO::Rand(m_BoundHeight);
+		circle = TGO::RandInUnitCircle();
+		circle.Set(circle.x * m_BoundRadius, circle.y * m_BoundRadius);
+		output.x += circle.x;
+		output.y += circle.y; // BUG: the circle's second axis lands on y, the height axis, not z
+
+		break;
+
+	case 2:
+		// box
+		output = mat.rl;
+		output += mat.rx * (TGO::Rand(m_BoundDepth) - 0.5f * m_BoundDepth);
+		output += mat.rz * (TGO::Rand(m_BoundWidth) - 0.5f * m_BoundWidth);
+		output += mat.ry * TGO::Rand(m_BoundHeight);
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return output;
+}
 
 TVector IBound::GetBottom() { return Mtx_GetPosition(); }
 TVector IBound::GetCenter() { return Mtx_GetPosition() + Mtx_GetWorld().ry * (0.5f * m_BoundHeight); }
