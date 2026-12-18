@@ -352,20 +352,20 @@ TDaVinciMissionEndItem::TDaVinciMissionEndItem(TNewGui* pGui, TNewScreenItem* pP
 
 }
 
-// UNWRITTEN: void TDaVinciMissionEndItem::Init()
-// {
+void TDaVinciMissionEndItem::Init()
+{
 
 
+	m_pSecretsText = rtti_cast<TTextScreenItem>(FindChild(TIDStringLiteral("SecretsText")));
 
+	m_dUnlockedTextLines.Add(rtti_cast<TTextScreenItem>(FindChild(TIDStringLiteral("FirstLine"))));
+	m_dUnlockedTextLines.Add(rtti_cast<TTextScreenItem>(FindChild(TIDStringLiteral("SecondLine"))));
+	m_dUnlockedTextLines.Add(rtti_cast<TTextScreenItem>(FindChild(TIDStringLiteral("ThirdLine"))));
 
-
-
-
-
-
-
-
-// }
+	m_dSecretIcons.Add(rtti_cast<TTextureScreenItem>(FindChild(TIDStringLiteral("FirstSecretIcon"))));
+	m_dSecretIcons.Add(rtti_cast<TTextureScreenItem>(FindChild(TIDStringLiteral("SecondSecretIcon"))));
+	m_dSecretIcons.Add(rtti_cast<TTextureScreenItem>(FindChild(TIDStringLiteral("ThirdSecretIcon"))));
+}
 
 
 

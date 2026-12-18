@@ -28,29 +28,29 @@ TDaVinciDatabaseScreen::TDaVinciDatabaseScreen(TNewGui* pGui, TNewScreenItem* pP
 
 }
 
-// UNWRITTEN: void TDaVinciDatabaseScreen::Init()
-// {
-//   TNewScreenItem* pScreenContainer;
+void TDaVinciDatabaseScreen::Init()
+{
+	TDaVinciDirectoryScreen::Init();
 
+	AddScreenItemToFade(TIDStringLiteral("HeaderLeftArrow"));
+	AddScreenItemToFade(TIDStringLiteral("HeaderRightArrow"));
+	AddScreenItemToFade(TIDStringLiteral("HeaderLeftLine"));
+	AddScreenItemToFade(TIDStringLiteral("HeaderRightLine"));
+	AddScreenItemToFade(TIDStringLiteral("HeaderSymbol"));
+	AddScreenItemToFade(TIDStringLiteral("HeaderSymbolBackground"));
 
+	TNewScreenItem* pScreenContainer = GetParentGui()->FindItem(TIDStringLiteral("DatabaseContainer"));
+	m_pScreenContainer = pScreenContainer;
 
+	m_pDatabaseContainer = pScreenContainer;
 
+	m_pRulerBottom = GetParentGui()->FindItem(TIDStringLiteral("RulerFrontTop"));
+	m_pRulerTop = GetParentGui()->FindItem(TIDStringLiteral("RulerFrontBottom"));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_pMainMenu = rtti_cast<TDaVinciDatabaseMainMenu>(GetParentGui()->FindItem(TIDStringLiteral("MainMenu")));
+	m_pSubMenu = rtti_cast<TDaVinciDatabaseSubMenu>(GetParentGui()->FindItem(TIDStringLiteral("SubMenu")));
+	m_pTextWindow = rtti_cast<TDaVinciDatabaseTextWindow>(GetParentGui()->FindItem(TIDStringLiteral("DatabaseTextWindow")));
+}
 
 // UNWRITTEN: void TDaVinciDatabaseScreen::OnTransitionInCompleted()
 // {
