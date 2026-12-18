@@ -6,26 +6,26 @@
 IMPLEMENT_INSTANCE(IEnvironmentalAmbush, "IStatic")
 IMPLEMENT_INSTANCE(ISingleAnimAmbushObject, "IEnvironmentalAmbush")
 
-// UNWRITTEN: IEnvironmentalAmbush::IEnvironmentalAmbush()
-// {
-//   int i;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+IEnvironmentalAmbush::IEnvironmentalAmbush()
+{
+	managerFlags |= 0x48;
+	m_AmbushAngle[0] = true;
+	m_AmbushAngle[1] = true;
+	m_AmbushAngle[2] = true;
+	m_AmbushAngle[3] = true;
+	m_AmbushCine = 0;
+	m_AmbushRadius = 25.0f;
+	m_capsuleCollisionHandle = -1;
+	m_envAttackName = "FallenObject";
+	m_bCollideWithObjects = true;
+	m_ambusher = 0;
+	m_fTickDuringStreamedCinematic = true;
+	m_enableGravity = false;
+	m_ambushType = AMBUSH_Count;
+	int i;
+	for (i = 0; i < 4; i++)
+		m_pivotPoints[i] = 0;
+}
 
 // UNWRITTEN: unsigned char IEnvironmentalAmbush::Init()
 // {
