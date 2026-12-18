@@ -226,7 +226,7 @@ public:
 
 
 	TMCINFileData() { dNodeOffset = 0; dNodeBinding = 0; framesOptimized = false; memoryImage = false; stubOnly = false; }
-	~TMCINFileData() // NONMATCHING: retail destroys dCameraWorldRot as plain memory, so IsPOD<TQuat> is true (IsPOD.h, puzzles lane)
+	~TMCINFileData()
 	{
 		delete [] dNodeOffset;
 		delete [] dNodeBinding;
