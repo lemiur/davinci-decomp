@@ -585,22 +585,22 @@ TDaVinciInventoryMenu::TDaVinciInventoryMenu(TNewGui* pGui, TNewScreenItem* pPar
 
 }
 
-// UNWRITTEN: void TDaVinciInventoryMenu::Init()
-// {
-//   TNewScreenItem* container;
+void TDaVinciInventoryMenu::Init() // NONMATCHING: base TDaVinciDirectoryMenu::Init (line 377, same TU) is inlined here; the original calls it out of line
+{
+	TDaVinciDirectoryMenu::Init();
 
+	m_pCombineModeContainer = GetParentGui()->FindItem(TIDStringLiteral("CombineModeContainer"));
 
+	m_pSelectedItemName = rtti_cast<TLineWrappedTextScreenItem>(GetParentGui()->FindItem(TIDStringLiteral("ItemName")));
+	m_pCombineItemName = rtti_cast<TLineWrappedTextScreenItem>(GetParentGui()->FindItem(TIDStringLiteral("CombineItemName")));
+	m_pItemNumber = rtti_cast<TAsciiTextScreenItem>(GetParentGui()->FindItem(TIDStringLiteral("ItemNumber")));
 
+	m_pCombineCell = rtti_cast<TDaVinciInventoryCell>(GetParentGui()->FindItem(TIDStringLiteral("CombineCell")));
 
-
-
-
-
-
-
-
-
-// }
+	TNewScreenItem* container = GetParentGui()->FindItem(TIDStringLiteral("ExamineContainer"));
+	if (container)
+		container->SetChildrenVisible(false);
+}
 
 
 

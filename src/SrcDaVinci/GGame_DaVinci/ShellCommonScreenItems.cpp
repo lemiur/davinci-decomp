@@ -878,11 +878,11 @@ TAsciiTextureCombo::TAsciiTextureCombo(TNewGui* pGui, TNewScreenItem* pParent)
 	m_texture = 0;
 }
 
-// UNWRITTEN: TAsciiTextureCombo::~TAsciiTextureCombo()
-// {
-
-
-// }
+TAsciiTextureCombo::~TAsciiTextureCombo()
+{
+	delete m_textItem;
+	delete m_texture;
+}
 
 // UNWRITTEN: void TAsciiTextureCombo::Init()
 // {

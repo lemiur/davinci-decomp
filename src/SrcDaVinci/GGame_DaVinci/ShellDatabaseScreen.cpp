@@ -568,20 +568,20 @@ TDaVinciDatabaseSubMenu::TDaVinciDatabaseSubMenu(TNewGui* pGui, TNewScreenItem* 
 
 }
 
-// UNWRITTEN: void TDaVinciDatabaseSubMenu::Init()
-// {
+void TDaVinciDatabaseSubMenu::Init()
+{
+	TDaVinciDatabaseMenu::Init();
 
+	m_pMainMenu = rtti_cast<TDaVinciDatabaseMainMenu>(GetParentGui()->FindItem(TIDStringLiteral("MainMenu")));
+	m_pTextWindow = rtti_cast<TDaVinciDatabaseTextWindow>(GetParentGui()->FindItem(TIDStringLiteral("DatabaseTextWindow")));
+	m_pSelectedFrame = FindChild(TIDStringLiteral("SelectedFrame"));
+	m_pSelectedFrameGlow = FindChild(TIDStringLiteral("SelectedFrameGlow"));
 
+	m_pRulerTop = GetParentGui()->FindItem(TIDStringLiteral("SubMenuRulerFrontTop"));
+	m_pRulerBottom = GetParentGui()->FindItem(TIDStringLiteral("SubMenuRulerFrontBottom"));
 
-
-
-
-
-
-
-
-
-// }
+	m_bColorizeUnviewedCategories = true;
+}
 
 
 
