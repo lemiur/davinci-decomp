@@ -3,7 +3,7 @@
 #include "MeshProperties.h"
 #include "GO.h"
 #include "IMesh.h"
-
+#include "ICharacterDaVinci.h"
 
 
 
@@ -279,21 +279,21 @@ void ITriggerActivateInteraction::Ghost()
 
 // }
 
-// UNWRITTEN: void ITriggerActivateInteraction::LockPosition()
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void ITriggerActivateInteraction::LockPosition()
+{
+	if (ICharacterDaVinci* pPlayer = rtti_cast<ICharacterDaVinci>(TGO::GetPlayer()))
+	{
+		if (!m_locked)
+		{
+			m_lockPosition = pPlayer->Mtx_GetWorld();
+			m_locked = true;
+		}
+		else
+		{
+			pPlayer->Mtx_SetWorld(m_lockPosition);
+		}
+	}
+}
 
 
 
