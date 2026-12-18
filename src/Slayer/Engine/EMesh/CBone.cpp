@@ -17,30 +17,30 @@
 
 
 
-// UNWRITTEN: /* static */ TCBone* TCBone::DefineFromBaseMesh(TMeshModel* pOwner, TMMesh* pMesh, int srcBoneIdx, TArray<TCBone*>& dBone, const TMatrix4& parentTMInverse)
-// {
-//   TMBone* pSrc;
-//   TCBone* pDst;
-//   TMatrix4 forward;
-//   TMatrix4 parentRelTM;
-//   int i;
+/* static */ TCBone* TCBone::DefineFromBaseMesh(TMeshModel* pOwner, TMMesh* pMesh, int srcBoneIdx, TArray<TCBone*>& dBone, const TMatrix4& parentTMInverse) // NONMATCHING: register allocation: retail keeps srcBoneIdx in s1 and re-reads pMesh->m_pModel and (short)srcBoneIdx inside the child loop, ours hoists them
+{
+	TMBone* pSrc = &pMesh->m_pModel->dBones[srcBoneIdx];
 
+	TCBone* pDst = new TCBone;
+	pDst->pNodeName = pSrc->name;
+	pDst->id = dBone.Add(pDst);
+	pDst->pBaseTMInverse = &pSrc->baseTMInv;
+	pDst->pOwner = pOwner;
 
+	TMatrix4 forward;
+	forward.Inverse(*pDst->pBaseTMInverse);
 
+	TMatrix4 parentRelTM = forward * parentTMInverse;
+	pDst->baseRelPosition = parentRelTM.rl;
+	pDst->baseRelRotation = MQuatFromMatrix(parentRelTM);
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	for (int i = 0; i < pMesh->m_pModel->dBones.Length(); i++)
+	{
+		if (pMesh->m_pModel->dBones[i].parentIndex == (short)srcBoneIdx)
+			pDst->AddChild(DefineFromBaseMesh(pOwner, pMesh, i, dBone, *pDst->pBaseTMInverse));
+	}
+	return pDst;
+}
 
 
 

@@ -297,7 +297,15 @@ public:
 	short id;
 	short nMeshes;
 	TMeshModel* pOwner;
+	TCBone()
+	{
+		nMeshes = 0;
+		pParent = 0;
+		pOwner = 0;
+	}
 	TCBoneNodeAnim* GetBoneNodeAnim(short anim);
+	void FindBoneToModelTMsRecursiveFast(short animIndex, short frame, TMatrix4& parentTM, TArray<TMatrix4>& boneTMs, TArray<TBoneRotKeyFrameSearch>& dRotSearch, TArray<TBoneTranKeyFrameSearch>& dTranSearch);
+	static TCBone* DefineFromBaseMesh(TMeshModel* pOwner, TMMesh* pMesh, int srcBoneIdx, TArray<TCBone*>& dBone, const TMatrix4& parentTMInverse);
 };
 
 class TBoneUpdateContext;

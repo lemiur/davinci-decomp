@@ -111,10 +111,10 @@ public:
 	void SetCurrAnim(TCBoundBoneAnim* pNew);
 
 
-
-	float GetDefaultValue();
-
-
+	float GetDefaultValue()
+	{
+		return 0.0f;
+	}
 
 	bool CheckValid(float& val);
 
@@ -133,10 +133,10 @@ public:
 
 
 
-
-	float Interpolate(float& v0, float& v1, float t);
-
-
+	float Interpolate(float& v0, float& v1, float t)
+	{
+		return v0 * (1.0f - t) + v1 * t;
+	}
 
 
 

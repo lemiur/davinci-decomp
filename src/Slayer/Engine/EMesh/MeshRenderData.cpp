@@ -1,7 +1,7 @@
 // MeshRenderData.cpp -- the platform render-data dispatch shared by the mesh renderers.
-
+#include "ps2_matdescriptor.h"
 #include "MeshRenderData.h"
-
+#include "SceneMeshModelInstance.h"
 namespace TPlatformRenderData
 {
 	int s_platform;
@@ -386,7 +386,7 @@ namespace TPlatformRenderData
 
 
 
-int IsNoSortMaterial(TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride) // NONMATCHING: the first path's return-0 tail-merges with the final return; retail keeps two exits
+int IsNoSortMaterial(TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride)
 {
 	if (dMaterialOverride && dMaterialOverride->Length())
 	{
@@ -402,46 +402,43 @@ int IsNoSortMaterial(TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride) // NO
 			}
 
 		}
-		return 0;
 	}
-
-
-	int nMaterials = pMesh->m_dMaterial.Length();
-
-	for (int i = 0; i < nMaterials; i++)
+	else
 	{
 
+		int nMaterials = pMesh->m_dMaterial.Length();
 
-		if (pMesh->m_dMaterial[i].m_flags & 0x1000)
+		for (int i = 0; i < nMaterials; i++)
 		{
-			return 1;
+
+
+			if (pMesh->m_dMaterial[i].m_flags & 0x1000)
+			{
+				return 1;
+			}
+
 		}
-
 	}
-
 	return 0;
 }
 
 
-// UNWRITTEN: /* static */ unsigned char TPlatformRenderData::GetPS2DataUploadFlags(const TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride, TEMMeshInst* pScan, unsigned int materialVisibility, unsigned char* sectorMaterialTest)
-// {
-//   unsigned char dataToLoad;
-//   TMMesh* pThisMesh;
-//   int iEndIndex;
-//   int i;
-//   TMaterialDescriptor* pDescriptor;
-//   TPlatformMaterialDescriptor* pPS2Descriptor;
-//   int iEndIndex;
-//   int i;
-//   TMaterialDescriptor* pDescriptor;
-//   TPlatformMaterialDescriptor* pPS2Descriptor;
-//   TArray s_dEmptyMaterial;
-//   signed char @18716;
+unsigned char GetPS2DataUploadFlags(const TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride, TEMMeshInst* pScan, unsigned int materialVisibility, unsigned char* sectorMaterialTest)
+{
+	unsigned char dataToLoad = 0;
 
 
+	const TMMesh* pThisMesh = pMesh;
+	do
+	{
 
 
+		if (dMaterialOverride && dMaterialOverride->Length())
+		{
+			int iEndIndex = dMaterialOverride->Length();
 
+			for (int i = 0; i < iEndIndex; i++)
+			{
 
 
 
@@ -450,13 +447,29 @@ int IsNoSortMaterial(TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride) // NO
 
 
 
+				if (!(sectorMaterialTest ? (bool)sectorMaterialTest[i] != 0 : (materialVisibility & (1 << i)) != 0))
+					continue;
 
+				TMaterialDescriptor* pDescriptor = (TMaterialDescriptor*)((*dMaterialOverride)[i] ? (*dMaterialOverride)[i]->m_renderLayer.m_descriptor : pThisMesh->m_dMaterial[i].m_renderLayer.m_descriptor);
 
+				if (pDescriptor)
+				{
+					TPlatformMaterialDescriptor* pPS2Descriptor = (TPlatformMaterialDescriptor*)pDescriptor->m_lowLevelHandle;
 
+					if (pPS2Descriptor)
 
+						dataToLoad |= pPS2Descriptor->m_dataToLoadFlags;
+				}
 
 
+			}
+		}
+		else
+		{
+			int iEndIndex = pThisMesh->m_dMaterial.Length();
 
+			for (int i = 0; i < iEndIndex; i++)
+			{
 
 
 
@@ -465,67 +478,54 @@ int IsNoSortMaterial(TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride) // NO
 
 
 
+				if (!(sectorMaterialTest ? (bool)sectorMaterialTest[i] != 0 : (materialVisibility & (1 << i)) != 0))
+					continue;
 
+				TMaterialDescriptor* pDescriptor = (TMaterialDescriptor*)pThisMesh->m_dMaterial[i].m_renderLayer.m_descriptor;
 
+				if (pDescriptor)
+				{
+					TPlatformMaterialDescriptor* pPS2Descriptor = (TPlatformMaterialDescriptor*)pDescriptor->m_lowLevelHandle;
 
+					if (pPS2Descriptor)
 
+						dataToLoad |= pPS2Descriptor->m_dataToLoadFlags;
+				}
 
 
+			}
+		}
 
 
+		if (!pScan) break;
 
+		pThisMesh = pScan->Template();
 
+		if (pScan->m_pCustomized)
+		{
+			dMaterialOverride = &pScan->GetCustomized()->m_dModifiedMaterial;
+			pScan = pScan->GetCustomized()->m_pLinkRenderNext;
+		}
+		else
+		{
+			static TArray<TMaterial*> s_dEmptyMaterial;
+			dMaterialOverride = &s_dEmptyMaterial;
+			pScan = 0;
+		}
 
 
 
 
+	} while (pThisMesh);
 
 
+	return dataToLoad;
+}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-
-void Generic_Render(const TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride, const TMeshAttributes* pAttributes, bool wireframe, unsigned int materialVisibility, int partialRenderData, bool bSectorMesh, unsigned char* sectorMaterialTest) // NONMATCHING: retail keeps one more `sltu` per visibility test when normalising the sectorMaterialTest ternary to bool (ours 588 bytes, retail 596)
+void Generic_Render(const TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride, const TMeshAttributes* pAttributes, bool wireframe, unsigned int materialVisibility, int partialRenderData, bool bSectorMesh, unsigned char* sectorMaterialTest)
 {
 
 	if (!s_platform) s_platform = 2;
@@ -590,7 +590,7 @@ void Generic_Render(const TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride, 
 
 
 
-			if (!(bool)(sectorMaterialTest ? (sectorMaterialTest[i] != 0) : ((materialVisibility & (1 << i)) != 0)))
+			if (!(sectorMaterialTest ? (bool)sectorMaterialTest[i] != 0 : (materialVisibility & (1 << i)) != 0))
 				continue;
 			TMaterial* pMaterial = (*dMaterialOverride)[i] ? (*dMaterialOverride)[i] : (TMaterial*)&pMesh->m_dMaterial[i];
 
@@ -637,7 +637,7 @@ void Generic_Render(const TMMesh* pMesh, TArray<TMaterial*>* dMaterialOverride, 
 
 
 
-				if (!(bool)(sectorMaterialTest ? (sectorMaterialTest[i] != 0) : ((materialVisibility & (1 << i)) != 0)))
+				if (!(sectorMaterialTest ? (bool)sectorMaterialTest[i] != 0 : (materialVisibility & (1 << i)) != 0))
 				continue;
 			TMaterial* pMaterial = (TMaterial*)&pMesh->m_dMaterial[i];
 

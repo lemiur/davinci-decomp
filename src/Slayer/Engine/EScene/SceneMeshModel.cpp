@@ -488,20 +488,20 @@ bool TMeshModel::Loaded() const
 
 
 
-// UNWRITTEN: void TMeshModel::TexturesRelease()
-// {
-//   int m;
-//   TMMesh* pMesh;
+void TMeshModel::TexturesRelease()
+{
+	if (m_pMeshes)
 
 
-
-
-
-
-
-
-
-// }
+		for (int m = m_nMeshes - 1; m >= 0; m--)
+		{
+			if (TMMesh* pMesh = m_pMeshes[m])
+			{
+				if (pMesh) // QUIRK: retail tests the mesh pointer twice (branches at lines 498 and 500)
+					pMesh->TexturesRelease();
+			}
+		}
+}
 
 
 

@@ -22,13 +22,13 @@ public:
 		pCurrAnim = 0;
 	}
 
-	void SetCurrAnim(TCBoneNodeAnim* pNew);
+	void SetCurrAnim(TCBoneNodeAnim* pNew); // retail calls it out of line from TCIBoneRootAnim (ctor, Init, Transition): its inline body (one line) was not visible there
 
 
-
-	TQuat GetDefaultValue();
-
-
+	TQuat GetDefaultValue()
+	{
+		return TQuat(true);
+	}
 
 	bool CheckValid(TQuat& val);
 
@@ -48,8 +48,8 @@ public:
 
 
 
-	TQuat Interpolate(TQuat& v0, TQuat& v1, float t);
 
+	TQuat Interpolate(TQuat& v0, TQuat& v1, float t) { return MQuatSlerp(v0, v1, t, true); }
 
 
 
@@ -88,12 +88,12 @@ public:
 		pCurrAnim = 0;
 	}
 
-	TVector GetDefaultValue();
-
-
-
-
-
+	TVector GetDefaultValue()
+	{
+		TVector v;
+		v.Zero();
+		return v;
+	}
 
 	bool CheckValid(TVector& val);
 
@@ -112,10 +112,10 @@ public:
 
 
 
-	TVector Interpolate(TVector& v0, TVector& v1, float t);
-
-
-
+	TVector Interpolate(TVector& v0, TVector& v1, float t)
+	{
+		return v0 * (1.0f - t) + v1 * t;
+	}
 
 
 
