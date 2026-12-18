@@ -1100,34 +1100,34 @@ void TShellCryptoAlphabet::Init()
 // }
 
 
-// UNWRITTEN: int TShellCryptoAlphabet::FindCharacter(TVector2& pos)
-// {
-//   int i;
-//   TVector2 upperLeftPosition;
+int TShellCryptoAlphabet::FindCharacter(TVector2& pos)
+{
+	if (pos.x >= m_minCoord.x && pos.x <= m_maxCoord.x && pos.y >= m_minCoord.y && pos.y <= m_maxCoord.y)
+	{
+		for (int i = 0; i < m_cryptoText.Length(); i++)
+		{
+			TVector2 upperLeftPosition;
 
 
+			m_letterPos[m_cryptoText[i] - 'a']->GetRenderPosition(upperLeftPosition);
 
 
+			TVector2 lowerRightPosition(upperLeftPosition.x + 32.0f, upperLeftPosition.y + 32.0f);
 
 
+			if (pos.x >= upperLeftPosition.x && pos.y >= upperLeftPosition.y && pos.x <= lowerRightPosition.x && pos.y <= lowerRightPosition.y)
+			{
 
 
+				return m_cryptoText[i] != ' ' ? i : -1;
+			}
 
 
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return -1;
+}
 
 void TShellCryptoAlphabet::Tick(float elapsed)
 {
