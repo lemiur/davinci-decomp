@@ -3,8 +3,8 @@
 #include "EngineMain.h"
 #include "StdSimple.h"
 #include "StdGlobalIDStringTable.h"
-
-
+#include "Main.h"
+#include "GO.h"
 
 TDaVinciPopupMessage::TDaVinciPopupMessage(TNewGui* pGui, TNewScreenItem* pParent)
 	: TGuiPopupMessage(pGui, pParent), m_backgroundVeilColor(0.0f, 0.0f, 0.0f, 0.0f),
@@ -20,39 +20,39 @@ void TDaVinciPopupMessage::Init()
 	m_pWindowBackground = rtti_cast<TDaVinciResizableBackgroundWindow>(FindChild(TIDStringLiteral("PopupWindowBackground")));
 }
 
-// UNWRITTEN: unsigned char TDaVinciPopupMessage::ProcessInput(COMMAND command, INPUT_STREAM)
-// {
+bool TDaVinciPopupMessage::ProcessInput(COMMAND command, INPUT_STREAM)
+{
+	if (m_ePopupAnimationState != POPUP_Displaying)
+		return true;
 
+	if (command == COMMAND_UI_SELECT)
+	{
+		if (TManager_DaVinci::m_gameMode == GAMEMODE_Game)
+			GetManager()->PlaySound(8, false);
+		else
+			GetManager()->PlaySound(2, false);
 
+		Deactivate();
+		return true;
+	}
 
+	return false;
+}
 
+void TDaVinciPopupMessage::Render()
+{
+	TGORender::DrawScreenFilter(m_backgroundVeilColor, false, true);
 
+	TArray<TNewScreenItem*> dChildren;
+	GetAllChildren(dChildren, false);
 
+	for (int i = 0; i < dChildren.Length(); ++i)
+	{
+		dChildren[i]->Render();
+	}
 
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TDaVinciPopupMessage::Render()
-// {
-//   TArray dChildren;
-//   int i;
-
-
-
-
-
-
-
-
-
-// }
+	TLineWrappedTextScreenItem::Render();
+}
 
 void TDaVinciPopupMessage::UpdateAlpha() // NONMATCHING: needs the PS2 float clamp in StdMath.h
 {
