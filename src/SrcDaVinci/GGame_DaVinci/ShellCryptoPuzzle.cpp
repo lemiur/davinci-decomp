@@ -1036,20 +1036,20 @@ void TShellCryptoAlphabet::Init()
 	}
 }
 
-// UNWRITTEN: TRGBA& TShellCryptoAlphabet::GetTextureColor(int index)
-// {
+TRGBA& TShellCryptoAlphabet::GetTextureColor(int index)
+{
+	m_usedLetterColor = TRGBA(1.0f, 0.0f, 0.0f, 0.0f);
+	m_usedSelectedLetterColor = TRGBA(1.0f, 1.0f, 1.0f, 1.0f);
+
+	if (m_currentIndex == index && IsFocus() && m_pPuzzle->IsLetterUsed(m_currentIndex) == false)
+	{
+		return m_usedSelectedLetterColor;
+	}
+
+	return m_usedLetterColor;
 
 
-
-
-
-
-
-
-
-
-
-// }
+}
 
 // UNWRITTEN: void TShellCryptoAlphabet::Render()
 // {
