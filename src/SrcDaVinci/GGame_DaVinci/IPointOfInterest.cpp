@@ -1,7 +1,7 @@
 #include "IPointOfInterest.h"
 #include "InstanceManager.h"
 #include "GO.h"
-
+#include "ICharacter.h"
 
 IMPLEMENT_OBJECT(IPointOfInterest, IEntity)
 
@@ -119,18 +119,32 @@ void IPointOfInterest::PostRender(const TGRenderParams&)
 
 
 
-// UNWRITTEN: unsigned char IPointOfInterest::CanTrack(ICharacter* pCharacter)
-// {
-//   float time;
-//   TMatrix4 mCharacter;
-//   TMatrix4 mTarget;
-//   unsigned char validChar;
-//   int n;
-//   TVector delta;
-//   float dist;
-//   TVector fwd;
-//   float cosa;
-//   unsigned char result;
+bool IPointOfInterest::CanTrack(ICharacter* pCharacter)
+{
+
+	float time = TGO::GetTotalElapsedGameTime();
+	TMatrix4 mCharacter;
+	TMatrix4 mTarget;
+	if (Ghosted())
+		return false;
+
+
+
+	if (pCharacter->GetHeadTracking() == this && m_state == 1 && m_timer > 0.01f && time > m_time)
+	{
+
+		StopTracking(pCharacter);
+		return false;
+	}
+
+
+
+	if (m_state == 2 && m_resetTimer > 0.01f && time > m_resetTime)
+		m_state = 0;
+
+
+	if (m_state == 2)
+		return false;
 
 
 
@@ -139,58 +153,44 @@ void IPointOfInterest::PostRender(const TGRenderParams&)
 
 
 
+	bool validChar = false;
+
+	if (pCharacter == TGO::GetPlayer())
+		validChar = m_playerLooksAt;
 
 
+	else if (m_CharactersInterest.Length() > 0)
+	{
+		for (int n = 0; n < m_CharactersInterest.Length() && !validChar; n++)
+			validChar = pCharacter == m_CharactersInterest[n];
+	}
+	else
+		validChar = true;
 
 
+	if (!validChar)
+		return false;
 
 
+	pCharacter->GetHeadBoneWorldMatrix(mCharacter);
+	mTarget = Mtx_GetWorld();
+
+	TVector delta = mTarget.rl - mCharacter.rl;
+	float dist = delta.Length();
+
+	if (m_radius > 0.01f && dist > m_radius)
+		return false;
+
+	delta /= dist;
 
 
+	TVector fwd = pCharacter->Mtx_GetWorld().rz;
+	float cosa = Dot(fwd, delta);
 
+	bool result = cosa > 0.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return result;
+}
 
 void IPointOfInterest::StartTracking(ICharacter*)
 {
