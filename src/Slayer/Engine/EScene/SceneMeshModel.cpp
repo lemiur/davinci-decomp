@@ -534,39 +534,39 @@ void TMeshModel::MergeBoneAnim(TCBoneAnim* pTree, short idx, bool fHash)
 
 
 
-// UNWRITTEN: void TMeshModel::MergeBoneAnimList(TCBoneAnim** dAnim, int nAnim)
-// {
-//   int i;
-//   TCBoneAnim* pTree;
-//   int i;
-//   int i;
+void TMeshModel::MergeBoneAnimList(TCBoneAnim** dAnim, int nAnim)
+{
+
+	if (m_pSkinned->m_dBone.Length() > 1)
+	{
+		if (m_pSkinned->m_pAnimHash)
+		{
+			for (int i = 0; i < nAnim; i++)
+			{
+				TCBoneAnim* pTree = dAnim[i];
+				m_pSkinned->dBoneAnims[i] = pTree;
+				if (!pTree) continue;
 
 
+				m_pSkinned->m_pAnimHash->Insert(pTree->name, i);
+			}
+		}
+
+		for (int i = 0; i < nAnim; i++)
+		{
+
+			m_pSkinned->dBoneAnims[i] = dAnim[i];
+			BindNewAnim(dAnim[i]);
+		}
+
+		return;
+	}
 
 
+	for (int i = 0; i < nAnim; i++)
+		MergeBoneAnim(dAnim[i], i, true);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
@@ -1202,45 +1202,45 @@ void TMeshModel::InitFromMeshData(TMMesh** pMeshes, int nMeshes, bool skinned)
 
 
 
-// UNWRITTEN: /* static */ TMeshModel* TMeshModel::Create(TArchive& archive, const TFileName& filename, int iSegment)
-// {
-//   TMMSHFile meshFile;
-//   int i;
-//   int i;
+TMeshModel* TMeshModel::Create(TArchive& archive, const TFileName& filename, int iSegment) // NONMATCHING: retail holds the model count's address in s3 for the first test (one extra instruction); 141/153 aligned
+{
+
+	TMMSHFile meshFile;
+	meshFile.Serialize(archive);
+
+
+
+
+	TMeshModel* pModel = new TMeshModel; // not recorded in the debug info
 
 
 
 
 
+	if (meshFile.ModelList[0]->bUseRigidVertexLists && meshFile.ModelList.Length() > 1)
+	{
+		meshFile.ModelList[0]->dMeshes.SetLength(meshFile.ModelList.Length(), 0);
+		for (int i = 1; i < meshFile.ModelList.Length(); i++)
+		{
+			meshFile.ModelList[0]->dMeshes[i] = meshFile.ModelList[i]->dMeshes[0];
+			meshFile.ModelList[i]->dMeshes.Remove(0);
+		}
+	}
 
 
 
 
+	pModel->m_pFileName = &meshFile.ModelList[0]->filename;
+	pModel->m_pNameOnly = pModel->m_pFileName->GetFile();
 
+	for (int i = 0; i < meshFile.ModelList.Length(); i++)
+		meshFile.ModelList[i]->filename = filename;
 
+	pModel->InitFromMeshData(&meshFile.ModelList[0]->dMeshes[0], meshFile.ModelList[0]->dMeshes.Length(), meshFile.ModelList[0]->dBones.Length() > 1);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	pModel->m_basis.Initialize(pModel, iSegment);
+	return pModel;
+}
 
 
 
