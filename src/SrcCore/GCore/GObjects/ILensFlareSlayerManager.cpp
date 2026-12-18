@@ -679,10 +679,10 @@ bool ILensFlareSlayerManager::Init()
 
 // }
 
-// UNWRITTEN: void ILensFlareSlayerManager::Prop_Serialize()
-// {
+void ILensFlareSlayerManager::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
 
-
-
-
-// }
+	__s_ILensFlareSlayerManagerScriptDef._fl_Prop_AddGrpList("LensFlareInitData", m_dLensFlareInitData, 10000, 6, __FILE__, __LINE__);
+	__s_ILensFlareSlayerManagerScriptDef._fl_Prop_AddGrpList("LensGlowInitData", m_dLensGlowInitData, 10000, 6, __FILE__, __LINE__);
+}
