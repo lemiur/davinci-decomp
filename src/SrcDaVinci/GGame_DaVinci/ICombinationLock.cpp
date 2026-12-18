@@ -581,55 +581,55 @@ void ICombinationLockPuzzle::SetTumbler(int index, int sides, IMesh* mesh, const
 
 
 
-// UNWRITTEN: void ICombinationLockPuzzle::TTumbler::Tick(float elapsed)
-// {
-//   TMatrix4 mat;
-//   float t;
-//   TRotation rot;
-//   TMatrix4 hMat;
-//   TRotation hRot;
+void ICombinationLockPuzzle::TTumbler::Tick(float elapsed)
+{
+
+	if (m_pHandle)
+	{
+		if (m_selected)
+		{
+			if (m_pHandle->m_ghosted)
+				m_pHandle->UnGhost();
+		}
+		else if (!m_pHandle->m_ghosted)
+			m_pHandle->Ghost();
+	}
+
+	TMatrix4 mat;
+	if (m_meshOverride)
+		mat = m_originalMatrix;
+	else
+		mat = m_attachment->GetWorld();
+
+	if (m_rotationTimer > 0.0f)
+	{
+		m_rotationTimer -= elapsed;
+		float t = MClamp(1.0f - m_rotationTimer / 0.25f, 0.0f, 1.0f);
+		t = 1.0f - 0.5f * (1.0f + Vu0Cosine(3.14159274f * t));
+		m_angle = m_startAngle * (1.0f - t) + m_endAngle * t;
+	}
+	else
+	{
+		m_rotationScale = 1.2f;
+	}
+
+	TRotation rot(mat.rz, m_angle);
+	*mat.Get_Matrix3() *= rot.ToMatrix();
+
+	if (m_meshOverride)
+		m_meshOverride->Mtx_SetWorld(mat);
+	else
+		m_mesh->Update_Base(mat, elapsed, 1.0f);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (m_pHandle && m_selected)
+	{
+		TMatrix4 hMat = m_handleMat;
+		TRotation hRot(m_handleMat.ry, m_angle * 4.0f);
+		*hMat.Get_Matrix3() *= hRot.ToMatrix();
+		m_pHandle->Mtx_SetWorld(hMat);
+	}
+}
 
 // UNWRITTEN: void ICombinationLockPuzzle::TTumbler::OnSelect(bool selected, int cameraID)
 // {
