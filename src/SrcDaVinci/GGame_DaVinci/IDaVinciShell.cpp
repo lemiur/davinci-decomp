@@ -180,28 +180,28 @@ bool UpdateShellMovieInput()
 
 	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void IDaVinciShell::OnSwitchedGui(TNewGui* pPreviousGui, TNewGui* pNextGui) // NONMATCHING: row 204 carries the whole movie sequence (name test, volume, callbacks, Movie_Play), as an inlined helper would (lines 183-201 are free); its name has no evidence, and retail compares a by-value GetName() copy
+static void PlayTransitionMovie(TIDString guiName) // name not recorded
 {
-	if (pPreviousGui && pNextGui) {
-	const char* pMovieName = 0; if (pPreviousGui->m_name == TIDStringLiteral("start_screen")) { pMovieName = "start"; } if (pMovieName) { TGO::SetMovieVolume(TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession()->m_musicVolume); TMovieCallbacks callbacks; callbacks.m_pMusic = UpdateShellMovieMusic; callbacks.m_pInput = UpdateShellMovieInput; TFileName file(pMovieName, LOWERCASE); callbacks.m_pSubtitles = 0; IStandard->base.pIF->pRender->Movie_Play(file, 0, &callbacks, 0, 0, 0); } }
+	const char* pMovieName = 0;
+	if (guiName == TIDStringLiteral("start_screen"))
+	{
+		pMovieName = "start";
+	}
+	if (pMovieName)
+	{
+		TGO::SetMovieVolume(TDaVinciLoadSaveInterface::GetInstance()->GetCurrentSession()->m_musicVolume);
+		TMovieCallbacks callbacks;
+		callbacks.m_pSubtitles = 0;
+		callbacks.m_pMusic = UpdateShellMovieMusic;
+		callbacks.m_pInput = UpdateShellMovieInput;
+		TFileName file(pMovieName, LOWERCASE);
+		IStandard->base.pIF->pRender->Movie_Play(file, 0, &callbacks, 0, 0, 0);
+	}
+}
+void IDaVinciShell::OnSwitchedGui(TNewGui* pPreviousGui, TNewGui* pNextGui)
+{
+	if (pPreviousGui && pNextGui)
+		PlayTransitionMovie(pPreviousGui->GetName());
 }
 
 void IDaVinciShell::InitMusic()
