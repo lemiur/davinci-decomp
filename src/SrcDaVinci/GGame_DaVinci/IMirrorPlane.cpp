@@ -16,16 +16,16 @@ IMirrorPlane::IMirrorPlane()
 	m_mirrorWidth = 100.0f;
 }
 
-// UNWRITTEN: unsigned char IMirrorPlane::Init()
-// {
-//   TVector mirrorRadius;
+bool IMirrorPlane::Init()
+{
+	TVector mirrorRadius(m_mirrorWidth, m_mirrorHeight, 0.0f);
+	m_mirrorRadius = mirrorRadius.Length();
+	m_mirrorMtx = Mtx_GetWorld();
+	m_mirrorPlane.Set(m_mirrorMtx.rz, m_mirrorMtx.rl);
+	m_reflectMtx.GenerateReflectionMatrix(m_mirrorPlane);
 
-
-
-
-
-
-// }
+	return IEntity::Init();
+}
 
 // UNWRITTEN: void IMirrorPlane::Render(const TGRenderParams& params)
 // {
