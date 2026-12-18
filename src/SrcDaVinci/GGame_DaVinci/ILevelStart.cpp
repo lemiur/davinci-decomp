@@ -2,15 +2,15 @@
 #include "InstanceManager.h"
 IMPLEMENT_INSTANCE(ILevelStart, "IEntity")
 
-// UNWRITTEN: ILevelStart::ILevelStart()
-// {
+ILevelStart::ILevelStart()
+{
+	m_triggerFlags |= 0x20;
+}
 
-// }
-
-// UNWRITTEN: unsigned char ILevelStart::Init()
-// {
-
-// }
+bool ILevelStart::Init()
+{
+	return IObject::Init();
+}
 
 // UNWRITTEN: void ILevelStart::Trigger()
 // {
@@ -26,16 +26,12 @@ IMPLEMENT_INSTANCE(ILevelStart, "IEntity")
 
 // }
 
-// UNWRITTEN: void ILevelStart::Prop_Serialize()
-// {
+void ILevelStart::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
 
-
-
-// }
-
-
-
-
+	__s_ILevelStartScriptDef.Prop_AddInstList("Object", m_objectList, 128, 0);
+}
 
 
 
@@ -43,4 +39,8 @@ IMPLEMENT_INSTANCE(ILevelStart, "IEntity")
 
 
 
-// UNWRITTEN: void ILevelStart::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
+
+
+
+
+void ILevelStart::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }

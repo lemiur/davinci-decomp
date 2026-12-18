@@ -31,10 +31,10 @@ void IFilterOrderCounter::Trigger()
 	}
 }
 
-// UNWRITTEN: void IFilterOrderCounter::UnTrigger()
-// {
-
-
-
-
-// }
+void IFilterOrderCounter::UnTrigger()
+{
+	if (m_Counter > 0)
+	{
+		SendTrigger(dTriggerInstance[--m_Counter], false);
+	}
+}
