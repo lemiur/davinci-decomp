@@ -54,10 +54,10 @@ void TDaVinciPopupMessage::Render()
 	TLineWrappedTextScreenItem::Render();
 }
 
-void TDaVinciPopupMessage::UpdateAlpha() // NONMATCHING: needs the PS2 float clamp in StdMath.h
+void TDaVinciPopupMessage::UpdateAlpha()
 {
-	float currentAlpha = m_currentAnimationTime / m_maxAnimationTime;
-	currentAlpha = currentAlpha < 0.0f ? 0.0f : (currentAlpha > 1.0f ? 1.0f : currentAlpha);
+	float currentAlpha = MClamp(m_currentAnimationTime / m_maxAnimationTime, 0.0f, 1.0f);
+
 	SetRunTimeAlpha(currentAlpha);
 
 	TArray<TNewScreenItem*> dChildren;
