@@ -1,7 +1,7 @@
 #include "ITriggerCinematicAction.h"
-
-
-
+#include "IDirector.h"
+#include "PuzzleHUD.h"
+#include "GO.h"
 
 
 
@@ -174,26 +174,26 @@ ICinematicAction::ICinematicAction()
 
 // }
 
-// UNWRITTEN: void ICinematicAction::UnTrigger()
-// {
+void ICinematicAction::UnTrigger()
+{
+	TPuzzleHUDManager::GetHUD()->Hide(true);
 
+	SendTrigger(m_pAction->m_pCine, true);
 
+	m_pAction->m_pCine->HideAll(true);
 
+	managerFlags &= ~0x8;
 
+	m_bTriggered = false;
+	m_timer = 0.0f;
+	m_pAction = 0;
 
+	if (m_pLight1)
+		TGOLight::DynLight_Delete(m_pLight1);
+	m_pLight1 = 0;
 
+	if (m_pLight2)
+		TGOLight::DynLight_Delete(m_pLight2);
+	m_pLight2 = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
