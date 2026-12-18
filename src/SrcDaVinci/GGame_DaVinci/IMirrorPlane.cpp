@@ -1,0 +1,115 @@
+#include "IMirrorPlane.h"
+#include "InstanceManager.h"
+
+
+IMPLEMENT_INSTANCE(IMirrorPlane, "IEntity")
+
+// UNWRITTEN: IMirrorPlane::IMirrorPlane()
+// {
+
+
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: unsigned char IMirrorPlane::Init()
+// {
+//   TVector mirrorRadius;
+
+
+
+
+
+
+// }
+
+// UNWRITTEN: void IMirrorPlane::Render(const TGRenderParams& params)
+// {
+//   TGRenderParams myParams;
+//   int i;
+//   ICharacterDaVinci* character;
+//   TMatrix4 matrix;
+//   int i;
+//   IObject* obj;
+//   TArray& objects;
+//   int i;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// }
+
+
+
+// UNWRITTEN: void IMirrorPlane::Trigger() { }
+
+
+
+
+// UNWRITTEN: void IMirrorPlane::UnTrigger() { }
+
+
+// UNWRITTEN: void IMirrorPlane::Prop_Serialize()
+// {
+
+
+
+
+
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// UNWRITTEN: void IMirrorPlane::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
