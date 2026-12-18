@@ -7,7 +7,7 @@ class ICharacterDaVinci;
 
 // Startup selects the shell map for mode zero. IDaVinciGameShell initializes in mode one.
 enum EGameMode { GAMEMODE_Shell, GAMEMODE_Game };
-
+enum TLevel { LEVEL_Unknown, LEVEL_M01, LEVEL_M02, LEVEL_M03, LEVEL_M04, LEVEL_M05, LEVEL_M06, LEVEL_M07, LEVEL_M08, LEVEL_M09, LEVEL_M10, LEVEL_M11, LEVEL_Count };
 class TManager_DaVinci : public TManager_Base
 {
 public:
@@ -22,7 +22,7 @@ public:
 	float m_timeElapsed;
 	TArray<int> m_pausedObjects;
 	static TManager_DaVinci* m_pInstance;
-
+	static TLevel m_level;
 
 
 
