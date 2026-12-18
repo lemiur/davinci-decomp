@@ -1,6 +1,6 @@
 #include "IEnvironmentalAmbush.h"
 #include "InstanceManager.h"
-
+#include "GO.h"
 
 
 IMPLEMENT_INSTANCE(IEnvironmentalAmbush, "IStatic")
@@ -203,11 +203,11 @@ void IEnvironmentalAmbush::Prop_Serialize()
 
 
 
-// UNWRITTEN: void IEnvironmentalAmbush::ActivateAmbush(ICharacterDaVinci* instigator)
-// {
-
-// }
-
+void IEnvironmentalAmbush::ActivateAmbush(ICharacterDaVinci* instigator)
+{
+	m_ambusher = instigator;
+	TGO::Collision_Enable(this, true, m_capsuleCollisionHandle);
+}
 
 ISingleAnimAmbushObject::ISingleAnimAmbushObject() { }
 
