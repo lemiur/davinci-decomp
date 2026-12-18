@@ -5,7 +5,7 @@
 enum { GUI_RENDER_FLAGS = 0x2360, GUI_MANAGER_FLAGS = 0x100408 };
 float TNewScreenItem::m_globalAlphaScale = 1.0f;
 static TRGBA s_defaultColor;
-
+#include "GMMesh.h"
 #include "EngineMain.h"
 #include "StdSimple.h"
 #include "StdGlobalIDStringTable.h"
@@ -1640,14 +1640,14 @@ TTiledTexture::TTiledTexture(TNewGui* pGui, TNewScreenItem* pParent)
 
 
 
-// UNWRITTEN: TMeshScreenItem::~TMeshScreenItem()
-// {
-
-
-
-
-
-// }
+TMeshScreenItem::~TMeshScreenItem()
+{
+	if (m_pMesh)
+	{
+		delete m_pMesh;
+		m_pMesh = 0;
+	}
+}
 
 // UNWRITTEN: void TMeshScreenItem::Init()
 // {
