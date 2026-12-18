@@ -444,8 +444,6 @@ public:
 	//
 	//
 	//
-	//
-	//
 	TCBoneNodeAnim* GetBone(unsigned short boneIndex) const
 	{
 		return (TCBoneNodeAnim*)((unsigned char*)this + ((int*)((unsigned char*)this + offsetBoneOffsets))[boneIndex]);
@@ -454,6 +452,8 @@ public:
 	{
 		return (TCBoneNodeAnim*)((unsigned char*)this + ((int*)((unsigned char*)this + offsetBoneOffsets))[boneIndex]);
 	}
+	//
+	//
 };
 
 #include "CIBone.h"
