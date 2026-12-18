@@ -1,4 +1,5 @@
-// Line table: ICryptexPuzzle.h, StdDynArray.hpp, Properties.h, TProperty.h, ps2_vu0.h, InstanceManager.h
+#include "ICryptexPuzzle.h"
+#include "ShellCommonScreenItems.h"
 
 
 
@@ -98,8 +99,7 @@
 
 
 
-
-// UNWRITTEN: char* ICryptexPuzzleTrigger::GetScriptName() const { }
+IMPLEMENT_INSTANCE(ICryptexPuzzleTrigger, "IEntity")
 // UNWRITTEN: ICryptexPuzzleTrigger::ICryptexPuzzleTrigger() {
 
 
@@ -210,7 +210,7 @@
 // UNWRITTEN: void ICryptexPuzzleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
 
 
-// UNWRITTEN: char* ICryptexPuzzle::GetScriptName() const { }
+IMPLEMENT_INSTANCE(ICryptexPuzzle, "IEntity")
 // UNWRITTEN: ICryptexPuzzle::ICryptexPuzzle()
 // {
 //   int i;
@@ -1018,7 +1018,7 @@
 
 
 
-// UNWRITTEN: char* ITeabingCryptexPuzzleTrigger::GetScriptName() const { }
+IMPLEMENT_INSTANCE(ITeabingCryptexPuzzleTrigger, "ICryptexPuzzleTrigger")
 // UNWRITTEN: ITeabingCryptexPuzzleTrigger::ITeabingCryptexPuzzleTrigger()
 // {
 
