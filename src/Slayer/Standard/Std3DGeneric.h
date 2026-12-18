@@ -2729,10 +2729,10 @@ template <class T> void CKeyframeManager<T>::GetEdges(int iFrame, int& iFrom, in
 	iTo = m_dSource.Length();
 }
 
-template <class T> void CKeyframeManager<T>::RebuildSource(int iFrom, int iTo) {
+// UNWRITTEN: template <class T> void CKeyframeManager<T>::RebuildSource(int iFrom, int iTo)
+// Rows put the whole interpolation of frame i (search, Slerp, or IStandard abort "Can't interpolate frame %i") on
+// line 2734: an inline helper call whose name the debug info does not record.
 
-
-} // NONMATCHING: not reconstructed yet
 
 
 
@@ -2828,9 +2828,9 @@ public:
 	}
 
 
-	virtual bool ChangeSign(const float& prev, const float& cur, const float& next, float diffEps) {
-		return false;
-	} // NONMATCHING: not reconstructed yet
+	virtual bool ChangeSign(const float& prev, const float& cur, const float& next, float diffEps) { // NONMATCHING: each sign goes through an int-returning inline helper whose name is not recorded, and next loads early
+		return (diffEps * (int)((cur - prev) / diffEps) < 0.0f ? -1 : (diffEps * (int)((cur - prev) / diffEps) > 0.0f ? 1 : 0)) != (diffEps * (int)((next - cur) / diffEps) < 0.0f ? -1 : (diffEps * (int)((next - cur) / diffEps) > 0.0f ? 1 : 0));
+	}
 };
 
 
