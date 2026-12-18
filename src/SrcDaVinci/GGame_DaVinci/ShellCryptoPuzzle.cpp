@@ -5,7 +5,7 @@
 #include "EngineMain.h"
 #include "StdSimple.h"
 #include "StdGlobalIDStringTable.h"
-
+#include "PuzzleHUD.h"
 TString RemapPuzzleString(TString text);
 
 
@@ -54,16 +54,16 @@ void ICryptoPuzzleTrigger::Trigger()
 
 }
 
-// UNWRITTEN: void ICryptoPuzzleTrigger::Prop_Serialize()
-// {
+void ICryptoPuzzleTrigger::Prop_Serialize()
+{
+	IEntity::Prop_Serialize();
 
-
-
-
-
-
-
-// }
+	__s_ICryptoPuzzleTriggerScriptDef.Prop_AddIDStr("Crypto message", m_cryptoText, 0);
+	__s_ICryptoPuzzleTriggerScriptDef.Prop_AddBool("Can Exit Puzzle", m_canExitPuzzle, 0);
+	__s_ICryptoPuzzleTriggerScriptDef.Prop_AddInst("Trigger When Complete", m_pObjectToTriggerWhenComplete, 0);
+	__s_ICryptoPuzzleTriggerScriptDef.Prop_AddInst("Trigger on Exit", m_pTriggerOnExit, 0);
+	Prop_AddPuzzleHint(__s_ICryptoPuzzleTriggerScriptDef, m_pPuzzleHint);
+}
 
 // UNWRITTEN: void ICryptoPuzzleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
 // {
