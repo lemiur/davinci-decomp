@@ -1,7 +1,7 @@
 #include "ITriggerACtivateDVC.h"
 #include "InstanceManager.h"
-
-
+#include "GO.h"
+#include "ICharacterDaVinci.h"
 
 TPickupSelectionHelper::TPickupSelectionHelper()
 	: m_entityId(0)
@@ -340,28 +340,18 @@ void ITriggerActivateDVC::OnItemUsed(IPickupDaVinci*)
 
 // }
 
-// UNWRITTEN: unsigned char ITriggerActivateDVC::GetPromptInfo(TIDString& headerTag, TIDString& actionPromptTag, ICharacterDaVinci* character)
-// {
+bool ITriggerActivateDVC::GetPromptInfo(TIDString& headerTag, TIDString& actionPromptTag, ICharacterDaVinci* character)
+{
+	if (m_headerTextTag == TIDString() && m_actionTextTag == TIDString())
+		return false;
 
+	headerTag = m_headerTextTag;
 
+	if (CanApplyTo(character))
+		actionPromptTag = m_actionTextTag;
 
-
-
-
-
-
-
-// }
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -380,12 +370,22 @@ void ITriggerActivateDVC::OnItemUsed(IPickupDaVinci*)
 
 
 
-// UNWRITTEN: void ITriggerActivateDVC::PostRender(const TGRenderParams&)
-// {
 
 
 
-// }
+
+
+
+
+
+
+
+void ITriggerActivateDVC::PostRender(const TGRenderParams&)
+{
+
+	if (m_EnableDebuggingInfo)
+		TGORender::PrimSphere(Mtx_GetWorld(), m_TriggeredBothRadius, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), 12, 12, true, false);
+}
 
 
 
