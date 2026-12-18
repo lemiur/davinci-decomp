@@ -394,8 +394,6 @@ namespace opt
 
 
 
-
-
 inline void TColor::Set(const TRGBA& pSrc)
 {
 	SetChannel(a, (unsigned int)(255.0f * pSrc.a));
