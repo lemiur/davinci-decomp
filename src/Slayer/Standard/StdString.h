@@ -68,7 +68,7 @@ public:
 
 	bool IsEmpty() const { return !pData || !Length(); }
 
-
+	bool operator!=(const TString& str) const { return !(*this == str); }
 
 
 
