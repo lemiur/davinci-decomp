@@ -5,7 +5,7 @@
 // flags: -inline deferred
 #include "StdMapSequencer.h"
 #include "EGInterface.h"
-
+#include "Main.h"
 
 
 
@@ -369,7 +369,7 @@ int TPlayerSession::CountArtifactsUnlocked() const
 {
 	int counter = 0;
 
-	for (int i = 0; i < 12; i++)
+	for (int i = 0; i < LEVEL_Count; i++)
 	{
 		if (m_dLevelData[i].m_bArtifactUnlocked == true)
 			counter++;
@@ -382,7 +382,7 @@ int TPlayerSession::CountCoinsUnlocked() const
 {
 	int counter = 0;
 
-	for (int i = 0; i < 12; i++)
+	for (int i = 0; i < LEVEL_Count; i++)
 	{
 		if (m_dLevelData[i].m_bCoinUnlocked == true)
 			counter++;
@@ -395,7 +395,7 @@ int TPlayerSession::CountPlanetsUnlocked() const
 {
 	int counter = 0;
 
-	for (int i = 0; i < 12; i++)
+	for (int i = 0; i < LEVEL_Count; i++)
 	{
 		if (m_dLevelData[i].m_bPlanetUnlocked == true)
 			counter++;
