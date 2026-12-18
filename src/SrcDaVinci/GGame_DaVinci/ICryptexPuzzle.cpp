@@ -2,6 +2,8 @@
 #include "ShellCommonScreenItems.h"
 #include "GO.h"
 #include "Main.h"
+#include "IDaVinciGameShell.h"
+#include "PuzzleHUD.h"
 
 
 
@@ -94,9 +96,7 @@
 
 
 
-
-
-
+TIDString hudname;
 const char* CRYPTEX_SOLUTIONS[CRYPTEX_Count + 1] = { "GRAIL", "MAGDALENE", "RICHARD", "PAYENS", 0 };
 
 IMPLEMENT_INSTANCE(ICryptexPuzzleTrigger, "IEntity")
@@ -940,29 +940,29 @@ void ICryptexPuzzle::InitInLevel() { }
 
 // }
 
-// UNWRITTEN: void ICryptexPuzzle::UnTrigger()
-// {
+void ICryptexPuzzle::UnTrigger()
+{
+	if (IDaVinciGameShell::m_instance->IsGameHudTransitioning() == true)
+		return;
+
+
+
+	Ghost();
+	IDaVinciGameShell::m_instance->HideForegroundGui(hudname);
+	TPuzzleHUDManager::GetHUD()->Hide(true);
+
+	m_active = false;
+
+	if (m_leftLight)
+		TGOLight::DynLight_Delete(m_leftLight);
+	m_leftLight = 0;
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	TGO::FreezeCamera(false);
+}
 
 
 
@@ -1109,16 +1109,16 @@ void ITeabingCryptexPuzzleTrigger::Trigger()
 
 // }
 
-// UNWRITTEN: void ITeabingCryptexPuzzleTrigger::Answer(const int& answer)
-// {
+void ITeabingCryptexPuzzleTrigger::Answer(const int& answer)
+{
+	TGO::FreezeCamera(false);
 
+	if (answer == 0)
+		m_state = TEABING_STATE_FAIL;
 
-
-
-
-
-
-// }
+	m_dQuestion[m_questionIndex].m_choice = answer - 1;
+	m_state = TEABING_STATE_ANSWER;
+}
 
 // UNWRITTEN: void ITeabingCryptexPuzzleTrigger::QuestionAnswer()
 // {
