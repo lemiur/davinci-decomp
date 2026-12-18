@@ -113,6 +113,7 @@ class IObject;
 class TInteractionDialogHelper
 {
 public:
+	TInteractionDialogHelper() : m_successTagType("SUC"), m_failureTagType("FAL"), m_successPlayed(false) {}
 	void Prop_Serialize(TScriptDef* scriptDef);
 	void PlaySuccess(IObject* speaker);
 	void PlayFailure(IObject* speaker);
