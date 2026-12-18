@@ -424,7 +424,7 @@ public:
 	{
 		if (device <= INPUT_DEVICE_INVALID || device >= INPUT_DEVICE_COUNT)
 			return 0;
-		if (bDevID >= (unsigned int)m_rgdlpDevices[device].Length())
+		if ((unsigned int)m_rgdlpDevices[device].Length() <= bDevID)
 			return 0;
 		return m_rgdlpDevices[device][bDevID];
 	}
