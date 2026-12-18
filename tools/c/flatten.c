@@ -185,11 +185,12 @@ void linemap_free(LineMap *m)
 
 /* The lines compile (no #line directives, with a line map) would give __LINE__ the flattened text's line and
  * __FILE__ cromper's file name. A __LINE__ past 65,535 then takes two instructions, so the function's size differs
- * from the bytes compile's and its rows can't be used; any other value still differs in the code. So each one is
- * given the bytes compile's value: a direct use becomes its original line or file. A use in a #define body is
- * expanded where the macro is used, so it becomes (__LINE__-__dvc_line) and __dvc_file, two macros redefined
- * where each stretch of one file starts: the flattened line minus the original line, and the file. Only units
- * with such a macro get them (a second pass), so other units' text is unchanged. */
+ * from the bytes compile's and its rows can't be used; a smaller one still changes an immediate. So each one gets
+ * the bytes compile's value: a direct use becomes its original line, or its file's name without folders (what
+ * CodeWarrior's __FILE__ gives under #line). A use in a #define body is expanded where the macro is used, so it
+ * becomes (__LINE__-__dvc_line) and __dvc_file, two macros redefined where each stretch of one file starts: the
+ * flattened line minus the original line, and the file's name. Only units with such a macro get them (a second
+ * pass), so other units' text is unchanged. */
 static int ident_char(char c)
 {
 	return c == '_' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
@@ -248,7 +249,7 @@ static int put_positions(Flat *f, const char *p, const char *le, int in_block, u
 				} else if (is_line)
 					sb_printf(f->out, "%u", line);
 				else
-					sb_printf(f->out, "\"%s\"", rel);
+					sb_printf(f->out, "\"%s\"", path_base(rel)); /* CodeWarrior's __FILE__ is the name without folders */
 				done = e;
 			}
 			s = e;
@@ -286,7 +287,7 @@ static void stretch_start(Flat *f, const char *rel, u32 line)
 	if (!f->macro_pos || f->directives || !f->map)
 		return;
 	sb_printf(f->out, "#undef __dvc_line\n#define __dvc_line (%lld)\n#undef __dvc_file\n#define __dvc_file \"%s\"\n",
-	          (long long)f->nout + 5 - (long long)line, rel);
+	          (long long)f->nout + 5 - (long long)line, path_base(rel));
 	for (i = 0; i < 4; i++)
 		map_line(f->map, -1, 0);
 	f->nout += 4;
