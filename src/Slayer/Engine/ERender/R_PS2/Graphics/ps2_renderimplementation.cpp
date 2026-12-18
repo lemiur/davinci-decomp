@@ -8,7 +8,7 @@
 #include "ps2_psprite.h"
 #include "ViewClass.h"
 #include "ps2_fullScreenshadow.h"
-
+#include "StdMoviePS2.h"
 static VUProgramPassBatch s_shaderBillboard;
 static VUProgramPassBatch s_shaderVelocity;
 static VUProgramPassBatch s_shaderNormal;
@@ -495,7 +495,7 @@ void RenderImplementSprite(const TMaterialSortUnit* unit) // NONMATCHING: needs 
 
 	CallBuffer(buffer, 0);
 
-	SynchroniseUploads(true);
+	PS2Surface::SynchroniseUploads(true);
 
 	s_bParticleRendering = false;
 }

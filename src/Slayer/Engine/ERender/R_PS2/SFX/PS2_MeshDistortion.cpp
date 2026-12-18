@@ -7,7 +7,7 @@
 PS2Surface* TPS2MeshDistortion::s_pFXTexture;
 
 PS2SimpleCacheManager* GetSurfaceVRAMManager();
-void SynchroniseUploads(bool wait);
+
 
 
 
@@ -40,17 +40,17 @@ void TPS2MeshDistortion::PreProcess() // NONMATCHING: needs PS2Surface::s_pVRAMM
 
 	cmnFSFX.dmaMake.End();
 
-	SynchroniseUploads(true);
+	PS2Surface::SynchroniseUploads(true);
 }
 
 
-void TPS2MeshDistortion::PostProcess() // NONMATCHING: needs PS2Surface::SynchroniseUploads in StdMoviePS2.h
+
+void TPS2MeshDistortion::PostProcess()
 {
 	s_pFXTexture->Delete();
 	s_pFXTexture = 0;
 
-
-	SynchroniseUploads(true);
+	PS2Surface::SynchroniseUploads(true);
 }
 
 

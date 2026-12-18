@@ -24,7 +24,7 @@ static PS2Surface* s_pStencilTexture;
 static bool bPrevFrameWasPaused;
 static TMaterial s_weatherExclusion[4];
 
-void SynchroniseUploads(bool wait);
+
 #include "PS2_FullScreenFog.h"
 #include "PS2_FullScreenFX.h"
 #include "ps2_fullScreenshadow.h"
@@ -381,10 +381,10 @@ void TSFXManager::RenderPauseCleanUp(const TMaterialSortUnit*)
 
 
 
-void TSFXManager::RenderBloom(const TMaterialSortUnit*) // NONMATCHING: needs PS2Surface::SynchroniseUploads in StdMoviePS2.h
+void TSFXManager::RenderBloom(const TMaterialSortUnit*)
 {
 
-	SynchroniseUploads(true);
+	PS2Surface::SynchroniseUploads(true);
 
 
 
@@ -425,7 +425,7 @@ void TSFXManager::RenderWeatherPre(const TMaterialSortUnit*) // NONMATCHING: nee
 
 	SetFrameBuffer(s_pStencilTexture);
 
-	SynchroniseUploads(true);
+	PS2Surface::SynchroniseUploads(true);
 }
 
 
@@ -468,13 +468,13 @@ void TSFXManager::RenderWeatherPost(const TMaterialSortUnit*) // NONMATCHING: ne
 
 	SetFrameBuffer(pDestBuffer);
 
-	SynchroniseUploads(true);
+	PS2Surface::SynchroniseUploads(true);
 
 	TPlatformRenderMaterial::ResetCache();
 }
 
 
-void TSFXManager::PrepareForWeather(const TMaterialSortUnit*) // NONMATCHING: needs PS2Surface::SynchroniseUploads in StdMoviePS2.h
+void TSFXManager::PrepareForWeather(const TMaterialSortUnit*)
 {
 	cmnFSFX.dmaMake.Begin(100, "Rainvisibility");
 
@@ -482,14 +482,14 @@ void TSFXManager::PrepareForWeather(const TMaterialSortUnit*) // NONMATCHING: ne
 
 	cmnFSFX.dmaMake.End();
 
-	SynchroniseUploads(true);
+	PS2Surface::SynchroniseUploads(true);
 }
 
 
-void TSFXManager::RenderWeather(const TMaterialSortUnit*) // NONMATCHING: needs PS2Surface::SynchroniseUploads in StdMoviePS2.h
+void TSFXManager::RenderWeather(const TMaterialSortUnit*)
 {
 
-	SynchroniseUploads(true);
+	PS2Surface::SynchroniseUploads(true);
 
 
 	if (g_pIFRain ? g_pIFRain->m_bActive : false)
@@ -511,14 +511,14 @@ void TSFXManager::RenderWeather(const TMaterialSortUnit*) // NONMATCHING: needs 
 }
 
 
-void TSFXManager::RenderPreAlphaFog() // NONMATCHING: needs PS2Surface::SynchroniseUploads in StdMoviePS2.h
+void TSFXManager::RenderPreAlphaFog()
 {
 	if (s_bPostFrameFXEnabled)
 	{
 		if (!s_bFogAlphaObjects)
 		{
 
-			SynchroniseUploads(true);
+			PS2Surface::SynchroniseUploads(true);
 
 			pIFSFog->PrepareForRender();
 
@@ -533,14 +533,14 @@ void TSFXManager::RenderPreAlphaFog() // NONMATCHING: needs PS2Surface::Synchron
 }
 
 
-void TSFXManager::RenderPostAlphaFog() // NONMATCHING: needs PS2Surface::SynchroniseUploads in StdMoviePS2.h
+void TSFXManager::RenderPostAlphaFog()
 {
 	if (s_bPostFrameFXEnabled)
 	{
 		if (s_bFogAlphaObjects)
 		{
 
-			SynchroniseUploads(true);
+			PS2Surface::SynchroniseUploads(true);
 
 			pIFSFog->PrepareForRender();
 
@@ -555,7 +555,7 @@ void TSFXManager::RenderPostAlphaFog() // NONMATCHING: needs PS2Surface::Synchro
 }
 
 
-void TSFXManager::RenderFeedback(const TMaterialSortUnit*) // NONMATCHING: needs PS2Surface::SynchroniseUploads in StdMoviePS2.h
+void TSFXManager::RenderFeedback(const TMaterialSortUnit*)
 {
 	TPlatformRenderMaterial::ResetCache();
 
@@ -579,7 +579,7 @@ void TSFXManager::RenderFeedback(const TMaterialSortUnit*) // NONMATCHING: needs
 
 
 
-	SynchroniseUploads(true);
+	PS2Surface::SynchroniseUploads(true);
 
 	if (!(g_pIFPause ? g_pIFPause->m_bActive : false))
 	{
@@ -628,5 +628,5 @@ void TSFXManager::RenderFeedback(const TMaterialSortUnit*) // NONMATCHING: needs
 
 
 
-	SynchroniseUploads(true);
+	PS2Surface::SynchroniseUploads(true);
 }

@@ -254,12 +254,12 @@ void PS2SimpleCacheManager::Invalidate()
 
 
 
-void FreeCacheHandle(PS2SimpleCache* pHandle) // NONMATCHING: needs PS2SimpleCache::Free in StdMoviePS2.h
+void PS2SimpleCache::Free()
 {
-	PS2SimpleCacheManager* pManager = PS2SimpleCacheManager::s_pManagerList[pHandle->m_managerIndex];
+	PS2SimpleCacheManager* pManager = PS2SimpleCacheManager::s_pManagerList[m_managerIndex];
 
 
-	pManager->FreeHandle(pHandle);
+	pManager->FreeHandle(this);
 }
 
 

@@ -8,7 +8,7 @@ unsigned int PS2Clut::s_maxCluts;
 
 // Pending declarations on PS2Surface and PS2SimpleCache in StdMoviePS2.h.
 PS2SimpleCacheManager* GetSurfaceVRAMManager();
-void FreeCacheHandle(PS2SimpleCache*);
+
 
 
 
@@ -277,7 +277,7 @@ bool PS2Clut::SetExplicitSrcAddress(void* pDataSource)
 
 
 
-void PS2Clut::Delete() // NONMATCHING: needs PS2SimpleCache::Free in StdMoviePS2.h
+void PS2Clut::Delete()
 {
 	if (this && !m_desc.m_bOwnedByTexture)
 	{
@@ -292,7 +292,7 @@ void PS2Clut::Delete() // NONMATCHING: needs PS2SimpleCache::Free in StdMoviePS2
 
 		if (m_pVRAMMem)
 
-			FreeCacheHandle(m_pVRAMMem);
+			m_pVRAMMem->Free();
 
 
 

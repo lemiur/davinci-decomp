@@ -49,8 +49,8 @@ void RenderImplementPolyRender(const TMaterialSortUnit* unit);
 void RenderImplementSprite(const TMaterialSortUnit* unit);
 void PS2Shadow_RenderMesh(const TMaterialSortUnit* unit);
 
-// Pending PS2Surface::SynchroniseUploads in StdMoviePS2.h.
-void SynchroniseUploads(bool wait);
+
+
 
 namespace TRenderImplementation
 {

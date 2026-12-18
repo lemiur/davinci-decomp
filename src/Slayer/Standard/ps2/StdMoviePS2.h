@@ -73,6 +73,7 @@ public:
 };
 
 class PS2SimpleCacheBuffer;
+class PS2Clut;
 class PS2SimpleCache
 {
 public:
@@ -81,6 +82,7 @@ public:
 	unsigned char m_cacheStatus, m_managerIndex;
 	PS2SimpleCacheBuffer* m_pBuffer;
 	PS2SimpleCache* m_pNext;
+	void Free();
 };
 
 class PS2Surface
@@ -91,6 +93,8 @@ public:
 	void Delete();
 	bool SetExplicitSrcAddress(void*);
 	void ExplicitTransfer(PS2Surface*);
+	void AttachClut(PS2Clut* pClut);
+	static void SynchroniseUploads(bool bResync);
 	unsigned char unk0[0x30]; // m_desc (PS2SurfaceDesc)
 	PS2SimpleCache* m_pVRAMMem;
 	PS2SimpleCache** m_ppVRAMMem;

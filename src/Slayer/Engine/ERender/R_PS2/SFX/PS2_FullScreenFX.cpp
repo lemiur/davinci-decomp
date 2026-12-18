@@ -4,7 +4,7 @@
 
 PS2FSCommon cmnFSFX;
 
-void AttachPalette(PS2Surface* surface, PS2Clut* palette);
+
 
 
 
@@ -879,7 +879,7 @@ void AttachPalette(PS2Surface* surface, PS2Clut* palette);
 
 
 
-void PS2FSCommon::AddPalette(PS2Clut* pClut) // NONMATCHING: needs PS2Surface::AttachClut in StdMoviePS2.h
+void PS2FSCommon::AddPalette(PS2Clut* pClut)
 {
 	if (m_numPalettes >= 4)
 	{
@@ -896,7 +896,7 @@ void PS2FSCommon::AddPalette(PS2Clut* pClut) // NONMATCHING: needs PS2Surface::A
 		m_pClutTextures[m_clutTextureIndex] = PS2Surface::Create("FX PALETTE", 0, 0, 19, 1, 0, 0, 0, 0, 0, 0, -1, -1);
 	}
 
-	AttachPalette(m_pClutTextures[m_clutTextureIndex], pClut);
+	m_pClutTextures[m_clutTextureIndex]->AttachClut(pClut);
 
 	++m_numPalettes;
 }
