@@ -122,19 +122,19 @@ IEnvironmentalAmbush::IEnvironmentalAmbush()
 
 
 
-// UNWRITTEN: void IEnvironmentalAmbush::PostRender(const TGRenderParams&) { }
+void IEnvironmentalAmbush::PostRender(const TGRenderParams&) { }
 
-// UNWRITTEN: void IEnvironmentalAmbush::Prop_Serialize()
-// {
-
-
-
-
-
-
-
-
-// }
+void IEnvironmentalAmbush::Prop_Serialize()
+{
+	IStatic::Prop_Serialize();
+	__s_IEnvironmentalAmbushScriptDef.Prop_AddBool("Enable Forward Angle", m_AmbushAngle[0], 0)->nSlayEdPropType = 2;
+	__s_IEnvironmentalAmbushScriptDef.Prop_AddBool("Enable Backwards Angle", m_AmbushAngle[1], 0)->nSlayEdPropType = 2;
+	__s_IEnvironmentalAmbushScriptDef.Prop_AddBool("Enable Right Angle", m_AmbushAngle[2], 0)->nSlayEdPropType = 2;
+	__s_IEnvironmentalAmbushScriptDef.Prop_AddBool("Enable Left Angle", m_AmbushAngle[3], 0)->nSlayEdPropType = 2;
+	__s_IEnvironmentalAmbushScriptDef.Prop_AddBool("Collides with Objects?", m_bCollideWithObjects, 0)->nSlayEdPropType = 2;
+	__s_IEnvironmentalAmbushScriptDef.Prop_AddFlt("Ambush Proximity Radius", m_AmbushRadius, 0, 30.0f, 1.0e38f)->nSlayEdPropType = 2;
+	__s_IEnvironmentalAmbushScriptDef.Prop_AddStr("Environment Attack Name", m_envAttackName, 0)->nSlayEdPropType = 2;
+}
 
 // UNWRITTEN: void IEnvironmentalAmbush::Tick(const TGTickParams& params)
 // {
@@ -209,7 +209,7 @@ IEnvironmentalAmbush::IEnvironmentalAmbush()
 // }
 
 
-// UNWRITTEN: ISingleAnimAmbushObject::ISingleAnimAmbushObject() { }
+ISingleAnimAmbushObject::ISingleAnimAmbushObject() { }
 
 // UNWRITTEN: unsigned char ISingleAnimAmbushObject::Init()
 // {
@@ -270,9 +270,9 @@ IEnvironmentalAmbush::IEnvironmentalAmbush()
 
 // }
 
-// UNWRITTEN: void ISingleAnimAmbushObject::Prop_Serialize()
-// {
-
-
-
-// }
+void ISingleAnimAmbushObject::Prop_Serialize()
+{
+	IEnvironmentalAmbush::Prop_Serialize();
+	__s_ISingleAnimAmbushObjectScriptDef.Prop_AddStr("Cinematic Filename", m_cineName, 0)->nSlayEdPropType = 2;
+	__s_ISingleAnimAmbushObjectScriptDef.Prop_AddIDStr("Cinematic Mesh Name", m_cineMesh, 0)->nSlayEdPropType = 2;
+}
