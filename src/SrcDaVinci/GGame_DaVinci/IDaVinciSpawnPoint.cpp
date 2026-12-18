@@ -5,7 +5,7 @@
 #include "IStreamSegment.h"
 // PreFirstFrame inlines ActivateTriggers, which the unit defines after it:
 // flags: -inline deferred
-
+#include "GO.h"
 
 
 
@@ -133,29 +133,29 @@ void IDaVinciCheckpointSpawn::ActivateTriggers()
 
 // }
 
-// UNWRITTEN: IDaVinciCheckpointSpawn* FindCheckpointSpawn(int id)
-// {
-//   IDaVinciCheckpointSpawn* pSpawnPoint;
-//   TArray dPoint;
-//   int i;
+IDaVinciCheckpointSpawn* FindCheckpointSpawn(int id)
+{
+	IDaVinciCheckpointSpawn* pSpawnPoint = 0;
+
+	if (id > -1)
+	{
+		TArray<IObject*> dPoint;
+
+		TGO::List_GetNearObject(dPoint, TProximity(), &__s_IDaVinciCheckpointSpawnScriptDef, true, -1, false);
 
 
+		if (dPoint.Length())
+
+			for (int i = 0; i < dPoint.Length(); i++)
+			{
+				if (static_cast<IDaVinciCheckpointSpawn*>(dPoint[i])->m_spawnIndex == id)
+				{
+					pSpawnPoint = static_cast<IDaVinciCheckpointSpawn*>(dPoint[i]);
+					break;
+				}
+			}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return pSpawnPoint;
+}
