@@ -9,7 +9,7 @@ class TGMAttachment
 public:
 	TQuat m_offsetRot;
 	TVector m_offsetPos;
-	TMatrix4* m_pmBase;
+	mutable const TMatrix4* m_pmBase;
 	TIDString m_name;
 	float m_fScale;
 	TIDString m_bone;
@@ -22,6 +22,9 @@ public:
 	TGMAttachment(const TIDString& strName, const TIDString& strBoneName, const TMatrix4& mOffset, const TMatrix4* pmBase, bool bMayaTransform);
 	void SetupBone(void* hAnim, TIDString boneName);
 	TMatrix4 GetWorld() const;
+	TMatrix4 GetOffset() const;
+	TMatrix4 GetOffsetInverse() const;
+	void SetOffset(const TMatrix4& offset) { m_offsetRot = MQuatFromMatrix(offset); m_offsetPos = offset.rl; }
 };
 
 #endif
