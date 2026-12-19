@@ -4,7 +4,7 @@
 #include "TProperty.h"
 #include "StdString.h"
 #include "StdColor.h"
-
+#include "StdMathMatrix.h"
 class IObject;
 class IInstance;
 class TIDLinkHash;
@@ -91,21 +91,21 @@ class TIDLinkHash;
 
 
 
+// What a cinematic plays against: the start and last parent matrices, its owner and its clock.
+// A copy restarts parent tracking and plays at the default time scale.
+class TCineEventData
+{
+public:
+	TCineEventData() : m_tmInitial(true), m_tmLastParent(true), m_pObject(0), m_fTime(0.0f), m_fTimeScale(1.0f), m_fLastParentTime(-1.0f) {}
+	TCineEventData(const TCineEventData& copy) : m_tmInitial(copy.m_tmInitial), m_tmLastParent(true), m_pObject(copy.m_pObject), m_fTime(copy.m_fTime), m_fTimeScale(1.0f), m_fLastParentTime(-1.0f) {}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TMatrix4 m_tmInitial;
+	TMatrix4 m_tmLastParent;
+	IObject* m_pObject;
+	float m_fTime;
+	float m_fTimeScale;
+	float m_fLastParentTime;
+};
 
 
 
@@ -116,7 +116,7 @@ public:
 	PROPERTY_RTTI(TCine_Event, TRTTI)
 	float m_fTime;
 	int m_nID;
-
+	int GetID() const { return m_nID; }
 	static void Init();
 	static void Deinit();
 	static void ReleaseEventMap();
@@ -145,5 +145,5 @@ public:
 	virtual float GetBeginTime() const;
 	virtual float GetEndTime() const;
 };
-
+TArchive& operator<<(TArchive& aArchive, TCine_Event*& pEvent);
 #endif
