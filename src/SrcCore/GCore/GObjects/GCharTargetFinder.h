@@ -33,4 +33,11 @@ public:
 	bool peek; // +0x1f
 };
 
+// TTargetAttackInfo -- Where an attacker should aim on a target, from the target's origin.
+class TTargetAttackInfo
+{
+public:
+	TVector m_offset; // +0x0
+};
+
 #endif // GCHARTARGETFINDER_H

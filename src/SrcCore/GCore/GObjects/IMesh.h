@@ -98,7 +98,7 @@ public:
 	unsigned char m_bIgnoreDistanceFade; // +0x2f2
 	unsigned char m_bHasCollision; // +0x2f3
 	unsigned char m_requireGIN; // +0x2f4
-	unsigned char m_alphaFadeWhenCharIsNear; // +0x2f5
+	bool m_alphaFadeWhenCharIsNear; // +0x2f5
 	unsigned char m_disableFog; // +0x2f6
 	unsigned char m_updateBaseInRender; // +0x2f7
 	unsigned char m_bAllowMeshShadowing; // +0x2f8

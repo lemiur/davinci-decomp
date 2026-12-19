@@ -7,7 +7,6 @@
 class IStatic : public IMesh
 {
 public:
-	PROPERTY_RTTI(IStatic, IMesh)
 	TMeshBoundInfo::TBox m_generatedBound; // +0x370 DWARF: recorded as unqualified TBox
 	float m_fLightIntensity; // +0x3b0
 	unsigned char m_isVisible; // +0x3b4
@@ -27,14 +26,16 @@ public:
 	float m_fVScrollingSpeed; // +0x3e4
 	unsigned char m_bManagementAllowed; // +0x3e8
 	unsigned int m_targetedByTeamFlags; // +0x3ec
-	virtual void SlayEd_CanBeManaged();
-	virtual void SlayEd_CanBeManaged(TString& name);
+	virtual bool SlayEd_CanBeManaged();
+	virtual bool SlayEd_CanBeManaged(TString& name);
 	virtual void UnGhost();
 	virtual void Tick(const TGTickParams& params);
 	virtual void Render(const TGRenderParams& params);
+	PROPERTY_RTTI(IStatic, IMesh)
 	virtual void Prop_Serialize();
 	virtual bool Init();
 	virtual void LightState_Init();
+	virtual void Event_Die(TEventParams_Die& params);
 	IStatic();
 	virtual ~IStatic();
 };

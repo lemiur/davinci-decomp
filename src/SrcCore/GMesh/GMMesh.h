@@ -86,8 +86,8 @@ public:
 	virtual void Light_Base(int nLights, unsigned int* pLights, float rElapsed);
 	virtual void Light_FromDesc(TLightingDesc* pDesc, float rElapsed, bool bRenderedLastFrame);
 	virtual void Render_Base(unsigned int flags, const TRGBA& ambient, bool applyTwoPassAlpha, float scale);
-	//
-	//
+	static TGMMesh* s_pNextToDestroy; // destroyed at the end of the frame (TGame::ExecFrame)
+	static void DeferredDelete(TGMMesh* pMesh) { if (pMesh) { pMesh->m_pNextToDestroy = s_pNextToDestroy; s_pNextToDestroy = pMesh; } } // name reconstructed
 	//
 	//
 	//
@@ -144,6 +144,8 @@ public:
 class TGMAnimMesh : public TGMMesh
 {
 public: PROPERTY_RTTI(TGMAnimMesh, TGMMesh)
+	TGMAnimMesh();
+	virtual bool Load(TGMMeshSpec& spec, bool);
 	TGAAnimState* m_pAnimState; // +0x100
 	int m_baseAnimNameLength; // +0x104
 	TArray<int> m_dAnim_Action; // +0x108 DWARF: element type not recorded
