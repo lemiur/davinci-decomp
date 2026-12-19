@@ -4,10 +4,10 @@
 #include "TFXStripMotionTrail.h"
 #include "TFXStripWaveForm.h"
 #include "InstanceManager.h"
-
-
-
-
+#include "GInterface.h"
+#include "EGInterface.h"
+#include "GameAPIScene.h"
+#include "eparticlesynthImplement.h"
 
 
 
@@ -29,86 +29,86 @@ TFXStripTemplate::TFXStripTemplate()
 
 
 
-// UNWRITTEN: unsigned char TFXStripTemplate::PreCache()
-// {
-//   unsigned char bReturn;
-//   TString texturePath;
-//   int i;
-//   TString texture;
-//   void* tex;
-//   TString texture;
-//   void* tex;
-//   char @22179[12];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+bool TFXStripTemplate::PreCache()
+{
+	bool bReturn = false;
+	struct TInline
+	{
+		static bool FoundTexture(TString& strTexture)
+		{
+			if (g_pGInterface->pRes->QueryResourceExists(strTexture, 0))
+				return true;
+			TString strPrependTexturePath("textures\\%s", *strTexture);
+			if (g_pGInterface->pRes->QueryResourceExists(strPrependTexturePath, 0))
+			{
+				strTexture = strPrependTexturePath;
+				return true;
+			}
+			return false;
+		}
+
+		static void StripTextureNumber(TString& strTexture)
+		{
+			int length = strTexture.Length();
+			for (int i = length - 1; i >= 0; i--)
+			{
+				if (strTexture[i] < '0' || strTexture[i] > '9')
+				{
+					length = i + 1;
+					break;
+				}
+			}
+			strTexture.SetLength(length);
+		}
+	};
+	if (m_textures.Length() <= 0)
+	{
+		if (!m_texturePath.IsEmpty())
+		{
+			if (m_textureFrames)
+			{
+				TString texturePath(m_texturePath);
+				TInline::StripTextureNumber(texturePath);
+
+				for (int i = 0; i < m_textureFrames; i++)
+				{
+					TString texture("%s%02d", *texturePath, i + 1);
+					if (TInline::FoundTexture(texture))
+					{
+
+						void* tex = IStandard->base.pIF->pParticleSynth->Texture_Precache(*texture, true);
+						if (tex)
+						{
+							m_textures.Add(tex);
+							bReturn = true;
+						}
+					}
+				}
+			}
+			else
+			{
+				TString texture(m_texturePath);
+				if (TInline::FoundTexture(texture))
+				{
+
+					void* tex = IStandard->base.pIF->pParticleSynth->Texture_Precache(*texture, true);
+
+					if (tex)
+					{
+						m_textures.Add(tex);
+						bReturn = true;
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+		bReturn = true;
+	}
+
+	return bReturn;
+}
 
 
 

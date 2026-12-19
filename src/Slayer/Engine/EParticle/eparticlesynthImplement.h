@@ -7,6 +7,7 @@ class TParticleSynthInterface
 {
 public:
 	virtual ~TParticleSynthInterface();
+	virtual void* Texture_Precache(const char* pszTextureName, bool bUseDefault) = 0;
 	// Remaining virtual methods not yet reconstructed.
 };
 
@@ -15,6 +16,7 @@ class TParticleSynthSlayerInterface : public TParticleSynthInterface
 public:
 	TParticleSynthSlayerInterface();
 	virtual ~TParticleSynthSlayerInterface();
+	virtual void* Texture_Precache(const char* pszTextureName, bool bUseDefault);
 	int m_nParticles;
 	int m_nLargestVertexSize;
 	TMatrix4* m_pMatrixSeries;
