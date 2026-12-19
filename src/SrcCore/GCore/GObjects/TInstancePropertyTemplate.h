@@ -6,7 +6,7 @@
 // The script definitions instance each property type: TInstancePropertyTemplate adds the instance bookkeeping
 // (TInstancePropertyData) and each type gives the editor its own RTTI and copy. Only GetRTTI and NewProperty
 // lines are recorded for the simple types; the out-of-line members are in TInstancePropertyTemplate.cpp.
-
+class TModAttribute;
 
 
 
@@ -894,5 +894,57 @@ struct TInstanceProperty_Image : public TInstanceProperty_ResourceString
 	virtual unsigned int GetType() const { return 32; }
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+struct TInstanceProperty_ModulatorGroup : public TInstanceProperty_Group
+{
+	PROPERTY_RTTI(TInstanceProperty_ModulatorGroup, TInstanceProperty_Group)
+
+	TInstanceProperty_ModulatorGroup(const char* _file, int _line) : TInstanceProperty_Group(_file, _line) {}
+
+
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_ModulatorGroup(pCreatedFile, nCreatedLine); }
+
+	virtual const char* GetTypeName() const { return "Modulator"; }
+	virtual unsigned int GetType() const { return 34; }
+	virtual TModAttribute* GetModAttribute(void* aPropertyDataPtr, short nArrayIndex) const;
+};
 
 #endif

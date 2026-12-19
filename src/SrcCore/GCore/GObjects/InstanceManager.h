@@ -4,7 +4,7 @@
 #include "IInstance.h"
 #include "StdString.h"
 #include "TPropertySystem.h"
-template <class T> class THash; class TProperty; class TGMMeshSpec; class TRGB; class TColorModel; class TMatrix4;
+template <class T> class THash; class TProperty; class TGMMeshSpec; class TRGB; class TColorModel; class TMatrix4; class TModAttribute;
 class IObject;
 class TScriptDef;
 class IInstance;
@@ -86,7 +86,7 @@ public:
 	TProperty* __Prop_Group_Init(short nOffset, const char* pFieldName, unsigned short flags, const char* pFile, int line, bool& bShared);
 	void __Prop_Group_Begin(TProperty* pProperty);
 	TProperty* _fl_Prop_ControllerList_Begin(const char* pFieldName, TArray<TControllerInterface<int, void> >& field, short nMaxItems, unsigned short flags, const char* pFile, int line);
-
+	TProperty* _fl_Prop_AddModGrp(const char* pFieldName, TModAttribute& field, unsigned short flags, const char* pFile, int line);
 
 
 

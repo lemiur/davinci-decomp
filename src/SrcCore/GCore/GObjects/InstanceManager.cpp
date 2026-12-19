@@ -10,7 +10,7 @@
 #include "TInstancePropertyTemplate.h"
 // flags: -inline auto,deferred,level=8,bottomup
 // Runtime-ID lookup calls BuildScriptDefLookup at 00595928, but expands THash::Find.
-
+#include "TModAttribute.h"
 
 
 
@@ -2009,32 +2009,32 @@ TProperty* TScriptDef::Prop_AddClassList(const char* pFieldName, TArray<TTypeInf
 	return pProperty;
 }
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddMesh(const char* pFieldName, const char* pszPath, TGMMeshSpec& field, unsigned short flags)
-// {
-//   TInstanceProperty_Mesh aProperty;
-//   TInstanceProperty_Mesh* pProperty;
+TProperty* TScriptDef::Prop_AddMesh(const char* pFieldName, const char* pszPath, TGMMeshSpec& field, unsigned short flags)
+{
 
 
+	TInstanceProperty_Mesh aProperty;
+	TInstanceProperty_Mesh* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	pProperty->pszPath = pszPath;
+	pProperty->pszInitialFolder = "";
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
+
+TProperty* TScriptDef::Prop_AddMeshList(const char* pFieldName, const char* pszPath, TArray<TGMMeshSpec>& field, short nMaxItems, unsigned short flags)
+{
 
 
-
-
-
-// }
-
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddMeshList(const char* pFieldName, const char* pszPath, TArray<TGMMeshSpec>& field, short nMaxItems, unsigned short flags)
-// {
-//   TInstanceProperty_Mesh aProperty;
-//   TInstanceProperty_Mesh* pProperty;
-
-
-
-
-
-
-
-
-// }
+	TInstanceProperty_Mesh aProperty;
+	TInstanceProperty_Mesh* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	pProperty->pszPath = pszPath;
+	pProperty->pszInitialFolder = "";
+	pProperty->maxItem = nMaxItems;
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 
 
@@ -2278,14 +2278,14 @@ TProperty* TScriptDef::__Prop_Group_Init(short nOffset, const char* pFieldName, 
 	return pProperty;
 }
 
-void TScriptDef::__Prop_Group_Begin(TProperty* pProperty) // NONMATCHING: retail schedules the stack entry's address into the Add call's delay slot
+void TScriptDef::__Prop_Group_Begin(TProperty* pProperty)
 {
-	GetWorkingScriptDef()->m_aPropertyStack.Add(TPropertyInstanceInfo(pProperty, GetWorkingScriptDef()->m_aPropertyStack.Back().aPropertyDataPtr));
+	GetWorkingScriptDef()->m_aPropertyStack.Push(TPropertyInstanceInfo(pProperty, GetWorkingScriptDef()->m_aPropertyStack.Back().aPropertyDataPtr));
 }
 
-void TScriptDef::__Prop_GroupList_Begin(TProperty* pProperty) // NONMATCHING: retail schedules the stack entry's address into the Add call's delay slot
+void TScriptDef::__Prop_GroupList_Begin(TProperty* pProperty)
 {
-	GetWorkingScriptDef()->m_aPropertyStack.Add(TPropertyInstanceInfo(pProperty, static_cast<TProperty_GroupInterface*>(pProperty)->GetPropertyDataPtrForItem(GetWorkingScriptDef()->m_aPropertyStack.Back().aPropertyDataPtr, 0)));
+	GetWorkingScriptDef()->m_aPropertyStack.Push(TPropertyInstanceInfo(pProperty, static_cast<TProperty_GroupInterface*>(pProperty)->GetPropertyDataPtrForItem(GetWorkingScriptDef()->m_aPropertyStack.Back().aPropertyDataPtr, 0)));
 }
 
 void TScriptDef::__Prop_Group_End()
@@ -2293,22 +2293,22 @@ void TScriptDef::__Prop_Group_End()
 	GetWorkingScriptDef()->m_aPropertyStack.Pop();
 }
 
-// UNWRITTEN: TProperty* TScriptDef::_fl_Prop_AddModGrp(const char* pFieldName, TModAttribute& field, unsigned short flags, const char* pFile, int line)
-// {
-//   TInstanceProperty_ModulatorGroup aProperty;
-//   TInstanceProperty_ModulatorGroup* pProperty;
+TProperty* TScriptDef::_fl_Prop_AddModGrp(const char* pFieldName, TModAttribute& field, unsigned short flags, const char* pFile, int line)
+{
 
 
+	TInstanceProperty_ModulatorGroup aProperty(pFile, line);
+	TInstanceProperty_ModulatorGroup* pProperty = &aProperty;
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
 
-
-
-
-
-
-
-
-
-// }
+	if (Prop_StandardPropertyAdd((TProperty*&)pProperty, 0))
+	{
+		__Prop_Group_Begin(pProperty);
+		field.Prop_Serialize(this);
+		__Prop_Group_End();
+	}
+	return pProperty;
+}
 
 
 

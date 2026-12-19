@@ -1890,14 +1890,14 @@ int TInstanceProperty_Music::GetResourceManagerType() { return 8; }
 
 
 
-// UNWRITTEN: TModAttribute* TInstanceProperty_ModulatorGroup::GetModAttribute(void* aPropertyDataPtr, short) const
-// {
-//   TModAttribute* pReturn;
+TModAttribute* TInstanceProperty_ModulatorGroup::GetModAttribute(void* aPropertyDataPtr, short) const
+{
+	TModAttribute* pReturn = 0;
 
+	if (aPropertyDataPtr)
+	{
+		pReturn = (TModAttribute*)GetPropertyDataPtr(aPropertyDataPtr);
+	}
 
-
-
-
-
-
-// }
+	return pReturn;
+}
