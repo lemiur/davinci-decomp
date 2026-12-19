@@ -11,8 +11,8 @@ public: friend class TMMesh; friend TArchive& operator<<(TArchive& archive, TStr
 	~TStrTable();
 	unsigned short Insert(const char* pData, bool useDuplicateIfAvail);
 	unsigned char Find(const char* pData, unsigned short& idx);
-	void Reset();
-	const char* operator[](unsigned short idx) const;
+	void Reset(); void TrackNullString();
+	const char* operator[](unsigned short idx) const; int StringCount() const { return m_dString.Length(); } int CharCountUsed() const { return m_offsetCur; }
 protected:
 	unsigned short InsertRawString(const char* pData, bool useDuplicateIfAvail);
 	void Resize();
@@ -172,11 +172,11 @@ inline unsigned char TStrTable::Find(const char* pData, unsigned short& idx)
 }
 
 
-
-
-
-
-
+inline void TStrTable::TrackNullString()
+{
+	m_trackNullString = true;
+	InsertRawString("", false);
+}
 
 
 
