@@ -35,6 +35,8 @@ public: PROPERTY_RTTI(TGMAnimMesh, TGMMesh)
 	virtual TVector GetMeshOrigin();
 	virtual void Update_Base(const TMatrix4& modelToWorld, float _elapsed, float scale);
 	void BoneAnim_Stop();
+	void BoneAnim_Bind(const TArray<const char*>& dPackages, const TArray<const char*>& dAnimNamesIn, float verticalOffset);
+	bool BoneAnim_IsAnimating() const;
 	void BoneAnim_Set(short anim, bool loop, float speed, short skipTicks, float fTweenTime);
 	void BoneAnim_Set(const char* animName, bool loop, float speed, short skipTicks, float fTweenTime);
 

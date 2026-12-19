@@ -5,7 +5,7 @@
 #include "GameAPIScene.h"
 #include "Standard.h"
 #include "StdHash.h"
-
+#include "CharAnimStateTree.h"
 THash<TGMAnimMesh::TAnimMeshList*>* TGMAnimMesh::g_hAssocAnim;
 
 
@@ -98,13 +98,13 @@ void TGMAnimMesh::BoneAnim_Set(short anim, bool loop, float speed, short skipTic
 
 
 
+bool TGMAnimMesh::BoneAnim_IsAnimating() const
+{
+	if (m_hAnim && m_pAnimState && m_pAnimState->m_anims->m_isRunning && m_fAnimSpeed != 0.0f)
+		return true;
 
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -296,58 +296,58 @@ void TGMAnimMesh::Rebind(const TArray<const char*>& dPackages, const TArray<cons
 	IStandard->base.pIF->pBoneAnim->Model_Rebind(m_hAnim, false);
 }
 
+void TGMAnimMesh::BoneAnim_Bind(const TArray<const char*>& dPackages, const TArray<const char*>& dAnimNamesIn, float verticalOffset)
+{
+
+
+	if (m_hAnim)
+	{
+		TArray<const char*> dNoMatch;
+
+
+		IStandard->base.pIF->pBoneAnim->System_GetAnims(dPackages, dAnimNamesIn, 0, m_dAnim_Action, dNoMatch, true);
+
+
+		if (m_abortOnMissingAnims && dNoMatch.Length())
+		{
+			TString msg("Failed to load these anims:\n");
+			for (int i = 0; i < dNoMatch.Length(); ++i)
+				msg.Append(TString("\t%s\n", dNoMatch[i]));
+			msg.Append(TString("Anim dir/packages:\n"));
+			for (int i = 0; i < dPackages.Length(); ++i)
+				msg.Append(TString("\t%s\n", dPackages[i]));
+			IStandard->base.pAbort(*msg);
+		}
+
+		if (!m_dAnim_Action.Length())
+			return;
+
+		m_animBound = true;
+
+		if (dNoMatch.Length())
+		{
+			TString display("Missing some boneanims:");
+			for (int i = 0; i < dNoMatch.Length(); ++i)
+			{
+				display.Append(TString("\n%s", dNoMatch[i]));
+			}
+		}
 
 
 
+		int iNoMatch = 0;
+		IStandard->base.pIF->pBoneAnim->Model_BindAnims(m_hAnim, m_dAnim_Action.Length(), m_dAnim_Action.Data(), dPackages, 0, 0, verticalOffset);
+		for (int i = 0; i < m_dAnim_Action.Length(); ++i)
+		{
+			if (iNoMatch < dNoMatch.Length() && !StrICmp(dNoMatch[iNoMatch], dAnimNamesIn[i]))
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				++iNoMatch;
+			else
+				m_dAnimName_Action.Add(dAnimNamesIn[i]);
+		}
+	}
+}
 
 TVector TGMAnimMesh::GetMeshOrigin()
 {

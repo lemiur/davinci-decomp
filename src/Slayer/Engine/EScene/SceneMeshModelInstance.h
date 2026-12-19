@@ -465,6 +465,23 @@ public:
 	float m_interpElapsed;
 };
 
+class TCBoneAnimTarget
+{
+public:
+	short m_nBones;
+	short m_bones[64];
+	bool m_bUseRootRel;
+
+	TCBoneAnimTarget() : m_nBones(0), m_bUseRootRel(true) {}
+};
+
+class TCDimension
+{
+public:
+	float min;
+	float max;
+};
+
 #include "ESMModelAnimInst.h"
 
 class TAnimKeyframeQueryData;
