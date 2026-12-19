@@ -98,9 +98,9 @@ public:
 		}
 	}
 
+	static void Init_(const char* pszFile, int nLine) { DebugLog("TPersistentData init", pszFile, nLine); Init(); }
 
-
-
+	static bool Deinit_(const char* pszFile, int nLine) { DebugLog("TPersistentData deinit", pszFile, nLine); return Deinit(); }
 
 
 
@@ -119,7 +119,7 @@ public:
 	}
 
 
-
+	static T& Get_(const char* pszFile, int nLine) { VerifyReady(sm_nUseCount, sm_pPersistentData, pszFile, nLine); return *sm_pPersistentData; }
 
 
 

@@ -120,12 +120,12 @@ public:
 	static void Init();
 	static void Deinit();
 	static void ReleaseEventMap();
-
-
-
-
-
-
+	TCine_Event() : m_fTime(0.0f), m_nID(0) {}
+	static TCine_Event* NewEvent(int nEventType);
+	static TCine_Event* FindEvent(int nID); static void AddEvent(TCine_Event* pEvent); static void RemoveEvent(TCine_Event* pEvent);
+	static void AdjustTick(float& fTime, bool bMul); static bool IsValidTime(TCine_Event* pEvent);
+	void SetID(int nID); void NewID();
+	TCine_Event(const TCine_Event& aEvent) : m_fTime(aEvent.m_fTime), m_nID(0) {}
 	virtual TCine_Event* Duplicate();
 	virtual bool IsEventDataEqual(TCine_Event*);
 	virtual int GetEventType();
