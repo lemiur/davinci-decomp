@@ -23,14 +23,17 @@ public: PROPERTY_RTTI(TGMAnimMesh, TGMMesh)
 	virtual ~TGMAnimMesh();
 	virtual bool Unload();
 	virtual bool Load(TGMMeshSpec& spec, bool);
+	virtual void Rebind(const TArray<const char*>& dPackages, const TArray<const char*>& dAnimNamesIn);
 	void RemoveHash();
 	virtual bool GetAnimationName(TString& name, bool& isLooping) const;
 	virtual TVector GetMeshOrigin();
 	void BoneAnim_Stop();
+	void BoneAnim_Set(short anim, bool loop, float speed, short skipTicks, float fTweenTime);
+	void BoneAnim_Set(const char* animName, bool loop, float speed, short skipTicks, float fTweenTime);
 
 	TGAAnimState* m_pAnimState; // +0x100
 	int m_baseAnimNameLength; // +0x104
-	TArray<int> m_dAnim_Action; // +0x108 DWARF: element type not recorded
+	TArray<const void*> m_dAnim_Action; // +0x108 the bone-anim system fills it with the bound animations
 	TArray<TString> m_dAnimName_Action; // +0x114 the destructor destroys each element as a TString
 	unsigned char m_animBound; // +0x120
 	unsigned char m_bAnimLoop; // +0x121
