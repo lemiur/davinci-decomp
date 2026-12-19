@@ -19,6 +19,12 @@ class TGAAnimState;
 class TGMAnimMesh : public TGMMesh
 {
 public: PROPERTY_RTTI(TGMAnimMesh, TGMMesh)
+	struct TAnimMeshList
+	{
+		TArray<TGMAnimMesh*> dMesh;
+	};
+	static THash<TAnimMeshList*>* g_hAssocAnim;
+	static void Term();
 	TGMAnimMesh();
 	virtual ~TGMAnimMesh();
 	virtual bool Unload();

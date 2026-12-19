@@ -4,9 +4,9 @@
 #include "SceneMeshModelInstance.h"
 #include "GameAPIScene.h"
 #include "Standard.h"
+#include "StdHash.h"
 
-
-
+THash<TGMAnimMesh::TAnimMeshList*>* TGMAnimMesh::g_hAssocAnim;
 
 
 
@@ -145,38 +145,38 @@ bool TGMAnimMesh::Unload()
 
 	return TGMMesh::Unload();
 }
+void TGMAnimMesh::RemoveHash()
+{
+	if (m_hAnim)
+	{
+		unsigned int hashKey = (unsigned int)IStandard->base.pIF->pBoneAnim->Model_GetUniqueModelHandle(m_hAnim);
+		TAnimMeshList* pList = g_hAssocAnim->Find(hashKey);
+		if (pList)
+		{
+
+			for (int i = 0; i < pList->dMesh.Length(); ++i)
+				if (pList->dMesh[i] == this)
+				{
+					pList->dMesh.Remove(i);
+					if (!pList->dMesh.Length())
+					{
 
 
 
 
 
+						g_hAssocAnim->Remove(hashKey);
+						delete pList;
+					}
+
+					break;
+				}
+			}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_hAnim = 0;
+	}
+}
 
 
 
@@ -557,4 +557,10 @@ bool TGMAnimMesh::GetAnimationName(TString& name, bool& isLooping) const
 	isLooping = m_playedLooping;
 
 	return true;
+}
+
+void TGMAnimMesh::Term()
+{
+	delete g_hAssocAnim;
+	g_hAssocAnim = 0;
 }
