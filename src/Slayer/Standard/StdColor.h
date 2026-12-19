@@ -40,7 +40,7 @@ public:
 	TColor(const TRGB& pSrc);
 	TColor(const TRGBA& pSrc);
 	TColor() {} // NONMATCHING: no standalone constructor emitted for StdImageConvert.cpp
-
+	TColor(unsigned int color) { data = color; }
 	void Set(const TRGBA& pSrc);
 
 	TColor(const TColor& pSrc) { data = pSrc.data; }

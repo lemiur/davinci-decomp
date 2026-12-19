@@ -28,7 +28,7 @@ public:
 	PROPERTY_RTTI(TFXStripTemplate, TFXTemplate)
 
 	TFXStripTemplate();
-	~TFXStripTemplate();
+
 	virtual bool PreCache();
 	virtual void Prop_Serialize(TScriptDef* pDef);
 	virtual void Serialize(TArchive& aArchive);
@@ -56,8 +56,8 @@ public:
 	static void* ResourceSerialize(TArchive& aArchive, int, const TFileName&);
 
 	TColorModel m_stripColor;
-	// TModTexUVAttribute has no class in TModAttribute.h yet.
-	unsigned char unk24[0x28]; // m_uvScrollSpeed
+
+	TModTexUVAttribute m_uvScrollSpeed;
 	TModAttribute m_stripAlpha;
 	TModAttribute m_fadeInTime;
 	TModAttribute m_fadeOutTime;
