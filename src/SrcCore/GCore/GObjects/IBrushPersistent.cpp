@@ -1,4 +1,7 @@
 // Line table: IBrushPersistent.h, TProperty.h, ps2_vu0.h, GOTypes.h, InstanceManager.h
+#include "IBrushPersistent.h"
+#include "InstanceManager.h"
+#include "PathNode.h"
 
 
 
@@ -121,10 +124,7 @@
 
 
 
-
-
-
-// UNWRITTEN: char* IBrushPersistent::GetScriptName() const { }
+IMPLEMENT_INSTANCE(IBrushPersistent, "IBrush")
 
 
 
@@ -431,27 +431,27 @@
 
 
 
-// UNWRITTEN: void IBrushPersistent::ModifyPath(TPathNodeConnection& connection)
-// {
+void IBrushPersistent::ModifyPath(TPathNodeConnection& connection)
+{
+	connection.flags &= 0x1800;
+}
 
-// }
+bool IBrushPersistent::Moveable() const
+{
+	return m_pParent || m_pCinematics;
+}
 
-// UNWRITTEN: unsigned char IBrushPersistent::Moveable() const
-// {
+bool IBrushPersistent::ExportCollision() const
+{
+	return m_collideMode != 0;
+}
 
-// }
-
-// UNWRITTEN: unsigned char IBrushPersistent::ExportCollision() const
-// {
-
-// }
-
-// UNWRITTEN: unsigned char IBrushPersistent::Cine_IsEventTypeSupported(int nType)
-// {
+bool IBrushPersistent::Cine_IsEventTypeSupported(int nType)
+{
 
 
-
-// }
+	return IObject::Cine_IsEventTypeSupported(nType) || nType == 1007; // the alpha track
+}
 
 // UNWRITTEN: void IBrushPersistent::UnblockPortals()
 // {
@@ -470,7 +470,7 @@
 
 
 
-// UNWRITTEN: unsigned char IBrushPersistent::QueryMeshStatus(int&, bool&) { }
+bool IBrushPersistent::QueryMeshStatus(int&, bool&) { return false; }
 
 
 
@@ -597,7 +597,7 @@
 
 
 
-// UNWRITTEN: void IBrushPersistent::Event_Touch(const TEventParams_Touch&) { }
+void IBrushPersistent::Event_Touch(const TEventParams_Touch&) { }
 
 // UNWRITTEN: void IBrushPersistent::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output)
 // {
@@ -817,14 +817,14 @@
 
 // }
 
-// UNWRITTEN: unsigned char IBrushPersistent::Cine_SetTime(float fTime)
-// {
-//   unsigned char bReturn;
+bool IBrushPersistent::Cine_SetTime(float fTime)
+{
+	bool bResult = IBrush::Cine_SetTime(fTime);
 
+	m_fPreviousCinematicTime = Cine_GetTime();
 
-
-
-// }
+	return bResult;
+}
 
 
 
@@ -1024,37 +1024,37 @@
 
 // }
 
-// UNWRITTEN: void IBrushPersistent::Ghost()
-// {
+void IBrushPersistent::Ghost()
+{
+	if (m_bModifiesPathNetwork)
+		SetModifiesPaths(false, true);
+
+	IBrush::Ghost();
 
 
 
 
+}
+
+void IBrushPersistent::UnGhost()
+{
+	if (m_bModifiesPathNetwork)
+		SetModifiesPaths(true, true);
+
+	IBrush::UnGhost();
 
 
 
 
-// }
+}
 
-// UNWRITTEN: void IBrushPersistent::UnGhost()
-// {
+void IBrushPersistent::Event_Delete()
+{
+	if (m_bModifiesPathNetwork)
+		SetModifiesPaths(false, true);
 
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void IBrushPersistent::Event_Delete()
-// {
-
-
-
-
-// }
+	IBrush::Event_Delete();
+}
 
 // UNWRITTEN: void IBrushPersistent::Set_FadeOpacity(float opacity, TArray<IObject*>* pdLinkedObjects)
 // {
@@ -1086,10 +1086,10 @@
 
 
 
-// UNWRITTEN: unsigned char IBrushPersistent::Sleep_AttemptToSleep()
-// {
-
-// }
+bool IBrushPersistent::Sleep_AttemptToSleep()
+{
+	return !Cine_IsPlaying();
+}
 
 // UNWRITTEN: void IBrushPersistent::Mtx_SetWorld(const TMatrix4& input)
 // {
@@ -1373,89 +1373,89 @@
 
 
 
-// UNWRITTEN: TTextureMaterialType IBrushPersistent::GetTextureMaterialType(int nSubIndex)
-// {
-
-// }
-
-
-
-// UNWRITTEN: void IBrushPersistent::Event_CineStart()
-// {
-
-// }
+TTextureMaterialType IBrushPersistent::GetTextureMaterialType(int nSubIndex)
+{
+	return IBrush::GetTextureMaterialType(nSubIndex);
+}
 
 
 
-// UNWRITTEN: void IBrushPersistent::Event_CineEnd()
-// {
-
-// }
-
-
+void IBrushPersistent::Event_CineStart()
+{
+	m_aMoverSounds.Start(16);
+}
 
 
-// UNWRITTEN: char* IInvisibleBrush::GetScriptName() const { }
 
-// UNWRITTEN: IInvisibleBrush::IInvisibleBrush()
-// {
+void IBrushPersistent::Event_CineEnd()
+{
+	m_aMoverSounds.Stop();
+}
 
 
 
 
+IMPLEMENT_INSTANCE(IInvisibleBrush, "IBrushPersistent")
 
-// }
-// UNWRITTEN: IInvisibleBrush::~IInvisibleBrush()
-// {
-// }
-// UNWRITTEN: unsigned char IInvisibleBrush::Init()
-// {
+IInvisibleBrush::IInvisibleBrush()
+{
+	invisible = true;
+	m_lighting.shadowSceneFromStatic = false;
+	m_lighting.receiveSceneShadows = false;
 
+	managerFlags &= ~1;
+}
+IInvisibleBrush::~IInvisibleBrush()
+{
+}
+bool IInvisibleBrush::Init()
+{
+	if (!IBrushPersistent::Init())
+		return false;
 
+	invisible = true;
+	return true;
+}
+void IInvisibleBrush::Prop_Serialize()
+{
+	IBrushPersistent::Prop_Serialize();
 
-
-
-// }
-// UNWRITTEN: void IInvisibleBrush::Prop_Serialize()
-// {
-
-
-
-
-// }
-
-
-
-
-
-
-// UNWRITTEN: char* ICameraBlocker::GetScriptName() const { }
-
-// UNWRITTEN: ICameraBlocker::ICameraBlocker()
-// {
-
-
-
-
-// }
-// UNWRITTEN: ICameraBlocker::~ICameraBlocker()
-// {
-// }
-// UNWRITTEN: unsigned char ICameraBlocker::Init()
-// {
-
-
-
-
-// }
-
-// UNWRITTEN: void ICameraBlocker::Prop_Serialize()
-// {
+	__s_IInvisibleBrushScriptDef.Prop_Show(&invisible, false);
+	__s_IInvisibleBrushScriptDef.Prop_Show(&m_lighting, false);
+}
 
 
 
 
 
 
+IMPLEMENT_INSTANCE(ICameraBlocker, "IBrushPersistent")
 
-// }
+ICameraBlocker::ICameraBlocker()
+{
+	m_forcePhysicsClass = 256;
+	invisible = true;
+	m_lighting.shadowSceneFromStatic = false;
+	m_lighting.receiveSceneShadows = false;
+}
+ICameraBlocker::~ICameraBlocker()
+{
+}
+bool ICameraBlocker::Init()
+{
+	m_bBlockProjectiles = false;
+	m_bBlockPlayer = false;
+	m_bBlockNPC = false;
+	invisible = true;
+	return IBrushPersistent::Init();
+}
+void ICameraBlocker::Prop_Serialize()
+{
+	IBrushPersistent::Prop_Serialize();
+
+	__s_ICameraBlockerScriptDef.Prop_Show(&invisible, false);
+	__s_ICameraBlockerScriptDef.Prop_Show(&m_lighting, false);
+	__s_ICameraBlockerScriptDef.Prop_Show(&m_bBlockProjectiles, false);
+	__s_ICameraBlockerScriptDef.Prop_Show(&m_bBlockPlayer, false);
+	__s_ICameraBlockerScriptDef.Prop_Show(&m_bBlockNPC, false);
+}

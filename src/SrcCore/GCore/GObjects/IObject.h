@@ -329,7 +329,7 @@ public:
 	virtual void CinematicsTrigger(const TString& strSequence, bool bRelative);
 	virtual void Ghost();
 	virtual void UnGhost();
-
+	void SetModifiesPaths(bool bModifies, bool bUpdateNetwork);
 
 
 
