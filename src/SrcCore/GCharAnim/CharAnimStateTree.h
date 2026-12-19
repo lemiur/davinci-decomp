@@ -53,7 +53,7 @@ public:
 			IStandard->base.pIF->pBoneAnim->Root_Interp(m_model, interp);
 		}
 	}
-
+	int GetTick() const { return m_timeState.m_time.tickTime0; } // name reconstructed
 
 
 
@@ -72,6 +72,22 @@ public:
 		m_isTweeningOut = false;
 		m_tweenOutTicks = 0;
 		m_bRootContinuityTransition = false;
+	}
+
+	// GetMovement -- This step's share of the animation's root movement, with the tween's velocity blended in.
+	void GetMovement(float tickFraction, TCharTMUpdate& charUpdate, bool& bUpdateRenderLag, bool bAddTweenVelocity)
+	{
+		bUpdateRenderLag = true;
+		charUpdate.translation = m_translationTotal * tickFraction;
+		if (bAddTweenVelocity && m_tweenInvLen != 1.0f)
+		{
+			float t = tickFraction * (m_tweenInvLen * m_tweenElapsed);
+			TVector velocity = m_oldAveTranslation * MathSqr(tickFraction - t) + m_aveTranslation * t;
+			velocity.y = 0.0f;
+			charUpdate.translation += velocity;
+		}
+		MQuatScale(charUpdate.rotation, m_rotationTotal, tickFraction);
+		m_numTicksPlayed++;
 	}
 };
 

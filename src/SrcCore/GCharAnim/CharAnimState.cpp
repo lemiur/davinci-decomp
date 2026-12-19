@@ -258,22 +258,22 @@ void TCharAnimState::PriTweenTo(const TCAnimTime& dstTime, float tweenTicks, uns
 
 
 
+// NONMATCHING: retail calls TVector's operators (and MathSqr) out of line inside the inlined GetMovement; ours inlines them
+void TCharAnimState::MovGetDelta(float tickFraction, TCharTMUpdate& charUpdate, bool& bUpdateRenderLag, bool bAddTweenVelocity)
+{
+
+	for (int a = 0; a < 6; a++)
+	{
+		if (m_anims[a].m_isRunning && m_anims[a].m_updateMovement)
+		{
+			m_anims[a].GetMovement(tickFraction, charUpdate, bUpdateRenderLag, bAddTweenVelocity);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			return;
+		}
+	}
+	IStandard->base.pAbort(*TString("No running animation is has valid movement data."));
+}
 
 
 
@@ -338,10 +338,27 @@ void TCharAnimState::RestoreState()
 	}
 }
 
+void TCharAnimState::SecPlay(short anim, const char* pszName, const TCBoneAnimTarget& targetBones, bool bLoop, float speed, int tweenInTicks, int tweenOutTicks, int startTick, int priority, unsigned char slot)
+{
 
 
+	m_anims[slot].SetAnim(anim, startTick, tweenInTicks, 0.5f);
 
+	m_anims[slot].m_isRunning = true;
+	m_anims[slot].m_loop = bLoop;
+	m_anims[slot].m_speed = speed;
+	m_anims[slot].m_priority = priority;
+	m_anims[slot].m_tweenOutTicks = tweenOutTicks;
+	m_anims[slot].m_pAnimName = (char*)pszName;
+	m_anims[slot].m_tweenWeight = 0.5f;
+	m_anims[slot].m_isTweening = true;
+	m_anims[slot].m_isTweeningOut = false;
+	m_anims[slot].m_targetBones = targetBones;
 
+	TCAnimTime a;
+	a.tickTime0 = startTick;
+	a.tickTime1 = (short)startTick + 1;
+	a.t = 0.0f;
 
 
 
@@ -349,20 +366,45 @@ void TCharAnimState::RestoreState()
 
 
 
+	IStandard->base.pIF->pBoneAnim->Model_ManipulateRootAnims(m_model, anim, a, slot, priority, targetBones.m_bUseRootRel);
 
+	UpdateBones(slot, targetBones);
+}
 
+void TCharAnimState::UpdateBones(unsigned char slot, const TCBoneAnimTarget& target)
+{
+	unsigned int boneBits[8];
+	MemSet(boneBits, 0, sizeof(boneBits));
 
 
 
 
+	for (int t = 0; t < target.m_nBones; t++)
+	{
+		short b = target.m_bones[t];
 
 
 
 
 
+		boneBits[b >> 5] |= 1 << (b & 31);
 
+		if (m_anims[slot].m_priority >= m_anims[m_boneOwners[b]].m_priority)
+		{
+			m_boneOwners[b] = slot;
+			IStandard->base.pIF->pBoneAnim->Bone_SetAnim(m_model, b, &m_anims[slot].m_timeState, true);
+		}
+	}
 
+	for (int i = 0; i < m_nBones; i++)
+	{
+		if (m_boneOwners[i] == slot && !(boneBits[i >> 5] & (1 << (i & 31))))
+		{
 
+			m_boneOwners[i] = 0;
+			IStandard->base.pIF->pBoneAnim->Bone_SetAnim(m_model, (unsigned short)i, &m_anims->m_timeState, true);
+		}
+	}
 
 
 
@@ -379,49 +421,7 @@ void TCharAnimState::RestoreState()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void TCharAnimState::SecTweenTo(unsigned char slot, const TCAnimTime& dst, float tweenTicks)
 {
@@ -541,35 +541,35 @@ void TCharAnimState::SecTweenTo(unsigned char slot, const TCAnimTime& dst, float
 
 
 
+bool TCharAnimState::SecIsPlaying(unsigned char slot, bool bIgnoreTweeningOut, const char* pOptionalRequiredAnimMatch, int optionalFrameMatch, float optionalSpeedMatch)
+{
+
+
+	if (!m_anims[slot].m_isRunning)
+		return false;
+
+	if (bIgnoreTweeningOut && m_anims[slot].m_isTweeningOut)
+		return false;
+
+	if (pOptionalRequiredAnimMatch)
+	{
+		if (StrICmp(pOptionalRequiredAnimMatch, m_anims[slot].m_pAnimName))
+			return false;
+	}
+
+
+	if (optionalFrameMatch >= 0 && optionalFrameMatch != m_anims[slot].GetTick())
+		return false;
 
 
 
 
 
+	if (optionalSpeedMatch >= 0.0f && optionalSpeedMatch != m_anims[slot].m_speed)
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return m_anims[slot].m_isRunning;
+}
 
 
 
@@ -578,9 +578,9 @@ void TCharAnimState::SecTweenTo(unsigned char slot, const TCAnimTime& dst, float
 
 int TCharAnimState::SecGetTick(unsigned char slot)
 {
-	TCharAnimStateTree& tree = m_anims[slot];
+	return m_anims[slot].GetTick();
 
-	return tree.m_timeState.m_time.tickTime0;
+
 
 }
 

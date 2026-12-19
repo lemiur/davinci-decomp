@@ -1,7 +1,7 @@
 #ifndef STDANIMATIONTYPES_H
 #define STDANIMATIONTYPES_H
 #include "stdMemory.h" // MemSet
-
+#include "StdMathInclude.h" // MathSqr
 // Types shared by the bone-animation code (CIBone, GMAnimMesh, the GCharAnim state classes).
 
 
@@ -35,7 +35,7 @@ public:
 	short m_bones[64];
 	bool m_bUseRootRel;
 
-	TCBoneAnimTarget() : m_nBones(0), m_bUseRootRel(true) {}
+	TCBoneAnimTarget() : m_nBones(0), m_bUseRootRel(true) {} TCBoneAnimTarget& operator=(const TCBoneAnimTarget& o) { m_bUseRootRel = o.m_bUseRootRel; m_nBones = o.m_nBones; for (int i = 0; i < m_nBones; i++) m_bones[i] = o.m_bones[i]; return *this; }
 };
 
 class TCDimension

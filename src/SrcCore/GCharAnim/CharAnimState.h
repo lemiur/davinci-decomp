@@ -25,11 +25,11 @@ public:
 	void MovGetDelta(float tickFraction, TCharTMUpdate& charUpdate, bool& bUpdateRenderLag, bool bAddTweenVelocity);
 	bool SaveState(short anim, int tickInit);
 	void RestoreState();
-	void SecPlay(short anim, const char* pszName, const TCBoneAnimTarget& targetBones, bool bLoop, float speed, int tweenInTicks, int tweenOutTicks, int tickInit, int priority, unsigned char slot);
+	void SecPlay(short anim, const char* pszName, const TCBoneAnimTarget& targetBones, bool bLoop, float speed, int tweenInTicks, int tweenOutTicks, int startTick, int priority, unsigned char slot);
 	void UpdateBones(unsigned char slot, const TCBoneAnimTarget& target);
 	void SecTweenTo(unsigned char slot, const TCAnimTime& dst, float tweenTicks);
 	void SecUpdateAll();
-	bool SecIsPlaying(unsigned char slot, bool bIgnoreTweeningOut, const char* pOptionalRequiredAnimMatch, int optionalFrameMatch, float optionalFrameRange);
+	bool SecIsPlaying(unsigned char slot, bool bIgnoreTweeningOut, const char* pOptionalRequiredAnimMatch, int optionalFrameMatch, float optionalSpeedMatch);
 	int SecGetTick(unsigned char slot);
 	void SecStop(unsigned char slot, int tweenTicks);
 	int PriGetNumTicks();
