@@ -44,6 +44,7 @@ public:
 	};
 
 	TAI(ICharacter* pChar);
+	~TAI();
 	IPickup* GetGiveItem(bool bRemove);
 	static void PathNodeNetworkChanged();
 
