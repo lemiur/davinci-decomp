@@ -626,7 +626,7 @@ public:
 
 	bool operator==(const TVector& cmp) const;
 	float LengthHorizSquared() const { return x * x + z * z; }
-	bool operator!=(const TVector& other) const { return !(x == other.x && y == other.y && z == other.z); }
+	bool operator!=(const TVector& other) const { return !(*this == other); }
 	static TVector ZERO;
 
 
