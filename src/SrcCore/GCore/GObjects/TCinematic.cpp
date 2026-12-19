@@ -38,45 +38,45 @@ void TCineList::RemoveAllEvents()
 	m_iLastAccess = iterator();
 }
 
+void TCineList::UpdateIDLinks(TIDLinkHash& aIDLinkHash)
+{
+	for (TEventIterator i = begin(); i != end(); ++i)
+	{
+		(*i)->UpdateIDLinks(aIDLinkHash);
+	}
+}
 
-// TODO TCineList::UpdateIDLinks(TIDLinkHash&)
+bool TCineList::IsInstanceRef(IInstance* pInstance)
+{
+	bool bReturn = false;
 
+	for (TEventIterator i = begin(); i != end(); ++i)
+	{
+		if ((*i)->IsInstanceRef(pInstance))
+		{
+			bReturn = true;
+			break;
+		}
+	}
 
+	return bReturn;
+}
 
+void TCineList::UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew)
+{
+	for (TEventIterator i = begin(); i != end(); ++i)
+	{
+		(*i)->UpdateInstanceRef(pInstanceOld, pInstanceNew);
+	}
+}
 
-
-
-
-// TODO TCineList::IsInstanceRef(IInstance*)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// TODO TCineList::UpdateInstanceRef(IInstance*,IInstance*)
-
-
-
-
-
-
-
-// TODO TCineList::AccumulateInstanceRef(TArray<IInstance*>&)
-
-
-
-
-
+void TCineList::AccumulateInstanceRef(TArray<IInstance*>& aInstanceArray)
+{
+	for (TEventIterator i = begin(); i != end(); ++i)
+	{
+		(*i)->AccumulateInstanceRef(aInstanceArray);
+	}
+}
 
 
 void TCineList::SerializeEvent(TCine_Event* pEvent)
@@ -1020,83 +1020,83 @@ float TCineAlphaList::GetAlpha(float fTime)
 
 
 
-// UNWRITTEN: TCinematic::TCinematic()
-// {
-// 	m_isLocalIdentity = false;
-// 	m_noScalePresent = false;
+TCinematic::TCinematic()
+	: m_isLocalIdentity(false), m_noScalePresent(false), m_firstEventTime(FLT_MAX), m_lastEventTime(0.0f)
+{
+	m_pCineEventData = 0;
 
-// 	m_firstEventTime = FLT_MAX;
-// 	m_lastEventTime = 0.0f;
+	m_nSingleEventCount = 0;
+	m_vPivot.Set(0.0f, 0.0f, 0.0f);
+	m_bLoop = false;
+	m_bInvertRotations = false;
 
-
-// 	m_pCineEventData = 0;
-// 	m_nSingleEventCount = 0;
-// 	m_vPivot.Set(0.0f, 0.0f, 0.0f);
-// 	m_bLoop = false;
-// 	m_bInvertRotations = false;
-
-// 	m_aCineListList.Add(&m_aCinePositionList);
-// 	m_aCineListList.Add(&m_aCineOrientationList);
-// 	m_aCineListList.Add(&m_aCineLocalRotationList);
-// 	m_aCineListList.Add(&m_aCineScaleList);
-// 	m_aCineListList.Add(&m_aCineFOVList);
-// 	m_aCineListList.Add(&m_aCineFadeList);
-// 	m_aCineListList.Add(&m_aCineTimeScaleList);
-// 	m_aCineListList.Add(&m_aCineAlphaList);
-// 	m_aCineListList.Add(&m_aCineAnimationTriggerList);
-// 	m_aCineListList.Add(&m_aCineEventList);
-// 	m_aCineListList.Add(&m_aCineDiffusePositionList);
-// 	m_aCineListList.Add(&m_aCineDiffuseRotationList);
-// 	m_aCineListList.Add(&m_aCineDiffuseScaleList);
-// 	m_aCineListList.Add(&m_aCineSpecularPositionList);
-// 	m_aCineListList.Add(&m_aCineSpecularRotationList);
-// 	m_aCineListList.Add(&m_aCineSpecularScaleList);
-// 	m_aCineListList.Add(&m_aCineNormalPositionList);
-// 	m_aCineListList.Add(&m_aCineNormalRotationList);
-// 	m_aCineListList.Add(&m_aCineNormalScaleList);
-// 	m_aCineListList.Add(&m_aCineAlphaPositionList);
-// 	m_aCineListList.Add(&m_aCineAlphaRotationList);
-// 	m_aCineListList.Add(&m_aCineAlphaScaleList);
-// }
+	m_aCineListList.Add(&m_aCinePositionList);
+	m_aCineListList.Add(&m_aCineOrientationList);
+	m_aCineListList.Add(&m_aCineLocalRotationList);
+	m_aCineListList.Add(&m_aCineScaleList);
+	m_aCineListList.Add(&m_aCineFOVList);
+	m_aCineListList.Add(&m_aCineFadeList);
+	m_aCineListList.Add(&m_aCineTimeScaleList);
+	m_aCineListList.Add(&m_aCineAlphaList);
+	m_aCineListList.Add(&m_aCineAnimationTriggerList);
+	m_aCineListList.Add(&m_aCineEventList);
+}
 
 
 
 
-// UNWRITTEN: TCinematic& TCinematic::operator=(const TCinematic& aCinematic)
-// {
-// 	m_isLocalIdentity = false;
-// 	m_noScalePresent = false;
-// 	m_firstEventTime = aCinematic.m_firstEventTime;
-// 	m_lastEventTime = aCinematic.m_lastEventTime;
-// 	m_nSingleEventCount = aCinematic.m_nSingleEventCount;
-// 	m_strName = aCinematic.m_strName;
-// 	m_vPivot = aCinematic.m_vPivot;
-// 	m_bLoop = aCinematic.m_bLoop;
-// 	m_bInvertRotations = aCinematic.m_bInvertRotations;
-// 	m_aCinePositionList = aCinematic.m_aCinePositionList;
-// 	m_aCineOrientationList = aCinematic.m_aCineOrientationList;
-// 	m_aCineLocalRotationList = aCinematic.m_aCineLocalRotationList;
-// 	m_aCineScaleList = aCinematic.m_aCineScaleList;
-// 	m_aCineFOVList = aCinematic.m_aCineFOVList;
-// 	m_aCineFadeList = aCinematic.m_aCineFadeList;
-// 	m_aCineTimeScaleList = aCinematic.m_aCineTimeScaleList;
-// 	m_aCineAlphaList = aCinematic.m_aCineAlphaList;
-// 	m_aCineAnimationTriggerList = aCinematic.m_aCineAnimationTriggerList;
-// 	m_aCineEventList = aCinematic.m_aCineEventList;
-// 	m_aCineDiffusePositionList = aCinematic.m_aCineDiffusePositionList;
-// 	m_aCineDiffuseRotationList = aCinematic.m_aCineDiffuseRotationList;
-// 	m_aCineDiffuseScaleList = aCinematic.m_aCineDiffuseScaleList;
-// 	m_aCineSpecularPositionList = aCinematic.m_aCineSpecularPositionList;
-// 	m_aCineSpecularRotationList = aCinematic.m_aCineSpecularRotationList;
-// 	m_aCineSpecularScaleList = aCinematic.m_aCineSpecularScaleList;
-// 	m_aCineNormalPositionList = aCinematic.m_aCineNormalPositionList;
-// 	m_aCineNormalRotationList = aCinematic.m_aCineNormalRotationList;
-// 	m_aCineNormalScaleList = aCinematic.m_aCineNormalScaleList;
-// 	m_aCineAlphaPositionList = aCinematic.m_aCineAlphaPositionList;
-// 	m_aCineAlphaRotationList = aCinematic.m_aCineAlphaRotationList;
-// 	m_aCineAlphaScaleList = aCinematic.m_aCineAlphaScaleList;
-// 	return *this;
-// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TCinematic& TCinematic::operator=(const TCinematic& aCinematic)
+{
+	m_isLocalIdentity = false;
+	m_noScalePresent = false;
+	m_firstEventTime = aCinematic.m_firstEventTime;
+	m_lastEventTime = aCinematic.m_lastEventTime;
+	m_nSingleEventCount = aCinematic.m_nSingleEventCount;
+	m_strName = aCinematic.m_strName;
+	m_vPivot = aCinematic.m_vPivot;
+	m_bLoop = aCinematic.m_bLoop;
+	m_bInvertRotations = aCinematic.m_bInvertRotations;
+
+	m_aCinePositionList = aCinematic.m_aCinePositionList;
+	m_aCineOrientationList = aCinematic.m_aCineOrientationList;
+	m_aCineLocalRotationList = aCinematic.m_aCineLocalRotationList;
+	m_aCineScaleList = aCinematic.m_aCineScaleList;
+	m_aCineFOVList = aCinematic.m_aCineFOVList;
+	m_aCineFadeList = aCinematic.m_aCineFadeList;
+	m_aCineTimeScaleList = aCinematic.m_aCineTimeScaleList;
+	m_aCineAlphaList = aCinematic.m_aCineAlphaList;
+	m_aCineAnimationTriggerList = aCinematic.m_aCineAnimationTriggerList;
+	m_aCineEventList = aCinematic.m_aCineEventList;
+
+	return *this;
+}
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1212,45 +1212,45 @@ void TCinematic::InitInLevel()
 // 	UpdateLargestSingleEventCount();
 // }
 
+void TCinematic::UpdateIDLinks(TIDLinkHash& aIDLinkHash)
+{
+	for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
+	{
+		m_aCineListList[i]->UpdateIDLinks(aIDLinkHash);
+	}
+}
 
-// TODO TCinematic::UpdateIDLinks(TIDLinkHash&)
+bool TCinematic::IsInstanceRef(IInstance* pInstance)
+{
+	bool bReturn = false;
 
+	for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
+	{
+		if (m_aCineListList[i]->IsInstanceRef(pInstance))
+		{
+			bReturn = true;
+			break;
+		}
+	}
 
+	return bReturn;
+}
 
+void TCinematic::UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew)
+{
+	for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
+	{
+		m_aCineListList[i]->UpdateInstanceRef(pInstanceOld, pInstanceNew);
+	}
+}
 
-
-
-
-// TODO TCinematic::IsInstanceRef(IInstance*)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// TODO TCinematic::UpdateInstanceRef(IInstance*,IInstance*)
-
-
-
-
-
-
-
-// TODO TCinematic::AccumulateInstanceRef(TArray<IInstance*>&)
-
-
-
-
-
+void TCinematic::AccumulateInstanceRef(TArray<IInstance*>& aInstanceArray)
+{
+	for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
+	{
+		m_aCineListList[i]->AccumulateInstanceRef(aInstanceArray);
+	}
+}
 
 int TCinematic::GetEventCount()
 {
@@ -1448,76 +1448,76 @@ void TCinematic::EnableLooping(bool bEnable)
 	}
 }
 
+void TCinematic::UpdateLargestSingleEventCount()
+{
+	m_nSingleEventCount = 0;
 
-// UNWRITTEN: void TCinematic::UpdateLargestSingleEventCount()
-// {
-// 	m_nSingleEventCount = 0;
-// 	if (m_aCinePositionList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineOrientationList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineLocalRotationList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineScaleList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineFOVList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineTimeScaleList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineFadeList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineAlphaList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineAnimationTriggerList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineDiffusePositionList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineDiffuseRotationList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineDiffuseScaleList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineSpecularPositionList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineSpecularRotationList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineSpecularScaleList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineNormalPositionList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineNormalRotationList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineNormalScaleList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineAlphaPositionList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineAlphaRotationList.Length())
-// 		m_nSingleEventCount++;
-// 	if (m_aCineAlphaScaleList.Length())
-// 		m_nSingleEventCount++;
-// 	float fPrevTime = -FLT_MAX;
-// 	int nEventCount = 0;
-// 	int nTempCount = 0;
-// 	for (TCineList::TEventIterator iEvent = m_aCineEventList.Begin(); iEvent != m_aCineEventList.End(); ++iEvent)
-// 	{
-// 		if (MathIsEqual((*iEvent)->m_fTime, fPrevTime, 0.001f))
-// 			nTempCount++;
-// 		else
-// 		{
-// 			fPrevTime = (*iEvent)->m_fTime;
-// 			nTempCount = 1;
-// 		}
-// 		nEventCount = MMax(nEventCount, nTempCount);
-// 	}
-// 	m_nSingleEventCount += nEventCount;
-// }
+	if (m_aCinePositionList.Length())
+	{
+		m_nSingleEventCount++;
+	}
+
+	if (m_aCineOrientationList.Length())
+	{
+		m_nSingleEventCount++;
+	}
+
+	if (m_aCineLocalRotationList.Length())
+	{
+		m_nSingleEventCount++;
+	}
+
+	if (m_aCineScaleList.Length())
+	{
+		m_nSingleEventCount++;
+	}
+
+	if (m_aCineFOVList.Length())
+	{
+		m_nSingleEventCount++;
+	}
+
+	if (m_aCineTimeScaleList.Length())
+	{
+		m_nSingleEventCount++;
+	}
+
+	if (m_aCineFadeList.Length())
+	{
+		m_nSingleEventCount++;
+	}
+
+	if (m_aCineAlphaList.Length())
+	{
+		m_nSingleEventCount++;
+	}
+
+	if (m_aCineAnimationTriggerList.Length())
+	{
+		m_nSingleEventCount++;
+	}
+
+	float fPrevTime = -FLT_MAX;
+	int nEventCount = 0;
+	int nTempCount = 0;
+
+	for (TCineList::TEventIterator iEvent = m_aCineEventList.Begin(); iEvent != m_aCineEventList.End(); ++iEvent)
+	{
+		if (MathIsEqual((*iEvent)->m_fTime, fPrevTime, 0.001f))
 
 
+			nTempCount++;
+		else
+		{
+			fPrevTime = (*iEvent)->m_fTime;
+			nTempCount = 1;
+		}
 
+		nEventCount = MMax(nEventCount, nTempCount);
+	}
 
-
-
-
-
+	m_nSingleEventCount += nEventCount;
+}
 
 
 

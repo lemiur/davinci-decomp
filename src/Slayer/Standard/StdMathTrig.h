@@ -451,5 +451,5 @@ inline double MAbs(double value)
 	return value < 0.0 ? -value : value;
 
 }
-
+inline bool MathIsEqual(float t1, float u2, float e3) { return MAbs(t1 - u2) <= e3; }
 #endif
