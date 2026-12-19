@@ -56,8 +56,8 @@ inline void TGCSRangeState::EnterStandard(const TScrRange* pRange, const TScrLoc
 	m_dir = pRange->direction;
 	m_dirF = m_dir;
 	m_delta = m_dir * (m_end - m_begin);
-	m_scaleSpeed = 1.0f;
-	m_scaleSpeedInv = 1.0f;
+	m_scaleSpeedInv = m_scaleSpeed = 1.0f;
+
 	m_bTickedSingle = false;
 }
 
@@ -98,9 +98,9 @@ public:
 		{
 			EnterStandard(pRange, 0);
 			m_cur = m_end;
-			return;
 		}
-		EnterStandard(pRange, 0);
+		else
+			EnterStandard(pRange, 0);
 		m_step = pRange->data0;
 		m_stepInv = 1.0f / pRange->data0;
 	}

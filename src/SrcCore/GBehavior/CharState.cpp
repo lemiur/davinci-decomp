@@ -1,8 +1,8 @@
 #include "CharState.h"
 #include "CharStateRange.h"
 #include "ScrTypes.h"
-
-
+#include "GMCharMesh.h"
+#include "CharAnimState.h"
 
 
 
@@ -35,39 +35,104 @@ static TTimerManager* s_pTimerManager;
 
 
 
+TCharState::TCharState(const TScriptCharacter* _pInterpreter, TGMCharMesh* pMesh, const TFileName& filename, const TScrCategory* pCategory, bool bDelayedInit)
+{
 
 
+	m_bSkipTick = false;
+	m_bFirstTick = true;
 
+	m_pMesh = pMesh;
 
+	m_bInTransition = false;
 
+	executedLoopanim = false;
 
+	m_bCallEnterCode = false;
 
+	m_bAllowTransitions = false;
 
+	m_pRangeFirst = 0;
+	m_pRangeLast = 0;
+	m_pRangeCur = 0;
 
+	m_iSeqTick = 0;
+	m_lastTickExecuted = -1024;
+	m_transitionCount = 0;
 
+	scriptSpeed = 1.0f;
+	scaleSpeed = 1.0f;
 
+	m_bCachedInit = false;
+	m_bCachedInitSound = false;
 
+	m_iForceTweenTime = m_iForceSkipTime = -1;
 
+	m_isLeavingSequence = false;
 
+	pInterpreter = const_cast<TScriptCharacter*>(_pInterpreter);
 
+	if (!bDelayedInit)
+		LinkMeshPair(filename);
 
+	m_canExecuteLoopAnim = true;
+	pCurrentSequence = 0;
+	pTransitioningTo = 0;
+	pOldSequence = 0;
 
+	executedInitScript = false;
 
+	m_pCategory = new TScrCategory;
 
+	if (pCategory)
+		MemCpy(m_pCategory, pCategory, sizeof(TScrCategory));
+	else
+	{
 
+		MemCpy(m_pCategory, &pInterpreter->classInfo.dCategory[0], sizeof(TScrCategory));
+	}
 
+	pLocals = pInterpreter->pLocals->Clone();
+	pLocals->__subcategory = m_pCategory->pDesc;
 
+	haltTicks = 0;
 
+	m_pRangeState = 0;
 
+	isTweening = false;
+	m_tweenLen = 0;
+	m_tweenInvLen = 0.0f;
+	m_tweenElapse = 0;
 
+	globalScriptTick = 0;
 
+	dClassification.Add(TString(pInterpreter->classInfo.category1 ? pInterpreter->classInfo.category1 : "<Unassigned>"));
+	dClassification.Add(TString(pInterpreter->classInfo.category2 ? pInterpreter->classInfo.category2 : "<Unassigned>"));
+	if (!m_pCategory->pDesc)
+	{
 
+		dClassification.Add(TString("<Unassigned>"));
+	}
+	else
+		dClassification.Add(TString(m_pCategory->pDesc));
 
+	m_pRangeHandlers[0] = new TGCSRangeState;
+	m_pRangeHandlers[1] = new TGCSRangeStateRepeat;
+	m_pRangeHandlers[2] = new TGCSRangeStateStep;
+	m_pRangeHandlers[3] = new TGCSRangeStateTween;
 
 
+	if (!bDelayedInit)
+	{
+		m_rglpSequenceTable = new TScrSequence*[pInterpreter->nSequence];
 
 
 
+		MemSet(m_rglpSequenceTable, 0, pInterpreter->nSequence * sizeof(TScrSequence*));
+	}
+	else
+		m_rglpSequenceTable = 0;
+}
 
 
 
@@ -81,101 +146,36 @@ static TTimerManager* s_pTimerManager;
 
 
 
+void TCharState::DelayedInit(const TFileName& filename)
+{
+	LinkMeshPair(filename);
 
+	m_rglpSequenceTable = new TScrSequence*[pInterpreter->nSequence];
 
 
 
+	MemSet(m_rglpSequenceTable, 0, pInterpreter->nSequence * sizeof(TScrSequence*));
 
+	Init(false);
+}
 
+TCharState::~TCharState()
+{
+	for (int i = 0; i < 4; i++)
+		delete m_pRangeHandlers[i];
 
 
 
 
 
+	delete m_pCategory;
+	delete m_pMesh->m_pAnimState;
 
+	delete pLocals;
+	delete[] m_rglpSequenceTable;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ClearAndDelete(m_dStateList);
+}
 
 
 bool TCharState::IsBackwards()

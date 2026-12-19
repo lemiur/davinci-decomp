@@ -4,6 +4,7 @@
 #include "StdDynArray.h"
 #include "StdBitField.h"
 #include "StdFileName.h"
+#include "ScrTypes.h" // TScriptCharacter, TCharacterMeshPair
 
 class TScriptCharacter;
 class TCharacterMeshPair;
@@ -316,6 +317,19 @@ public:
 	bool m_bSkipTick; // +0xde
 	bool m_bFirstTick; // +0xdf
 	TBitField<64> m_currentCategory; // +0xe0
+
+	void LinkMeshPair(const TFileName& filename);
 };
+
+// LinkMeshPair -- Finds the character class's loaded mesh this state's file belongs to.
+inline void TCharState::LinkMeshPair(const TFileName& filename)
+{
+	for (pMeshPair = pInterpreter->pLockList; pMeshPair; pMeshPair = pMeshPair->pNext)
+	{
+		pMeshPair->meshName.GetFilePath(); // retail calls it and drops the path
+		if (pMeshPair->meshName.Compare(filename, 15))
+			break;
+	}
+}
 
 #endif // CHARSTATE_H
