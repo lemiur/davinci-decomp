@@ -80,7 +80,7 @@ const float DEG_TO_RAD = 0.0174532924f;
 
 
 
-// UNWRITTEN: void TLensGlow::Prop_Serialize(TScriptDef* pScriptDef)
+// UNWRITTEN: void TLensGlow::Prop_Serialize(TScriptDef* pScriptDef) -- needs TParticleSynthInterface::GetLensFlareTextures (slot 14) declared in eparticlesynthImplement.h
 // {
 //   TArray dLensTextures;
 
@@ -94,7 +94,7 @@ const float DEG_TO_RAD = 0.0174532924f;
 
 
 
-// UNWRITTEN: void TLensReflect::Prop_Serialize(TScriptDef* pScriptDef)
+// UNWRITTEN: void TLensReflect::Prop_Serialize(TScriptDef* pScriptDef) -- needs TParticleSynthInterface::GetLensFlareTextures (slot 14) declared in eparticlesynthImplement.h
 // {
 //   TArray dLensTextures;
 
@@ -120,33 +120,33 @@ void TLensFlare_RenderOpts::Init()
 	if (m_fWashoutAngleInv == 0.0f) m_fWashoutAngleInv = 0.000001f;
 }
 
-// UNWRITTEN: void TLensFlare_RenderOpts::Prop_Serialize(TScriptDef* pScriptDef)
-// {
+void TLensFlare_RenderOpts::Prop_Serialize(TScriptDef* pScriptDef)
+{
+	pScriptDef->Prop_AddFlt("Visibility-test Time", m_fVisibilityTestTime, 0, 0.0f, 10.0f)->nSlayEdPropType = 1;
+	pScriptDef->Prop_AddFlt("Fade IN Time", m_fFadeInTime, 0, 0.0f, 10.0f);
+	pScriptDef->Prop_AddFlt("Fade OUT Time", m_fFadeOutTime, 0, 0.0f, 10.0f);
+	pScriptDef->Prop_AddFlt("Fade Angle Begin", m_fViewFadeAngleBegin, 0, 0.0f, 100.0f)->nSlayEdPropType = 1;
+	pScriptDef->Prop_AddFlt("Fade Angle End", m_fViewFadeAngleEnd, 0, 0.0f, 100.0f)->nSlayEdPropType = 1;
+	pScriptDef->Prop_AddFlt("Fade Distance Begin", m_fDistanceFadeBegin, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 1;
+	pScriptDef->Prop_AddFlt("Fade Distance End", m_fDistanceFadeEnd, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 1;
+
+	pScriptDef->Prop_AddFlt("Washout Angle", m_fWashoutAngle, 0, 0.0f, 90.0f);
+	pScriptDef->Prop_AddFlt("Washout Max Alpha", m_fMaxWashAlpha, 0, 0.0f, 1.0f);
+
+	pScriptDef->Prop_AddFlt("Distance to begin screen edge fade (%)", m_fEdgeFadeDistance, 0, 0.0f, 100.0f)->nSlayEdPropType = 1;
+	pScriptDef->Prop_AddFlt("Bounding Sphere", m_fBoundSphere, 0, 0.0f, 10000)->nSlayEdPropType = 1;
 
 
+	pScriptDef->_fl_Prop_AddFlg_Begin("Options", m_flgOptions, 0, __FILE__, __LINE__);
+	pScriptDef->Prop_AddFlgBit("Wash-out screen when centered", m_flgOptions, 0, 2)->nSlayEdPropType = 1;
+	pScriptDef->Prop_AddFlgBit("Fade based on angle", m_flgOptions, 0, 1)->nSlayEdPropType = 1;
+	pScriptDef->Prop_AddFlgBit("Shrink Glow on Fade", m_flgOptions, 0, 16)->nSlayEdPropType = 1;
+	pScriptDef->Prop_AddFlgBit("Occluded by Characters", m_flgOptions, 0, 4)->nSlayEdPropType = 1;
+	pScriptDef->Prop_AddFlgBit("Occluded by Scene", m_flgOptions, 0, 8)->nSlayEdPropType = 1;
+	pScriptDef->Prop_AddFlgBit("Glow on LENS", m_flgOptions, 0, 32)->nSlayEdPropType = 1;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	pScriptDef->Prop_AddFlg_End();
+}
 
 
 
