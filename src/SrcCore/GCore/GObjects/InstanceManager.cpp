@@ -1870,22 +1870,32 @@ TProperty* TScriptDef::Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix,
 
 
 
-// UNWRITTEN: TProperty* TScriptDef::__Prop_AddInst(const char* pFieldName, int& field, bool bID, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList)
-// {
-//   TInstanceProperty_Instance aProperty;
-//   TInstanceProperty_Instance* pProperty;
+TProperty* TScriptDef::__Prop_AddInst(const char* pFieldName, int& field, bool bID, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList)
+{
 
 
+	TInstanceProperty_Instance aProperty;
+	TInstanceProperty_Instance* pProperty = &aProperty;
+	pProperty->SetConstraints(aRuntimeIDList, bID);
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
+TProperty* TScriptDef::__Prop_AddInstList(const char* pFieldName, TArray<int>& field, bool bID, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList)
+{
 
 
+	TInstanceProperty_Instance aProperty;
+	TInstanceProperty_Instance* pProperty = &aProperty;
+	pProperty->SetConstraints(aRuntimeIDList, bID);
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	pProperty->maxItem = nMaxItems;
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
-// }
 
-// UNWRITTEN: TProperty* TScriptDef::__Prop_AddInstList(const char* pFieldName, TArray<int>& field, bool bID, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList)
-// {
-//   TInstanceProperty_Instance aProperty;
-//   TInstanceProperty_Instance* pProperty;
 
 
 
@@ -1893,7 +1903,6 @@ TProperty* TScriptDef::Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix,
 
 
 
-// }
 
 
 
@@ -1950,8 +1959,14 @@ TProperty* TScriptDef::Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix,
 
 
 
+TProperty* TScriptDef::Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, TTypeInfoPrim nID)
+{
+	TArray<TTypeInfoPrim> aRuntimeIDList;
 
+	aRuntimeIDList.Add(nID);
 
+	return Prop_AddClass(pFieldName, field, flags, aRuntimeIDList);
+}
 
 
 
@@ -1959,55 +1974,40 @@ TProperty* TScriptDef::Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix,
 
 
 
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, TTypeInfoPrim nID)
-// {
-//   TArray aRuntimeIDList;
 
+TProperty* TScriptDef::Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, TTypeInfoPrim nID)
+{
+	TArray<TTypeInfoPrim> aRuntimeIDList;
 
+	aRuntimeIDList.Add(nID);
 
+	return Prop_AddClassList(pFieldName, field, nMaxItems, flags, aRuntimeIDList);
+}
 
-// }
+TProperty* TScriptDef::Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList)
+{
 
 
+	TInstanceProperty_Class aProperty;
+	TInstanceProperty_Class* pProperty = &aProperty;
+	pProperty->SetConstraints(aRuntimeIDList);
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
+TProperty* TScriptDef::Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList)
+{
 
 
-
-
-
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, TTypeInfoPrim nID)
-// {
-//   TArray aRuntimeIDList;
-
-
-
-
-// }
-
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList)
-// {
-//   TInstanceProperty_Class aProperty;
-//   TInstanceProperty_Class* pProperty;
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: TProperty* TScriptDef::Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList)
-// {
-//   TInstanceProperty_Class aProperty;
-//   TInstanceProperty_Class* pProperty;
-
-
-
-
-
-
-
-// }
+	TInstanceProperty_Class aProperty;
+	TInstanceProperty_Class* pProperty = &aProperty;
+	pProperty->SetConstraints(aRuntimeIDList);
+	pProperty->Init(Prop_GetOffset(&field), pFieldName, flags | PROPERTY_STATIC);
+	pProperty->maxItem = nMaxItems;
+	Prop_StandardPropertyAdd((TProperty*&)pProperty, 0);
+	return pProperty;
+}
 
 // UNWRITTEN: TProperty* TScriptDef::Prop_AddMesh(const char* pFieldName, const char* pszPath, TGMMeshSpec& field, unsigned short flags)
 // {

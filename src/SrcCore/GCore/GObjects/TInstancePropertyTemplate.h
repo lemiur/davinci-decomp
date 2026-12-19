@@ -733,39 +733,39 @@ struct TInstanceProperty_Instance : public TInstancePropertyTemplate<TProperty>
 
 
 
+struct TInstanceProperty_Class : public TInstancePropertyTemplate<TProperty>
+{
+	PROPERTY_RTTI(TInstanceProperty_Class, TProperty)
+
+	TArray<TTypeInfoPrim> aRuntimeIDList;
+
+	TInstanceProperty_Class() { nSlayEdPropType = 2; }
+	virtual void SetConstraints(const TArray<TTypeInfoPrim>& _aRuntimeIDList);
+	virtual void InitProperty(const TProperty* pProperty);
+	virtual ~TInstanceProperty_Class() {}
+	virtual bool Equals(const TProperty* pProperty, bool bCompareDesc) const;
+	virtual TString GetString(void* pCurrent, short nArrayIndex) const;
+	virtual TString GetConstraintsString() const;
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_Class; }
+
+	virtual int GetSize() const { return maxItem ? sizeof(TArray<TTypeInfoPrim>) : sizeof(TTypeInfoPrim); }
+	virtual const char* GetTypeName() const { return "Class"; }
+	virtual unsigned int GetType() const { return 27; }
+	virtual void Serialize(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nIndex);
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	virtual TArray<TTypeInfoPrim>* GetList(void* aPropertyDataPtr) const { return (TArray<TTypeInfoPrim>*)GetPropertyDataPtr(aPropertyDataPtr); }
+	virtual int GetListLength(void* aPropertyDataPtr) const { return GetList(aPropertyDataPtr)->Length(); }
+	virtual TTypeInfoPrim GetDefaultValue(void* aPropertyDataPtrDefault) const;
+	virtual void AddItem(void* aPropertyDataPtr, void* aPropertyDataPtrDefault) { GetList(aPropertyDataPtr)->Add(GetValue(aPropertyDataPtrDefault, 0)); }
+	virtual void RemoveItem(void* aPropertyDataPtr, short nArrayIndex) { GetList(aPropertyDataPtr)->Remove(nArrayIndex); }
+	virtual TTypeInfoPrim GetValue(void* aPropertyDataPtr, short nArrayIndex) const;
+	virtual void SetValue(void* aPropertyDataPtr, TTypeInfoPrim newValue, short nArrayIndex);
+};
 
 
 
