@@ -5,7 +5,7 @@
 #include "EGInterface.h"
 #include "eparticlesynthImplement.h"
 #include "StdSimple.h"
-
+#include "TParticleSynthSim.h"
 
 
 
@@ -452,98 +452,98 @@ bool TFXParticleTemplate::PreCache()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: void TFXParticleTemplate::Serialize(TArchive& aArchive)
-// {
-//   TParticleSynthSim* pSim;
-//   int nCount;
-//   int ii;
-//   int nCount;
-//   TParticleSynthSim* pSim;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+// Archives before 0x90031 held two more values ahead of the system lifetime.
+inline void TParticleSynthCommonParams::Serialize(TArchive& aArchive)
+{
+	if (aArchive.IsReading() && aArchive.version < 0x90031)
+	{
+		float fObsolete;
+		aArchive << fObsolete;
+		aArchive << fObsolete;
+	}
+	aArchive << m_SystemLifespan;
+	aArchive << m_OrientMode;
+	aArchive << m_PrecalcTicks;
+}
+
+inline bool TFXParticleTemplate::AddSimulation(TParticleSynthSim* pNewSim)
+{
+	bool bResult = true;
+	if (m_Simulation)
+	{
+		TParticleSynthSim* pSim = m_Simulation;
+		while (pSim->Next())
+			pSim = pSim->Next();
+		pSim->SetNext(pNewSim);
+	}
+	else
+		m_Simulation = pNewSim;
+	return bResult;
+}
+void TFXParticleTemplate::Serialize(TArchive& aArchive)
+{
+	if (aArchive.IsReading())
+	{
+		aArchive << aArchive.version;
+	}
+	else
+	{
+		aArchive.version = Version_GetTech();
+		aArchive << aArchive.version;
+	}
+	aArchive << m_Description;
+	aArchive << m_TextureName;
+	aArchive << m_bEnableLightBlooming;
+	m_CommonParams.Serialize(aArchive);
+	m_CreationParams.Serialize(aArchive);
+	m_ParticleParams.Serialize(aArchive);
+	m_Emitter.Serialize(aArchive);
+
+
+	if (aArchive.IsReading())
+	{
+		TParticleSynthSim::DeleteAllSims(m_Simulation);
+		TParticleSynthSim* pSim = 0;
+		int nCount;
+		aArchive << nCount;
+
+		for (int ii = 0; ii < nCount; ii++)
+		{
+			TParticleSynthSim::SerializeSim(aArchive, pSim);
+			if (pSim)
+			{
+				AddSimulation(pSim);
+			}
+		}
+
+		if (aArchive.version < 0x90020)
+		{
+			if (m_CommonParams.m_OrientMode == 2)
+			{
+				m_ParticleParams.m_Size.m_Maximum *= 2.0f;
+				m_ParticleParams.m_Size.m_Minimum *= 2.0f;
+			}
+		}
+
+		if (aArchive.version < 0x90036)
+		{
+			if (m_CommonParams.m_OrientMode == 0)
+			{
+				m_CreationParams.m_SpinIncPos.SetMinimum(m_CreationParams.m_SpinIncPos.GetMinimum() + 180.0f);
+				m_CreationParams.m_SpinIncPos.SetMaximum(m_CreationParams.m_SpinIncPos.GetMaximum() + 180.0f);
+			}
+		}
+	}
+	else
+	{
+		int nCount = TParticleSynthSim::CountSims(m_Simulation);
+		aArchive << nCount;
+		for (TParticleSynthSim* pSim = m_Simulation; pSim; pSim = pSim->Next())
+		{
+			TParticleSynthSim::SerializeSim(aArchive, pSim);
+		}
+	}
+}
 
 void* TFXParticleTemplate::ResourceSerialize(TArchive& aArchive, int archiveLength, const TFileName&)
 {

@@ -47,7 +47,6 @@ public:
 
 class TParticleSynthSim;
 
-
 class TParticleSynthCommonParams
 {
 public:
@@ -55,6 +54,7 @@ public:
 	unsigned int m_OrientMode;
 	float m_SystemLifespan;
 	int m_PrecalcTicks;
+	void Serialize(TArchive& aArchive);
 };
 
 class TFXParticleTemplateProfile
@@ -185,7 +185,7 @@ public:
 	TString m_TextureName;
 	void* m_hndTexture;
 	bool m_bEnableLightBlooming;
-
+	bool AddSimulation(TParticleSynthSim* pNewSim);
 
 
 

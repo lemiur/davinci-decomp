@@ -95,15 +95,15 @@ public:
 
 
 
-
-
-
-
 class TModAttribute
 {
 public:
 	TModAttribute() : m_Maximum(1.0f), m_Minimum(0.0f) {}
 	void SetAttribute(float aMax, float aMin) { m_Maximum = aMax; m_Minimum = aMin; }
+	float GetMaximum() const { return m_Maximum; }
+	float GetMinimum() const { return m_Minimum; }
+	void SetMaximum(float val) { m_Maximum = val; }
+	void SetMinimum(float val) { m_Minimum = val; }
 	void operator=(float fValue) { SetAttribute(fValue, fValue); }
 	enum { MAX_MOD_MAPPERS = 3, MOD_MAP_COUNT_SHIFT = 4, MOD_MAP_COUNT_MASK = 0xF0 };
 	void Serialize(TArchive& aArchive);
