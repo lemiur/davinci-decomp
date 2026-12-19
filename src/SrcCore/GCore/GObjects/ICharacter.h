@@ -428,8 +428,9 @@ public:
 	// m_pCharLighting, m_timeSinceLastUpdate, m_lod, m_notifiedKillerOfDeath, m_lightProfile
 	// m_dFadeSequence, m_bScriptTicked, m_timeSinceScriptTicked, m_pInventory, m_nTeleportBehavior
 	// m_dTeleportTarget, m_nLastTeleportIx, m_pTriggerSequence
-	unsigned char unk858[0xa50 - 0x858];
-
+	unsigned char unk858[0x8b4 - 0x858]; // m_headTween through m_lastDieDialogThread
+	bool m_cutSceneUnTriggered; // +0x8b4
+	unsigned char unk8b5[0xa50 - 0x8b5]; // m_blurEffect onward
 	TAI* ai;
 	// m_pAIData, m_speakerTag, m_pSpeakerName, m_dBumpList, m_bFrictionSnap, m_friction, m_hitsThisSequence
 	// m_testAgainstFlags, m_bCollideWithStatics, m_bReactionsInCinematics, impactWallSoundDelay, m_slideOffEdges
@@ -647,6 +648,7 @@ public:
 	virtual void DumpData();
 	virtual void HandleOldFormatInitialSequence();
 	virtual void TeleportNotify();
+	bool IsCategory(unsigned int nCategory1, unsigned int nCategory2) const;
 };
 
 #endif

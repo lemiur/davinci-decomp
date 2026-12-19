@@ -7,6 +7,7 @@
 
 class ICharacter;
 class TAIController;
+class IPickup;
 class TScrSequence;
 class TAINavigation;
 class TAIAwarenessManager;
@@ -43,6 +44,7 @@ public:
 	};
 
 	TAI(ICharacter* pChar);
+	IPickup* GetGiveItem(bool bRemove);
 
 	ICharacter* m_pCharacter;
 	TArray<TAIController*> m_dControllers;

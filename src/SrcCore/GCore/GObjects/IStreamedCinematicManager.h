@@ -35,11 +35,66 @@ public:
 	bool m_renderDisabled;
 };
 
-// The members up to m_autoLoadUnfoundObjects, the virtuals to slot 139 and three calls are declared;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// The members up to m_autoLoadUnfoundObjects, the virtuals to slot 143 and the calls the cinematic events make are declared;
 // the rest of the layout is a span named by comment, and later virtuals and inline functions are not yet.
 class IStreamedCinematicManager : public IEntity
 {
 public:
+	ENTITY_RTTI(IStreamedCinematicManager, IEntity)
 	static TArray<int> s_dpMeshesToDelete;
 	bool ReserveMeshInstance(const TIDString& meshName);
 	bool AssignMeshInstance(const TIDString& meshName, IObject* pInstance, bool endGhosted);
@@ -59,6 +114,10 @@ public:
 	virtual int GetStreamedCinematicLength();
 	virtual bool Played();
 	virtual void RenderAllObjects(TObjectLightingState* pLightState, const TGRenderParams& params); // slot 139
+	virtual void ModifyElapsedTime(TGTickParams& params); // slot 140
+	virtual void UpdateStreamCheck(float elapsed);
+	virtual void OnStreamsBegin();
+	virtual void OnStreamsStop(); // slot 143
 	void HideAll(bool hide);
 	TString m_strCinematicStream; // +0x1e0
 	bool m_bMuteMusicBus;

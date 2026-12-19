@@ -43,10 +43,10 @@ public:
 	float m_fOldFlowControl;
 	ICharacter* m_pCharWithItemForPlayer;
 
-
-
-
-
+	static bool s_bAllowCombat;
+	static int m_lockCount;
+	static int m_cutsceneSkipCount;
+	static void SetCurrent(ICutscene* pNew);
 
 
 
