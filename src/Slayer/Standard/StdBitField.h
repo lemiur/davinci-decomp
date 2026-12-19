@@ -133,7 +133,7 @@ inline void TBitField<N>::Set(unsigned int bit)
 
 
 template <int N>
-void TBitField<N>::Unset(unsigned int bit)
+inline void TBitField<N>::Unset(unsigned int bit)
 {
 	m_pBits[GET_ARRAY_INDEX] &= ~(1 << (bit & 31));
 }

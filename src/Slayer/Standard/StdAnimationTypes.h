@@ -3,8 +3,8 @@
 #include "stdMemory.h" // MemSet
 #include "StdMathInclude.h" // MathSqr
 // Types shared by the bone-animation code (CIBone, GMAnimMesh, the GCharAnim state classes).
-
-
+#include "StdMathVector.h"
+#include "StdMathQuat.h"
 
 
 
