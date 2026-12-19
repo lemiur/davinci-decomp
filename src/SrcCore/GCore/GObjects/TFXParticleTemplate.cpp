@@ -2,9 +2,9 @@
 // ResourceSerialize and ResourceFree call the template constructor and destructor out of line.
 // flags: -inline noauto
 #include "TModulator.h"
-
-
-
+#include "EGInterface.h"
+#include "eparticlesynthImplement.h"
+#include "StdSimple.h"
 
 
 
@@ -332,7 +332,7 @@ void TFXParticleTemplateProfile::TrackAll(bool) {}
 
 
 
-TFXParticleTemplate::TFXParticleTemplate() // NONMATCHING: needs m_Emitter in TParticleSynthEmitterObject.h
+TFXParticleTemplate::TFXParticleTemplate()
 	: m_hndTexture(0)
 {
 
@@ -347,7 +347,7 @@ TFXParticleTemplate::TFXParticleTemplate() // NONMATCHING: needs m_Emitter in TP
 	m_bEnableLightBlooming = false;
 }
 
-TFXParticleTemplate::~TFXParticleTemplate() // NONMATCHING: needs m_Emitter in TParticleSynthEmitterObject.h
+TFXParticleTemplate::~TFXParticleTemplate()
 {
 
 
@@ -361,8 +361,9 @@ TFXParticleTemplate::~TFXParticleTemplate() // NONMATCHING: needs m_Emitter in T
 
 }
 
-// UNWRITTEN: unsigned char TFXParticleTemplate::PreCache()
-// {
+bool TFXParticleTemplate::PreCache()
+{
+	m_hndTexture = IStandard->base.pIF->pParticleSynth->Texture_Precache(*m_TextureName, true);
 
 
 
@@ -381,9 +382,8 @@ TFXParticleTemplate::~TFXParticleTemplate() // NONMATCHING: needs m_Emitter in T
 
 
 
-
-
-// }
+	return true;
+}
 
 // UNWRITTEN: void TFXParticleTemplate::Prop_Serialize(TScriptDef* pDef)
 // {

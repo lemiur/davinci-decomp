@@ -7,7 +7,7 @@
 class TParticleSynthBasic; class TIDLinkHash; class IInstance;
 #include "StdNormal.h"
 #include "TModAttribute.h"
-
+#include "TParticleSynthEmitterObject.h"
 
 
 
@@ -178,7 +178,7 @@ public:
 
 	TString m_Description;
 	TParticleSynthCommonParams m_CommonParams;
-	unsigned char unk20[0xa0] __attribute__((aligned(16))); // m_Emitter needs TParticleSynthEmitterObject.h
+	TParticleSynthEmitterObject m_Emitter;
 	TParticleSynthCreationParams m_CreationParams;
 	TParticleSynthParticleParams m_ParticleParams;
 	TParticleSynthSim* m_Simulation;
