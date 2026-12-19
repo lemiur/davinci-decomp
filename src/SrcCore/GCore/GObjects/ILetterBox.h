@@ -17,13 +17,19 @@ enum LETTERBOX_STATE { LETTERBOX_OPEN, LETTERBOX_CLOSING, LETTERBOX_CLOSED, LETT
 
 
 
-// ILetterBox -- Black bars that slide over the top and bottom (or the sides) of the screen for cutscenes.
+// ILetterBox -- Black bars that slide over the top and bottom of the screen for cutscenes.
 class ILetterBox : public IEntity
 {
 public:
-	ENTITY_RTTI(ILetterBox, IEntity)
+	PROPERTY_RTTI(ILetterBox, IEntity) virtual bool IsEditorType() const { return false; }
+	virtual TScriptDef* GetScriptDef();
+	virtual unsigned int GetScriptSize();
+	virtual const char* GetScriptName() const;
 	static IInstance* GetSingleton();
-	void Activate(bool bActivate, float fTweenTime, float fBoxSize, bool bVertical);
+	ILetterBox();
+	virtual void Tick(const TGTickParams& params);
+	virtual void PostRender(const TGRenderParams& params);
+	void Activate(bool bActivate, float fTween, float fSize, bool bVertical);
 	bool IsClosed() const;
 
 	bool m_IsVertical; // +0x1e0
