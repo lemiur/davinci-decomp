@@ -122,8 +122,8 @@ public:
 	bool operator==(const TMatrix4& other) const;
 	bool operator!=(const TMatrix4& src) const;
 	TVector operator*(const TVector& p) const { TVector ret; Matrix4Transform(&ret, this, &p); return ret; } // Apply the affine transform to a point.
+	TMatrix4& operator*=(const TMatrix4& other) { TMatrix4 tmp(*this); Matrix4Mul(this, &tmp, &other); return *this; }
 };
-
 bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t);
 bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t);
 inline bool TMatrix4::operator==(const TMatrix4& other) const

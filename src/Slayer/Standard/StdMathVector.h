@@ -620,7 +620,7 @@ public:
 	TVector& operator+=(const TVector& v1);
 	TVector& operator-=(const TVector& v1);
 	TVector operator/(float f) const;
-	bool IsZero() const { return 0.0f == x && 0.0f == y && 0.0f == z; }
+	bool IsZero() const { return 0.0f == x && 0.0f == y && 0.0f == z; } bool IsNonZero() const { return !IsZero(); }
 	bool IsValid() const { return MIsValid(x) && MIsValid(y) && MIsValid(z); }
 	TVector operator-() const;
 

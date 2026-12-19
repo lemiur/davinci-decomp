@@ -24,6 +24,10 @@ public:
 	virtual bool GetWallResetDir(TVector&);
 	virtual void SetPositionLocked(bool lockStatus);
 	virtual bool IsPositionLocked();
+	virtual void SetForceMatrix(const TMatrix4& mat);
+	virtual void SetForcePosition(const TVector& loc, const TVector& foc);
+	virtual unsigned int SetForcePositionOn(bool bOn);
+	virtual unsigned int IsPositionForced();
 	// Remaining virtual methods and instance members not yet reconstructed.
 };
 

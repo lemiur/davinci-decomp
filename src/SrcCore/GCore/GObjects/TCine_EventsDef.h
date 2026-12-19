@@ -116,7 +116,7 @@ public:
 	PROPERTY_RTTI(TCine_Event, TRTTI)
 	float m_fTime;
 	int m_nID;
-	int GetID() const { return m_nID; }
+	int GetID() const { return m_nID; } void OnPropChanged(class TCinematic* pCinematic) {}
 	static void Init();
 	static void Deinit();
 	static void ReleaseEventMap();

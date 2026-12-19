@@ -11,11 +11,11 @@
 #include "StdGlobalParams.h"
 #include "TGCoreInterface.h"
 #include "StdMathHomogeneousMatrix.h"
-
+#include "StdMathTransform.h"
 const TVector NOSCALE(0.0f, 0.0f, 0.0f);
-
-
-
+#include "IMasterCamera.h"
+#include "TCinematics.h"
+#include "ICinematicsManager.h"
 TCineList::~TCineList()
 {
 	RemoveAllEvents();
@@ -321,109 +321,109 @@ TCineList::iterator TCineList::GetLastEventOfType(float fTime, int nType)
 
 
 
-// UNWRITTEN: bool TCineInstantEventList::Elapse(TCineElapse& aCineElapse)
-// {
-// 	bool bReturn = false;
-// 	if (aCineElapse.m_aElapseZone.m_fBeginTime <= aCineElapse.m_aElapseZone.m_fEndTime)
-// 	{
-// 		if (aCineElapse.m_aElapseZone.m_fBeginTime <= GetLastEventTime())
-// 		{
-// 			for (iterator iEvent = Begin(); iEvent != End(); ++iEvent)
-// 			{
-// 				float fBeginTime = (*iEvent)->GetBeginTime();
-// 				float fEndTime = (*iEvent)->GetEndTime();
-// 				if (IStandard->base.pIF->pStaticParams)
-// 					fEndTime = fBeginTime;
-// 				if (aCineElapse.m_aElapseZone.m_fBeginTime <= fEndTime &&
-// 					(aCineElapse.m_aElapseZone.m_fEndTime > fBeginTime ||
-// 					(aCineElapse.m_aElapseZone.m_fEndTime == fBeginTime && aCineElapse.m_aElapseZone.m_fEndTime >= GetLastEventTime())))
-// 				{
-// 					if (!aCineElapse.m_bJog || (*iEvent)->IsJoggable())
-// 					{
-// 						static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->_LogEvent(*iEvent, &aCineElapse);
-// 						if ((*iEvent)->DoEvent(aCineElapse.m_pEventData->m_pObject, aCineElapse.m_aElapseZone.m_fBeginTime, aCineElapse.m_aElapseZone.m_fEndTime))
-// 							bReturn = true;
-// 					}
-// 				}
-// 			}
-// 		}
-// 	}
-// 	else
-// 	{
-// 		if (aCineElapse.m_aElapseZone.m_fBeginTime >= GetFirstEventTime())
-// 		{
-// 			for (iterator iEvent = Begin(); iEvent != End(); ++iEvent)
-// 			{
-// 				float fBeginTime = (*iEvent)->GetBeginTime();
-// 				float fEndTime = (*iEvent)->GetEndTime();
-// 				if (IStandard->base.pIF->pStaticParams)
-// 					fEndTime = fBeginTime;
-// 				if (aCineElapse.m_aElapseZone.m_fBeginTime >= fBeginTime &&
-// 					(aCineElapse.m_aElapseZone.m_fEndTime < fEndTime ||
-// 					(aCineElapse.m_aElapseZone.m_fEndTime == fEndTime && aCineElapse.m_aElapseZone.m_fEndTime <= GetFirstEventTime())))
-// 				{
-// 					if (!aCineElapse.m_bJog || (*iEvent)->IsJoggable())
-// 					{
-// 						static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->_LogEvent(*iEvent, &aCineElapse);
-// 						if ((*iEvent)->DoEvent(aCineElapse.m_pEventData->m_pObject, aCineElapse.m_aElapseZone.m_fBeginTime, aCineElapse.m_aElapseZone.m_fEndTime))
-// 							bReturn = true;
-// 					}
-// 				}
-// 			}
-// 		}
-// 	}
-// 	return bReturn;
-// }
+bool TCineInstantEventList::Elapse(TCineElapse& aCineElapse)
+{
+	bool bReturn = false;
+
+
+
+	if (aCineElapse.m_aElapseZone.m_fBeginTime <= aCineElapse.m_aElapseZone.m_fEndTime)
+	{
+		if (aCineElapse.m_aElapseZone.m_fBeginTime <= GetLastEventTime())
+		{
+			for (iterator iEvent = Begin(); iEvent != End(); ++iEvent)
+			{
+				float fEventBeginTime = (*iEvent)->GetBeginTime();
+				float fEventEndTime = (*iEvent)->GetEndTime();
+
+
+
+
+				if (IStandard->base.pIF->pStaticParams)
+				{
+					fEventEndTime = fEventBeginTime;
+				}
+
+				if (aCineElapse.m_aElapseZone.m_fBeginTime <= fEventEndTime)
+				{
+					if (aCineElapse.m_aElapseZone.m_fEndTime > fEventBeginTime || (aCineElapse.m_aElapseZone.m_fEndTime == fEventBeginTime && aCineElapse.m_aElapseZone.m_fEndTime >= GetLastEventTime()))
+					{
+
+
+						if (!aCineElapse.m_bJog || (*iEvent)->IsJoggable())
+						{
+							ICinematicsManager::GetSingleton()->_LogEvent();
+
+							if ((*iEvent)->DoEvent(aCineElapse.m_pEventData->m_pObject, aCineElapse.m_aElapseZone.m_fBeginTime, aCineElapse.m_aElapseZone.m_fEndTime))
+							{
+								bReturn = true;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+
+
+
+		if (aCineElapse.m_aElapseZone.m_fBeginTime >= GetFirstEventTime())
+		{
+			for (iterator iEvent = Begin(); iEvent != End(); ++iEvent)
+			{
+				float fEventBeginTime = (*iEvent)->GetBeginTime();
+				float fEventEndTime = (*iEvent)->GetEndTime();
+
+
+				if (IStandard->base.pIF->pStaticParams)
+				{
+					fEventEndTime = fEventBeginTime;
+				}
+
+				if (aCineElapse.m_aElapseZone.m_fBeginTime >= fEventBeginTime)
+				{
+					if (aCineElapse.m_aElapseZone.m_fEndTime < fEventEndTime || (aCineElapse.m_aElapseZone.m_fEndTime == fEventEndTime && aCineElapse.m_aElapseZone.m_fEndTime <= GetFirstEventTime()))
+					{
+
+
+						if (!aCineElapse.m_bJog || (*iEvent)->IsJoggable())
+						{
+							ICinematicsManager::GetSingleton()->_LogEvent();
+
+							if ((*iEvent)->DoEvent(aCineElapse.m_pEventData->m_pObject, aCineElapse.m_aElapseZone.m_fBeginTime, aCineElapse.m_aElapseZone.m_fEndTime))
+							{
+								bReturn = true;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	return bReturn;
+}
 
 
 
 
 
+bool TCineAnimationTriggerList::Elapse(TCineElapse& aCineElapse)
+{
+	bool bReturn = TCineInstantEventList::Elapse(aCineElapse);
 
+	if (!bReturn && TGO::RunningEditor())
+	{
+		TAnimPreviewData& aAnimPreviewData = aCineElapse.m_pEventData->m_pObject->m_pCinematics->GetAnimPreviewData();
 
+		aAnimPreviewData.m_strAnimPreview.Empty();
+		aAnimPreviewData.m_nAnimPreviewMode = 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: bool TCineAnimationTriggerList::Elapse(TCineElapse& aCineElapse)
-// {
-// 	bool bElapsed = TCineInstantEventList::Elapse(aCineElapse);
-
-// 	if (!bElapsed && TGO::RunningEditor())
-// 	{
-// 		TAnimPreviewData& preview = aCineElapse.m_pEventData->m_pObject->m_pCinematics->GetAnimPreviewData();
-
-// 		preview.m_strAnimPreview.Empty();
-// 		preview.m_nAnimPreviewMode = 0;
-// 	}
-
-// 	return bElapsed;
-// }
+	return bReturn;
+}
 
 
 
@@ -843,23 +843,23 @@ TVector TCineScaleList::GetScale(float fTime)
 
 
 
-// UNWRITTEN: bool TCineFOVList::Elapse(TCineElapse& aCineElapse)
-// {
-// 	if (Length() > 0)
-// 	{
-// 		float fFOV = GetFOV(aCineElapse.m_aElapseZone.m_fEndTime);
+bool TCineFOVList::Elapse(TCineElapse& aCineElapse)
+{
+	if (Length() > 0)
+	{
+		float fFOV = GetFOV(aCineElapse.m_aElapseZone.m_fEndTime);
 
 
-// 		if (IStandard->base.pIF->pStaticParams)
-// 		{
-// 			TGO::Interface_MasterCamera()->SetTempFOV(fFOV);
-// 		}
-// 	}
+		if (IStandard->base.pIF->pStaticParams)
+		{
+			// A forced camera position keeps its own field of view.
+			if (!TGO::Interface_MasterCamera()->IsPositionForced())
+				TGORender::FrameSetFOV(fFOV);
+		}
+	}
 
-// 	return false;
-// }
-
-
+	return false;
+}
 
 float TCineFOVList::GetFOV(float fTime)
 {
@@ -962,22 +962,22 @@ float TCineAlphaList::GetAlpha(float fTime)
 
 
 
-// UNWRITTEN: bool TCineFadeList::Elapse(TCineElapse& aCineElapse)
-// {
-// 	if (Length() > 0)
-// 	{
-// 		TRGBA rgbaFade = GetFade(aCineElapse.m_aElapseZone.m_fEndTime);
-// 		if (IStandard->base.pIF->pStaticParams && !static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().IsFading() && !aCineElapse.m_bJog)
-// 			TRnd2DPrim::FullScreenRectangle(rgbaFade, true, 0.0f, true, TRndScene::GetDefaultUI2DListID());
-// 	}
-// 	return false;
-// }
+bool TCineFadeList::Elapse(TCineElapse& aCineElapse)
+{
+	if (Length() > 0)
+	{
+
+		TRGBA rgbaFade = GetFade(aCineElapse.m_aElapseZone.m_fEndTime);
 
 
+		if (IStandard->base.pIF->pStaticParams)
+		{
+			TGORender::DrawScreenFilter(rgbaFade, true, true);
+		}
+	}
 
-
-
-
+	return false;
+}
 
 
 
@@ -1698,44 +1698,51 @@ bool TCinematic::SetTime(float fTime)
 	return Elapse(fTime, true);
 }
 
-// UNWRITTEN: bool TCinematic::Elapse(float fTime, bool bJog)
-// {
-// 	bool bReturn = false;
-// 	if ((!bJog && fTime == 0.0 && m_pCineEventData->m_fTime == 0.0) || m_pCineEventData->m_fTime != fTime)
-// 	{
-// 		TElapseZone aElapseZoneList[2];
-// 		int count = GetElapseZones(m_pCineEventData->m_fTime, fTime, aElapseZoneList);
-// 		float fElapsed = 0.0f;
-// 		for (int i = 0; i < count; ++i)
-// 			fElapsed += aElapseZoneList[i].m_fEndTime - aElapseZoneList[i].m_fBeginTime;
-// 		m_pCineEventData->m_pObject->m_pCinematics->GetAnimPreviewData().Tick(fElapsed);
-// 		TCineElapse aCineElapse;
-// 		aCineElapse.m_pEventData = m_pCineEventData;
-// 		aCineElapse.m_bJog = bJog;
-// 		m_pCineEventData->m_fTime = fTime;
-// 		for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
-// 		{
-// 			for (int j = 0; j < count; ++j)
-// 			{
-// 				aCineElapse.m_aElapseZone = aElapseZoneList[j];
-// 				if (m_aCineListList[i]->Elapse(aCineElapse))
-// 					bReturn = true;
-// 			}
-// 		}
-// 	}
-// 	return bReturn;
-// }
+bool TCinematic::Elapse(float fTime, bool bJog)
+{
+	bool bReturn = false;
 
+	if (m_pCineEventData->m_fTime != fTime)
+	{
+		TElapseZone aElapseZoneList[2];
+		int nCount = GetElapseZones(m_pCineEventData->m_fTime, fTime, aElapseZoneList);
+		float fElapsed = 0.0f;
 
+		for (int ii = 0; ii < nCount; ++ii)
+		{
+			fElapsed += aElapseZoneList[ii].m_fEndTime - aElapseZoneList[ii].m_fBeginTime;
+		}
 
+		GetOwner()->m_pCinematics->GetAnimPreviewData().Tick(fElapsed);
 
+		TCineElapse aCineElapse;
 
+		aCineElapse.m_pEventData = m_pCineEventData;
+		aCineElapse.m_bJog = bJog;
 
+		// The time moves before the lists run, so events see where the cinematic now is.
 
+		m_pCineEventData->m_fTime = fTime;
 
+		// Every list plays every zone: a wrapped play is two zones, the end of the
+		// sequence and then its start.
 
+		for (int ii = 0, iTotal = m_aCineListList.Length(); ii < iTotal; ++ii)
+		{
+			for (int jj = 0; jj < nCount; ++jj)
+			{
+				aCineElapse.m_aElapseZone = aElapseZoneList[jj];
 
+				if (m_aCineListList[ii]->Elapse(aCineElapse))
+				{
+					bReturn = true;
+				}
+			}
+		}
+	}
 
+	return bReturn;
+}
 
 
 
@@ -1769,92 +1776,85 @@ bool TCinematic::SetTime(float fTime)
 
 
 
+int TCinematic::GetElapseZones(float fPrevTime, float fNextTime, TElapseZone aElapseZoneList[2])
+{
+	int nReturn = 0;
 
+	if (TGO::RunningEditor())
+	{
+		// A jump across more than three quarters of the sequence in the editor is a wrap,
+		// not a long play: swap the ends so the zones run the short way round.
 
+		if (MAbs(fPrevTime - fNextTime) > MMax(MMax(fPrevTime, fNextTime), GetLastEventTime()) * 0.75f)
+		{
+			float fTemp = fPrevTime;
 
+			fPrevTime = fNextTime;
+			fNextTime = fTemp;
+		}
+	}
 
+	float fBeginTime = GetElapseTime(fPrevTime);
+	float fEndTime = GetElapseTime(fNextTime);
 
 
 
-// UNWRITTEN: int TCinematic::GetElapseZones(float fPrevTime, float fNextTime, TElapseZone aElapseZoneList[2])
-// {
-// 	int nReturn = 0;
-// 	if (TGO::RunningEditor() && MAbs(fPrevTime - fNextTime) > MathMax(MathMax(fPrevTime, fNextTime), GetLastEventTime()) * 0.75f)
-// 	{
-// 		float fTemp = fPrevTime;
-// 		fPrevTime = fNextTime;
-// 		fNextTime = fTemp;
-// 	}
-// 	float fBeginTime = GetElapseTime(fPrevTime);
-// 	float fEndTime = GetElapseTime(fNextTime);
-// 	if (fPrevTime <= fNextTime)
-// 	{
-// 		if (fBeginTime <= fEndTime)
-// 		{
-// 			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
-// 			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
-// 			++nReturn;
-// 		}
-// 		else
-// 		{
-// 			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
-// 			aElapseZoneList[nReturn].m_fEndTime = GetLastEventTime();
-// 			++nReturn;
-// 			aElapseZoneList[nReturn].m_fBeginTime = GetFirstEventTime();
-// 			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
-// 			++nReturn;
-// 		}
-// 	}
-// 	else
-// 	{
-// 		if (fBeginTime >= fEndTime)
-// 		{
-// 			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
-// 			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
-// 			++nReturn;
-// 		}
-// 		else
-// 		{
-// 			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
-// 			aElapseZoneList[nReturn].m_fEndTime = GetFirstEventTime();
-// 			++nReturn;
-// 			aElapseZoneList[nReturn].m_fBeginTime = GetLastEventTime();
-// 			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
-// 			++nReturn;
-// 		}
-// 	}
-// 	return nReturn;
-// }
+	if (fPrevTime <= fNextTime)
+	{
+		if (fBeginTime <= fEndTime)
+		{
+			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
+			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
 
+			++nReturn;
+		}
+		else
+		{
+			// Looping wrapped the time: play to the last event, then on from the first.
 
 
+			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
+			aElapseZoneList[nReturn].m_fEndTime = GetLastEventTime();
 
+			++nReturn;
 
+			aElapseZoneList[nReturn].m_fBeginTime = GetFirstEventTime();
+			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
 
+			++nReturn;
+		}
+	}
+	else
+	{
+		// Playing backwards.
 
 
+		if (fBeginTime >= fEndTime)
+		{
+			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
+			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
 
+			++nReturn;
+		}
+		else
+		{
+			// Looping wrapped the time: play back to the first event, then on from the last.
 
 
+			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
+			aElapseZoneList[nReturn].m_fEndTime = GetFirstEventTime();
 
+			++nReturn;
 
+			aElapseZoneList[nReturn].m_fBeginTime = GetLastEventTime();
+			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
 
+			++nReturn;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return nReturn;
+}
 
 
 
@@ -2028,37 +2028,37 @@ TMatrix4 TCinematic::Mtx_GetLocal(float fTime)
 	return tm;
 }
 
-// UNWRITTEN: TMatrix4 TCinematic::Mtx_GetKeyframeRelative(float fTime)
-// {
-// 	TMatrix4 tmReturn(true);
-// 	tmReturn.rl = -(m_vPivot + m_pCineEventData->m_tmInitial.rl);
-// 	TVector vRotation = GetLocalRotation(fTime);
-// 	if (vRotation.IsNonZero())
-// 	{
-// 		if (vRotation.x != 0.0)
-// 			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.rx.Normal(), vRotation.x * 0.017453292f);
-// 		if (vRotation.y != 0.0)
-// 			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.ry.Normal(), vRotation.y * 0.017453292f);
-// 		if (vRotation.z != 0.0)
-// 			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.rz.Normal(), vRotation.z * 0.017453292f);
-// 	}
-// 	vRotation = GetRotation(fTime);
-// 	if (vRotation.IsNonZero())
-// 		ApplyRotationAnglesToMatrix(tmReturn, vRotation);
-// 	if (m_aCinePositionList.CanSkip())
-// 		tmReturn.rl += m_vPivot + m_pCineEventData->m_tmInitial.rl;
-// 	else
-// 		tmReturn.rl += m_vPivot + m_pCineEventData->m_tmInitial.rl + GetPosition(fTime);
-// 	if (GetOwner()->Hier_GetParent())
-// 		tmReturn *= GetParentMatrix(fTime);
-// 	return tmReturn;
-// }
+TMatrix4 TCinematic::Mtx_GetKeyframeRelative(float fTime)
+{
+	TMatrix4 tmReturn(true);
 
+	tmReturn.rl = -(m_vPivot + m_pCineEventData->m_tmInitial.rl);
 
+	TVector vRotation = GetLocalRotation(fTime);
+	if (vRotation.IsNonZero())
+	{
+		if (vRotation.x != 0.0f)
+			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.rx.Normal(), vRotation.x * 0.017453292f);
+		if (vRotation.y != 0.0f)
+			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.ry.Normal(), vRotation.y * 0.017453292f);
+		if (vRotation.z != 0.0f)
+			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.rz.Normal(), vRotation.z * 0.017453292f);
+	}
 
+	vRotation = GetRotation(fTime);
+	if (vRotation.IsNonZero())
+		ApplyRotationAnglesToMatrix(tmReturn, vRotation);
 
+	if (m_aCinePositionList.CanSkip())
+		tmReturn.rl += m_vPivot + m_pCineEventData->m_tmInitial.rl;
+	else
+		tmReturn.rl += m_vPivot + m_pCineEventData->m_tmInitial.rl + GetPosition(fTime);
 
+	if (GetOwner()->Hier_GetParent())
+		tmReturn *= GetParentMatrix(fTime);
 
+	return tmReturn;
+}
 
 
 TVector TCinematic::GetAnimationPivot(float fTime)
@@ -2106,22 +2106,22 @@ CINE_UPDATEMODE TCinematic::GetOrientationUpdateMode()
 	return mode;
 }
 
+void TCinematic::OnPropChanged()
+{
+	for (int ii = 0, iTotal = m_aCineListList.Length(); ii < iTotal; ++ii)
+	{
+		if (TCineList* pCineList = m_aCineListList[ii])
+		{
+			for (TCineList::TEventIterator iEvent = pCineList->Begin(); iEvent != pCineList->End(); ++iEvent)
+			{
+				TCine_Event* pEvent = *iEvent;
 
-// UNWRITTEN: void TCinematic::OnPropChanged()
-// {
-// 	for (int ii = 0, iTotal = m_aCineListList.Length(); ii < iTotal; ++ii)
-// 	{
-// 		TCineList* pCineList = m_aCineListList[ii];
-// 		if (pCineList)
-// 		{
-// 			for (TCineList::TEventIterator iEvent = pCineList->Begin(); iEvent != pCineList->End(); ++iEvent)
-// 			{
-// 				(*iEvent)->OnPropChanged(this);
-// 			}
-// 		}
-// 	}
+				pEvent->OnPropChanged(this);
+			}
+		}
+	}
+}
 
-// }
 TArchive& operator<<(TArchive& aArchive, TCinematic*& pCinematic)
 {
 	if (aArchive.IsReading())
