@@ -178,102 +178,102 @@ void TGMAnimMesh::RemoveHash()
 	}
 }
 
+bool TGMAnimMesh::Load(TGMMeshSpec& spec, bool instanceVerts)
+{
+	if (TGMMesh::Load(spec, instanceVerts, false, false))
+	{
+		if (m_hAnim)
+		{
+			if (!g_hAssocAnim)
+				g_hAssocAnim = new THash<TAnimMeshList*>(101);
 
+			unsigned int hashKey = (unsigned int)IStandard->base.pIF->pBoneAnim->Model_GetUniqueModelHandle(m_hAnim);
 
+			if (g_hAssocAnim->Contains(hashKey))
+			{
 
 
+				TAnimMeshList* pList = g_hAssocAnim->Find(hashKey);
 
+				pList->dMesh.Add(this);
 
+				TGMAnimMesh* pSource = pList->dMesh[0];
 
+				if (pSource->m_animBound)
+				{
+					m_dAnim_Action = pSource->m_dAnim_Action;
+					m_dAnimName_Action = pSource->m_dAnimName_Action;
 
+					m_baseAnimNameLength = pSource->m_baseAnimNameLength;
 
+					m_animBound = true;
+				}
+			}
+			else
+			{
+				TAnimMeshList* pList = new TAnimMeshList;
+				pList->dMesh.Add(this);
+				g_hAssocAnim->Insert(hashKey, pList);
 
+				if (m_fAutoBindAnims)
+				{
+					TFileName name(spec.m_file);
 
+					TArray<const void*> dList;
+					if (!IStandard->base.pIF->pBoneAnim->Model_GetAnims(m_hAnim, dList))
+					{
 
 
 
 
 
+						TArray<TFileName> dAnimNames;
+						name.FileAppend("*");
+						IStandard->base.pIF->pRes->QueryResourceLocations(name, 10, dAnimNames);
+						name.SetFile(spec.m_file);
 
+						TArray<const char*> dPackages;
+						dPackages.Add("AnimationProps");
 
+						TArray<const char*> dAnimPtrs;
 
+						for (int i = 0; i < dAnimNames.Length(); ++i)
+							dAnimPtrs.Add(dAnimNames[i].GetFile());
 
+						BoneAnim_Bind(dPackages, dAnimPtrs, 0.0f);
 
+						m_dAnim_Action.Clear();
+						m_dAnimName_Action.Clear();
 
+						IStandard->base.pIF->pBoneAnim->Model_GetAnims(m_hAnim, dList);
+					}
 
 
 
 
 
+					m_baseAnimNameLength = StrLen(name.GetFile());
 
+					for (int i = 0; i < dList.Length(); ++i)
+					{
+						const void* handle = dList[i];
+						const char* pName = IStandard->base.pIF->pBoneAnim->System_GetAnimName(handle);
 
 
 
 
+						m_dAnim_Action.Add(handle);
+						m_dAnimName_Action.Add(pName);
+					}
+				}
+			}
+		}
 
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
