@@ -757,9 +757,9 @@ inline typename TDList<T>::iterator TDList<T>::Remove(iterator iItem)
 		if (pTail == pNode)
 			pTail = pPrev;
 		delete pNode;
-		return iterator(pNext);
+		iItem.pNode = pNext;
 	}
-	return end();
+	return iItem;
 }
 
 template <class T>
@@ -862,7 +862,6 @@ inline typename TDList<T>::iterator TDList<T>::Insert(iterator pos, const T& ite
 	if (pos == end())
 	{
 		PushBack(item);
-
 		pReturn = pTail;
 	}
 	else
@@ -881,20 +880,21 @@ inline typename TDList<T>::iterator TDList<T>::Insert(iterator pos, const T& ite
 			pNew->pPrev->pNext = pNew;
 		}
 		else
+		{
 			pHead = pNew;
+		}
 
 		pReturn = pNew;
 	}
-
 
 	return iterator(pReturn);
 }
 template <class T> inline typename TDList<T>::iterator TDList<T>::Insert(iterator pos, iterator first, iterator last)
 {
-
-
 	for (; first != last; ++first)
-		Insert(pos, *first);
+	{
+		Insert(pos, first.pNode->item);
+	}
 
 	return first;
 }

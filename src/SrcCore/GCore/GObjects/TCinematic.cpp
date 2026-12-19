@@ -8,8 +8,8 @@
 #include "StdMathVector.h"
 #include "StdAssert.h"
 #include "EGInterface.h"
-
-
+#include "StdGlobalParams.h"
+#include "TGCoreInterface.h"
 
 
 
@@ -112,37 +112,37 @@ void TCineList::ApplyEvent(TCine_Event* pEvent)
 	AddEvent(pEvent);
 }
 
-void TCineList::RemoveEvent(TCine_Event* pEvent, bool bDelete) // NONMATCHING: SHH's draft, not yet fitted to retail
+void TCineList::RemoveEvent(TCine_Event* pEvent, bool bDelete)
 {
 	TCine_Event::RemoveEvent(pEvent);
+
+
+
+
+
+
+
+
+
+
+
 	m_iLastAccess = Remove(pEvent);
+
+
+
+
+
+
 }
 
 
 
+float TCineList::GetFirstEventTime() const
+{ return !IsEmpty() ? GetFirstItem()->GetBeginTime() : FLT_MAX; }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+float TCineList::GetLastEventTime() const
+{ return !IsEmpty() ? GetLastItem()->GetEndTime() : 0.0f; }
 
 
 float TCineList::GetNextEventTime(float fTime)
@@ -429,21 +429,21 @@ TCineList::iterator TCineList::GetLastEventOfType(float fTime, int nType)
 
 
 
-// UNWRITTEN: void TCineInterpolatedEventList::AddEvent(TCine_Event* pEvent)
-// {
-// 	if (IsValidType(pEvent->GetEventType()))
-// 	{
-// 		TDList<TCine_Event*>::iterator iEvent = GetFirstEvent(pEvent->m_fTime);
-// 		if (iEvent != End() && MathIsEqual((*iEvent)->m_fTime, pEvent->m_fTime, 0.001f))
-// 		{
-// 			pEvent->SetID((*iEvent)->GetID());
-// 			RemoveEvent(*iEvent, true);
-// 		}
-// 		TCineList::AddEvent(pEvent);
-// 	}
-// }
+void TCineInterpolatedEventList::AddEvent(TCine_Event* pEvent)
+{
+	if (IsValidType(pEvent->GetEventType()))
+	{
+		TDList<TCine_Event*>::iterator iEvent = GetFirstEvent(pEvent->m_fTime);
 
+		if (iEvent != End() && MathIsEqual((*iEvent)->m_fTime, pEvent->m_fTime, 0.001f))
+		{
+			pEvent->SetID((*iEvent)->GetID());
+			RemoveEvent(*iEvent, true);
+		}
 
+		TCineList::AddEvent(pEvent);
+	}
+}
 
 bool TCineInterpolatedEventList::GetInterpolation(float fTime, TCineInterpolatedEventList::TEventInterp& aEventInterp) // NONMATCHING: SHH's draft, not yet fitted to retail
 {
@@ -479,21 +479,21 @@ bool TCineInterpolatedEventList::GetInterpolation(float fTime, TCineInterpolated
 
 
 
+// Rebuilds the spline from the position events, one key per event at whole-number times.
+void TCinePositionList::ResetSpline()
+{
+	if (m_bSplineResetEnabled)
+	{
+		m_aSpline.RemoveAll();
 
+		float fTime = 0.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+		for (iterator i = Begin(); i != End(); ++i, fTime += 1.0f)
+		{
+			InsertKeyframe(static_cast<TCine_Position*>(*i), fTime);
+		}
+	}
+}
 
 
 
@@ -510,13 +510,13 @@ bool TCineInterpolatedEventList::GetInterpolation(float fTime, TCineInterpolated
 
 
 
-void TCinePositionList::AddEvent(TCine_Event* pEvent) // NONMATCHING: SHH's draft, not yet fitted to retail
+void TCinePositionList::AddEvent(TCine_Event* pEvent)
 {
 	TCineInterpolatedEventList::AddEvent(pEvent);
 	ResetSpline();
 }
 
-void TCinePositionList::ApplyEvent(TCine_Event* pEvent) // NONMATCHING: SHH's draft, not yet fitted to retail
+void TCinePositionList::ApplyEvent(TCine_Event* pEvent)
 {
 	TCineList::ApplyEvent(pEvent);
 	ResetSpline();
@@ -537,18 +537,18 @@ void TCinePositionList::ApplyEvent(TCine_Event* pEvent) // NONMATCHING: SHH's dr
 
 
 
-void TCinePositionList::InsertKeyframe(TCine_Position* pPosition, float fTime) // NONMATCHING: SHH's draft, not yet fitted to retail
+void TCinePositionList::InsertKeyframe(TCine_Position* pPosition, float fTime)
 {
 	TKBParameters aParameters;
 
 	aParameters.tension = 0.0f;
-	aParameters.continuity = pPosition->m_fContinuity - 1.0;
+	aParameters.continuity = pPosition->m_fContinuity - 1.0f;
 	aParameters.bias = 0.0f;
 
 	m_aSpline.InsertKeyframe(fTime, pPosition->m_vPosition, &aParameters, false, 0);
 }
 
-void TCinePositionList::RemoveEvent(TCine_Event* pEvent, bool bDelete) // NONMATCHING: SHH's draft, not yet fitted to retail
+void TCinePositionList::RemoveEvent(TCine_Event* pEvent, bool bDelete)
 {
 	TCineList::RemoveEvent(pEvent, bDelete);
 	ResetSpline();
@@ -754,7 +754,7 @@ void TCinePositionList::GetSurroundingEvents(float fTime, TCine_Position*& pPrev
 
 
 
-void TCinePositionList::EnableLooping(bool bEnable) // NONMATCHING: SHH's draft, not yet fitted to retail
+void TCinePositionList::EnableLooping(bool bEnable)
 {
 	ResetSpline();
 }
@@ -861,10 +861,11 @@ TVector TCineScaleList::GetScale(float fTime)
 
 
 
-float TCineFOVList::GetFOV(float fTime) // NONMATCHING: SHH's draft, not yet fitted to retail
+float TCineFOVList::GetFOV(float fTime)
 {
-	float fReturn = 45.0f;
+	float fReturn = TGCoreInterface::GetGCoreInterface()->GetDefaultFOV();
 	TEventInterp aEventInterp;
+
 	if (GetInterpolation(fTime, aEventInterp))
 	{
 		TCine_FOV* pFOVPrev = static_cast<TCine_FOV*>(aEventInterp.m_pInterpPrev);
@@ -873,14 +874,18 @@ float TCineFOVList::GetFOV(float fTime) // NONMATCHING: SHH's draft, not yet fit
 		float fFOVPrev = pFOVPrev->GetFOV();
 		float fFOVNext = pFOVNext->GetFOV();
 
-		float fDefault = 45.0f;
+		float fDefault = TGCoreInterface::GetGCoreInterface()->GetDefaultFOV();
+		if (IStandard->base.pIF->pStaticParams)
+		{
+			fDefault = IStandard->base.pIF->pDynamicParams->fov;
+		}
 
-		if (0.0 == fFOVPrev)
+		if (0.0f == fFOVPrev)
 		{
 			fFOVPrev = fDefault;
 		}
 
-		if (0.0 == fFOVNext)
+		if (0.0f == fFOVNext)
 		{
 			fFOVNext = fDefault;
 		}
@@ -895,27 +900,22 @@ float TCineFOVList::GetFOV(float fTime) // NONMATCHING: SHH's draft, not yet fit
 
 
 
-
-
-
-
-
-bool TCineTimeScaleList::Elapse(TCineElapse& aCineElapse) // NONMATCHING: SHH's draft, not yet fitted to retail
+bool TCineTimeScaleList::Elapse(TCineElapse& aCineElapse)
 {
 	if (Length() > 0)
 	{
 		float fScale = GetTimeScale(aCineElapse.m_aElapseZone.m_fEndTime);
 
 
-		if (IStandard->base.pIF->pStaticParams && !TGO::Cine_IsCutsceneSkipping() && fScale != 1.0 && !TGO::IsGameFrozen())
+		if (IStandard->base.pIF->pStaticParams && !TGO::Cine_IsCutsceneSkipping() && fScale != 1.0f)
 		{
 			TGO::TimeScaleSetOneTick(fScale);
 		}
 	}
 
-
 	return false;
 }
+
 float TCineTimeScaleList::GetTimeScale(float fTime)
 {
 	float fReturn = 1.0f;
@@ -1111,11 +1111,11 @@ TCinematic& TCinematic::operator=(const TCinematic& aCinematic)
 
 
 
-
-
-
-
-
+void TCinematic::CacheFirstLastEventTimes()
+{
+	m_firstEventTime = FindFirstEventTime();
+	m_lastEventTime = FindLastEventTime();
+}
 
 
 void TCinematic::InitInLevel()
@@ -1330,7 +1330,7 @@ bool TCinematic::AddEvent(TCine_Event* pEvent)
 // 	CacheFirstLastEventTimes();
 // }
 
-void TCinematic::RemoveEvent(TCine_Event* pEvent) // NONMATCHING: SHH's draft, not yet fitted to retail
+void TCinematic::RemoveEvent(TCine_Event* pEvent)
 {
 	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
 	{
@@ -1345,42 +1345,42 @@ void TCinematic::RemoveEvent(TCine_Event* pEvent) // NONMATCHING: SHH's draft, n
 	CacheFirstLastEventTimes();
 }
 
-// UNWRITTEN: void TCinematic::ApplyPosition(TCine_Position& aCinePosition)
-// {
-// 	bool shouldAdd = true;
-// 	TCine_Position* pPos = static_cast<TCine_Position*>(GetSimilarEvent(&aCinePosition, eventCurrent));
-// 	if (pPos)
-// 	{
-// 		if (MathIsEqual(pPos->m_fTime, aCinePosition.m_fTime, 0.001f))
-// 			shouldAdd = false;
-// 		else if (pPos->m_fTime > aCinePosition.m_fTime)
-// 			pPos = static_cast<TCine_Position*>(GetSimilarEvent(&aCinePosition, eventPrev));
-// 	}
-// 	else
-// 		pPos = static_cast<TCine_Position*>(GetSimilarEvent(&aCinePosition, eventPrev));
+void TCinematic::ApplyPosition(TCine_Position& aCinePosition)
+{
+	bool shouldAdd = true;
+	TCine_Position* pPos = static_cast<TCine_Position*>(GetSimilarEvent(&aCinePosition, eventCurrent));
 
-// 	if (shouldAdd)
-// 	{
-// 		if (pPos)
-// 			aCinePosition.m_fContinuity = pPos->m_fContinuity;
-// 		AddEvent(aCinePosition.Duplicate());
-// 	}
-// 	else
-// 	{
-// 		pPos->m_vPosition = aCinePosition.m_vPosition;
-// 		ApplyEvent(pPos);
-// 	}
-// }
+	if (pPos)
+	{
+		if (MathIsEqual(pPos->m_fTime, aCinePosition.m_fTime, 0.001f))
+		{
+			shouldAdd = false;
+		}
+		else if (pPos->m_fTime > aCinePosition.m_fTime)
+		{
+			pPos = static_cast<TCine_Position*>(GetSimilarEvent(&aCinePosition, eventPrev));
+		}
+	}
+	else
+	{
+		pPos = static_cast<TCine_Position*>(GetSimilarEvent(&aCinePosition, eventPrev));
+	}
 
+	if (shouldAdd)
+	{
+		if (pPos)
+		{
+			aCinePosition.m_fContinuity = pPos->m_fContinuity;
+		}
 
-
-
-
-
-
-
-
-
+		AddEvent(aCinePosition.Duplicate());
+	}
+	else
+	{
+		pPos->m_vPosition = aCinePosition.m_vPosition;
+		ApplyEvent(pPos);
+	}
+}
 
 TCine_Event* TCinematic::GetSimilarEvent(TCine_Event* pEvent, TCinematic::EEventOrder eOrder)
 {
@@ -1593,7 +1593,7 @@ float TCinematic::GetEventEndTime(TCine_Event* pEvent)
 
 
 
-float TCinematic::FindFirstEventTime() const // NONMATCHING: SHH's draft, not yet fitted to retail
+float TCinematic::FindFirstEventTime() const
 {
 	float fFirstTime = FLT_MAX;
 
@@ -1601,11 +1601,11 @@ float TCinematic::FindFirstEventTime() const // NONMATCHING: SHH's draft, not ye
 	{
 		fFirstTime = MMin(fFirstTime, m_aCineListList[i]->GetFirstEventTime());
 	}
+
 	return fFirstTime;
 }
 
-
-float TCinematic::FindLastEventTime() const // NONMATCHING: SHH's draft, not yet fitted to retail
+float TCinematic::FindLastEventTime() const
 {
 	float fLastTime = m_aCineListList.Length() ? -FLT_MAX : 0.0f;
 
@@ -1613,9 +1613,9 @@ float TCinematic::FindLastEventTime() const // NONMATCHING: SHH's draft, not yet
 	{
 		fLastTime = MMax(fLastTime, m_aCineListList[i]->GetLastEventTime());
 	}
+
 	return fLastTime;
 }
-
 
 float TCinematic::GetNextEventTime(float fTime)
 {
