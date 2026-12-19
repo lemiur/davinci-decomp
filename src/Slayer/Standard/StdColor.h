@@ -245,7 +245,7 @@ public:
 
 
 
-	TRGBA(const TRGBA& src) : a(src.a), r(src.r), g(src.g), b(src.b) {}
+	TRGBA(const TRGBA& src) { r = src.r; g = src.g; b = src.b; a = src.a; }
 	TRGBA(float pA, float pR, float pG, float pB) { Set(pA, pR, pG, pB); }
 	void Set(float alpha, float red, float green, float blue) { r = red; g = green; b = blue; a = alpha; }
 
@@ -257,7 +257,7 @@ public:
 		b = (1.0f / 255.0f) * color.b;
 	}
 
-
+	bool operator==(const TRGBA& other) const { return a == other.a && r == other.r && g == other.g && b == other.b; }
 
 
 

@@ -613,7 +613,7 @@ public:
 	virtual TString GetValue() { return TString("(%0.2f, %0.2f, %0.2f, %0.2f)%s", m_rgbaColor.r, m_rgbaColor.g, m_rgbaColor.b, m_rgbaColor.a, m_bHoldToNextEvent ? " [Hold]" : ""); }
 
 	virtual bool IsJoggable() { return true; }
-	virtual TRGBA GetFade() { return m_rgbaColor; } // NONMATCHING: retail copies the colour's g, b and a before r
+	virtual TRGBA GetFade() { return m_rgbaColor; }
 	virtual bool IsEventDataEqual(TCine_Event* pEvent);
 	TRGBA m_rgbaColor;
 };

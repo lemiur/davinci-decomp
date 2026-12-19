@@ -92,7 +92,7 @@ public:
 
 
 template <class T>
-inline bool operator==(const TArray<T>& left, const TArray<T>& right) { if (left.Length() != right.Length()) return false; for (int i = 0; i < left.Length(); ++i) if (left[i] != right[i]) return false; return true; }
+bool operator==(const TArray<T>& left, const TArray<T>& right) { if (left.Length() != right.Length()) return false; for (int i = 0; i < left.Length(); ++i) if (left[i] != right[i]) return false; return true; }
 
 
 
