@@ -254,9 +254,9 @@ IFXMeshTemplate::IFXMeshTemplate()
 
 
 
-// UNWRITTEN: void IFXMeshTemplate::Prop_Serialize()
-// {
+void IFXMeshTemplate::Prop_Serialize()
+{
+	IGroupEntity::Prop_Serialize();
 
-
-
-// }
+	GetScriptDef()->_fl_Prop_AddGrp("IFXMeshTemplate", m_Template, 0, __FILE__, __LINE__)->nSlayEdPropType = 2;
+}

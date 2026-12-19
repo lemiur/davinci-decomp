@@ -1021,16 +1021,16 @@ void TLensFlare::CalculateTextureFrameCounts()
 
 
 
-// UNWRITTEN: void TLensFlare::Prop_Serialize(TScriptDef* pScriptDef)
-// {
+void TLensFlare::Prop_Serialize(TScriptDef* pScriptDef)
+{
+	pScriptDef->Prop_AddStr("Lensflare Name", m_strLensFlareName, 0);
+	pScriptDef->_fl_Prop_AddGrp("Glow Properties", m_aGlow, 0, __FILE__, __LINE__);
+	pScriptDef->_fl_Prop_AddGrp("Reflection Properties", m_aReflect, 0, __FILE__, __LINE__);
+	pScriptDef->_fl_Prop_AddGrp("Render Options", m_aRenderOptions, 0, __FILE__, __LINE__);
 
 
-
-
-
-
-
-// }
+	pScriptDef->Prop_AddTfm("CopiedWorldPosition", m_tmMatrix, 6);
+}
 
 
 
@@ -1294,19 +1294,19 @@ void ILensFlare::Render_ModifyBoundSphere(const TVector&, float) {}
 
 void ILensFlare::Tick(const TGTickParams&) {}
 
-// UNWRITTEN: void ILensFlare::Prop_Serialize()
-// {
+void ILensFlare::Prop_Serialize()
+{
+	IEntity::Prop_Serialize();
+
+
+	GetScriptDef()->_fl_Prop_AddGrp("LensFlare", m_aLensFlare, 0, __FILE__, __LINE__);
 
 
 
 
-
-
-
-
-
-
-
-
-
-// }
+	GetScriptDef()->Prop_AddFlt("Length", m_fLength, 0, 0.0f, 1.0e38f)->nSlayEdPropType = 1;
+	GetScriptDef()->Prop_AddInt("Copies", m_nQuantity, 0, 0, 100)->nSlayEdPropType = 1;
+	GetScriptDef()->Prop_AddBool("Lock to World", m_bLockToWorld, 0)->nSlayEdPropType = 2;
+	GetScriptDef()->Prop_AddClr("Wash Out Color", (TRGB&)m_washOutColor.r, 0); // the TRGBA's r, g, b as one TRGB
+	m_washOutColor.a = 1.0f;
+}

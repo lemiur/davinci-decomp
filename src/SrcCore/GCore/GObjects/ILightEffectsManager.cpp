@@ -20,14 +20,14 @@ TLightEffectTemplate::TLightEffectTemplate()
 
 
 
-// UNWRITTEN: void TLightEffectTemplate::Prop_Serialize(TScriptDef* pDef)
-// {
-//   TProperty* pPropFloat;
+void TLightEffectTemplate::Prop_Serialize(TScriptDef* pDef)
+{
+	pDef->Prop_AddStr("Name", m_strTemplateName, 0);
+	TProperty* pPropFloat = pDef->Prop_AddFlt("Bounding Sphere", m_fBoundingSphere, 0, 0.0f, 1.0e38f);
+	pPropFloat->nSlayEdPropType = 2;
 
-
-
-
-// }
+	pDef->_fl_Prop_AddGrp("Light Effect", m_aLightEffect, 0, __FILE__, __LINE__);
+}
 
 
 
