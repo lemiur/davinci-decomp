@@ -1,6 +1,6 @@
 // Line table: IStatic.h, InstanceManager.h
 #include "IStatic.h"
-
+#include "ObjectLightingState.h"
 
 
 
@@ -187,16 +187,16 @@ IStatic::~IStatic()
 }
 
 
-// UNWRITTEN: void IStatic::LightState_Init()
-// {
+void IStatic::LightState_Init()
+{
+	if (pLightingState)
+		return;
 
-
-
-
-
-
-
-// }
+	if (m_LightByLocalLightsOnly)
+		pLightingState = new TStaticLocalLightObjectLightingState(this);
+	else
+		pLightingState = new TStaticObjectLightingState(this);
+}
 
 
 

@@ -34,6 +34,7 @@ public:
 	virtual void Render(const TGRenderParams& params);
 	virtual void Prop_Serialize();
 	virtual bool Init();
+	virtual void LightState_Init();
 	IStatic();
 	virtual ~IStatic();
 };

@@ -11,7 +11,7 @@
 #include "IStreamedCinematicManager.h"
 #include "EGInterface.h"
 #include "EngineMain.h"
-
+#include "ObjectLightingState.h"
 
 
 
@@ -1351,14 +1351,14 @@ void IMesh::PostLoadMesh() { }
 
 // }
 
-
-
-
-
-// UNWRITTEN: void IMesh::LightState_Init()
-// {
-
-// }
+// TGenericObjectLightingState -- A plain mesh's lighting: gathered again as the mesh moves. Only its vtable
+// and implicit destructor name it; the destructor is emitted here.
+class TGenericObjectLightingState : public TDynamicObjectLightingState
+{ public: TGenericObjectLightingState(IObject* pObject) : TDynamicObjectLightingState(pObject) {} };
+void IMesh::LightState_Init()
+{
+	pLightingState = new TGenericObjectLightingState(this);
+}
 
 
 
