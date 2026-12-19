@@ -34,12 +34,12 @@ public:
 	void Tick(float elapsed);
 	static void Init();
 	TDaVinciGameOptions();
+	void AddConstants();
+	static TDaVinciGameOptions* GetInstance() { if (!sm_pInstance) Init(); return sm_pInstance; }
+
+private:
+	static TDaVinciGameOptions* sm_pInstance;
 };
-
-
-
-
-
 
 
 
