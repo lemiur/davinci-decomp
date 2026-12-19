@@ -202,50 +202,50 @@ bool TCharState::IsBackwards()
 
 /* static */ void TCharState::ProfileSkipTick() {}
 
+void TCharState::Init(bool bDelayedInit)
+{
+	if (bDelayedInit)
+	{
 
 
+		for (int i = 0; i < pInterpreter->nScript; i++)
+		{
+			if (!StrCmp(pInterpreter->dScript[i].pName, "Cache_Init"))
+			{
+				m_bCachedInit = true;
+				ExecuteInitScript(i);
+			}
+			else if (!StrCmp(pInterpreter->dScript[i].pName, "Cache_InitSound"))
+			{
+				m_bCachedInitSound = true;
+				ExecuteInitScript(i);
+			}
+		}
+	}
 
+	if (!executedInitScript)
+	{
+		for (int i = 0; i < pInterpreter->nScript; i++)
+		{
+			if (!StrCmp(pInterpreter->dScript[i].pName, "Init"))
+			{
+				if (!bDelayedInit || !m_bCachedInit)
+				{
+					ExecuteInitScript(i);
+					InitStateList();
+				}
+			}
+			else if (!StrCmp(pInterpreter->dScript[i].pName, "InitSound"))
+			{
+				if (!bDelayedInit || !m_bCachedInitSound)
+					ExecuteInitScript(i);
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!bDelayedInit)
+			executedInitScript = true;
+	}
+}
 
 
 
@@ -303,17 +303,17 @@ void TCharState::ResetCategory(const TScrSequence* pSequence)
 { m_currentCategory = pSequence->category;
 }
 
-
-
-
-
-
-
-
-
-
-
-
+void TCharState::InitFX()
+{
+	for (int i = 0; i < pInterpreter->nScript; i++)
+	{
+		if (!StrCmp(pInterpreter->dScript[i].pName, "InitFX"))
+		{
+			ExecuteInitScript(i);
+			return;
+		}
+	}
+}
 
 int TCharState::FindSequence(const char* name)
 {

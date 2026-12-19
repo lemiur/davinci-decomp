@@ -139,7 +139,6 @@ public:
 	virtual void GetAnimTime(TCharStateAnimTime& time) const;
 	virtual TScrSequence* NextSequence();
 
-
 	virtual void UpdateTarget() {}
 
 	virtual void Activate() {}
@@ -319,7 +318,28 @@ public:
 	TBitField<64> m_currentCategory; // +0xe0
 
 	void LinkMeshPair(const TFileName& filename);
+	void InitStateList();
+
+protected:
+	void ExecuteInitScript(int i);
 };
+
+// ExecuteInitScript -- Runs the character class's script i with this state active.
+inline void TCharState::ExecuteInitScript(int i)
+{
+	Activate();
+	pInterpreter->dScript[i].execute(pInterpreter->classInfo.pHandle, 0);
+}
+
+// InitStateList -- Sorts the registered game states by priority, chains them and numbers them in that order.
+inline void TCharState::InitStateList()
+{
+	qsort(m_dStateList.Data(), m_dStateList.Length(), sizeof(TInitBase_State*), (int (*)(const void*, const void*))StateSortFunction);
+	for (int i = m_dStateList.Length() - 1; i > 0; i--)
+		m_dStateList[i - 1]->pNext = m_dStateList[i];
+	for (int j = m_dStateList.Length() - 1; j >= 0; j--)
+		m_dStateList[j]->index = j;
+}
 
 // LinkMeshPair -- Finds the character class's loaded mesh this state's file belongs to.
 inline void TCharState::LinkMeshPair(const TFileName& filename)
