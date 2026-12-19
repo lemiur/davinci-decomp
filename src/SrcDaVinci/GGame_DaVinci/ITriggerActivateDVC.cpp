@@ -77,12 +77,12 @@ IGivePickupTrigger::IGivePickupTrigger()
 
 
 
-// UNWRITTEN: void ITriggerActivateDVC::TUseItemTrigger::Prop_Serialize(TScriptDef* scriptDef)
-// {
-
-
-
-// }
+void ITriggerActivateDVC::TUseItemTrigger::Prop_Serialize(TScriptDef* scriptDef)
+{
+	scriptDef->_fl_Prop_AddGrp("Item", m_pickupSelector, 0, __FILE__, __LINE__);
+	scriptDef->Prop_AddBool("Destroy Item When Used?", m_destroyItemWhenUsed, 0);
+	scriptDef->Prop_AddInst("Trigger When Used", m_triggerWhenUsed, 0)->nSlayEdPropType = 2;
+}
 
 
 

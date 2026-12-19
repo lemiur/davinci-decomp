@@ -4,45 +4,45 @@
 
 IBrushManager* IBrushManager::s_pGlobalInstance = 0;
 
+// The collision classes a brush collides with: bits of TBrushInfo::m_collidesWith, each shown under its name.
+// The debug info doesn't name the enum.
+enum ECollidesWith
+{
+	COLLIDES_WITH_PLAYER = 1 << 0,
+	COLLIDES_WITH_NON_PLAYER = 1 << 1,
+	COLLIDES_WITH_PROJECTILES = 1 << 2,
+	COLLIDES_WITH_LEDGE_CLIMBER = 1 << 3,
+	COLLIDES_WITH_CAMERA = 1 << 4,
+	COLLIDES_WITH_PATH_NODES = 1 << 5,
+	COLLIDES_WITH_ENCROACHING_CHARACTERS = 1 << 6,
+	COLLIDES_WITH_CHUNKS = 1 << 7,
+	COLLIDES_WITH_SABER = 1 << 8,
+	COLLIDES_WITH_LINEOFSIGHT = 1 << 9,
+	COLLIDES_WITH_PARTICLES = 1 << 10
+};
+
+
+
+void TBrushInfo::Prop_Serialize(TScriptDef* pDef)
+{
+	pDef->Prop_AddInt("id", m_id, 0, INT_MIN, INT_MAX);
+	pDef->Prop_AddInt("cls", m_collisionClass, 0, INT_MIN, INT_MAX);
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: void TBrushInfo::Prop_Serialize(TScriptDef* pDef)
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	pDef->Prop_AddFlgBit("COLLIDES_WITH_PLAYER", m_collidesWith.m_pBits[0], 0, COLLIDES_WITH_PLAYER);
+	pDef->Prop_AddFlgBit("COLLIDES_WITH_NON_PLAYER", m_collidesWith.m_pBits[0], 0, COLLIDES_WITH_NON_PLAYER);
+	pDef->Prop_AddFlgBit("COLLIDES_WITH_PROJECTILES", m_collidesWith.m_pBits[0], 0, COLLIDES_WITH_PROJECTILES);
+	pDef->Prop_AddFlgBit("COLLIDES_WITH_LEDGE_CLIMBER", m_collidesWith.m_pBits[0], 0, COLLIDES_WITH_LEDGE_CLIMBER);
+	pDef->Prop_AddFlgBit("COLLIDES_WITH_CAMERA", m_collidesWith.m_pBits[0], 0, COLLIDES_WITH_CAMERA);
+	pDef->Prop_AddFlgBit("COLLIDES_WITH_PATH_NODES", m_collidesWith.m_pBits[0], 0, COLLIDES_WITH_PATH_NODES);
+	pDef->Prop_AddFlgBit("COLLIDES_WITH_ENCROACHING_CHARACTERS", m_collidesWith.m_pBits[0], 0, COLLIDES_WITH_ENCROACHING_CHARACTERS);
+	pDef->Prop_AddFlgBit("COLLIDES_WITH_CHUNKS", m_collidesWith.m_pBits[0], 0, COLLIDES_WITH_CHUNKS);
+	pDef->Prop_AddFlgBit("COLLIDES_WITH_SABER", m_collidesWith.m_pBits[0], 0, COLLIDES_WITH_SABER);
+	pDef->Prop_AddFlgBit("COLLIDES_WITH_LINEOFSIGHT", m_collidesWith.m_pBits[0], 0, COLLIDES_WITH_LINEOFSIGHT);
+	pDef->Prop_AddFlgBit("COLLIDES_WITH_PARTICLES", m_collidesWith.m_pBits[0], 0, COLLIDES_WITH_PARTICLES);
+}
 
 
 
