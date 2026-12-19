@@ -248,50 +248,50 @@ void IBound::Event_UnTouch(const TEventParams_UnTouch&) { }
 void IBound::Render_Debug(const TGRenderParams&, const TDebugDrawOptions&) { }
 
 
-// UNWRITTEN: unsigned char IBound::InBound(TVector& point)
-// {
-//   float HalfWidth;
-//   float HalfLength;
-//   TMatrix4& BoundMatrix;
-//   TVector delta;
-//   TPlane PlaneX;
-//   TPlane PlaneY;
-//   TPlane PlaneZ;
-//   float Distance;
+bool IBound::InBound(TVector& point)
+{
+	float HalfWidth = 0.5f * m_BoundWidth;
+	float HalfLength = 0.5f * m_BoundDepth;
+	TMatrix4& BoundMatrix = Mtx_GetWorld();
+	TVector delta;
+	TPlane PlaneX, PlaneY, PlaneZ;
+	PlaneX.Set(BoundMatrix.rx, BoundMatrix.rl);
+	PlaneY.Set(BoundMatrix.ry, BoundMatrix.rl);
+	PlaneZ.Set(BoundMatrix.rz, BoundMatrix.rl);
+	float Distance;
 
+	// m_BoundType: 0 sphere, 1 cylinder, 2 box (the Bounds Type choices)
+	switch (m_BoundType)
+	{
+	case 0:
+	default:
+		delta = point - BoundMatrix.rl;
+		return delta.LengthSquared() <= m_BoundRadius * m_BoundRadius;
 
+	case 1:
+		delta = point - BoundMatrix.rl;
+		if (point.y < BoundMatrix.rl.y || point.y > BoundMatrix.rl.y + m_BoundHeight)
+			return false;
 
+		return delta.LengthHorizSquared() <= m_BoundRadius * m_BoundRadius;
 
+	case 2:
 
+		Distance = PlaneX * point;
+		if (MAbs(Distance) >= HalfLength)
+			return false;
 
+		Distance = PlaneY * point;
+		if (Distance >= m_BoundHeight || Distance <= 0.0f)
+			return false;
 
+		Distance = PlaneZ * point;
+		if (MAbs(Distance) >= HalfWidth)
+			return false;
+	}
+	return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
