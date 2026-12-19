@@ -157,6 +157,8 @@ int AToI(const char* data);
 TArchive& operator<<(TArchive& archive, TString& string);
 void _splitpath(const char* path, char* drv, char* dir, char* fn, char* ext);
 
+char* StrStr(const char* fullString, const char* containedString);
+
 // TString::InStr -- Index of the first occurrence of pSrc, or -1.
 inline int TString::InStr(const char* pSrc) const
 {
