@@ -406,8 +406,8 @@ public:
 
 	// Hier_GetChildren -- Appends the hierarchy children to dList (SHH iobject.h:502).
 	int Hier_GetChildren(TArray<IObject*>& dList) { dList.Add(m_dChildren); return dList.Length(); }
-
-
+	bool Cine_Select(const TString& desc);
+	TMatrix4 Mtx_GetKeyframeWorld(float fTime) const;
 
 
 

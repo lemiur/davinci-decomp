@@ -327,7 +327,7 @@ public:
 	virtual void UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew);
 	virtual void AccumulateInstanceRef(TArray<IInstance*>& aInstanceArray);
 
-
+	void SetInvertRotations(bool bInvert) { m_bInvertRotations = bInvert; } // SHH tcinematic.h:328
 
 	virtual void SetName(const char* pszName) { m_strName = pszName; }
 	virtual const char* GetName() { return *m_strName; }

@@ -115,7 +115,7 @@ class TProximity
 public:
 	TProximity() : ignoreProximity(true) {}
 	enum { CYLINDER, SPHERE, BOX } type;
-
+	TProximity(const TVector& _location, float _radius) { type = SPHERE; ignoreProximity = false; location = _location; range.x = _radius; } // SHH go.h:110
 	bool InProximity(const TVector& point) const
 	{
 		if (!ignoreProximity)
