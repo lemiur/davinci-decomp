@@ -126,7 +126,7 @@ public:
 
 class TGenericTable
 {
-public:
+public: static bool ReadDamage(TArray<const char*>& dList, short& damage, short& damageTicks, short& damageAttacker, short& damageAttackerTicks, TString& error);
 	TTableLockInfo* pLockInfo;
 };
 
