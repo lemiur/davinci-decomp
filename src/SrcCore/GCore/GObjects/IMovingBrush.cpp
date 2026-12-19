@@ -134,7 +134,7 @@ bool IMovingBrush::Init()
 	return bSuccess;
 }
 
-void IMovingBrush::ComputeChildData() // NONMATCHING: ours holds the loop's ParRelMtx row addresses and element offset in saved registers; retail recomputes them, as in IDoor::Tick and TProjectorLight::SetWorldMatrix after an inversion
+void IMovingBrush::ComputeChildData() // NONMATCHING: after the inverse, retail builds dChildren through v0 and reloads a0 for Hier_GetChildren where ours shares a0 (TCBone::DefineFromBaseMesh has the same register difference after its inverse)
 {
 
 	TMatrix4 BrushMtx = Mtx_GetWorld();
@@ -142,7 +142,7 @@ void IMovingBrush::ComputeChildData() // NONMATCHING: ours holds the loop's ParR
 	BrushMtxInv.Inverse(BrushMtx);
 
 	TArray<IObject*> dChildren;
-	dChildren.Add(m_dChildren);
+	Hier_GetChildren(dChildren);
 
 	ClearAndDelete(m_dChildData);
 

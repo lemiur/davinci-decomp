@@ -142,11 +142,11 @@ inline bool TMatrix4::operator!=(const TMatrix4& src) const
 // operator<<
 inline TArchive& operator<<(TArchive& archive, TMatrix4& matrix) { matrix.Serialize(archive); return archive; }
 
-// Invert a rigid transform by transposing the basis and rotating the negated translation.
+// Invert a rigid transform by transposing the basis and rotating the negated translation. The block is volatile: retail's callers optimize less around it (IMovingBrush::ComputeChildData, TCBone::DefineFromBaseMesh).
 inline void TMatrix4::Inverse(const TMatrix4& src) // ORIGINAL-ASM
 {
 	const TMatrix4* pSrc = &src;
-	asm
+	asm volatile
 	{
 		.set noreorder
 		lq t0, 0(pSrc)
