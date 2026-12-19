@@ -1705,7 +1705,7 @@ template <class T> inline typename TDList<T>::iterator TDList<T>::Insert(iterato
 
 template <class T>
 class TParticlePool
-{
+{ public:
 	T* m_pMasterList;
 	T* m_pFreeList;
 	int m_nCount;
