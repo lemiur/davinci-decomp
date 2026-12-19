@@ -1,9 +1,9 @@
 // Line table: TParticleSynthEmitterObject.h, ps2_vu0.h
 #include "TParticleSynthEmitterObject.h"
 #include "GO.h"
-
-
-
+// The cylinder's cap and shell weights and its shell angle.
+#define FX_PI 3.14159274f
+#define FX_TWO_PI (2.0f * FX_PI)
 
 
 
@@ -133,57 +133,57 @@ void TParticleSynthEmitterObject::Copy(TParticleSynthEmitter* pSrcEmitter)
 
 // }
 
-// UNWRITTEN: void TParticleSynthEmitterObject::GenerateSphere()
-// {
-//   TVector aPoint;
+void TParticleSynthEmitterObject::GenerateSphere()
+{
+	TVector aPoint = TGO::RandNormal();
+	GetPoint() = aPoint;
+
+	if (!(m_Flags & EMIT_SHELL))
+	{
+		GetPoint() *= TGO::Rand(1.0f);
+	}
+
+
+	if ((m_Flags & EMIT_TOP) || (m_Flags & EMIT_BOTTOM))
+	{
 
 
 
 
+		GetPoint() = GetPoint() * m_Dims;
 
+		if (!(m_Flags & EMIT_TOP) && GetPoint().y > 0.0f)
+		{
+			GetPoint().y = -GetPoint().y;
+		}
 
+		if (!(m_Flags & EMIT_BOTTOM) && GetPoint().y < 0.0f)
+		{
+			GetPoint().y = -GetPoint().y;
+		}
+	}
+	else
+	{
+		GetPoint().x = 0.0f;
+		GetPoint().y = 0.0f;
+		GetPoint().z = 0.0f;
+	}
 
+	if (m_Flags & EMIT_ALONG_NORMAL)
+	{
+		TParticleSynthEmitter::GetVector() = GetPoint();
+		TParticleSynthEmitter::GetVector().Normalize();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		if (m_Flags & EMIT_NORMAL_INWARD)
+		{
+			TParticleSynthEmitter::GetVector() *= -1.0f;
+		}
+	}
+	else
+	{
+		TParticleSynthEmitter::GetVector() = TGO::RandNormal();
+	}
+}
 
 
 // A plane emitter: a random point on the X-Z rectangle, emitting along +Y (or -Y) or in a random direction.
@@ -202,107 +202,107 @@ inline void TParticleSynthEmitterObject::GeneratePlane()
 		TParticleSynthEmitter::GetVector() = TGO::RandNormal();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: void TParticleSynthEmitterObject::GenerateCylinder()
-// {
-//   float fTotal;
-//   float fTopCap;
-//   float fBottomCap;
-//   float fSurface;
-//   float fRandom;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+// A point on the cylinder's (or cone's) side: its height from fRandom, its angle at random, emitting outward.
+inline void TParticleSynthEmitterObject::CylinderShellEmission(TVector& vPoint, TVector& vDirection, float fRandom)
+{
+	vPoint.y = m_Dims.y * (1.0f - fRandom) + (-m_Dims.y) * fRandom;
+	float fAngle = TGO::Rand(FX_TWO_PI);
+	vPoint.x = MCos(fAngle);
+	vPoint.z = MSin(fAngle);
+
+	vDirection.x = vPoint.x;
+	vDirection.y = 0.0f;
+	vDirection.z = vPoint.z;
+
+	switch (m_Object)
+	{
+		case 3:
+			vPoint.x *= m_Dims.x;
+			vPoint.z *= m_Dims.z;
+			break;
+		case 4:
+			vPoint.x *= m_Dims.x * fRandom;
+			vPoint.z *= m_Dims.z * fRandom;
+			break;
+	}
+}
+
+// A point on a cap: a random point of the unit disc scaled to the cylinder, emitting along +Y.
+inline void TParticleSynthEmitterObject::DiskEmission(TVector& vPoint, TVector& vDirection)
+{
+	TVector2 vcPnt = TGO::RandInUnitCircle();
+	GetPoint().x = vcPnt.x * m_Dims.x;
+	GetPoint().z = vcPnt.y * m_Dims.z;
+	GetPoint().y = m_Dims.y;
+	TParticleSynthEmitter::GetVector().x = 0.0f;
+	TParticleSynthEmitter::GetVector().y = 1.0f;
+	TParticleSynthEmitter::GetVector().z = 0.0f;
+}
+
+
+
+
+
+
+
+
+
+
+
+void TParticleSynthEmitterObject::GenerateCylinder()
+{
+	float fTotal = 0.0f;
+	float fTopCap = 0.0f;
+	float fBottomCap = 0.0f;
+	float fSurface;
+
+
+
+	if ((m_Flags & EMIT_TOP) && m_Object != 4)
+	{
+		fTopCap = FX_PI;
+		fTotal = fTopCap;
+	}
+
+	if (m_Flags & EMIT_BOTTOM)
+	{
+		fBottomCap = fTotal + FX_PI;
+		fTotal = fBottomCap;
+	}
+
+	if (m_Flags & EMIT_SHELL)
+	{
+		fTotal = fSurface = fTotal + m_Dims.y * FX_TWO_PI;
+	}
+
+
+	float fRandom = TGO::Rand(fTotal);
+
+	if (fRandom < fTopCap)
+	{
+		DiskEmission(GetPoint(), TParticleSynthEmitter::GetVector());
+	}
+	else if (fRandom < fBottomCap)
+	{
+		DiskEmission(GetPoint(), TParticleSynthEmitter::GetVector());
+		GetPoint().y *= -1.0f;
+		TParticleSynthEmitter::GetVector().y *= -1.0f;
+	}
+	else
+	{
+		CylinderShellEmission(GetPoint(), TParticleSynthEmitter::GetVector(), TGO::Rand(1.0f));
+	}
+
+	if (!(m_Flags & EMIT_ALONG_NORMAL))
+	{
+		TParticleSynthEmitter::GetVector() = TGO::RandNormal();
+	}
+
+	if (m_Flags & EMIT_NORMAL_INWARD)
+	{
+		TParticleSynthEmitter::GetVector() *= -1.0f;
+	}
+}
 
 bool TParticleSynthEmitterObject::GetVector(TVector& aPosition, TVector& aDirection)
 {

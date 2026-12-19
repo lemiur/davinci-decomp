@@ -623,7 +623,7 @@ public:
 	bool IsZero() const { return 0.0f == x && 0.0f == y && 0.0f == z; } bool IsNonZero() const { return !IsZero(); }
 	bool IsValid() const { return MIsValid(x) && MIsValid(y) && MIsValid(z); }
 	TVector operator-() const;
-
+	TVector operator*(const TVector& v1) const;
 	bool operator==(const TVector& cmp) const;
 	float LengthHorizSquared() const { return x * x + z * z; }
 	bool operator!=(const TVector& other) const { return !(*this == other); }

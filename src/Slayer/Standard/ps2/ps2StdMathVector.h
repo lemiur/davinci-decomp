@@ -195,20 +195,20 @@ inline TVector TVector::operator-(const TVector& v1) const // ORIGINAL-ASM
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline TVector TVector::operator*(const TVector& v1) const // ORIGINAL-ASM
+{
+	u_long128 v;
+	const TVector* ptr_v1 = &v1;
+	asm volatile
+	{
+		.set noreorder
+		lqc2 vf4, 0(this)
+		lqc2 vf5, 0(ptr_v1)
+		vmul.xyzw vf4, vf4, vf5
+		qmfc2 v, vf4
+	}
+	return v;
+}
 
 
 
