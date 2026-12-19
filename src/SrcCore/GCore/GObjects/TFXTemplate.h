@@ -8,12 +8,12 @@ class TScriptDef;
 class TArchive;
 class TFileName;
 
-enum TFXType
-{
-	FXPARTICLE = 1,
-	FXMESH = 2,
-	FXSTRIP = 3
-};
+#include "stdglobalparticleinterface.h"
+
+
+
+
+
 
 
 
