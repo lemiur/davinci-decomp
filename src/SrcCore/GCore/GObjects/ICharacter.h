@@ -1,7 +1,7 @@
 #ifndef ICHARACTER_H
 #define ICHARACTER_H
 #include "IEntity.h"
-
+#include "TGameFacialAnimation.h"
 class TCharScriptData;
 class TAI;
 class TCollisionParams;
@@ -411,7 +411,7 @@ public:
 	// m_counterFeeezeTicks, m_freezeScriptTicks, m_nextDamageBurnType, m_hitScriptExecute
 	// m_preventAutoUnfadeHeldItemTime, m_bBlockCarryRuleThisTick, m_animateHead, m_animateHeadMaxCamDist
 	bool m_headTrack; // +0x824
-	unsigned char unk825[0x854 - 0x825]; // m_checkHeadTrackLOS, m_spineBoneIndex, m_spine2BoneIndex, m_torsoTweenPercent, m_renderDisabledTickCount, m_headPosition, m_headBoneIndex, m_bForceHeadTarget
+	unsigned char unk825[0x852 - 0x825]; bool m_bForceHeadTarget; // m_checkHeadTrackLOS, m_spineBoneIndex, m_spine2BoneIndex, m_torsoTweenPercent, m_renderDisabledTickCount, m_headPosition, m_headBoneIndex, m_bForceHeadTarget
 	int m_headTarget; // +0x854
 	// m_headTween, m_headTargetTimer, m_headZ, m_intendedHeadZ, m_talkY, m_intendedTalkY, m_talkTargetTimer
 	// m_lastPhonemeFrame, m_minDepthToSwim, m_swimSurfaceOffset, m_lastDieDialogThread
@@ -428,9 +428,9 @@ public:
 	// m_pCharLighting, m_timeSinceLastUpdate, m_lod, m_notifiedKillerOfDeath, m_lightProfile
 	// m_dFadeSequence, m_bScriptTicked, m_timeSinceScriptTicked, m_pInventory, m_nTeleportBehavior
 	// m_dTeleportTarget, m_nLastTeleportIx, m_pTriggerSequence
-	unsigned char unk858[0x8b4 - 0x858]; // m_headTween through m_lastDieDialogThread
+	float m_headTween; float m_headTargetTimer; TVector m_headZ; TVector m_intendedHeadZ; unsigned char unk880[0x8b4 - 0x880]; // m_talkY through m_lastDieDialogThread
 	bool m_cutSceneUnTriggered; // +0x8b4
-	unsigned char unk8b5[0xa50 - 0x8b5]; // m_blurEffect onward
+	unsigned char unk8b5[0x918 - 0x8b5]; TGameFacialAnimation m_facialAnimation; unsigned char unk960[0xa50 - 0x960]; // m_blurEffect through m_bAIEnabledDuringCutscenes; m_intendedFacingDir onward
 	TAI* ai;
 	// m_pAIData, m_speakerTag, m_pSpeakerName, m_dBumpList, m_bFrictionSnap, m_friction, m_hitsThisSequence
 	// m_testAgainstFlags, m_bCollideWithStatics, m_bReactionsInCinematics, impactWallSoundDelay, m_slideOffEdges
@@ -441,8 +441,8 @@ public:
 	unsigned char unkA54[0xae0 - 0xa54];
 	// Virtual functions in vtable order: the overrides, then the slots ICharacter adds (129 to 271).
 	float Health_Get() const; float Health_GetMax() const;
-	IObject* GetHeadTracking();
-	void ResetHeadTracking(float delayBeforeTrackAgain);
+	IObject* GetHeadTracking(); void SetHeadTracking(IObject* trackObject, float timeToTrack);
+	void ResetHeadTracking(float delayBeforeTrackAgain); void PlayExpression(const char* name, float duration, float interpTime);
 	bool GetHeadBoneWorldMatrix(TMatrix4& m);
 	TCollisionParams* GetPrimaryBound() const;
 	float GetPrimaryBoundHeight() const;
