@@ -24,7 +24,7 @@ public:
 	static THashString<TScriptDef*, 237>* sm_scriptDefStringLookup;
 	static void BuildScriptDefLookup();
 	static void FillScriptDefLookup(TScriptDef* pDef);
-	static void UpdateScriptDefProperties(bool dynamicsOnly);
+	static void UpdateScriptDefProperties(bool dynamicsOnly); static void RemoveNonPersistentData(); static void ClearScriptDefProperties(); static void ClearDefaultInstances(bool forceDelete);
 	static TArray<TScriptDef*>* sm_dAllScriptDef;
 	static void ReassembleScriptDefTree();
 	static unsigned char* GetInstanceData(IInstance* pInstance, int& nSize);
@@ -87,7 +87,7 @@ public:
 	void __Prop_Group_Begin(TProperty* pProperty);
 	TProperty* _fl_Prop_ControllerList_Begin(const char* pFieldName, TArray<TControllerInterface<int, void> >& field, short nMaxItems, unsigned short flags, const char* pFile, int line);
 	TProperty* _fl_Prop_AddModGrp(const char* pFieldName, TModAttribute& field, unsigned short flags, const char* pFile, int line);
-
+	static void ClearAllProperties();
 
 
 

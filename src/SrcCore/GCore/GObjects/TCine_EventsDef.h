@@ -118,8 +118,8 @@ public:
 	int m_nID;
 
 	static void Init();
-
-
+	static void Deinit();
+	static void ReleaseEventMap();
 
 
 

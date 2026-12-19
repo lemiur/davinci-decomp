@@ -338,6 +338,45 @@ void TInstanceManager::UpdateScriptDefProperties(bool dynamicsOnly) // NONMATCHI
 	}
 }
 
+inline void TScriptDef::ClearAllProperties()
+{
+	while (TInstancePropertyData::GetFirstProperty())
+	{
+		TProperty* pProperty = TInstancePropertyData::GetFirstProperty();
+		while (pProperty)
+		{
+			TProperty* pNext = ((TInstancePropertyData*)pProperty->GetItemDataPtr())->m_pPropertyNext;
+			MTInstanceProperty::UnInstance(pProperty);
+			pProperty = pNext;
+		}
+	}
+}
+
+inline void TInstanceManager::ClearScriptDefProperties()
+{
+	if (sm_pScriptDefRoot)
+		sm_pScriptDefRoot->ClearProperties(true);
+	delete sm_property;
+	sm_property = 0;
+	TScriptDef::ClearAllProperties();
+}
+
+inline void TInstanceManager::ClearDefaultInstances(bool forceDelete)
+{
+	if (sm_pScriptDefRoot)
+		sm_pScriptDefRoot->ClearDefaultInstances(forceDelete);
+}
+void TInstanceManager::RemoveNonPersistentData()
+{
+
+
+
+
+
+
+	ClearScriptDefProperties();
+	UpdateScriptDefProperties(true);
+	ClearDefaultInstances(false);
 
 
 
@@ -348,46 +387,7 @@ void TInstanceManager::UpdateScriptDefProperties(bool dynamicsOnly) // NONMATCHI
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: /* static */ void TInstanceManager::RemoveNonPersistentData()
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 
 
@@ -856,30 +856,30 @@ TProperty* TScriptDef::FindProperty(int nOffset, bool bScanChildren)
 	return TProperty::FindProperty(GetPropertyArray(), nOffset, bScanChildren);
 }
 
-// UNWRITTEN: TProperty** L_FindProperty(TArray<TProperty*>& aPropertyArray, int nOffset, bool bScanChildren)
-// {
-//   TProperty** pReturn;
-//   int ii;
-//   TProperty* pProperty;
-//   TArray* pChildPropertyArray;
+TProperty** L_FindProperty(TArray<TProperty*>& aPropertyArray, int nOffset, bool bScanChildren)
+{
+	TProperty** pReturn = 0;
 
+	for (int ii = 0; ii < aPropertyArray.Length() && !pReturn; ii++)
+	{
+		if (TProperty* pProperty = aPropertyArray[ii])
+		{
+			if (pProperty->offset == nOffset)
+			{
+				pReturn = &aPropertyArray[ii];
+			}
+			else if (bScanChildren)
+			{
+				if (TArray<TProperty*>* pChildPropertyArray = pProperty->GetChildren())
+				{
+					pReturn = L_FindProperty(*pChildPropertyArray, nOffset, bScanChildren);
+				}
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return pReturn;
+}
 
 
 
@@ -2412,31 +2412,31 @@ void TScriptDef::__Prop_Controller_Add_End(const void*)
 }
 
 
-// UNWRITTEN: void TScriptDef::Prop_Controller_AddNull(const char* pszDesc)
-// {
-//   TProperty* pGroupProp;
+void TScriptDef::Prop_Controller_AddNull(const char* pszDesc)
+{
+	if (m_ignoreControllerAdds)
+	{
+		return;
+	}
+	TProperty* pGroupProp = GetWorkingScriptDef()->m_aPropertyStack.Back().pParent;
 
+	static_cast<TProperty_Controller*>(pGroupProp)->AddChildGroup(pszDesc, 0, TControllerHandler());
+}
 
+void TScriptDef::Prop_Controller_End() // NONMATCHING: retail loads AddItem's second argument before looking up the stack for the first
+{
+	if (m_ignoreControllerAdds)
+		return;
 
+	TProperty* pProperty = GetWorkingScriptDef()->m_aPropertyStack.Back().pParent;
 
+	__Prop_Group_End();
 
-
-// }
-
-// UNWRITTEN: void TScriptDef::Prop_Controller_End()
-// {
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (pProperty->maxItem && !pProperty->GetListLength(GetWorkingScriptDef()->m_aPropertyStack.Back().aPropertyDataPtr))
+	{
+		pProperty->AddItem(GetWorkingScriptDef()->m_aPropertyStack.Back().aPropertyDataPtr, GetWorkingScriptDef()->m_aPropertyStack.Back().aPropertyDataPtr);
+	}
+}
 
 
 
@@ -2548,19 +2548,19 @@ extern "C" void Inst_Init()
 
 }
 
-// UNWRITTEN: void Inst_Term(void)
-// {
+extern "C" void Inst_Term()
+{
+	TCine_Event::ReleaseEventMap();
+	TCine_Event::Deinit();
+
+	TLinkScript::Term();
+	TInstanceManager::ClearScriptDefProperties();
+
+	TInstanceManager::ClearDefaultInstances(true);
 
 
 
 
 
 
-
-
-
-
-
-
-
-// }
+}
