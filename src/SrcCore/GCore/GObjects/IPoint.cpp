@@ -316,18 +316,18 @@ void IPointSpawnPlayer::SpawnPlayer(ICharacter* pPlayer)
 
 
 
-// UNWRITTEN: void IPointSpawnPlayer::Prop_Serialize()
-// {
+void IPointSpawnPlayer::Prop_Serialize()
+{
+	IPoint::Prop_Serialize();
 
+	__s_IPointSpawnPlayerScriptDef.Prop_AddBool("Put Items Away", m_bPutItemsAway, 0);
 
+	__s_IPointSpawnPlayerScriptDef.Prop_AddFlt("Weight", weight, 0, 0.0f, 1.0f);
+	__s_IPointSpawnPlayerScriptDef.Prop_AddInst("Death Trigger", m_pPlayerDeathTrigger, 0);
 
+	__s_IPointSpawnPlayerScriptDef.Prop_AddInstList("Initially trigger objects", m_dInitialTrigger, 256, 0);
 
-
-
-
-
-
-
-
-
-// }
+	__s_IPointSpawnPlayerScriptDef._fl_Prop_AddGrpList("Inventory Items", m_dItems, 10, 0, __FILE__, __LINE__);
+	__s_IPointSpawnPlayerScriptDef.Prop_AddInt("Spawn index", m_spawnIndex, 0, 0, 100);
+	__s_IPointSpawnPlayerScriptDef.Prop_AddInstList("Placed Inventory Items", m_dStartingPickups, 10, 0);
+}

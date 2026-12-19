@@ -31,8 +31,8 @@ public:
 
 
 
+	TDropItemInfo() { m_optionalEntityID = 0; m_bAlwaysLoad = false; m_percentageChance = 1.0f; m_bHold = false; m_count = 1; m_bDrop = true; }
 
-	TDropItemInfo() : m_optionalEntityID(0), m_percentageChance(1), m_bHold(false), m_bDrop(true), m_count(1), m_bAlwaysLoad(false) {}
 };
 class TSoundItem
 {
