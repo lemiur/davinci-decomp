@@ -24,7 +24,7 @@ public:
 	static THashString<TScriptDef*, 237>* sm_scriptDefStringLookup;
 	static void BuildScriptDefLookup();
 	static void FillScriptDefLookup(TScriptDef* pDef);
-	static void UpdateScriptDefProperties(bool dynamicsOnly); static void RemoveNonPersistentData(); static void ClearScriptDefProperties(); static void ClearDefaultInstances(bool forceDelete);
+	static void UpdateScriptDefProperties(bool dynamicsOnly); static void RemoveNonPersistentData(); static void ClearScriptDefProperties(); static void ClearDefaultInstances(bool forceDelete); static TProperty* ShareProperty(TProperty* pInput, bool& bShared); static TProperty* ShareProperty(TProperty* pInput) { bool bShared = false; return ShareProperty(pInput, bShared); }
 	static TArray<TScriptDef*>* sm_dAllScriptDef;
 	static void ReassembleScriptDefTree();
 	static unsigned char* GetInstanceData(IInstance* pInstance, int& nSize);
@@ -180,14 +180,14 @@ public:
 	TProperty* m_flagsQuickProp;
 	int m_flagsQuickIdx;
 	short Prop_GetOffset(void* aPropertyDataPtr);
-	static TScriptDef* sm_pScriptDefProp;
+	static TScriptDef* sm_pScriptDefProp; static int sm_nPropertyCount;
 	TScriptDef* GetWorkingScriptDef() { return sm_pScriptDefProp ? sm_pScriptDefProp : this; }
 	void __Prop_Group_End();
 	TProperty* Prop_AddInt(const char* pFieldName, int& field, unsigned short flags, int min, int max);
 	TProperty* Prop_AddIDStr(const char* pFieldName, TIDString& field, unsigned short flags);
 	TProperty* Prop_AddBool(const char* pFieldName, bool& field, unsigned short flags);
 	TProperty* Prop_AddStr(const char* pFieldName, TString& field, unsigned short flags);
-	void Prop_Show(void* aPropertyDataPtr, bool bShow);
+	void Prop_Show(void* aPropertyDataPtr, bool bShow); void Prop_ReadOnly(void* aPropertyDataPtr, bool bReadOnly);
 	TProperty* _fl_Prop_Controller_Begin(const char* pFieldName, TControllerInterface<int, void>& field, unsigned short flags, const char* pFile, int line);
 	void Prop_Controller_End();
 	TProperty* Prop_AddSnd(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags);

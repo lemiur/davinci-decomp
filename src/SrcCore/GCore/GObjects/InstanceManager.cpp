@@ -58,7 +58,7 @@ void TInstanceManager::AddScriptDef(TScriptDef* pScriptDef)
 
 TScriptDef* TInstanceManager::sm_pScriptDefRoot;
 TScriptDef* TInstanceManager::sm_pScriptDefLast;
-TScriptDef* TScriptDef::sm_pScriptDefProp;
+TScriptDef* TScriptDef::sm_pScriptDefProp; int TScriptDef::sm_nPropertyCount;
 THashString<TProperty*, 1513>* TInstanceManager::sm_property;
 THash<TScriptDef*>* TInstanceManager::sm_scriptDefLookup;
 THashString<TScriptDef*, 237>* TInstanceManager::sm_scriptDefStringLookup;
@@ -1167,14 +1167,26 @@ void TScriptDef::Object_QueryList(TArray<IObject*>& aObjectList, bool)
 
 
 
-// UNWRITTEN: void TScriptDef::Prop_ReadOnly(void* aPropertyDataPtr, bool bReadOnly)
-// {
-//   TProperty** pProperty;
-//   TProperty* pTest;
+void TScriptDef::Prop_ReadOnly(void* aPropertyDataPtr, bool bReadOnly)
+{
 
 
+	if (TProperty** pProperty = L_FindProperty(GetPropertyArray(), Prop_GetOffset(aPropertyDataPtr), true))
+	{
+		TProperty* pTest = (*pProperty)->DuplicateProperty();
 
+		if (bReadOnly)
+		{
+			pTest->flags |= PROPERTY_READ_ONLY;
+		}
+		else
+		{
+			pTest->flags &= ~PROPERTY_READ_ONLY;
+		}
 
+		*pProperty = ShareProperty(pTest);
+	}
+}
 
 
 
@@ -1186,7 +1198,6 @@ void TScriptDef::Object_QueryList(TArray<IObject*>& aObjectList, bool)
 
 
 
-// }
 
 
 
@@ -1200,21 +1211,33 @@ void TScriptDef::Object_QueryList(TArray<IObject*>& aObjectList, bool)
 
 
 
+void TScriptDef::Prop_Show(void* aPropertyDataPtr, bool bShow)
+{
 
 
+	if (TProperty** pProperty = L_FindProperty(GetPropertyArray(), Prop_GetOffset(aPropertyDataPtr), false))
+	{
 
 
+		TProperty* pTest = (*pProperty)->DuplicateProperty();
 
+		if (bShow)
+		{
+			pTest->flags &= ~PROPERTY_HIDDEN;
+		}
+		else
+		{
+			pTest->flags |= PROPERTY_HIDDEN;
+		}
 
+		*pProperty = ShareProperty(pTest);
+	}
+}
 
 
 
 
 
-// UNWRITTEN: void TScriptDef::Prop_Show(void* aPropertyDataPtr, bool bShow)
-// {
-//   TProperty** pProperty;
-//   TProperty* pTest;
 
 
 
@@ -1232,7 +1255,6 @@ void TScriptDef::Object_QueryList(TArray<IObject*>& aObjectList, bool)
 
 
 
-// }
 
 
 
@@ -1261,91 +1283,69 @@ void TScriptDef::Object_QueryList(TArray<IObject*>& aObjectList, bool)
 
 
 
+bool TScriptDef::Prop_StandardPropertyAdd(TProperty*& pProperty, void* pItemData)
+{
+	bool sharedProperty = false;
 
+	((TInstancePropertyData*)pProperty->GetItemDataPtr())->pScriptDefOwner = this;
+	pProperty = ShareProperty(pProperty, sharedProperty);
 
+	if (GetWorkingScriptDef()->m_aPropertyStack.Length() > 1)
+	{
+		TProperty* pParent = GetWorkingScriptDef()->m_aPropertyStack.Back().pParent;
 
+		switch (pParent->GetType())
+		{
+		case 10:
+			{
 
 
 
 
+				TControllerItemData* pControllerItemData = (TControllerItemData*)pItemData;
+				static_cast<TProperty_Controller*>(pParent)->AddChildGroup(pControllerItemData->pszDesc, static_cast<TProperty_Group*>(pProperty), pControllerItemData->aControllerHandler);
+				break;
+			}
 
 
+		case 7:
+		case 34:
+			static_cast<TProperty_GroupInterface*>(pParent)->dChild.Add(pProperty);
+			break;
 
 
 
 
+		case 9:
+			static_cast<TProperty_Flags*>(pParent)->AddBit(static_cast<TProperty_FlagBit*>(pProperty));
+			break;
+		default:
+			break;
+		}
+	}
+	else
+	{
 
 
 
 
 
+		GetPropertyArray().Add(pProperty);
+	}
 
+	switch (pProperty->GetType())
+	{
+	case 25:
+	case 26:
 
+		GetWorkingScriptDef()->m_bMayContainPropertyInstances = true;
+		break;
+	}
 
 
-// UNWRITTEN: unsigned char TScriptDef::Prop_StandardPropertyAdd(TProperty*& pProperty, void* pItemData)
-// {
-//   unsigned char sharedProperty;
-//   TControllerItemData* pControllerItemData;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	sm_nPropertyCount++;
+	return !sharedProperty;
+}
 
 
 
