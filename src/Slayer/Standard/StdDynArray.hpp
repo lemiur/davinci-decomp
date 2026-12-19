@@ -229,7 +229,7 @@ namespace detail
 
 	template <class T> inline TArrayImpl<T>::~TArrayImpl()
 	{
-		opt::Destroy(pData, pData + Length());
+		opt::Destroy(pData, End());
 		operator delete[](pData);
 	}
 
