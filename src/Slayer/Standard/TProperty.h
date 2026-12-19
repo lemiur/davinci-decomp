@@ -78,7 +78,7 @@ public:
 	~TControllerInterface() {}
 
 	TControllerInterface<int, void>* GetController() { return reinterpret_cast<TControllerInterface<int, void>*>(this); }
-	Data* GetData() { return m_pData; }
+	Data* GetData() const { return m_pData; }
 };
 
 

@@ -2,8 +2,8 @@
 #include "IBrushPersistent.h"
 #include "InstanceManager.h"
 #include "PathNode.h"
-
-
+#include "GO.h"
+#include "IPortal.h"
 
 
 
@@ -453,19 +453,19 @@ bool IBrushPersistent::Cine_IsEventTypeSupported(int nType)
 	return IObject::Cine_IsEventTypeSupported(nType) || nType == 1007; // the alpha track
 }
 
-// UNWRITTEN: void IBrushPersistent::UnblockPortals()
-// {
+void IBrushPersistent::UnblockPortals()
+{
+	if (!m_portalIsBlocked || !m_portalToBlock)
+		return;
 
 
 
+	TGO::SetPortalBlockState(this, m_portalToBlock->GetID(), false);
 
 
 
-
-
-
-
-// }
+	m_portalIsBlocked = false;
+}
 
 
 
@@ -522,17 +522,15 @@ bool IBrushPersistent::QueryMeshStatus(int&, bool&) { return false; }
 
 
 
-// UNWRITTEN: unsigned char IBrushPersistent::Reaction_IsBreakable() const
-// {
-
-// }
-
-
-// UNWRITTEN: void IBrushPersistent::Event_Die(TEventParams_Die& params)
-// {
+bool IBrushPersistent::Reaction_IsBreakable() const
+{
+	return m_aBreakController.CanBreak() || m_breakController.Breakable();
+}
 
 
-
+void IBrushPersistent::Event_Die(TEventParams_Die& params)
+{
+	UnblockPortals();
 
 
 
@@ -542,12 +540,14 @@ bool IBrushPersistent::QueryMeshStatus(int&, bool&) { return false; }
 
 
 
+	if (m_breakController.Break(*params.m_pDamage))
+	{
+		invisible = true;
+		TGO::Collision_EnableAll(this, false);
 
-
-
-
-
-// }
+		IBrush::Event_Die(params);
+	}
+}
 // UNWRITTEN: void IBrushPersistent::Mtx_SetRelative(const TMatrix4& relative, bool applyDeltaToChildren)
 // {
 //   TMatrix4 matrix_previous;
@@ -793,29 +793,29 @@ void IBrushPersistent::Event_Touch(const TEventParams_Touch&) { }
 
 // }
 
-// UNWRITTEN: void IBrushPersistent::Cine_Tick(float fElapsed)
-// {
+void IBrushPersistent::Cine_Tick(float fElapsed)
+{
+	m_fPreviousCinematicTime = Cine_GetTime();
+	m_fCurrentCinematicDelta = fElapsed;
+
+	const TMatrix4& mtxBefore = Mtx_GetWorld();
+
+	IBrush::Cine_Tick(fElapsed);
+
+
+	if (m_collided)
+	{
 
 
 
 
+		Cine_SetTime(m_fPreviousCinematicTime);
 
+		m_collided = false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_fCurrentCinematicDelta = 0.0f;
+}
 
 bool IBrushPersistent::Cine_SetTime(float fTime)
 {
@@ -848,21 +848,21 @@ bool IBrushPersistent::Cine_SetTime(float fTime)
 
 
 
-// UNWRITTEN: unsigned char IBrushPersistent::Render_Init(TRenderGameData* pData)
-// {
+bool IBrushPersistent::Render_Init(TRenderGameData* pData)
+{
+	if (invisible)
+		return false;
 
+	if (!IBrush::Render_Init(pData))
+		return false;
 
+	pData->m_pBoundSphere = &m_boundSphere;
 
+	m_boundSphere.m_currentCenter = Mtx_GetPosition();
+	m_boundSphere.m_currentRadius = boundSphereRadius;
 
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 
 

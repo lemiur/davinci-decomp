@@ -73,7 +73,7 @@ public:
 	void SetTrait(TBreakTrait::TType trait);
 	void CopyRelevantData(const TBreakController& controller);
 	void CopyRelevantData(TMeshProperties* pMeshProperties);
-
+	bool Breakable() const { return GetData() ? GetData()->Breakable() : 0; }
 	bool m_broken;
 	float m_triggerDamage;
 	float m_damageThreshold;
