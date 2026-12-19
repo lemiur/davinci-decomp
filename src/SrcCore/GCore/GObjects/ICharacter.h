@@ -397,11 +397,11 @@ public:
 	float m_DistanceToGround;
 	int m_sameSlopedContactPointCount;
 	IPointSpawnPlayer* m_pPointSpawnPlayer;
-	unsigned char unk640[0x824 - 0x640]; // m_minTween, m_applyAutoMinTween, m_peekingTargets, m_bLoadedDefaultInventory, m_desttorsoIKPosition
-	// m_lastTorsoIKPosition, m_bTorsoIK, m_bTurnIK, m_bFloating, m_dynamicHeightData, m_dItems
-	// m_alwaysOnGroundHack, m_saveHoming, m_antiHoming, m_bWallAnimationsRotated, m_wallDistance
-	// bAddedVerticalVelocityThisTick, m_dDelayedScripts, m_bIgnoreCharacterCollisions
-	// m_bAutoResetDefensiveCapsules, m_hackInitialized, m_allowCharacterOverlap, m_bDisableRootRelHold
+	int m_minTween;
+	bool m_applyAutoMinTween;
+	unsigned char unk645[0x824 - 0x645]; // m_peekingTargets, m_bLoadedDefaultInventory, m_desttorsoIKPosition
+	// m_lastTorsoIKPosition, m_bTorsoIK, m_bTurnIK, m_bFloating, m_dynamicHeightData, m_dItems, m_alwaysOnGroundHack, m_saveHoming, m_antiHoming, m_bWallAnimationsRotated, m_wallDistance
+	// bAddedVerticalVelocityThisTick, m_dDelayedScripts, m_bIgnoreCharacterCollisions, m_bAutoResetDefensiveCapsules, m_hackInitialized, m_allowCharacterOverlap, m_bDisableRootRelHold
 	// m_bUpdateProspects, m_lastPositionOnGround, m_saveDebugPosition, m_cameraOffset, m_cameraNoticeable
 	// m_bBossCharacter, m_bNoGetUp, m_setAttackPowerLevel, m_shiftAttackPowerLevel
 	// m_shiftDefensePowerLevel, m_shiftDefenseBlockPowerLevel, m_shiftAttackBlockPowerLevel

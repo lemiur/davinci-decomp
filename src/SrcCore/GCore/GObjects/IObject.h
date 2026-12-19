@@ -399,7 +399,7 @@ public:
 	virtual void FixedTick(const TGTickParams&);
 	float Cine_GetTime();
 	TMatrix4 Mtx_GetKeyframeHierarchyRelative(float fTime, TCinematic* pCinematic) const;
-
+	CINESTATE Cine_GetState() { return m_nCineState; }
 
 
 
