@@ -3,7 +3,7 @@
 #include "ITrigger.h"
 #include "Types_Instance.h"
 #include "StdIDString.h"
-
+#include "GUnlocker.h"
 
 
 
@@ -23,7 +23,7 @@ public:
 
 
 
-	virtual void Tick(const TGTickParams&);
+	virtual void Tick(const TGTickParams&) { m_aUnlockerInside.Tick(); m_aUnlockerOutside.Tick(); } // NONMATCHING: retail evaluates IsLocked's second operand as a value (sltu/xori/andi); ours branches
 	virtual void GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const;
 	virtual void TriggerObject(IObject* pObj);
 	virtual bool LockedInDirection(const TVector& dir, ICharacter* pChar);
@@ -36,7 +36,8 @@ public:
 	unsigned int m_lastCharacterToUse; // +0x254
 	unsigned int m_lockModeIfNoLinkedDoors; // +0x258
 	float m_fRadius; // +0x25c
-	unsigned char unk260[0x28]; // m_aUnlockerInside and m_aUnlockerOutside, TGUnlocker in GUnlocker.h
+	TGUnlocker m_aUnlockerInside; // +0x260
+	TGUnlocker m_aUnlockerOutside; // +0x274
 	IObject* m_pTriggerWhenLocked; // +0x288
 	IObject* m_pTriggerWhenOpened; // +0x28c
 	IObject* m_pTriggerWhenUnlocked; // +0x290
@@ -51,5 +52,7 @@ public:
 	TIDString m_headerTextTag; // +0x308
 	IDoorOpener();
 	static TScriptDef* GetClassScriptDef();
+	static bool s_bNoUnlock; // set while a character's use triggers the opener
+	static int s_lastHand; // the hand the last door prospect asked for
 };
 #endif

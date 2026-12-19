@@ -42,6 +42,7 @@ public:
 	void SetSpecialHeldItem(IPickup* pItem);
 	IPickup* HeldItem() const { return m_pHeldItem; }
 	IPickup* Find(int PickupID, const char* pMeshName);
+	IPickup* CanUnlock(unsigned int lock) const;
 	TArray<int> m_dUnloadedItems; // +0x4
 	TArray<IPickup*> m_dItems; // +0x10
 	IPickup* m_pHeldItem; // +0x1c

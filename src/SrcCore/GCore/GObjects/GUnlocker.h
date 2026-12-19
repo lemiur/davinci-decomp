@@ -2,6 +2,7 @@
 #define GUNLOCKER_H
 
 #include "StdIDString.h"
+#include "Standard.h"
 
 class TScriptDef;
 
@@ -29,7 +30,28 @@ enum
 class TGUnlocker
 {
 public:
+	TGUnlocker()
+	{
+		m_isLocked = false;
+		m_unlockedStatus = 0;
+		m_timeUnlocked = -1.0f;
+		m_unlockedBy = 0;
+	}
 	void Prop_Serialize(TScriptDef* pDef);
+	// IsLocked -- Locked, and not unlocked for now.
+	bool IsLocked() { return m_isLocked && !m_unlockedStatus; }
+	// Unlock -- Unlocks a locked lock for m_timeUnlocked seconds (counted in ticks); a negative time unlocks it
+	// for good.
+	void Unlock() { m_unlockedStatus = m_isLocked ? (m_timeUnlocked < 0.0f ? 1 : TTickTime::TimeToTicks(m_timeUnlocked)) : 0; }
+	void Lock() { m_unlockedStatus = 0; }
+	// Tick -- Counts a timed unlock down.
+	void Tick()
+	{
+		if (IsLocked())
+			return;
+		if (m_isLocked && m_unlockedStatus && m_timeUnlocked >= 0.0f)
+			m_unlockedStatus--;
+	}
 
 	TIDString m_strKey;
 	unsigned int m_unlockedBy;
