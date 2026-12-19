@@ -315,16 +315,16 @@ void TCharState::ResetCategory(const TScrSequence* pSequence)
 
 
 
+int TCharState::FindSequence(const char* name)
+{
+	for (int i = 0; i < pInterpreter->nSequence; i++)
+	{
 
-
-
-
-
-
-
-
-
-
+		if (!StrICmp(pInterpreter->dSequence[i]->pName, name))
+			return i;
+	}
+	return -1;
+}
 
 
 
@@ -362,16 +362,16 @@ int TCharState::Sequence_GetLastFrame() const
 }
 
 
+bool TCharState::HasScript(const char* scrName)
+{
+	for (int i = 0; i < pInterpreter->nScript; i++)
+	{
+		if (!StrICmp(pInterpreter->dScript[i].pName, scrName))
+			return true;
+	}
 
-
-
-
-
-
-
-
-
-
+	return false;
+}
 TScrSequence* TCharState::NextSequence()
 {
 	int nRequested = m_dRequestedTransitions.Length(); // name reconstructed
@@ -384,6 +384,39 @@ TScrSequence* TCharState::NextSequence()
 
 }
 
+bool TCharState::ExecuteScript(const char* scrName, float)
+{
+	if (!scrName)
+		return false;
+
+	Activate();
+
+	for (int i = 0; i < pInterpreter->nScript; i++)
+	{
+		if (!StrICmp(pInterpreter->dScript[i].pName, scrName))
+		{
+			pInterpreter->dScript[i].execute(pInterpreter->classInfo.pHandle, 0);
+			return true;
+		}
+	}
+
+	return false;
+}
+
+
+
+
+
+
+
+void TCharState::ExecuteGlobalScripts()
+{
+	TScrScript* pData = pInterpreter->dScript;
+	int n = pInterpreter->nScript;
+	Activate();
+
+	for (int i = 0; i < n; i++)
+	{
 
 
 
@@ -396,54 +429,21 @@ TScrSequence* TCharState::NextSequence()
 
 
 
+		if (pData->defaultEnabled)
+			pData->execute(pInterpreter->classInfo.pHandle, 0);
+
+
+
+		pData++;
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	}
+	globalScriptTick++;
+}
 
 void TCharState::GetAnimTime(TCharStateAnimTime& time) const
 {

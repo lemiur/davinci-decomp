@@ -27,13 +27,13 @@ inline int MClamp(int value, int minValue, int maxValue)
 	return value;
 }
 
-
-
-
-
-
-
-
+// MClamp -- Mixed types (a float clamped by int bounds) take this template; the overloads above take the exact ones.
+template <class T, class U, class V> inline T MClamp(T value, U minValue, V maxValue)
+{
+	if (value < minValue) return minValue;
+	if (value > maxValue) return maxValue;
+	return value;
+}
 
 
 

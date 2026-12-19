@@ -43,7 +43,7 @@ public:
 	TScriptCharacter* pInterpreter; // +0x0
 	TCharacterMeshPair* pMeshPair; // +0x4
 	TScrCategory* m_pCategory; // +0x8
-	TArray<int> dClassification; // +0xc DWARF: element type not recorded
+	TArray<TString> dClassification; // +0xc (the constructor adds TStrings)
 	TScrLocals* pLocals; // +0x18
 	TArray<TInitBase_State*> m_dStateList; // +0x1c
 	int globalScriptTick; // +0x28
