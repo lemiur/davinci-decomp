@@ -4,7 +4,7 @@
 #include "StdMathMatrix.h"
 #include "StdColor.h"
 #include "stdMemory.h"
-class TParticleSynthBasic;
+class TParticleSynthBasic; class TIDLinkHash; class IInstance;
 #include "StdNormal.h"
 
 
@@ -87,6 +87,10 @@ public:
 	TColorProperty();
 	~TColorProperty();
 	void Serialize(TArchive& aArchive);
+	void UpdateIDLinks(TIDLinkHash&);
+	bool IsInstanceRef(IInstance*);
+	void UpdateInstanceRef(IInstance*, IInstance*);
+	void AccumulateInstanceRef(TArray<IInstance*>&);
 };
 
 class TParticleSynthCreationParams
@@ -115,10 +119,6 @@ public:
 	bool m_bUseEndColor;
 	unsigned int m_BlendMode;
 };
-
-
-
-
 
 
 
