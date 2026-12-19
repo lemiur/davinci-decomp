@@ -19,7 +19,7 @@ struct TCine_EventPersistent
 };
 
 
-
+bool TCine_Dialog::b_dummy_world_load = true;
 
 
 
@@ -1874,28 +1874,28 @@ void TCine_Fade::Serialize(TArchive& aArchive)
 
 
 
-// UNWRITTEN: void TCine_Dialog::Serialize(TArchive& aArchive)
-// {
-// 	TCine_Event::Serialize(aArchive);
+void TCine_Dialog::Serialize(TArchive& aArchive)
+{
+	TCine_Event::Serialize(aArchive);
 
+	if (aArchive.version > 0x42011)
+	{
+		aArchive << m_strType;
+		aArchive << m_strSpeakerTag;
+		aArchive << m_strListenerTag;
+		aArchive << m_strLineTag;
+	}
 
+	if (aArchive.version >= 0x50100)
+	{
+		if (aArchive.version > 0x50101 || b_dummy_world_load)
+		{
+			aArchive << m_bFreezeCinematic;
+			aArchive << m_bUseDialogueEngineCamera;
+		}
+	}
+}
 
-
-
-
-// 	if (aArchive.version > 0x42011)
-// 	{
-// 		aArchive << m_strType;
-// 		aArchive << m_strSpeakerTag;
-// 		aArchive << m_strListenerTag;
-// 		aArchive << m_strLineTag;
-// 	}
-// 	if (aArchive.version >= 0x50100 && (aArchive.version > 0x50101 || b_dummy_world_load))
-// 	{
-// 		aArchive << m_bFreezeCinematic;
-// 		aArchive << m_bUseDialogueEngineCamera;
-// 	}
-// }
 // UNWRITTEN: bool TCine_Dialog::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime)
 // {
 // 	if (IStandard->base.pIF->pStaticParams && !TGO::Cine_IsCutsceneSkipping())

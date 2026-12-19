@@ -564,7 +564,7 @@ public:
 		float scale;
 
 		TQueueOnscreenMessage(localization::TText text, const TRGBA& c, int px, int py, float s)
-			: string(text), color(c), x(px), y(py), scale(s) {}
+			: string(text) { color = c; x = px; y = py; scale = s; }
 	};
 
 	struct TPlaneStack

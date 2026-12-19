@@ -678,7 +678,7 @@ public:
 	virtual void Serialize(TArchive& aArchive);
 
 	virtual int GetEventType() { return 20005; }
-
+	static bool b_dummy_world_load; // reads the camera flags from 0x50100-0x50101 files when set
 	virtual TString GetDescription() { return TString("Dialog"); }
 	virtual TString GetValue();
 	virtual bool DoEvent(IObject* pOwner, float fBeginTime, float fEndTime);
