@@ -294,6 +294,7 @@ public:
 	static void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&);
 	void Sleep_Set(bool state);
 	void Sleep_Allow(bool status);
+	bool EnablerEnabled() const;
 	void TickOrFixedTick(unsigned int managerFlag, const TGTickParams& params);
 	TMatrix4& Mtx_GetAbsolute() const;
 	TMatrix4& Mtx_GetOriginalWorld() const;
@@ -328,7 +329,6 @@ public:
 	virtual void CinematicsTrigger(const TString& strSequence, bool bRelative);
 	virtual void Ghost();
 	virtual void UnGhost();
-
 
 
 
