@@ -74,7 +74,7 @@ class TKeyData
 
 
 	float GetTension() const
-	{ return static_cast<float>(data.m_bTension) / 255.0;
+	{ return static_cast<float>(data.m_bTension) / 255.0f;
 	}
 
 
@@ -84,7 +84,7 @@ class TKeyData
 
 
 	float GetContinuity() const
-	{ return static_cast<float>(data.m_bContinuity) / 255.0;
+	{ return static_cast<float>(data.m_bContinuity) / 255.0f;
 	}
 
 
@@ -94,7 +94,7 @@ class TKeyData
 
 
 	float GetBias() const
-	{ return static_cast<float>(data.m_bBias) / 255.0;
+	{ return static_cast<float>(data.m_bBias) / 255.0f;
 	}
 };
 
@@ -199,7 +199,7 @@ protected:
 	bool GetDeltas(int nIndex, TVector& vDeltaPosition, TVector& vDeltaAngle);
 	void ApplyTranslation(TMatrix4& aMatrix, const TVector& vPoint);
 	void ApplyRotation(TMatrix4& aMatrix, const TVector& vAngle);
-	static void ApplyRotation(TMatrix4& aMatrix, const TVector& vAxis, float fDegrees);
+	void ApplyRotation(TMatrix4& aMatrix, const TVector& vAxis, float fDegrees);
 
 	float m_fTotalTime;
 	float m_fTime;

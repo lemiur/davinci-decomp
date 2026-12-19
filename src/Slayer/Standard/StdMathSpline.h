@@ -99,7 +99,7 @@ public:
 class TSpline
 {
 public:
-	TSpline() : looped(false) {}
+	TSpline() { looped = false; }
 	virtual ~TSpline()
 	{
 		RemoveAll();
