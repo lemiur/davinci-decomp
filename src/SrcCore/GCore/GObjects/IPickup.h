@@ -134,11 +134,6 @@ enum SETUPMODE { SETUPMODE_PHYSICS, SETUPMODE_STOPPED, SETUPMODE_STOPONFIRSTBUMP
 
 
 
-
-
-
-
-
 // Only the members the cinematic events reach are declared; the virtuals and the rest of the layout are not yet.
 class IPickup : public IMesh
 {
