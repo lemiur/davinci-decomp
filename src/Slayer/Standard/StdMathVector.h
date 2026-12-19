@@ -657,7 +657,7 @@ public:
 TVector Normal(const TVector& source);
 float Dot(const TVector& v1, const TVector& v2);
 TVector Cross(const TVector& v1, const TVector& v2);
-
+extern const TVector g_vY;
 #include "ps2StdMathVector.h"
 
 

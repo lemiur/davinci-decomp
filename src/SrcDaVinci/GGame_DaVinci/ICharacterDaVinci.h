@@ -6,11 +6,11 @@
 // Partial declarations reconstructed for the DaVinci trigger units, with the
 // recorded RTTI rows on their lines (ICharacterDaVinci 127, IDaVinciCharacterManager
 // 510). The complete ICharacterDaVinci (size 0x10f0, defined in ICharacterDaVinci.cpp)
-// also has its virtual overrides from slot 164 and the recorded members from +0xae0
-// onward (m_szBumpFile, m_EnableBumpBounds, m_AIDataDaVinci, ...); this header also
-// records THealthTrigger (107) and ITriggerInvestigate (530).
+// also has its recorded members from +0xae0 and its virtual functions (in vtable order: the
+// overrides, then slots 272 to 277); members not reconstructed yet are padding;
+// this header also records THealthTrigger (107) and ITriggerInvestigate (530).
 #include "IWallAmbushPoint.h"
-class IBehaviorEnabler; class TDaVinciBumpBoundManager; class TPositioner; class IInvestigationMode; class IEnvironmentalAmbush; class ITriggerActivateInteraction; class IBackupManager; class IAllyManagerDaVinci; class TProjectorLight; class TNewScreenItem; class TTextScreenItem;
+class IBehaviorEnabler; class TDaVinciBumpBoundManager; class TPositioner; class IInvestigationMode; class IEnvironmentalAmbush; class ITriggerActivateInteraction; class IBackupManager; class IAllyManagerDaVinci; class TProjectorLight; class TNewScreenItem; class TTextScreenItem; class THealthTrigger; class TInstRenderData;
 enum TAmbushAngleDirection { AMBUSH_ANGLE_Forward, AMBUSH_ANGLE_Backwards, AMBUSH_ANGLE_Right, AMBUSH_ANGLE_Left, AMBUSH_ANGLE_Count };
 #include "aidata.h"
 
@@ -125,7 +125,6 @@ class ICharacterDaVinci : public ICharacter
 {
 public:
 	ENTITY_RTTI(ICharacterDaVinci, ICharacter)
-	virtual void Health_Change(float delta, bool overrideGodMode, IObject* pAttacker);
 	TString m_szBumpFile; // +0xae0
 	unsigned char m_EnableBumpBounds; // +0xae4
 	TDaVinciBumpBoundManager* m_pBumpManager; // +0xae8
@@ -136,8 +135,8 @@ public:
 	unsigned char unkDC8[0xe20 - 0xdc8];
 	float m_fLastWallHeight; // +0xe20
 	unsigned char m_bNavEnable; // +0xe24
-	// m_DaVinciNavTest, m_meshParts
-	unsigned char unkE25[0xe64 - 0xe25];
+	class TMeshPart { public: TMeshPart(const char* name, bool show) : m_name(name), m_show(show) {} TString m_name; bool m_show; };
+	unsigned char unkE25[0xe58 - 0xe25]; TArray<TMeshPart> m_meshParts; // m_DaVinciNavTest; m_meshParts at +0xe58
 	unsigned char m_InAmbushBound; // +0xe64
 	TAmbushDirection m_ambushDirection; // +0xe68
 	unsigned char m_CanObjectAmbush; // +0xe6c
@@ -203,72 +202,73 @@ public:
 	unsigned char m_bIsTrackingPlayer; // +0x10e6
 	unsigned char m_playableAlly; // +0x10e7
 	unsigned int m_textureVariationIndex; // +0x10e8
+	virtual void Prop_Serialize();
+	virtual TScriptDef* GetScriptDef();
+	virtual unsigned int GetScriptSize();
+	virtual const char* GetScriptName() const;
+	ICharacterDaVinci(); virtual ~ICharacterDaVinci();
+	virtual bool Init();
+	virtual void Ghost();
+	virtual void Tick(const TGTickParams& params);
+	virtual void MirroredRender(const TMatrix4& reflectMtx, const TGRenderParams& params);
+	virtual void Render(const TGRenderParams&);
+	virtual void PostRender(const TGRenderParams&);
+	virtual void Event_HearNoise(TEventParams_HearNoise&);
+	virtual void Event_Die(TEventParams_Die&);
+	virtual void Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output);
+	virtual void Event_Delete();
+	virtual void DelayedInit();
+	virtual void InitInLevel();
+	virtual bool SerializeSaveGame(TArchive& aArchive);
+	virtual TCharacterInventory* SpawnInventory();
+	virtual int SearchForHeadTarget();
+	virtual bool SpecialHandleTrans(const TAITrans&);
+	virtual void Event_EnterHideBound(const THideBound* bound);
+	virtual void Event_ExitHideBound(const THideBound* bound);
+	virtual IPickup* LoadEntityIDInventoryItem(int, unsigned int, bool);
+	virtual bool CanProcessUse() const;
+	virtual int GetAlertLevel() const;
+	virtual void SetAlertLevel(int);
+	virtual bool Reaction_Call(const TEventParams_Bump* params, class TAttackCollision& data, class TScrSequence** ppSequence);
+	virtual TVector GameAdjustQueuedMotion(const TVector& incoming, float);
+	virtual void TickPhysics(const TGTickParams& params);
+	virtual bool UpdatePrimaryBoundSize();
+	virtual bool SetHeadBoneIndex();
+	virtual bool AttemptTalkToCharacter(ICharacter** listener, TIDString* speakerTag, bool justCheckIfAvailable);
+	virtual bool CanTalkToCharacter() const;
+	virtual bool IsValidTalkToCharacter(ICharacter* pFriend);
+	virtual void Render_GetCustomAmbient(TRGBA& ambient, const TGRenderParams&);
+	virtual void Health_Change(float delta, bool overrideGodMode, IObject* pAttacker);
+	virtual void InformLeavingSequence(const TScrSequence* pSequence);
+	virtual bool CanUseDoor() const;
+	virtual void Event_ArrivedAtPatrol(TEventParams_ArrivedAtPatrol&);
+	virtual void Event_LeavingPatrol(TEventParams_LeavingPatrol&);
+	virtual void Event_HitByProjectile(IScriptProjectile*, TImmunityEntry*);
+	virtual void Event_HitByReactingCharacter(ICharacter*);
+	virtual void Event_HitBy(ICharacter*);
+	virtual void Event_FriendWasAttacked(ICharacter*, ICharacter*);
+	virtual void Event_ReceivedMessage_Script(TScriptMessage*);
+	virtual void Event_CallForBackup(TEventParams_BackupCalled& params);
+	virtual void Event_BackupArrived(TEventParams_BackupArrived&);
+	virtual void Event_SetInteractionPosition(const TMatrix4&);
+	virtual bool Movement_Drop(const TVector& position, TArray<IObject*>& dSurface, TTextureMaterialType& onMaterial);
+	virtual bool IgnoreBrushBump(const TEventParams_Bump& params, IBrushPersistent* pBrush) const;
+	virtual void DieAsPlayer(TEventParams_Die&);
+	virtual TMatrix4 GetSightMatrix();
+	virtual void DefineControllers();
+	virtual void SetCanCallForBackup(bool);
+	virtual void SetCharacterWasCalledForBackup(bool);
+	virtual void GetSecondaryHeadTrackingTargets(TArray<IObject*>&, float);
+	virtual void InitPhysics();
+	virtual bool VerticalIntersection(ICharacter* pCharacter, TVector& horizontalDelta);
+	virtual void TeleportNotify();
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&);
+	virtual void Render_ModifyBoundSphere(TVector& center, float& radius);
+	virtual void SetInventory(TCharacterInventory*);
+	virtual void Event_HealthTrigger(const THealthTrigger&);
+	virtual bool TestInWallHugArea();
+	virtual void Event_StartedWallSplat();
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
