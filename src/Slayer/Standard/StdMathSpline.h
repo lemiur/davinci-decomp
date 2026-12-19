@@ -117,9 +117,9 @@ public:
 	virtual int UserFrameId(int id);
 	virtual void Terminate() = 0;
 
-protected:
 	TArray<T_Keyframe*> userFrames;
 	bool looped;
+protected:
 	TArray<T_Keyframe*> enterFrames;
 	TArray<T_Keyframe*> exitFrames;
 	TArray<T_Keyframe*> keyframes;

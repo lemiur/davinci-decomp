@@ -233,6 +233,24 @@ inline void Vu0Scale4(void* row, float scale)
 	}
 }
 
+// Transform a point by four aligned rows: the last row is weighted by vf0's w (one).
+inline void Vu0TransformPoint4(void* dst, const void* matrix, const void* point)
+{
+	asm
+	{
+		lqc2 vf1, 0(point)
+		lqc2 vf2, 0(matrix)
+		lqc2 vf3, 16(matrix)
+		lqc2 vf4, 32(matrix)
+		lqc2 vf5, 48(matrix)
+		vmulax.xyzw ACC, vf2, vf1x
+		vmadday.xyzw ACC, vf3, vf1y
+		vmaddaz.xyzw ACC, vf4, vf1z
+		vmaddw.xyzw vf1, vf5, vf0w
+		sqc2 vf1, 0(dst)
+	}
+}
+
 // The DMA command and VU0 input share these views of a single quadword.
 class qwd128
 {

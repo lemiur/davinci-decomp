@@ -95,7 +95,7 @@ public:
 	TMatrix4(const TVector& x, const TVector& y, const TVector& z, const TVector& l) : rx(x), ry(y), rz(z), rl(l) {}
 	// TMatrix4::TMatrix4
 	TMatrix4(const TMatrix4& copy) : rx(copy.rx), ry(copy.ry), rz(copy.rz), rl(copy.rl) {}
-	// Identity
+	static const TMatrix4 IDENTITY;
 	void Identity() { Vu0Identity(this); }
 	void GenerateReflectionMatrix(const TPlane& plane);
 	// Serialize -- Stream each vector as three components.
@@ -118,7 +118,7 @@ public:
 	u_long128 Row1() const { return ry.vec; }
 	u_long128 Row2() const { return rz.vec; }
 	u_long128 Row3() const { return rl.vec; }
-	void InsertScale(const TVector& vSrc) { Get_Matrix3()->InsertScale(vSrc); }
+	void InsertScale(const TVector& vSrc) { rx *= vSrc.x; ry *= vSrc.y; rz *= vSrc.z; }
 	bool operator==(const TMatrix4& other) const;
 	bool operator!=(const TMatrix4& src) const;
 	TVector operator*(const TVector& p) const { TVector ret; Matrix4Transform(&ret, this, &p); return ret; } // Apply the affine transform to a point.

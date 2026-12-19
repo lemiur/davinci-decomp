@@ -10,9 +10,9 @@
 #include "EGInterface.h"
 #include "StdGlobalParams.h"
 #include "TGCoreInterface.h"
+#include "StdMathHomogeneousMatrix.h"
 
-
-
+const TVector NOSCALE(0.0f, 0.0f, 0.0f);
 
 
 
@@ -498,17 +498,17 @@ bool TCineInterpolatedEventList::GetInterpolation(float fTime, TCineInterpolated
 
 
 
-// UNWRITTEN: void TCinePositionList::InitInLevel()
-// {
-// 	if (m_aSpline.userFrames.Length() == 1 && m_aSpline.userFrames[0]->time == 0.0 && static_cast<TKBPosKeyframe*>(m_aSpline.userFrames[0])->position.IsZero())
-// 		m_aSpline.RemoveAll();
-// 	m_canSkip = m_aSpline.IsEmpty();
-// }
-
-
-
-
-
+void TCinePositionList::InitInLevel()
+{
+	if (m_aSpline.userFrames.Length() == 1)
+	{
+		if (m_aSpline.userFrames[0]->time == 0.0f && static_cast<TKBPosKeyframe*>(m_aSpline.userFrames[0])->position.IsZero())
+		{
+			m_aSpline.RemoveAll();
+		}
+	}
+	m_canSkip = m_aSpline.IsEmpty();
+}
 
 void TCinePositionList::AddEvent(TCine_Event* pEvent)
 {
@@ -554,17 +554,17 @@ void TCinePositionList::RemoveEvent(TCine_Event* pEvent, bool bDelete)
 	ResetSpline();
 }
 
-// UNWRITTEN: void TCinePositionList::Transform(TMatrix4x4& tm)
-// {
-// 	for (iterator i = Begin(); i != End(); ++i)
+void TCinePositionList::Transform(TMatrix4x4& tm)
+{
+	for (iterator i = Begin(); i != End(); ++i)
+	{
+		TCine_Position* pPosition = static_cast<TCine_Position*>(*i);
 
-// 	{
-// 		TCine_Position* pPosition = static_cast<TCine_Position*>(*i);
-// 		pPosition->m_vPosition = tm * pPosition->m_vPosition;
-// 	}
+		pPosition->m_vPosition = tm * pPosition->m_vPosition;
+	}
 
-// 	ResetSpline();
-// }
+	ResetSpline();
+}
 
 
 
@@ -1869,15 +1869,15 @@ bool TCinematic::SetTime(float fTime)
 
 
 
-// UNWRITTEN: void TCinematic::Transform(TMatrix4x4& tm)
-// {
-// 	m_vPivot = tm * m_vPivot;
-// 	m_aCinePositionList.Transform(tm);
-// }
+void TCinematic::Transform(TMatrix4x4& tm, bool bTransformPivot) // NONMATCHING: retail takes the result address before the pivot's (scheduling)
+{
+	if (bTransformPivot)
+	{
+		m_vPivot = tm * m_vPivot;
+	}
 
-
-
-
+	m_aCinePositionList.Transform(tm);
+}
 
 
 
@@ -1937,26 +1937,26 @@ TVector TCinematic::GetLocalRotation(float fTime)
 
 
 
-// UNWRITTEN: TVector TCinematic::GetScale(float fTime)
-// {
-// 	if (m_noScalePresent)
-// 		return s_unitScale;
-// 	int nLength = m_aCineScaleList.Length();
-// 	if (nLength == 1)
-// 	{
-// 		TVector ret = static_cast<TCine_Scale*>(*m_aCineScaleList.Begin())->GetScale();
-// 		m_noScalePresent = ret.Compare(s_unitScale, 0.001f);
-// 		return ret;
-// 	}
-// 	else if (nLength == 0)
-// 	{
-// 		m_noScalePresent = true;
-// 		return s_unitScale;
-// 	}
-// 	return m_aCineScaleList.GetScale(GetElapseTime(fTime));
-// }
+TVector TCinematic::GetScale(float fTime)
+{
+	if (m_noScalePresent)
+		return NOSCALE;
 
+	int nLength = m_aCineScaleList.Length();
+	if (nLength == 1)
+	{
+		TVector ret = static_cast<TCine_Scale*>(*m_aCineScaleList.Begin())->GetScale();
+		m_noScalePresent = MathIsEqual(ret.x, NOSCALE.x, 0.001f) && MathIsEqual(ret.y, NOSCALE.y, 0.001f) && MathIsEqual(ret.z, NOSCALE.z, 0.001f);
+		return ret;
+	}
+	else if (nLength == 0)
+	{
+		m_noScalePresent = true;
+		return NOSCALE;
+	}
 
+	return m_aCineScaleList.GetScale(GetElapseTime(fTime));
+}
 
 float TCinematic::GetFOV(float fTime)
 {
@@ -2014,19 +2014,19 @@ TMatrix4 TCinematic::GetParentMatrix(float fTime)
 
 
 
-// UNWRITTEN: TMatrix4 TCinematic::Mtx_GetLocal(float fTime)
-// {
-// 	if (m_isLocalIdentity)
-// 		return TMatrix4::IDENTITY;
+TMatrix4 TCinematic::Mtx_GetLocal(float fTime)
+{
+	if (m_isLocalIdentity)
+		return TMatrix4::IDENTITY;
 
-// 	TMatrix4 tm(true);
-// 	tm.InsertScale(GetScale(fTime));
-// 	m_isLocalIdentity = m_noScalePresent;
+	TMatrix4 tm(true);
 
-// 	return tm;
-// }
+	tm.InsertScale(GetScale(fTime));
 
+	m_isLocalIdentity = m_noScalePresent;
 
+	return tm;
+}
 
 // UNWRITTEN: TMatrix4 TCinematic::Mtx_GetKeyframeRelative(float fTime)
 // {

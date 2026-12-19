@@ -35,7 +35,7 @@ public:
 
 
 
-
+	TVector operator*(const TVector& point) const { TVector ret; Vu0TransformPoint4(&ret, this, &point); return ret; }
 
 	// TMatrix4x4::TMatrix4x4
 	TMatrix4x4() {}
