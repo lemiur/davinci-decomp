@@ -4,7 +4,10 @@
 #include "StdHash.h"
 #include "stdMemory.h"
 #include "StdMathTrig.h"
+#include "StdMathVector.h"
 #include "TGCoreInterface.h"
+#include "StdAssert.h"
+#include "EGInterface.h"
 // The event registry: IDs to events, the next free ID and the tick multiplier for snapping times.
 struct TCine_EventPersistent
 {
@@ -15,9 +18,6 @@ struct TCine_EventPersistent
 };
 
 static float GetAdjustTickMul() { return TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_fMul; }
-
-
-
 
 
 
@@ -251,10 +251,10 @@ void TCine_Event::ReleaseEventMap()
 	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Clear();
 }
 
-// UNWRITTEN: void TCine_Event::AddEvent(TCine_Event* pEvent)
-// {
-// 	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Replace(pEvent->m_nID, pEvent);
-// }
+void TCine_Event::AddEvent(TCine_Event* pEvent) // NONMATCHING: retail calls THash::Insert out of line here (its copy sits at 0x00693140); GO.cpp inlines it
+{
+	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Replace(pEvent->m_nID, pEvent);
+}
 
 void TCine_Event::RemoveEvent(TCine_Event* pEvent)
 {
@@ -304,18 +304,18 @@ void TCine_Event::AdjustTick(float& fTime, bool bMul) // NONMATCHING: SHH's draf
 
 
 
+bool TCine_Event::IsValidTime(TCine_Event* pEvent)
+{
+	return MIsValid(pEvent->m_fTime) && MAbs(pEvent->m_fTime) <= 60000;
+}
 
-// UNWRITTEN: bool TCine_Event::IsValidTime(TCine_Event* pEvent)
-// {
-// 	return MValidFloat(pEvent->m_fTime) && MathAbs(pEvent->m_fTime) <= 60000.0;
-// }
-void TCine_Event::SetID(int nID) // NONMATCHING: SHH's draft; the next-ID update reads the registry differently
+void TCine_Event::SetID(int nID)
 {
 	m_nID = nID;
 	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_nNextID = MMax(TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_nNextID, m_nID + 1);
 }
 
-void TCine_Event::NewID() // NONMATCHING: SHH's draft; the registry is read differently
+void TCine_Event::NewID() // NONMATCHING: retail calls AddEvent out of line, ours inlines it (see AddEvent)
 {
 	SetID(TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_nNextID);
 	AddEvent(this);
@@ -483,10 +483,10 @@ void TCine_Position::Serialize(TArchive& aArchive)
 }
 
 
-// UNWRITTEN: TString TCine_Position::GetValue()
-// {
-// 	return TString("%s(%0.2f, %0.2f, %0.2f)%s %s", m_fContinuity != 0.0 ? "Spline" : "Linear", m_vPosition.x, m_vPosition.y, m_vPosition.z, m_bHoldToNextEvent ? " [Hold]" : "", GetModeDesc(static_cast<CINE_UPDATEMODE>(m_nUpdateMode)));
-// }
+TString TCine_Position::GetValue()
+{
+	return TString("%s(%0.2f, %0.2f, %0.2f)%s %s", m_fContinuity != 0.0f ? "Spline" : "Linear", m_vPosition.x, m_vPosition.y, m_vPosition.z, m_bHoldToNextEvent ? " [Hold]" : "", GetModeDesc(static_cast<CINE_UPDATEMODE>(m_nUpdateMode)));
+}
 
 bool TCine_Position::IsEventDataEqual(TCine_Event* pEvent)
 {
@@ -531,10 +531,10 @@ bool TCine_Position::IsEventDataEqual(TCine_Event* pEvent)
 
 
 
-// UNWRITTEN: TString TCine_Rotation::GetValue()
-// {
-// 	return TString("(%0.2f, %0.2f, %0.2f)%s %s", m_vRotation.x, m_vRotation.y, m_vRotation.z, m_bHoldToNextEvent ? " [Hold]" : "", GetModeDesc(static_cast<CINE_UPDATEMODE>(m_nUpdateMode)));
-// }
+TString TCine_Rotation::GetValue()
+{
+	return TString("(%0.2f, %0.2f, %0.2f)%s %s", m_vRotation.x, m_vRotation.y, m_vRotation.z, m_bHoldToNextEvent ? " [Hold]" : "", GetModeDesc(static_cast<CINE_UPDATEMODE>(m_nUpdateMode)));
+}
 
 bool TCine_Rotation::IsEventDataEqual(TCine_Event* pEvent) // NONMATCHING: SHH's draft; the comparison differs, its rows sit two lines lower
 {
@@ -636,6 +636,7 @@ void TCine_LookAt::Serialize(TArchive& aArchive)
 	if (aArchive.IsReading())
 	{
 		int nID;
+
 		aArchive << nID;
 		m_pLookAtObject = reinterpret_cast<IObject*>(nID);
 
@@ -649,53 +650,52 @@ void TCine_LookAt::Serialize(TArchive& aArchive)
 	}
 }
 
+void TCine_LookAt::UpdateIDLinks(TIDLinkHash& aIDLinkHash)
+{
 
 
-// UNWRITTEN: TCine_LookAt::UpdateIDLinks(TIDLinkHash&)
+	if (m_bObjectPointerContainsID)
+	{
+		m_pLookAtObject = rtti_cast<IObject>(aIDLinkHash.Find(reinterpret_cast<unsigned int>(m_pLookAtObject)));
+		m_bObjectPointerContainsID = false;
+	}
+
+}
+
+bool TCine_LookAt::IsInstanceRef(IInstance* pInstance)
+{
+	return m_pLookAtObject == pInstance;
+}
+
+void TCine_LookAt::UpdateInstanceRef(IInstance* pOldInstance, IInstance* pNewInstance)
+{
+
+
+	if (m_pLookAtObject == pOldInstance)
+	{
+		m_pLookAtObject = rtti_cast<IObject>(pNewInstance);
+	}
+}
 
 
 
 
+void TCine_LookAt::AccumulateInstanceRef(TArray<IInstance*>& aInstanceArray) { aInstanceArray.Add(m_pLookAtObject); }
 
 
+TString TCine_LookAt::GetValue()
+{
+#ifndef _DEBUG
+	Abort(TString("This function not diefined in final build"));
+	return TString();
+#else
+	if (m_pLookAtObject)
+		return TString("%s (%d)", m_pLookAtObject->m_instanceName.ToCharPtr(), m_pLookAtObject->GetID());
+	return TString("Undefined (-1)");
 
+#endif
+}
 
-
-
-
-
-// UNWRITTEN: TCine_LookAt::IsInstanceRef(IInstance*)
-
-
-
-// UNWRITTEN: TCine_LookAt::UpdateInstanceRef(IInstance*,IInstance*)
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: TCine_LookAt::AccumulateInstanceRef(TArray<IInstance*>&)
-
-
-// UNWRITTEN: TString TCine_LookAt::GetValue()
-// {
-
-
-// 	if (m_pLookAtObject)
-// 	{
-// 		return TString("%s (%d)", m_pLookAtObject->m_instanceName.ToCharPtr(), m_pLookAtObject->GetID());
-// 	}
-// 	else
-// 	{
-// 		return TString("Undefined (-1)");
-// 	}
-// }
 
 
 TVector TCine_LookAt::GetOrientation()
@@ -772,63 +772,63 @@ bool TCine_Scale::IsEventDataEqual(TCine_Event* pEvent)
 
 
 
-// UNWRITTEN: void TCine_Trigger::Serialize(TArchive& aArchive)
-// {
-// 	TCine_Event::Serialize(aArchive);
+void TCine_Trigger::Serialize(TArchive& aArchive)
+{
+	TCine_Event::Serialize(aArchive);
 
-// 	if (aArchive.IsReading())
-// 	{
-// 		if (aArchive.version >= 0x42001)
-// 		{
-// 			int nObjectCount;
-// 			aArchive << nObjectCount;
-// 			m_dTriggerObjects.SetLength(nObjectCount, IInstancePtr<IObject>());
+	if (aArchive.IsReading())
+	{
+		if (aArchive.version >= 0x42001)
+		{
+			int nObjectCount;
+			aArchive << nObjectCount;
+			m_dTriggerObjects.SetLength(nObjectCount, 0);
 
-// 			for (int i = 0; i < nObjectCount; ++i)
-// 			{
-// 				int nID;
-// 				aArchive << nID;
-// 				m_dTriggerObjects[i] = IInstancePtr<IObject>(nID);
-// 			}
-// 		}
-// 		else
-// 		{
-// 			int nID;
-// 			aArchive << nID;
-// 			m_dTriggerObjects.Add(IInstancePtr<IObject>(nID));
-// 		}
+			for (int i = 0; i < nObjectCount; ++i)
+			{
+				int nID;
+				aArchive << nID;
 
-// 		m_bObjectArrayContainsIDs = true;
-// 	}
-// 	else
-// 	{
-// 		int nObjectCount = 0;
-// 		for (int i = 0; i < m_dTriggerObjects.Length(); ++i)
-// 		{
-// 			if (m_dTriggerObjects[i])
-// 				++nObjectCount;
-// 		}
+				m_dTriggerObjects[i] = reinterpret_cast<IObject*>(nID);
+			}
+		}
+		else
+		{
+			// Older files hold a single object.
+			int nID;
+			aArchive << nID;
 
-// 		aArchive << nObjectCount;
+			m_dTriggerObjects.Add(reinterpret_cast<IObject*>(nID));
+		}
 
-// 		for (int i = 0; i < m_dTriggerObjects.Length(); ++i)
-// 		{
-// 			if (m_dTriggerObjects[i])
-// 			{
-// 				int nID = m_dTriggerObjects[i]->GetID();
-// 				aArchive << nID;
-// 			}
-// 		}
-// 	}
+		m_bObjectArrayContainsIDs = true;
+	}
+	else
+	{
+		int nObjectCount = m_dTriggerObjects.Length();
+		aArchive << nObjectCount;
 
-// 	if (aArchive.version > 0x41006)
-// 		aArchive << m_bUntrigger;
-// 	if (aArchive.version > 0x51003)
-// 	{
-// 		aArchive << m_bDontTriggerWhenSkipping;
-// 		aArchive << m_bUntriggerAtEndOfCutscene;
-// 	}
-// }
+		for (int i = 0; i < m_dTriggerObjects.Length(); ++i)
+		{
+			int nID = m_dTriggerObjects[i]->GetID();
+			aArchive << nID;
+		}
+	}
+
+	if (aArchive.version > 0x41006)
+	{
+		aArchive << m_bUntrigger;
+	}
+
+	if (aArchive.version > 0x51003)
+	{
+		aArchive << m_bDontTriggerWhenSkipping;
+		aArchive << m_bUntriggerAtEndOfCutscene;
+	}
+}
+
+
+
 
 
 
@@ -895,21 +895,21 @@ bool TCine_Scale::IsEventDataEqual(TCine_Event* pEvent)
 
 
 
-// UNWRITTEN: TString TCine_Trigger::GetValue()
-// {
+TString TCine_Trigger::GetValue()
+{
+#ifndef _DEBUG
+	Abort(TString("This function not diefined in final build"));
+	return TString();
 
-// 	if (m_dTriggerObjects.Length() > 0)
-// 	{
-// 		if (m_dTriggerObjects.Length() == 1)
-// 		{
-// 			return TString("%s (%d)%s", m_dTriggerObjects.At(0)->m_instanceName.ToCharPtr(), m_dTriggerObjects.At(0)->GetID(), m_bUntrigger ? " [Untrigger]" : "");
-// 		}
-// 		else
-// 			return TString("[%d objects] %s", m_dTriggerObjects.Length(), m_bUntrigger ? " [Untrigger]" : "");
-// 	}
-// 	else
-// 		return TString("Undefined (-1)");
-// }
+
+
+
+
+
+
+
+#endif
+}
 
 // UNWRITTEN: bool TCine_Trigger::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime)
 // {
@@ -970,97 +970,97 @@ bool TCine_Trigger::IsEventDataEqual(TCine_Event* pEvent) // NONMATCHING: SHH's 
 
 
 
-// UNWRITTEN: void TCine_SequenceTrigger::Serialize(TArchive& aArchive)
-// {
-// 	TCine_Event::Serialize(aArchive);
+void TCine_SequenceTrigger::Serialize(TArchive& aArchive)
+{
+	TCine_Event::Serialize(aArchive);
 
-// 	if (aArchive.IsReading())
-// 	{
-// 		int nID;
-// 		aArchive << nID;
-// 		m_pTriggerObject = IInstancePtr<IObject>(nID);
+	if (aArchive.IsReading())
+	{
+		int nID;
+		aArchive << nID;
+		m_pTriggerObject = reinterpret_cast<IObject*>(nID);
 
-// 		if (aArchive.version < 0x42001)
-// 		{
-// 			bool bUntrigger;
-// 			aArchive << bUntrigger;
-// 		}
+		if (aArchive.version < 0x42001)
+		{
+			bool bUntrigger;
+			aArchive << bUntrigger;
+		}
 
+		m_bObjectPointerContainsID = true;
+	}
+	else
+	{
+		int nID = m_pTriggerObject ? m_pTriggerObject->GetID() : -1;
+		aArchive << nID;
+	}
 
+	aArchive << m_strSequenceName;
 
-
-
-// 		m_bObjectPointerContainsID = true;
-// 	}
-// 	else
-// 	{
-// 		int nID = m_pTriggerObject ? m_pTriggerObject->GetID() : -1;
-// 		aArchive << nID;
-// 	}
-// 	aArchive << m_strSequenceName;
-// 	if (aArchive.version > 0x4100a)
-// 	{
-// 		aArchive << m_bRelative;
-// 	}
-// }
-
-// UNWRITTEN: TCine_SequenceTrigger::UpdateIDLinks(TIDLinkHash&)
+	if (aArchive.version > 0x4100a)
+	{
+		aArchive << m_bRelative;
+	}
+}
 
 
+void TCine_SequenceTrigger::UpdateIDLinks(TIDLinkHash& aIDLinkHash)
+{
+
+
+	if (m_bObjectPointerContainsID)
+	{
+		m_pTriggerObject = rtti_cast<IObject>(aIDLinkHash.Find(reinterpret_cast<unsigned int>(m_pTriggerObject)));
+
+		m_bObjectPointerContainsID = false;
+	}
+}
+
+bool TCine_SequenceTrigger::IsInstanceRef(IInstance* pInstance)
+{
+	return m_pTriggerObject == pInstance;
+}
+
+void TCine_SequenceTrigger::UpdateInstanceRef(IInstance* pOldInstance, IInstance* pNewInstance)
+{
+
+
+	if (m_pTriggerObject == pOldInstance)
+	{
+		m_pTriggerObject = rtti_cast<IObject>(pNewInstance);
+	}
+}
+
+
+
+
+void TCine_SequenceTrigger::AccumulateInstanceRef(TArray<IInstance*>& aInstanceArray) { aInstanceArray.Add(m_pTriggerObject); }
+
+
+TString TCine_SequenceTrigger::GetValue()
+{
+#ifndef _DEBUG
+	Abort(TString("This function not diefined in final build"));
+	return TString();
 
 
 
 
 
+#endif
+}
 
+bool TCine_SequenceTrigger::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime)
+{
+	if (m_pTriggerObject)
+	{
+		if (IStandard->base.pIF->pStaticParams)
+		{
+			IObject::GlobalSendTrigger(m_pTriggerObject, false, m_pTriggerObject, true, &m_strSequenceName, m_bRelative);
+		}
+	}
 
-
-
-
-// UNWRITTEN: TCine_SequenceTrigger::IsInstanceRef(IInstance*)
-
-
-
-// UNWRITTEN: TCine_SequenceTrigger::UpdateInstanceRef(IInstance*,IInstance*)
-
-
-
-
-
-
-
-
-
-
-
-// UNWRITTEN: TCine_SequenceTrigger::AccumulateInstanceRef(TArray<IInstance*>&)
-
-
-// UNWRITTEN: TString TCine_SequenceTrigger::GetValue()
-// {
-
-// 	if (m_pTriggerObject)
-// 	{
-// 		return TString("%s (%d):'%s'", m_pTriggerObject->m_instanceName.ToCharPtr(), m_pTriggerObject->GetID(), *m_strSequenceName);
-// 	}
-// 	else
-// 	{
-// 		return TString("Undefined (-1)");
-// 	}
-// }
-
-// UNWRITTEN: bool TCine_SequenceTrigger::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime)
-// {
-// 	if (m_pTriggerObject)
-// 	{
-// 		if (IStandard->base.pIF->pStaticParams)
-// 		{
-// 			IObject::GlobalSendTrigger(m_pTriggerObject, false, m_pTriggerObject, true, &m_strSequenceName, m_bRelative);
-// 		}
-// 	}
-
-// 	return false;
-// }
+	return false;
+}
 
 bool TCine_SequenceTrigger::IsEventDataEqual(TCine_Event* pEvent) // NONMATCHING: SHH's draft; the field comparisons differ
 {
@@ -2011,22 +2011,22 @@ bool TCine_Ghost::IsEventDataEqual(TCine_Event* pEvent)
 	return pCineGhost ? m_bUnghost == pCineGhost->m_bUnghost : 0;
 }
 
-// UNWRITTEN: bool TCine_Ghost::DoEvent(IObject* pObject, float fBeginTime, float fEndTime)
-// {
-// 	if (IStandard->base.pIF->pStaticParams && pObject)
-// 	{
-// 		if (m_bUnghost)
-// 		{
-// 			pObject->UnGhost();
-// 		}
-// 		else
-// 		{
-// 			pObject->Ghost();
-// 		}
-// 	}
-// 	return false;
-// }
+bool TCine_Ghost::DoEvent(IObject* pObject, float fBeginTime, float fEndTime)
+{
+	if (IStandard->base.pIF->pStaticParams && pObject)
+	{
+		if (m_bUnghost)
+		{
+			pObject->UnGhost();
+		}
+		else
+		{
+			pObject->Ghost();
+		}
+	}
 
+	return false;
+}
 
 
 

@@ -34,7 +34,7 @@ public:
 	iterator FindItem(unsigned int key);
 	bool Insert(unsigned int key, T object);
 	iterator begin() { return iterator(this); } iterator end();
-	T Find(unsigned int key);
+	T Find(unsigned int key); bool Replace(unsigned int key, T object);
 	bool Contains(unsigned int key) { return FindItem(key) != end(); }
 	void Remove(unsigned int key);
 	void Clear(); void SetDivisor(unsigned int size);
@@ -228,4 +228,21 @@ template <class T> typename THash<T>::iterator THash<T>::FindItem(unsigned int k
 
 
 
+// Replace -- Store the object under the key, inserting a node if the key is new.
+template <class T> inline bool THash<T>::Replace(unsigned int key, T object)
+{
+	bool bResult = false;
+	iterator iItem = FindItem(key);
+	if (iItem == end())
+	{
+		if (Insert(key, object))
+			bResult = true;
+	}
+	else
+	{
+		iItem.second() = object;
+		bResult = true;
+	}
+	return bResult;
+}
 #endif

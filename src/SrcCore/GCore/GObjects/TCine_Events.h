@@ -65,7 +65,7 @@ public:
 
 	TCine_Interp() : m_fTimeInterp(0.0f), m_bHoldToNextEvent(false) {}
 	TCine_Interp(const TCine_Interp& aInterp) : TCine_EventRoot(aInterp) { m_fTimeInterp = aInterp.m_fTimeInterp; m_bHoldToNextEvent = aInterp.m_bHoldToNextEvent; }
-
+	static const char* GetModeDesc(CINE_UPDATEMODE nMode) { const char* pszDesc; switch (nMode) { case CINE_UPDATEMODE_FREE: pszDesc = "Free"; break; case CINE_UPDATEMODE_RELATIVE: pszDesc = "Relative"; break; case CINE_UPDATEMODE_LOCKED: pszDesc = "Locked"; break; default: pszDesc = "[Invalid Update Mode]"; break; } return pszDesc; }
 	virtual bool IsInterpolatedEvent() { return true; }
 	virtual void Serialize(TArchive& aArchive);
 	virtual bool IsEventDataEqual(TCine_Event* pEvent);

@@ -558,7 +558,7 @@ inline TArchive& operator<<(TArchive& archive, TVector2& V)
 
 
 // The PS2 build also rejects patterns whose high 15 magnitude bits are all set.
-inline bool MIsValid(float value)
+inline bool MIsValid(const float& value)
 {
 	union { float f; unsigned int bits; } number;
 	number.f = value;

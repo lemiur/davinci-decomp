@@ -3,8 +3,8 @@
 
 #include "ps2_vu0.h"
 
-
-
+inline int MMin(const int x, const int y) { if (x < y) return x; else return y; }
+inline int MMax(const int x, const int y) { if (x > y) return x; else return y; }
 
 inline float MMax(float a, float b) { float result; asm { max.s result, a, b } return result; } // ORIGINAL-ASM
 inline float MMin(float a, float b) { float result; asm { min.s result, a, b } return result; } // ORIGINAL-ASM
