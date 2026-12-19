@@ -10,20 +10,20 @@
 
 IMPLEMENT_INSTANCE(ITextureObject, "IObject")
 
-ITextureObject::ITextureObject() // NONMATCHING: TCSGModeController inlines TControllerInterface in place of the recorded call
+ITextureObject::ITextureObject()
 {
 	faceOptimize = true;
 }
 
-ITextureObject::~ITextureObject() // NONMATCHING: TCSGModeController inlines TControllerInterface in place of the recorded call
+ITextureObject::~ITextureObject()
 {
 
 }
 
-// UNWRITTEN: void ITextureObject::Prop_Serialize()
-// {
+void ITextureObject::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
 
-
-
-
-// }
+	aCsgMode.Prop_Add(&__s_ITextureObjectScriptDef);
+	__s_ITextureObjectScriptDef.Prop_AddBool("Face Optimize?", faceOptimize, 0);
+}

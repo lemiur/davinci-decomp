@@ -536,23 +536,23 @@ IAITargetPoint::IAITargetPoint()
 	m_targetedByTeamFlags = 0;
 }
 
-// UNWRITTEN: void IAITargetPoint::Prop_Serialize()
-// {
+void IAITargetPoint::Prop_Serialize()
+{
+	IPoint::Prop_Serialize();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	__s_IAITargetPointScriptDef._fl_Prop_AddFlg_Begin("Targeted By These Teams?", m_targetedByTeamFlags, 0, __FILE__, __LINE__);
+	__s_IAITargetPointScriptDef.Prop_AddFlgBit("Team Player Allies", m_targetedByTeamFlags, 0, 0x10000000);
+	__s_IAITargetPointScriptDef.Prop_AddFlgBit("Team Player Enemies", m_targetedByTeamFlags, 0, 0x20000000);
+	__s_IAITargetPointScriptDef.Prop_AddFlgBit("Team A", m_targetedByTeamFlags, 0, 0x01);
+	__s_IAITargetPointScriptDef.Prop_AddFlgBit("Team B", m_targetedByTeamFlags, 0, 0x02);
+	__s_IAITargetPointScriptDef.Prop_AddFlgBit("Team C", m_targetedByTeamFlags, 0, 0x04);
+	__s_IAITargetPointScriptDef.Prop_AddFlgBit("Team D", m_targetedByTeamFlags, 0, 0x08);
+	__s_IAITargetPointScriptDef.Prop_AddFlgBit("Team E", m_targetedByTeamFlags, 0, 0x10);
+	__s_IAITargetPointScriptDef.Prop_AddFlgBit("Team F", m_targetedByTeamFlags, 0, 0x20);
+	__s_IAITargetPointScriptDef.Prop_AddFlgBit("Team G", m_targetedByTeamFlags, 0, 0x40);
+	__s_IAITargetPointScriptDef.Prop_AddFlgBit("Team H", m_targetedByTeamFlags, 0, 0x80);
+	__s_IAITargetPointScriptDef.Prop_AddFlg_End();
+}
 
 
 

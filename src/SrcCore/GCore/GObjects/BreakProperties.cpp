@@ -137,7 +137,7 @@ void ChunkSystem::TBreakController::PlayDamageSound(TVector* pPosition)
 
 bool ChunkSystem::TBreakController::Break(const TGDamage& damage)
 {
-	TBreakTrait* trait = GetController();
+	TBreakTrait* trait = GetData();
 	if (trait && !m_broken)
 	{
 		trait->Break(damage);

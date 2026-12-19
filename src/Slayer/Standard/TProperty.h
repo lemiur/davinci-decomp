@@ -77,9 +77,9 @@ public:
 	TControllerInterface() : m_nTrait(-1), m_pData(0) {}
 	~TControllerInterface() {}
 
-	Data* GetController() { return m_pData; }
+	TControllerInterface<int, void>* GetController() { return reinterpret_cast<TControllerInterface<int, void>*>(this); }
+	Data* GetData() { return m_pData; }
 };
-
 
 
 
@@ -115,7 +115,7 @@ template <class T> class TControllerItemInterface
 {
 public:
 	static void* PropConstructor() { return new T; }
-
+	static T* Constructor() { return new T; }
 	static void Destructor(void* pItem) { delete static_cast<T*>(pItem); } // NONMATCHING: AI controller cleanup inlines the base destructor
 };
 

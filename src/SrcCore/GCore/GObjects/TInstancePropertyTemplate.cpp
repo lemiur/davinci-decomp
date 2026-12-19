@@ -879,7 +879,7 @@ void TInstanceProperty_Controller::UpdateIDLinks(TIDLinkHash& aIDLinkHash, void*
 
 		if (pPropertyGroup && pPropertyGroup->dChild.Length())
 		{
-			((TInstancePropertyData*)pPropertyGroup->GetItemDataPtr())->UpdateIDLinks(aIDLinkHash, pController->GetController());
+			((TInstancePropertyData*)pPropertyGroup->GetItemDataPtr())->UpdateIDLinks(aIDLinkHash, pController->GetData());
 		}
 	}
 }
@@ -895,7 +895,7 @@ bool TInstanceProperty_Controller::IsInstanceRef(IInstance* pInstance, void* aPr
 
 		if (pPropertyGroup && pPropertyGroup->dChild.Length())
 		{
-			if (((TInstancePropertyData*)pPropertyGroup->GetItemDataPtr())->IsInstanceRef(pInstance, pController->GetController()))
+			if (((TInstancePropertyData*)pPropertyGroup->GetItemDataPtr())->IsInstanceRef(pInstance, pController->GetData()))
 			{
 				bReturn = true;
 				break;
@@ -915,7 +915,7 @@ void TInstanceProperty_Controller::UpdateInstanceRef(void* aPropertyDataPtr, IIn
 
 		if (pPropertyGroup && pPropertyGroup->dChild.Length())
 		{
-			((TInstancePropertyData*)pPropertyGroup->GetItemDataPtr())->UpdateInstanceRef(pController->GetController(), pInstanceOld, pInstanceNew);
+			((TInstancePropertyData*)pPropertyGroup->GetItemDataPtr())->UpdateInstanceRef(pController->GetData(), pInstanceOld, pInstanceNew);
 		}
 	}
 }
@@ -929,7 +929,7 @@ void TInstanceProperty_Controller::AccumulateInstanceRef(void* aPropertyDataPtr,
 
 		if (pPropertyGroup && pPropertyGroup->dChild.Length())
 		{
-			((TInstancePropertyData*)pPropertyGroup->GetItemDataPtr())->AccumulateInstanceRef(pController->GetController(), aInstanceArray);
+			((TInstancePropertyData*)pPropertyGroup->GetItemDataPtr())->AccumulateInstanceRef(pController->GetData(), aInstanceArray);
 		}
 	}
 }
