@@ -352,7 +352,7 @@ bool TCineInstantEventList::Elapse(TCineElapse& aCineElapse)
 
 						if (!aCineElapse.m_bJog || (*iEvent)->IsJoggable())
 						{
-							ICinematicsManager::GetSingleton()->_LogEvent();
+							static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->_LogEvent();
 
 							if ((*iEvent)->DoEvent(aCineElapse.m_pEventData->m_pObject, aCineElapse.m_aElapseZone.m_fBeginTime, aCineElapse.m_aElapseZone.m_fEndTime))
 							{
@@ -390,7 +390,7 @@ bool TCineInstantEventList::Elapse(TCineElapse& aCineElapse)
 
 						if (!aCineElapse.m_bJog || (*iEvent)->IsJoggable())
 						{
-							ICinematicsManager::GetSingleton()->_LogEvent();
+							static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->_LogEvent();
 
 							if ((*iEvent)->DoEvent(aCineElapse.m_pEventData->m_pObject, aCineElapse.m_aElapseZone.m_fBeginTime, aCineElapse.m_aElapseZone.m_fEndTime))
 							{

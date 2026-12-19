@@ -28,6 +28,19 @@ public:
 	virtual void SetForcePosition(const TVector& loc, const TVector& foc);
 	virtual unsigned int SetForcePositionOn(bool bOn);
 	virtual unsigned int IsPositionForced();
+	virtual bool WasPositionForced();
+	virtual void SetFocus(const TVector& focus, bool bForce);
+	virtual TVector GetFocus();
+	virtual TVector& GetOmniFace();
+	virtual void SetOmniFace(TVector& omniFace);
+	virtual void ForceOmniFace(TVector& omniFace);
+	virtual TVector& GetFacing();
+	virtual void CacheOmniFace();
+	virtual bool GetMovementInputNormal(TVector2& move);
+	virtual bool InDebugMode();
+	virtual bool IsTargetInvisible(IObject* pObj);
+	virtual void PreCutSceneSkip();
+	virtual void PostCutSceneSkip();
 	// Remaining virtual methods and instance members not yet reconstructed.
 };
 
