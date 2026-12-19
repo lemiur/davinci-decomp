@@ -11,6 +11,7 @@ static const char *usage =
 	"  global <name>                   debug type, location, unit and initial contents\n"
 	"  vtables <src/...cpp> [--class <Name>]  compare emitted vtables with retail\n"
 	"  units [text] [--sort size|funcs|matched|path] [--todo] [--headers]  EE and VU units\n"
+	"  progress [--out <folder> | --publish]  objdiff report.json and reports.json for bytematch.dev; --publish pushes them\n"
 	"  find <text>                     functions whose mangled or demangled name or unit contains <text>\n"
 	"  func <name | 0xaddress>         one target function: unit, debug info (parameters, locals, lines), disassembly\n"
 	"  type <Class|Enum> [--all]       a class, struct or union layout, or an enum's elements, from the debug info\n"
@@ -304,6 +305,8 @@ int main(int argc, char **argv)
 		return cmd_vtables(argc, argv);
 	if (!strcmp(c, "units"))
 		return cmd_units(argc, argv);
+	if (!strcmp(c, "progress"))
+		return cmd_progress(argc, argv);
 	if (!strcmp(c, "find"))
 		return cmd_find(argc, argv);
 	if (!strcmp(c, "func"))

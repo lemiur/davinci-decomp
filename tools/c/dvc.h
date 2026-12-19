@@ -247,6 +247,7 @@ const char **rules_scan(const Target *t); /* by target function index: ok, pendi
 int cmd_evidence(int argc, char **argv);
 int cmd_vtables(int argc, char **argv);
 int cmd_units(int argc, char **argv);
+int cmd_progress(int argc, char **argv);
 /* ---- evidence generators: dwarf.c, skeleton.c, header.c, vtable.c ---- */
 typedef struct {
 	const char *file;

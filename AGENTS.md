@@ -41,6 +41,7 @@ one-off check while investigating is fine, but nothing that others depend on.
 | `gate` | `dvc report`: exits with 1 when a unit fails to compile, a function is a `REFERENT`, or either rebuilt file fails its pinned SHA-256 check. In a worktree it also lists (`LOST`) the functions main matched where the branch left it (the main checkout keeps each report as build/reports/<commit>.tsv; `git merge-base HEAD main` picks it) and this tree doesn't: a match must never be lost. Without a saved base it falls back to main's latest report, which may be ahead of the branch |
 | referent evidence | `dvc rebuild`: the same as `report`, also listing each spliced function with its referents, including pooled literals checked at the linked GP address and statics from the mapped unit, and explaining any omissions |
 | `rules` | `dvc rules [<file | folder>...] [--advisory] [--strict]` checks source rules in those files and folders (default src/ and include/). Strict exits 1 for match findings. `dvc rules --test` checks fixtures. |
+| progress | `dvc progress [--out <folder> \| --publish]` writes objdiff's `report.json` (report version 2) and a `reports.json` manifest for HEAD from `build/reports/<HEAD>.tsv`; `--publish` commits them to the `progress` branch and pushes it (see "Public progress") |
 | `permute` | none yet |
 
 ## Target
@@ -332,6 +333,20 @@ bytes and the debug info, like every other function.
 - Docs describe current usage and contracts only: no diaries or score snapshots.
 - Commit messages name the change: `match: StdString RemoveCharacter`, `tools: dvc files`. Stage only your own
   unit of work.
+
+## Public progress
+
+The repository is public on GitHub (`lemiur/davinci-decomp`, only `main` and `progress` are pushed), and
+bytematch.dev tracks it from the `progress` branch: an orphan branch with one commit per main commit
+(`progress @ <sha>`), each holding objdiff's `report.json` and the `reports.json` manifest that names the main
+commit and the version (`SLUS_200.01`). Its worktree is `E:\davinci-decomp-wt\progress`.
+
+- After each merge into main: push main, then run `dvc progress --publish` in the main checkout. It refuses when
+  HEAD has no gated report (`build/reports/<HEAD>.tsv`) or is not on `origin/main` yet.
+- The report counts as `dvc report` does: a function is matched when it is matched under the rules (pending and
+  byte-only matches count as unmatched), original assembly is left out, and there is no partial credit. A unit is
+  complete when all of its functions match. Data is not measured. Categories split the two images.
+- Never push lane branches, `work/direct` or anything untracked (`deepseek.env` holds an API key).
 
 ## Lanes and worktrees
 
