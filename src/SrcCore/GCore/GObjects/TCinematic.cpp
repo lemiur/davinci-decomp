@@ -731,18 +731,18 @@ void TCinePositionList::GetSurroundingEvents(float fTime, TCine_Position*& pPrev
 
 
 
+float TCinePositionList::GetTimeFromClosestPosition(const TVector& pos)
+{
+	float tIndex = m_aSpline.GetTimeFromClosestPosition(pos);
+	unsigned int iIndex = static_cast<unsigned int>(tIndex);
 
+	float t0 = GetEventTimeFromIndex(iIndex);
+	float t1 = GetEventTimeFromIndex(iIndex + 1);
 
+	float t = t0 + (t1 - t0) * (tIndex - iIndex);
 
-
-
-
-
-
-
-
-
-
+	return t;
+}
 
 
 
@@ -1123,94 +1123,94 @@ void TCinematic::InitInLevel()
 	m_aCinePositionList.InitInLevel();
 }
 
-// UNWRITTEN: void TCinematic::Serialize(TArchive& aArchive)
-// {
-// 	aArchive << m_strName;
-// 	aArchive << m_vPivot;
-// 	aArchive << m_bLoop;
+void TCinematic::Serialize(TArchive& aArchive)
+{
+	aArchive << m_strName;
+	aArchive << m_vPivot;
+	aArchive << m_bLoop;
 
-// 	if (m_strName.Length() == 0)
-// 	{
-// 		m_strName = TString("Default", this);
-// 		Warning(WARNING_LevelDesign, TString("ERROR: Cinematic sequence has no name: naming it %s.", m_strName.GetBufPtr()));
-// 	}
+	if (m_strName.Length() == 0)
+	{
+		m_strName = TString("Default", this);
+		Warning(WARNING_LevelDesign, TString("ERROR: Cinematic sequence has no name: naming it %s.", m_strName.GetBufPtr()));
+	}
 
-// 	if (aArchive.version < 0x5200e)
-// 	{
-// 		if (aArchive.IsReading())
-// 		{
-// 			TDList<TCine_Event*> aAllList;
-// 			int nCount = 0;
+	if (aArchive.version < 0x5200e)
+	{
+		if (aArchive.IsReading())
+		{
+			TDList<TCine_Event*> aAllList;
+			int nCount = 0;
 
-// 			aArchive << nCount;
+			aArchive << nCount;
 
-// 			for (int ii = 0; ii < nCount; ++ii)
-// 			{
-// 				TString strName;
+			for (int ii = 0; ii < nCount; ++ii)
+			{
+				TString strName;
 
-// 				aArchive << strName;
+				aArchive << strName;
 
-// 				TDList<TCine_Event*> aList;
+				TDList<TCine_Event*> aList;
 
-// 				aList.Serialize(aArchive);
-
-
-
-// 				aAllList.Insert(aAllList.End(), aList);
-
-// 			}
-
-// 			for (TCineList::TEventIterator iEvent = aAllList.Begin(); iEvent != aAllList.End(); ++iEvent)
-
-// 				AddEvent(*iEvent, true, false);
+				aList.Serialize(aArchive);
 
 
-// 			EnableLooping(m_bLoop);
-// 		}
-// 		else
-// 		{
-// 			ASSERT(false);
-// 		}
-// 	}
-// 	else
-// 	{
-// 		if (aArchive.IsReading())
-// 		{
-// 			m_aCinePositionList.EnableSplineReset(false);
 
-// 			int nCount = 0;
+				aAllList.Insert(aAllList.End(), aList);
 
-// 			aArchive << nCount;
+			}
 
-// 			for (int ii = 0; ii < nCount; ++ii)
-// 			{
-// 				TCine_Event* pEvent = 0;
+			for (TCineList::TEventIterator iEvent = aAllList.Begin(); iEvent != aAllList.End(); ++iEvent)
+			{
+				AddEvent(*iEvent, true, false);
+			}
 
-// 				aArchive << pEvent;
-// 				AddEvent(pEvent, true, false);
-// 			}
+			EnableLooping(m_bLoop);
+		}
+		// The old format is only read; the release build has no assert for writing it.
 
-// 			m_aCinePositionList.EnableSplineReset(true);
-// 			EnableLooping(m_bLoop);
 
-// 		}
 
-// 		else
-// 		{
-// 			int nCount = GetEventCount();
+	}
+	else
+	{
+		if (aArchive.IsReading())
+		{
+			m_aCinePositionList.EnableSplineReset(false);
 
-// 			aArchive << nCount;
+			int nCount = 0;
 
-// 			for (TCinematic::iterator iEvent = begin(); iEvent != end(); ++iEvent)
-// 			{
-// 				for (int ii = 0, iTotal = iEvent.Length(); ii < iTotal; ++ii)
-// 					aArchive << iEvent.At(ii);
-// 			}
-// 		}
-// 	}
+			aArchive << nCount;
 
-// 	UpdateLargestSingleEventCount();
-// }
+			for (int ii = 0; ii < nCount; ++ii)
+			{
+				TCine_Event* pEvent = 0;
+
+				aArchive << pEvent;
+				AddEvent(pEvent, true, false);
+			}
+
+			m_aCinePositionList.EnableSplineReset(true);
+			EnableLooping(m_bLoop);
+		}
+		else
+		{
+			int nCount = GetEventCount();
+
+			aArchive << nCount;
+
+			for (TCinematic::iterator iEvent = begin(); iEvent != end(); ++iEvent)
+			{
+				for (int ii = 0, iTotal = iEvent.Length(); ii < iTotal; ++ii)
+				{
+					aArchive << iEvent[ii];
+				}
+			}
+		}
+	}
+
+	UpdateLargestSingleEventCount();
+}
 
 void TCinematic::UpdateIDLinks(TIDLinkHash& aIDLinkHash)
 {
@@ -1269,66 +1269,66 @@ bool TCinematic::AddEvent(TCine_Event* pEvent)
 	return AddEvent(pEvent, false, true);
 }
 
-// UNWRITTEN: bool TCinematic::AddEvent(TCine_Event* pEvent, bool bMinTick, bool bUpdateLargest)
-// {
-// 	bool bReturn = false;
-// 	if (pEvent)
-// 	{
-// 		if (!m_pCineEventData || GetOwner()->Cine_IsEventTypeSupported(pEvent->GetEventType()))
-// 		{
-// 			if (TCine_Event::IsValidTime(pEvent))
-// 			{
-// 				TCine_Event::AdjustTick(pEvent->m_fTime, !bMinTick);
-// 				for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
-// 				{
-// 					if (m_aCineListList[i]->IsValidType(pEvent->GetEventType()))
-// 					{
-// 						m_aCineListList[i]->AddEvent(pEvent);
-// 						break;
-// 					}
-// 				}
-// 				if (bUpdateLargest)
-// 					UpdateLargestSingleEventCount();
-// 				pEvent->OnPropChanged(this);
-// 				bReturn = true;
-// 			}
-// 		}
-// 	}
-// 	CacheFirstLastEventTimes();
-// 	return bReturn;
-// }
+bool TCinematic::AddEvent(TCine_Event* pEvent, bool bMinTick, bool bUpdateLargest)
+{
+	bool bReturn = false;
+
+	if (pEvent)
+	{
+		if ((!m_pCineEventData || GetOwner()->Cine_IsEventTypeSupported(pEvent->GetEventType())) && TCine_Event::IsValidTime(pEvent))
+		{
+			TCine_Event::AdjustTick(pEvent->m_fTime, !bMinTick);
+
+			for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
+			{
+				if (m_aCineListList[i]->IsValidType(pEvent->GetEventType()))
+				{
+					m_aCineListList[i]->AddEvent(pEvent);
+					break;
+				}
+			}
+
+			if (bUpdateLargest)
+			{
+				UpdateLargestSingleEventCount();
+			}
 
 
 
 
 
+			bReturn = true;
+		}
+	}
 
 
 
 
 
+	CacheFirstLastEventTimes();
+
+	return bReturn;
+}
+
+void TCinematic::ApplyEvent(TCine_Event* pEvent)
+{
+	TCine_Event::AdjustTick(pEvent->m_fTime, true);
+
+	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
+	{
+		if (m_aCineListList[i]->IsValidType(pEvent->GetEventType()))
+		{
+			m_aCineListList[i]->ApplyEvent(pEvent);
+			break;
+		}
+	}
 
 
 
-// UNWRITTEN: void TCinematic::ApplyEvent(TCine_Event* pEvent)
-// {
-// 	TCine_Event::AdjustTick(pEvent->m_fTime, true);
 
-// 	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
-// 	{
-// 		if (m_aCineListList[i]->IsValidType(pEvent->GetEventType()))
-// 		{
-// 			m_aCineListList[i]->ApplyEvent(pEvent);
-// 			break;
-// 		}
-// 	}
-
-// 	pEvent->OnPropChanged(this);
-
-
-// 	UpdateLargestSingleEventCount();
-// 	CacheFirstLastEventTimes();
-// }
+	UpdateLargestSingleEventCount();
+	CacheFirstLastEventTimes();
+}
 
 void TCinematic::RemoveEvent(TCine_Event* pEvent)
 {
@@ -1978,7 +1978,7 @@ float TCinematic::GetAlpha(float fTime)
 	return m_aCineAlphaList.GetAlpha(GetElapseTime(fTime));
 }
 
-float TCinematic::GetTimeFromClosestPosition(const TVector& pos) // NONMATCHING: SHH's draft, not yet fitted to retail
+float TCinematic::GetTimeFromClosestPosition(const TVector& pos)
 {
 	return m_aCinePositionList.GetTimeFromClosestPosition(pos);
 }
@@ -2122,13 +2122,14 @@ CINE_UPDATEMODE TCinematic::GetOrientationUpdateMode()
 // 	}
 
 // }
-// UNWRITTEN: TArchive& operator<<(TArchive& aArchive, TCinematic*& pCinematic)
-// {
-// 	if (aArchive.IsReading())
-// 	{
-// 		pCinematic = new TCinematic;
-// 	}
+TArchive& operator<<(TArchive& aArchive, TCinematic*& pCinematic)
+{
+	if (aArchive.IsReading())
+	{
+		pCinematic = new TCinematic;
+	}
 
-// 	pCinematic->Serialize(aArchive);
-// 	return aArchive;
-// }
+	pCinematic->Serialize(aArchive);
+
+	return aArchive;
+}

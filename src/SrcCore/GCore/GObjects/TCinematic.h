@@ -152,7 +152,7 @@ public:
 	float GetTimeFromClosestPosition(const TVector& pos);
 	float GetTimeFromClosestPosition(const TVector& pos, float SearchPasses);
 	virtual void EnableLooping(bool bEnable);
-	void EnableSplineReset(bool bEnable);
+	void EnableSplineReset(bool bEnable) { m_bSplineResetEnabled = bEnable; }
 	void ResetSpline();
 	const TKBPosSpline& GetSpline() const;
 
