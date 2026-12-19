@@ -100,7 +100,7 @@ class TStaticObjectLightingState : public TObjectLightingState
 {
 public:
 	virtual TLightingDesc* UpdateLightState(const TRenderDataBoundSphere& boundSphere, float elapse);
-
+	TStaticObjectLightingState(IObject* pObject) : TObjectLightingState(pObject) { m_needsInit = true; m_execCount = 0; }
 
 	virtual ~TStaticObjectLightingState() {}
 

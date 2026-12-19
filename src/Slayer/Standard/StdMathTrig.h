@@ -457,4 +457,8 @@ inline float MathWrapFloat(float fValue, float fTotal) { float fWrap = fValue / 
 inline float MathWrapRangeFloat(float fValue, float fBegin, float fEnd) { return fBegin + MathWrapFloat(fValue - fBegin, fEnd - fBegin); }
 // MathAbs -- The generic form compares with zero; for a float it branches where MAbs uses abs.s.
 template <class T> inline T MathAbs(const T t1) { return t1 < 0 ? -t1 : t1; }
+// PS2Powf -- The renderer's VU0 power approximation (PS2_Manager.cpp); it returns through a pointer.
+void PS2Powf(float* pRetVal, float x, float pwr);
+// MPow -- x to the power pwr; callers keep the result in a stack temporary (IMovingProp::Init, ICharacter::PowerSlideFriction).
+inline float MPow(float x, float pwr) { float fRetVal; PS2Powf(&fRetVal, x, pwr); return fRetVal; }
 #endif

@@ -48,7 +48,7 @@ class TGPreRenderParams;
 class TGRenderParams;
 class TGMMeshSpec;
 class TGMMesh; class TGMAttachment; class TIDString;
-class TLightingUseStatic;
+class TLightingUseStatic { public: int* m_pHandle; }; // where Lighting_UseStatic reports the object's static lighting handle
 class TGTargetProspect;
 class TGTargeterTransform;
 class TTargetAttackInfo;
