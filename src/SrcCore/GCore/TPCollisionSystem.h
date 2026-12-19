@@ -22,6 +22,12 @@ public:
 	TPBoundInterface* m_pBoundEnabled;
 	TPBoundInterface* m_pBoundDisabled;
 	bool Enabled() const { return m_enabled && m_pBoundEnabled; }
+	TPRep(TPCollisionSystem* pSystem, TPPhysicsInterface* pOwner);
+	~TPRep();
+	void SetEnabled(bool status);
+	void Insert(TPBoundInterface* pBound);
+	void Remove(TPBoundInterface* pBound);
+	void UpdateEnabledStatus(TPBoundInterface* pBound);
 };
 class TPCollisionSystem
 {
@@ -32,6 +38,11 @@ public:
 	bool Frame_Process(TPRep* pRep, float time);
 	void ClearWorld();
 	void RemoveAll();
+	unsigned int GenerateId_Rep();
+	void Insert(TPRep* pRep);
+	bool Remove(TPRep* pRep);
+	bool Remove(TPBoundInterface* pBound);
+	void SpaceBound_MarkAsDirty(TPBoundInterface* pBound);
 	int debuglinetrace_type1;
 	int debuglinetrace_type2;
 	TPPhysicsInterface* debuglinetrace_if2;

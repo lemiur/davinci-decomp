@@ -16,8 +16,8 @@ class TPBoundBox
 public:
 	TVector min;
 	TVector max;
+	void Include(const TVector& point); void IncludeVelocity(const TVector& delta);
 };
-
 class TPBoundSpaceDef
 {
 public:
