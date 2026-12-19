@@ -5,7 +5,7 @@
 class TCharScriptData;
 class TAI;
 class TCollisionParams;
-class ICharacterCapsules; class TGMCharMesh; class TReactionExt; class TImmunityEntry; class TAttackCollision; class TRegisterCapsule; class TGMAttachment; class TScrSequence; class IBrushPersistent; class IScriptProjectile; class ITriggerActivate; class TPushBoneData; class TEventParams_ArrivedAtPatrol; class TEventParams_LeavingPatrol; class TEventParams_BackupCalled; class TEventParams_BackupArrived; class TScriptMessage;
+class ICharacterCapsules; class TGMCharMesh; class TReactionExt; class TImmunityEntry; class TAttackCollision; class TRegisterCapsule; class TGMAttachment; class TScrSequence; class IBrushPersistent; class IScriptProjectile; class ITriggerActivate; class TPushBoneData; class TEventParams_ArrivedAtPatrol; class TEventParams_LeavingPatrol; class TEventParams_BackupCalled; class TEventParams_BackupArrived; class TScriptMessage; class TCommitCharacterPhysics;
 class TMeshReference
 {
 public:
@@ -386,7 +386,7 @@ public:
 	// m_bCinematicApplySpeedScale, m_bInvincible, m_deathCountdown, m_delayDestroy, m_percentDestroyWipe
 	// m_ticksSinceInit, m_lastAppliedMomentum, m_onSceneGeometryLastFrame, m_pLocalBrushStandingOn
 	// m_localBrushStandingOnIndex
-	unsigned char unk4C5[0x540 - 0x4c5];
+	unsigned char unk4C5[0x4e4 - 0x4c5]; TCommitCharacterPhysics* m_pPhysicsControl; unsigned char unk4E8[0x540 - 0x4e8];
 	ICharacterCapsules* pCapsules; // +0x540
 	unsigned char unk544[0x560 - 0x544];
 	TMatrix4 m_unconvertedMomentumAttackerMatrix;
@@ -648,6 +648,7 @@ public:
 	virtual void DumpData();
 	virtual void HandleOldFormatInitialSequence();
 	virtual void TeleportNotify();
+	bool IsCategory(unsigned int seq) const;
 	bool IsCategory(unsigned int nCategory1, unsigned int nCategory2) const;
 };
 

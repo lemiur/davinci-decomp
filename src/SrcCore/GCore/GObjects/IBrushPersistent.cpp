@@ -7,8 +7,8 @@
 #include "Manager_Object.h"
 #include "GMMesh.h"
 #include "GameAPIScene.h"
-
-
+#include "ICharacterCapsules.h"
+#include "ICharacter.h"
 
 
 
@@ -548,181 +548,181 @@ void IBrushPersistent::Event_Die(TEventParams_Die& params)
 		IBrush::Event_Die(params);
 	}
 }
-// UNWRITTEN: void IBrushPersistent::Mtx_SetRelative(const TMatrix4& relative, bool applyDeltaToChildren)
-// {
-//   TMatrix4 matrix_previous;
-//   TMatrix4 matrix_current;
-//   TRotation transform_rotation;
-//   TVector transform_position;
+void IBrushPersistent::Mtx_SetRelative(const TMatrix4& relative, bool applyDeltaToChildren)
+{
+
+
+
+	if (relative != m4Identity)
+	{
+		bDirty = true;
+
+
+		m_partialTime = 0.0f;
+		m_collided = false;
+
+		UnblockPortals();
+
+		TMatrix4 matrix_previous = Mtx_GetWorld();
+		TMatrix4 matrix_current = matrix_previous * relative;
+
+		TRotation transform_rotation;
+		TVector transform_position;
+		TGO::Transform_GetDelta(matrix_previous, matrix_current, transform_position, transform_rotation);
+
+
+		TGO::MoveRelative(this, m_fCurrentCinematicDelta, transform_position, transform_rotation.angle ? &transform_rotation : 0, m_collideMode == 1);
+
+
+		if (m_collided)
+		{
+			// the move hit something: go back to where the brush was
+
+
+
+			TGO::MoveTo(this, 0.0f, matrix_previous, false);
+		}
+	}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (TGO::RunningEditor())
+	{
+		IBrush::Mtx_SetRelative(relative, applyDeltaToChildren);
+	}
+}
 
 
 
 
 void IBrushPersistent::Event_Touch(const TEventParams_Touch&) { }
 
-// UNWRITTEN: void IBrushPersistent::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output)
-// {
-//   ICharacter* pChar;
-//   ICharacter* pOwner;
-//   ICharacter* pChar;
-//   TVector delta;
-//   unsigned char status;
-//   ICharacter* pChar;
-//   TGDamage damage;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void IBrushPersistent::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output)
+{
+
+	if (m_bAttackCharacters)
+	{
+		// hurt the characters the brush runs into, at most once per delay
+
+		if (params.m_pTouched && params.m_pTouched->IsTypeOf(ICharacter::GetRTTI()))
+		{
+			if (m_delayDamage <= 0.0f)
+			{
+
+				ICharacter* pChar = static_cast<ICharacter*>(params.m_pTouched);
+				TGO::EnvironmentalAttack(pChar, this, *m_damagerReactionName, pChar->Mtx_GetPosition() + params.m_normal, 0, m_damageOverride, true);
+				m_delayDamage = m_delayDamageTime;
+
+				if (m_bBreakWhenAttackCharacters)
+				{
+					m_aBreakController.m_fTriggerDamage = 9999999;
+					m_breakController.m_triggerDamage = 1e38f;
+					Trigger();
+				}
+			}
+		}
+	}
+
+	if (m_bHitPlayerWhenNavigating)
+	{
+		if (params.m_pTouched && params.m_pTouched->IsTypeOf(ICharacterCapsules::GetRTTI()))
+		{
+			ICharacter* pOwner = static_cast<ICharacterCapsules*>(params.m_pTouched)->m_pOwner;
+			if (pOwner && pOwner->m_pPhysicsControl && pOwner->IsCategory(10))
+			{
+				if (m_delayDamage <= 0.0f)
+				{
+					TGO::EnvironmentalAttack(pOwner, this, *m_damagerReactionName, pOwner->Mtx_GetPosition(), 0, m_damageOverride, true);
+					m_delayDamage = m_delayDamageTime;
+				}
+			}
+		}
+	}
+
+	if (params.m_pTouched)
+		if (ICharacter* pChar = rtti_cast<ICharacter>(params.m_pTouched))
+			if (pChar->IsCategory(2))
+				if (m_lastHitSoundTime < 0.0f)
+				{
+					m_lastHitSoundTime = 0.5f;
+					m_characterHitSound.Play(1, 1, 100.0f, 1.0f, false, 0);
+				}
+
+	if (!params.m_myTick)
+	{
+		output.m_ignoreCollision = true;
+		return;
+	}
+
+	m_partialTime = params.m_time;
+	switch (m_collisionAction)
+	{
+	case 0: // stop
+
+		m_collided = true; break;
+
+
+	case 1: // push
+		TVector delta = params.m_targetMatrix.rl - output.m_matrixToChangeTo.rl;
+		TGO::Object_SetMovedBy(params.m_pTouched, this);
+		bool status = TGO::MovePush(params.m_pTouched, delta, params.m_dynamicsTime * (1.0f - params.m_time), &params);
+		TGO::Object_SetMovedBy(params.m_pTouched, 0);
+
+		if (status)
+		{
+			output.m_ignoreCollision = true;
+
+
+
+
+			break;
+		}
+
+		m_collided = true;
+
+		if (m_pTriggerOnEncroachPlayer && params.m_pTouched == TGO::GetPlayer())
+			if (!TGO::GodMode())
+			{
+				m_pTriggerOnEncroachPlayer = 0;
+				IObject::GlobalSendTrigger(m_pTriggerOnEncroachPlayer, false, 0, false, 0, false); // the trigger was cleared first
+			}
+
+
+
+		if (m_bIgnoreCollisionWhenEncroaching)
+		{
+
+			output.m_ignoreCollision = true;
+			m_collided = false;
+		}
+
+		if (m_bDestroyOnEncroach)
+		{
+			ICharacter* pChar = rtti_cast<ICharacter>(params.m_pTouched);
+
+			if (pChar)
+			{
+				if (!m_dEncroachingList.Contains(pChar))
+				{
+					TGO::EnvironmentalAttack(pChar, this, "Encroach", pChar->Mtx_GetPosition(), 0, 0.0f, true);
+					m_dEncroachingList.Add(pChar);
+				}
+			}
+			else
+			{
+				TGDamage damage;
+				damage.pObjectAttacker = this;
+				damage.vImpactPoint = params.m_pTouched->Mtx_GetPosition();
+				TGO::Object_Destroy(params.m_pTouched, this, damage);
+			}
+		}
+		break;
+	}
+
+
+}
 void IBrushPersistent::Tick(const TGTickParams& params)
 {
 
