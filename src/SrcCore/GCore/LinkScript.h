@@ -11,7 +11,7 @@ class TScriptFunction_Sound {};
 class TScriptFunction_Mesh {};
 class TScriptFunction_Item {};
 class TScriptFunction_FX {};
-class TScriptFunction_Health {};
+class TScriptFunction_Health { public: static void Health_SetCritical(float critical); static bool Health_Critical(); static float Health_GetCriticalPoints(); static void Health_Setup(float health); static float Health_GetPercentage(); static float Health_Get(); static float Health_GetPoints(); static void Health_RestorePoints(float amount); static float TargetHealth_GetPercentage(); static float TargetHealth_GetPoints(int optionalID); static void Damage(float amount, int optionalType); static void Damage_Target(float amount); };
 class TScriptFunction_Nav {};
 class TScriptFunction_Physics {};
 class TScriptFunction_Animation {};

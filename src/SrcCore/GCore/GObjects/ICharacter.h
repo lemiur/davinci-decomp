@@ -370,7 +370,7 @@ public:
 	// m_rAir, m_rAirMax, m_rAirIncrementPerSec, m_rAirDecrementPerSec, m_rAirHealthDamageDelayTime
 	// m_rAirHealthDamageTimer, m_rAirHealthDamage, m_ddScriptTriggerEventList, m_lastSoundPlayed
 	// m_lastSoundPlayedHandle
-	unsigned char unk43C[0x4c4 - 0x43c];
+	unsigned char unk43C[0x45c - 0x43c]; float m_fCriticalHealth; unsigned char unk460[0x4c4 - 0x460];
 	bool m_bIsPlayer;
 	// m_rPitch, m_lastLocalHitVelocity, m_bFallingDeath, m_AllowPhysicsControllerToDelete
 	// m_DeletePhysicsController, m_pPhysicsControl, m_PrevPhysicsControl, m_physicsControlDone
@@ -440,7 +440,7 @@ public:
 	// m_pPowerSlide
 	unsigned char unkA54[0xae0 - 0xa54];
 	// Virtual functions in vtable order: the overrides, then the slots ICharacter adds (129 to 271).
-
+	float Health_Get() const; float Health_GetMax() const;
 	IObject* GetHeadTracking();
 	void ResetHeadTracking(float delayBeforeTrackAgain);
 	bool GetHeadBoneWorldMatrix(TMatrix4& m);

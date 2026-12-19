@@ -38,6 +38,8 @@ public:
 	TGCharScript_HitTracker* m_pHitTracker;
 	TGrappleManager* m_grappleManager;
 	// Members from omniMatrix through pNext are not declared yet.
+	// The character's health as a percentage of its maximum; defined in ScriptFunc_Health.cpp.
+	float Health_GetPercentage() const;
 };
-
+extern TCharScriptData* g_pCharData;
 #endif
