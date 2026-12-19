@@ -2,12 +2,12 @@
 #include "InstanceManager.h"
 #include "GO.h"
 #include "ICharacterDaVinci.h"
-
+#include "IPickup.h"
 TPickupSelectionHelper::TPickupSelectionHelper()
 	: m_entityId(0)
 {
 }
-
+#include "TGCoreInterface.h"
 // UNWRITTEN: unsigned char TPickupSelectionHelper::IsSame(IPickupDaVinci* pickup) const
 // {
 
@@ -23,11 +23,11 @@ void TPickupSelectionHelper::Clear()
 	m_pickupClass = TTypeInfoPrim();
 }
 
-// UNWRITTEN: void TPickupSelectionHelper::Prop_Serialize(TScriptDef* scriptDef)
-// {
-
-
-// }
+void TPickupSelectionHelper::Prop_Serialize(TScriptDef* scriptDef)
+{
+	scriptDef->Prop_AddClass("Class", m_pickupClass, 0, IPickup::GetRTTI());
+	scriptDef->Prop_AddDrp("Entity Id", m_entityId, 0, TGCoreInterface::GetGCoreInterface()->GetEntityIDPickupNames());
+}
 
 IMPLEMENT_INSTANCE(IGivePickupTrigger, "IEntity")
 IGivePickupTrigger::IGivePickupTrigger()
@@ -297,25 +297,25 @@ void ITriggerActivateDVC::OnItemUsed(IPickupDaVinci*)
 	m_checkForItemInTrigger = true;
 }
 
-// UNWRITTEN: void ITriggerActivateDVC::Prop_Serialize()
-// {
+void ITriggerActivateDVC::Prop_Serialize()
+{
+	ITriggerActivate::Prop_Serialize();
+	ITriggerActivateDVC::GetScriptDef()->Prop_AddIDStr("Heading Text Tag", m_headerTextTag, 0);
+	ITriggerActivateDVC::GetScriptDef()->Prop_AddIDStr("Prompt Text Tag", m_actionTextTag, 0);
+	ITriggerActivateDVC::GetScriptDef()->Prop_AddFlt("Triggered Both Radius", m_TriggeredBothRadius, 0, 0.0f, 1.0e38f)->nSlayEdPropType = 2;
+	ITriggerActivateDVC::GetScriptDef()->Prop_AddInstList("Robert Triggers", m_RobertTriggerList, 16, 0)->nSlayEdPropType = 2;
+	ITriggerActivateDVC::GetScriptDef()->Prop_AddInstList("Sophie Triggers", m_SophieTriggerList, 16, 0)->nSlayEdPropType = 2;
+	ITriggerActivateDVC::GetScriptDef()->Prop_AddInstList("Both Triggers", m_BothTriggerList, 16, 0)->nSlayEdPropType = 2;
+	ITriggerActivateDVC::GetScriptDef()->Prop_AddInst("Trigger on Fail", m_triggerOnFail, 0)->nSlayEdPropType = 2;
+	ITriggerActivateDVC::GetScriptDef()->Prop_AddBool("Disable When Enemy is Alerted", m_DisableWhenEnemyIsAlerted, 0)->nSlayEdPropType = 2;
+	ITriggerActivateDVC::GetScriptDef()->Prop_AddBool("View Debugging Info", m_EnableDebuggingInfo, 0)->nSlayEdPropType = 2;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	ITriggerActivateDVC::GetScriptDef()->_fl_Prop_AddGrpList("Items", m_useItemList, 16, 0, __FILE__, __LINE__);
+	ITriggerActivateDVC::GetScriptDef()->_fl_Prop_AddGrp("Use Item Required", m_pickupSelector, 2, __FILE__, __LINE__);
+	ITriggerActivateDVC::GetScriptDef()->Prop_AddBool("Destroy Item When Used", m_destroyItemWhenUsed, 2);
+	m_interactionDialog.Prop_Serialize(ITriggerActivateDVC::GetScriptDef());
+	ITriggerActivateDVC::GetScriptDef()->Prop_AddBool("Use facing angle?", m_useFacingAngle, 0)->nSlayEdPropType = 2;
+}
 
 // UNWRITTEN: unsigned char ITriggerActivateDVC::CanApplyTo(ICharacter* character)
 // {

@@ -62,7 +62,7 @@ public:
 		bool m_destroyItemWhenUsed;
 		TPickupSelectionHelper m_pickupSelector;
 		IObject* m_triggerWhenUsed;
-
+		void Prop_Serialize(TScriptDef* scriptDef);
 
 
 
