@@ -34,7 +34,7 @@ public:
 	// m_dAssetsToClearViaSkipping, m_ShouldSkip, m_pResourceInstanceGroup, m_pResourceInstanceFreeList,
 	// m_ser, m_animStats
 
-
+	bool IsSuspendPackMode() const;
 
 
 

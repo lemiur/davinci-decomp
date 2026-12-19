@@ -8,8 +8,8 @@
 #include "GameAPIRender.h"
 #include "StdSTImage.h"
 #include "gamePolyRender.h"
-
-
+#include "GameAPIScene.h"
+#include "SceneRes.h"
 
 
 
@@ -195,30 +195,30 @@ TFXGroupTemplate* TParticleSynthSlayerInterface::Group_Lock(const char* pszGroup
 
 
 
-// UNWRITTEN: void* TParticleSynthSlayerInterface::ReadThroughTemplateCache(const char* filename, unsigned int type, bool bUseDefault)
-// {
-//   char lookupName[256];
-//   unsigned int hash;
-//   void* pTemplate;
-//   unsigned char packSuspended;
+void* TParticleSynthSlayerInterface::ReadThroughTemplateCache(const char* filename, unsigned int type, bool bUseDefault)
+{
+	char lookupName[256];
+	StrCpy(lookupName, IStandard->base.pIF->pRes->GetResourceTypeExtension(type));
+	StrCat(lookupName, filename);
+	unsigned int hash = TString::GetBetterHash(lookupName);
+	void* pTemplate = m_hCachedTemplates.Find(hash);
+	if (!pTemplate)
+	{
+		if (type == 0)
+			pTemplate = gI->pTexture->Cache(TFileName(filename), 0, 0, true, static_cast<TResourceManager*>(IStandard->base.pIF->pRes)->IsSuspendPackMode(), bUseDefault);
+		else
+			pTemplate = IStandard->base.pIF->pRes->Lock(TFileName(filename), type, 0);
+		m_hCachedTemplates.Insert(hash, pTemplate);
+	}
+	else
+	{
+		bool packSuspended = static_cast<TResourceManager*>(IStandard->base.pIF->pRes)->IsSuspendPackMode();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		if (!packSuspended && !IStandard->base.pIF->pRes->Relock(pTemplate))
+			pTemplate = gI->pTexture->Cache(TFileName(filename), 0, 0, true, packSuspended, bUseDefault);
+	}
+	return pTemplate;
+}
 
 
 
