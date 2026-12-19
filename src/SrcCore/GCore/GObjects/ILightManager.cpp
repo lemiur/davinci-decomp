@@ -2,7 +2,7 @@
 
 #include "ILightManager.h"
 #include "GO.h"
-
+#include <limits.h>
 ILightManager* ILightManager::s_pGlobalInstance;
 
 enum { LIGHT_MANAGER_FLAG = 0x10 };
@@ -28,27 +28,27 @@ enum { LIGHT_MANAGER_FLAG = 0x10 };
 
 
 
-// UNWRITTEN: void TLightBasis::Prop_Serialize(TScriptDef* pScriptDef)
+void TLightBasis::Prop_Serialize(TScriptDef* pScriptDef)
+{
+	pScriptDef->Prop_AddInt("__id", m_id, 0, INT_MIN, INT_MAX);
+	pScriptDef->Prop_AddFlt("__intn", m_intensity, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddClr("__clr", m_color, 0);
+	pScriptDef->Prop_AddInt("__rng", m_range, 0, INT_MIN, INT_MAX);
+	pScriptDef->Prop_AddFlt("__x", m_position.x, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("__y", m_position.y, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("__z", m_position.z, 0, -1.0e38f, 1.0e38f);
 
 
+	pScriptDef->_fl_Prop_AddFlg_Begin("Flags", m_flags, 0, __FILE__, __LINE__)->nSlayEdPropType = 16;
+	for (int i = 0; pLightFlagDesc[i]; i++)
+		pScriptDef->Prop_AddFlgBit(pLightFlagDesc[i], m_flags, 0, 1 << i);
+	pScriptDef->Prop_AddFlg_End();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pScriptDef->_fl_Prop_AddFlg_Begin("Mask flags", m_mask, 0, __FILE__, __LINE__);
+	for (int i = 0; pLightMaskDesc[i]; i++)
+		pScriptDef->Prop_AddFlgBit(pLightMaskDesc[i], m_mask, 0, 1 << i);
+	pScriptDef->Prop_AddFlg_End();
+}
 
 
 

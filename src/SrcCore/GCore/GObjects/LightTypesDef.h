@@ -363,8 +363,8 @@ inline void TLightUpdateMode::SetTrait(unsigned int nTrait)
 	default: m_pData = 0; break; }
 }
 
-
-
+extern char* pLightFlagDesc[];
+extern char* pLightMaskDesc[];
 
 
 enum { LIGHT_AMBIENT, LIGHT_OMNI, LIGHT_SPOT, LIGHT_PARALLEL, LIGHT_SHADER };
