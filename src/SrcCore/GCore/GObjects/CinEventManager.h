@@ -23,7 +23,7 @@ class TCinEventNode : public TRTTI
 {
 public:
 	PROPERTY_RTTI(TCinEventNode, TRTTI)
-	virtual const char* XML_GetInstName() const { return XML_GetName(); } static const char* XML_GetName() { return "CinEventNode"; }
+	virtual const char* XML_GetInstName() const { return "CinEventNode"; } static const char* XML_GetName() { return "CinEventNode"; }
 
 	TCinEventNode() {}
 	virtual void Init(IStreamedCinematicManager* pCine) {}

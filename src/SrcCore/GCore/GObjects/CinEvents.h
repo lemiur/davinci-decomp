@@ -19,7 +19,7 @@ public:
 };
 
 // The XML element name each event is read under.
-#define CINEVENT_XML_NAME(Name) virtual const char* XML_GetInstName() const { return XML_GetName(); } static const char* XML_GetName() { return "CinEvent_" #Name; }
+#define CINEVENT_XML_NAME(Name) virtual const char* XML_GetInstName() const { return "CinEvent_" #Name; } static const char* XML_GetName() { return "CinEvent_" #Name; }
 
 
 
