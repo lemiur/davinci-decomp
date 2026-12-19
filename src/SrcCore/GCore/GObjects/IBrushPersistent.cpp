@@ -9,13 +9,13 @@
 #include "GameAPIScene.h"
 #include "ICharacterCapsules.h"
 #include "ICharacter.h"
-
-
-
-
-
-
-
+#include <limits.h>
+// The editor's choices for the brush's drop-down properties.
+char* pPartOfScene[] = { "Automatic", "Independent", "Force as part of scene", 0 };
+char* pCollActionDesc[] = { "Stop", "Push", 0 };
+char* pCollisionModeDesc[] = { "No Collision", "Full Collision", "Passive Only", 0 };
+char* pSortDesc[] = { "Automatic", "Force as alpha", "Force as opaque", 0 };
+char* pBiasDesc[] = { "Treat as away", "Normal", "Treat as near", "Treat as very near", 0 };
 
 
 
@@ -927,20 +927,51 @@ void IBrushPersistent::Render(const TGRenderParams& params)
 	TGOMover::Render(persistentBrushHandle, Mtx_GetWorld(), params.flags, TRGBA(alpha, 0.0f, 0.0f, 0.0f), 0);
 }
 
-// UNWRITTEN: void IBrushPersistent::Prop_Serialize()
-// {
+void IBrushPersistent::Prop_Serialize()
+{
+	IBrush::Prop_Serialize();
+	TScriptDef* pDef; // four of the groups reach the script def through this pointer: retail holds it in a register for them
+	__s_IBrushPersistentScriptDef.Prop_AddBool("__disableSceneRender", m_disableSceneRender, 2);
 
+	__s_IBrushPersistentScriptDef.Prop_ReadOnly(&aCsgMode, true);
+	__s_IBrushPersistentScriptDef.Prop_AddDrp("Render as alpha", (unsigned int&)m_sort, 0, pSortDesc);
+	__s_IBrushPersistentScriptDef.Prop_AddDrp("Render as part of scene", (unsigned int&)m_sceneRender, 0, pPartOfScene);
 
+	pDef = &__s_IBrushPersistentScriptDef; pDef->__Prop_AddGrp("BreakType", m_breakController, 0, __FILE__, __LINE__);
+	pDef = &__s_IBrushPersistentScriptDef; pDef->__Prop_AddGrp("Break", m_aBreakController, 2, __FILE__, __LINE__);
 
 
 
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Invisible", invisible, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Force visible in editor?", m_forceVisibleInEditor, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddDrp("Collideable?", m_collideMode, 0, pCollisionModeDesc);
+	__s_IBrushPersistentScriptDef.Prop_AddDrp("Collision Action", m_collisionAction, 0, pCollActionDesc);
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Block camera?", m_blockCamera, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Block AI vision?", m_bBlockAIVision, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Block path nodes?", m_blockPathNodes, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddBool("One-way Collision Mode?", m_oneWayCollision, 0)->SetSlayEdPropType(2);
+	__s_IBrushPersistentScriptDef.Prop_AddFlt("One-way Collision Angle", m_oneWayCollisionAngle, 0, 0.0f, 360.0f)->SetSlayEdPropType(2);
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Dynamic Pathing?", m_bModifiesPathNetwork, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Collide With Ledge Climbing Character?", m_bHitPlayerWhenNavigating, 0);
 
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Block projectiles?", m_bBlockProjectiles, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Block player?", m_bBlockPlayer, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Block NPC?", m_bBlockNPC, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Block Floaters?", m_bBlockFloaters, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Block chunks?", m_blockChunks, 0);
 
 
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Ignore Light Collision", m_bIgnoreLightCollision, 0);
 
 
 
 
+	__s_IBrushPersistentScriptDef._fl_Prop_AddGrp("Sound", m_soundData, 0, __FILE__, __LINE__);
+	pDef = &__s_IBrushPersistentScriptDef; pDef->__Prop_AddGrp("Mover Sounds", m_aMoverSounds, 0, __FILE__, __LINE__);
+	__s_IBrushPersistentScriptDef._fl_Prop_AddGrp("Hit Sound", m_characterHitSound, 0, __FILE__, __LINE__);
+	pDef = &__s_IBrushPersistentScriptDef; pDef->__Prop_AddGrp("Lighting", m_lighting, 0, __FILE__, __LINE__);
+	__s_IBrushPersistentScriptDef.Prop_AddInt("Grid size", m_unitsPerGrid, 0, 1, 10000);
+	__s_IBrushPersistentScriptDef.Prop_AddDrp("Render Depth Bias", m_zBias, 0, pBiasDesc);
 
 
 
@@ -962,67 +993,36 @@ void IBrushPersistent::Render(const TGRenderParams& params)
 
 
 
+	__s_IBrushPersistentScriptDef.Prop_AddInst("Portal to block", m_portalToBlock, 0);
 
 
 
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Fade when occluding Player?", m_fadeWhenOccludingPlayer, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddInst("Fade pass-through", m_fadeWhenOccludingPlayer_Passthrough, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Cast stencil shadows?", m_castStencilShadows, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Destroy On Encroach?", m_bDestroyOnEncroach, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddInst("Trigger When Encroach Player", m_pTriggerOnEncroachPlayer, 0);
 
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Ignore Collision When Encroaching", m_bIgnoreCollisionWhenEncroaching, 0);
 
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Trigger when grabbed?", m_triggerWhenGrabbed, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Trigger when wall hugged?", m_triggerWhenWallHugged, 0);
 
+	__s_IBrushPersistentScriptDef.Prop_AddFlt("Alpha", m_ambient.a, 0, -1e38f, 1e38f);
 
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Attacks player?", m_bAttackCharacters, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddBool("Break On Characters?", m_bBreakWhenAttackCharacters, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddStr("Attack Reaction Name", m_damagerReactionName, 0);
+	__s_IBrushPersistentScriptDef.Prop_AddFlt("Damage Delay Time", m_delayDamageTime, 0, 0.0f, 1e38f);
+	__s_IBrushPersistentScriptDef.Prop_AddFlt("Attack Reaction Damage", m_damageOverride, 0, 0.0f, 1e38f);
 
+	__s_IBrushPersistentScriptDef.Prop_AddInt("__handle", persistentBrushHandle, 6, INT_MIN, INT_MAX);
+	__s_IBrushPersistentScriptDef.Prop_AddFlt("__radius", boundSphereRadius, 6, -1e38f, 1e38f);
+	__s_IBrushPersistentScriptDef.Prop_AddInt("__lighthandle", (int&)lightingGroup, 6, INT_MIN, INT_MAX);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	__s_IBrushPersistentScriptDef.__Prop_AddInstList("Included Instances", (TArray<int>&)m_includedInstances, false, 64, 0, TArray<TTypeInfoPrim>());
+	__s_IBrushPersistentScriptDef.__Prop_AddInstList("Excluded Instances", (TArray<int>&)m_excludedInstances, false, 64, 0, TArray<TTypeInfoPrim>());
+}
 
 void IBrushPersistent::Ghost()
 {

@@ -29,15 +29,15 @@ public:
 	bool shadowSceneFromStatic;
 	bool receiveSceneShadows;
 	unsigned int indexScaleFactor;
+	void Prop_Serialize(TScriptDef* pDef)
+	{
+		pDef->Prop_AddBool("Ignore parallel lights", m_ignoreParallelLights, 0);
+		pDef->Prop_AddBool("Shadow Scene Static?", shadowSceneFromStatic, 0);
+		pDef->Prop_AddBool("Receive Scene Shadows?", receiveSceneShadows, 0);
+		const char* pScaleDesc[] = { "x 8 (large texels, coarse)", "x 4", "x 2", "x 1 (default)", "/ 2", "/ 4", "/ 8", "/ 16 (tiny texels, detailed)", 0 };
+		pDef->Prop_AddDrp("Scale Lightmap Res", indexScaleFactor, 0, pScaleDesc);
+	}
 };
-
-
-
-
-
-
-
-
 
 
 
