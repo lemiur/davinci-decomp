@@ -1,0 +1,623 @@
+#include "CharAnimState.h"
+
+
+
+
+
+
+
+
+
+TCharAnimState::TCharAnimState()
+{
+	m_isSaved = false;
+	m_model = 0;
+	m_nBones = 0;
+	m_boneOwners = 0;
+	m_saveBoneOwners = 0;
+
+	for (int i = 0; i < 6; i++)
+		m_slotTimeEmulatesBaseanimTime[i] = false;
+
+	m_anims = new TCharAnimStateTree[6];
+	m_saveAnims = 0;
+}
+
+TCharAnimState::~TCharAnimState()
+{
+	delete[] m_anims;
+	if (m_saveAnims)
+		delete[] m_saveAnims;
+	delete[] m_boneOwners;
+}
+
+void TCharAnimState::SetModel(void* model)
+{
+
+
+	m_model = model;
+	for (int a = 0; a < 6; a++)
+		m_anims[a].m_model = model;
+	IStandard->base.pIF->pBoneAnim->Model_GetNumBones(model, m_nBones);
+	delete[] m_boneOwners;
+	m_boneOwners = new unsigned char[m_nBones];
+	delete[] m_saveBoneOwners;
+	m_saveBoneOwners = 0;
+}
+
+void TCharAnimState::Init(short anim, int dstTick)
+{
+
+
+	for (int a = 1; a < 6; a++)
+	{
+		m_anims[a].m_isRunning = false;
+		m_anims[a].m_updateMovement = false;
+	}
+
+	for (int b = 0; b < m_nBones; b++)
+		m_boneOwners[b] = 0;
+
+
+	m_anims->m_isRunning = true;
+	m_anims->m_updateMovement = true;
+	m_anims->m_speed = 1.0f;
+	m_anims->m_loop = true;
+	m_anims->m_priority = -1;
+	m_anims->Init(m_model, anim, dstTick);
+
+
+	m_anims->m_timeState.A_SetAnim(anim);
+
+	for (short b = 0; b < m_nBones; ++b)
+	{
+		IStandard->base.pIF->pBoneAnim->Bone_SetAnim(m_model, b, &m_anims->m_timeState, true);
+	}
+
+
+
+
+
+
+
+	Interp(0.0f);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCharAnimState::PriTransition(short anim, int dstTick, float tweenTicks, float tweenWeight)
+{
+
+
+
+	m_anims->SetAnim(anim, dstTick, tweenTicks, tweenWeight);
+	m_anims->m_speed = 1.0f;
+	m_anims->m_loop = false;
+
+	for (short b = 0; b < m_nBones; ++b)
+	{
+		if (!m_boneOwners[b])
+		{
+
+			IStandard->base.pIF->pBoneAnim->Bone_SetAnim(m_model, b, &m_anims->m_timeState, true);
+		}
+
+
+
+
+	}
+
+
+	IStandard->base.pIF->pBoneAnim->FacialAnimation_InformAnimTrans(m_model);
+
+
+
+}
+
+
+
+
+
+void TCharAnimState::PriTweenTo(const TCAnimTime& dstTime, float tweenTicks, unsigned int mode)
+{ m_anims->SetDst(dstTime, tweenTicks, 0.5f, mode); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TCharAnimState::SaveState(short anim, int tickInit)
+{
+	if (m_isSaved)
+		return false;
+
+
+	m_isSaved = true;
+
+	m_saveAnims = m_anims;
+	m_anims = new TCharAnimStateTree[6];
+
+	m_saveBoneOwners = m_boneOwners;
+	m_boneOwners = new unsigned char[m_nBones];
+
+	Init(anim, tickInit);
+
+	return true;
+
+}
+
+void TCharAnimState::RestoreState()
+{
+
+	m_isSaved = false;
+
+	delete[] m_boneOwners;
+	m_boneOwners = m_saveBoneOwners;
+
+	delete[] m_anims;
+	m_anims = m_saveAnims;
+
+	for (int a = 0; a < 6; a++)
+	{
+		if (m_anims[a].m_isRunning)
+		{
+
+			m_anims[a].Init(m_model, m_saveAnims[a].m_timeState.m_anim, m_saveAnims[a].m_timeState.m_time.tickTime0);
+		}
+
+
+
+	}
+
+	m_saveAnims = 0;
+
+	for (short b = 0; b < m_nBones; ++b)
+	{
+
+		IStandard->base.pIF->pBoneAnim->Bone_SetAnim(m_model, b, &m_anims[m_boneOwners[b]].m_timeState, true);
+
+
+
+
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCharAnimState::SecTweenTo(unsigned char slot, const TCAnimTime& dst, float tweenTicks)
+{
+
+
+
+	if (m_anims[slot].m_isRunning)
+	{
+		m_anims[slot].SetDst(dst, tweenTicks, 0.5f, 0);
+		m_anims[slot].m_timeState.A_SetDst(dst);
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TCharAnimState::SecGetTick(unsigned char slot)
+{
+	TCharAnimStateTree& tree = m_anims[slot];
+
+	return tree.m_timeState.m_time.tickTime0;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+void TCharAnimState::SecStop(unsigned char slot, int tweenTicks)
+{
+	if (this && m_anims && m_anims[slot].m_isRunning && !m_anims[slot].m_isTweeningOut)
+	{
+		float ticks = tweenTicks > 0 ? (float)tweenTicks : m_anims[slot].m_tweenOutTicks;
+
+		m_anims[slot].m_tweenLen = ticks;
+		m_anims[slot].m_tweenInvLen = ticks ? 1.0f / ticks : 0.0f;
+		m_anims[slot].m_tweenElapsed = 0.0f;
+
+		m_anims[slot].m_isTweeningOut = true;
+	}
+}
+
+
+
+
+
+
+
+
+
+
+int TCharAnimState::PriGetNumTicks()
+{
+	return m_anims->m_nTicks;
+}
