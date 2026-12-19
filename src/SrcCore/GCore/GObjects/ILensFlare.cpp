@@ -3,6 +3,9 @@
 #include "ILensFlare.h"
 #include "GO.h"
 #include "stdMemory.h"
+#include "StdSimple.h"
+#include "EGInterface.h"
+#include "stdglobalparticleinterface.h"
 
 #define FX_IMPLEMENT_SCRIPT(Type, Parent) \
 	TScriptDefTemplate<Type> __s_##Type##ScriptDef(#Type, #Parent); \
@@ -12,9 +15,6 @@
 
 enum { FLARE_MANAGER_FLAGS = 0x400001, FLARE_GROUP = 5, FLARE_CLASSIFY = 12 };
 const float DEG_TO_RAD = 0.0174532924f;
-
-
-
 
 
 
@@ -80,27 +80,27 @@ const float DEG_TO_RAD = 0.0174532924f;
 
 
 
-// UNWRITTEN: void TLensGlow::Prop_Serialize(TScriptDef* pScriptDef) -- needs TParticleSynthInterface::GetLensFlareTextures (slot 14) declared in eparticlesynthImplement.h
-// {
-//   TArray dLensTextures;
+void TLensGlow::Prop_Serialize(TScriptDef* pScriptDef)
+{
+	TArray<const char*> dLensTextures;
+	IStandard->base.pIF->pParticleSynth->GetLensFlareTextures(dLensTextures);
+	pScriptDef->Prop_AddDrpStr("Glow Texture", m_strGlowTxr, 0, dLensTextures)->SetSlayEdPropType(3);
+	pScriptDef->Prop_AddFlt("Fade Distance", m_fFadeDistance, 0, 0.0f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Pull Distance", m_fPullDistance, 0, 0.0f, 1.0e38f);
+	pScriptDef->_fl_Prop_AddGrpList("Lens Glows", m_dGlowElements, 16, 0, __FILE__, __LINE__)->SetSlayEdPropType(3);
+}
 
 
 
 
 
-// }
-
-
-
-
-
-// UNWRITTEN: void TLensReflect::Prop_Serialize(TScriptDef* pScriptDef) -- needs TParticleSynthInterface::GetLensFlareTextures (slot 14) declared in eparticlesynthImplement.h
-// {
-//   TArray dLensTextures;
-
-
-
-// }
+void TLensReflect::Prop_Serialize(TScriptDef* pScriptDef)
+{
+	TArray<const char*> dLensTextures;
+	IStandard->base.pIF->pParticleSynth->GetLensFlareTextures(dLensTextures);
+	pScriptDef->Prop_AddDrpStr("Reflection Texture", m_strReflectionsTxr, 0, dLensTextures)->SetSlayEdPropType(3);
+	pScriptDef->_fl_Prop_AddGrpList("Lens Reflections", m_dReflectElements, 32, 0, __FILE__, __LINE__)->SetSlayEdPropType(3);
+}
 
 
 
