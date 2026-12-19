@@ -6,7 +6,7 @@
 #include "stdMemory.h"
 class TParticleSynthBasic; class TIDLinkHash; class IInstance;
 #include "StdNormal.h"
-
+#include "TModAttribute.h"
 
 
 
@@ -100,7 +100,11 @@ public:
 	void Prop_Serialize(TScriptDef* pDef);
 	void Serialize(TArchive& aArchive);
 
-	unsigned char unk0[0x8c]; // m_ParticleLifespan, m_Velocity, m_SpinIncPos, m_ColorStart, m_Direction need TModAttribute.h
+	TModAttribute m_ParticleLifespan;
+	TModAttribute m_Velocity;
+	TModAttribute m_SpinIncPos;
+	TModAttribute m_ColorStart;
+	TModVectorAttribute m_Direction;
 	int m_ColorTableCount;
 	TColorProperty m_ColorTable[8];
 };
@@ -112,23 +116,19 @@ public:
 	void Prop_Serialize(TScriptDef* pDef);
 	void Serialize(TArchive& aArchive);
 
-	unsigned char unk0[0x8c]; // m_Alpha, m_Size, m_AspectRatio, m_SpinRate, m_Velocity, m_Weight, m_TextureFrame need TModAttribute.h
+	TModAttribute m_Alpha;
+	TModAttribute m_Size;
+	TModAttribute m_AspectRatio;
+	TModAttribute m_SpinRate;
+	TModAttribute m_Velocity;
+	TModAttribute m_Weight;
+	TModAttribute m_TextureFrame;
 	TVector m_SpinOffset;
 	unsigned int m_Flags;
 	TColorProperty m_EndColor;
 	bool m_bUseEndColor;
 	unsigned int m_BlendMode;
 };
-
-
-
-
-
-
-
-
-
-
 
 
 

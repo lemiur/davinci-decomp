@@ -99,16 +99,16 @@ public:
 
 
 
-
-
 class TModAttribute
 {
 public:
 	TModAttribute() : m_Maximum(1.0f), m_Minimum(0.0f) {}
 	void SetAttribute(float aMax, float aMin) { m_Maximum = aMax; m_Minimum = aMin; }
+	void operator=(float fValue) { SetAttribute(fValue, fValue); }
 	enum { MAX_MOD_MAPPERS = 3, MOD_MAP_COUNT_SHIFT = 4, MOD_MAP_COUNT_MASK = 0xF0 };
 	void Serialize(TArchive& aArchive);
 	void Prop_Serialize(TScriptDef* pDef);
+	int AddModMapper(unsigned char nModIndex, unsigned char nBlendMode, float fScaler);
 	int ModMapCount() const { return (m_ModMapper[0].m_bBlendMode & MOD_MAP_COUNT_MASK) >> MOD_MAP_COUNT_SHIFT; }
 	float m_Maximum;
 	float m_Minimum;
@@ -118,9 +118,6 @@ public:
 	TModAttribute(float aMax, float aMin) : m_Maximum(aMax), m_Minimum(aMin) {}
 	~TModAttribute() {}
 };
-
-
-
 
 
 
@@ -224,6 +221,7 @@ public:
 	TModAttribute r;
 	TModAttribute g;
 	TModAttribute b;
+	~TModColorAttribute() {}
 };
 
 // TModVectorAttribute -- A modulated vector, one attribute per axis.
@@ -236,7 +234,9 @@ public:
 	TModAttribute x;
 	TModAttribute y;
 	TModAttribute z;
+	~TModVectorAttribute() {}
 };
+
 // TModTexUVAttribute -- A texture scroll speed, one modulated attribute per axis.
 class TModTexUVAttribute
 {

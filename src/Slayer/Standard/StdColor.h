@@ -44,8 +44,8 @@ public:
 	void Set(const TRGBA& pSrc);
 
 	TColor(const TColor& pSrc) { data = pSrc.data; }
-
-
+	bool operator==(const TColor& pSrc) const { return data == pSrc.data; }
+	bool operator!=(const TColor& pSrc) const { return data != pSrc.data; }
 	void Set(unsigned char pA, unsigned char pR, unsigned char pG, unsigned char pB) { a = pA; r = pR; g = pG; b = pB; }
 
 
