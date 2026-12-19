@@ -132,7 +132,7 @@ public:
 
 
 
-
+	int InStr(const char* pSrc) const;
 	const char* GetBufPtr() const { return pData; }
 
 	char* pData;
@@ -156,5 +156,16 @@ float AToF(const char* data);
 int AToI(const char* data);
 TArchive& operator<<(TArchive& archive, TString& string);
 void _splitpath(const char* path, char* drv, char* dir, char* fn, char* ext);
+
+// TString::InStr -- Index of the first occurrence of pSrc, or -1.
+inline int TString::InStr(const char* pSrc) const
+{
+	const char* pStr = GetBufPtr();
+	const char* pFound = StrStr(pStr, pSrc);
+	if (pFound)
+		return pFound - pStr;
+	else
+		return -1;
+}
 
 #endif

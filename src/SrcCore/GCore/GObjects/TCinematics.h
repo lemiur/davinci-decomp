@@ -22,6 +22,7 @@ class TCinematicList : public TArray<TCinematic*>
 class TCinematics
 {
 public:
+	TCinematics() { m_nCurrentCinematic = 0; m_bPositionLocked = false; m_bOrientationLocked = false; }
 	~TCinematics();
 	void Init(IObject* pObject);
 	void InitInLevel();
@@ -31,12 +32,14 @@ public:
 	int NewCinematic(TKeyframe* pKeyframe);
 	void SetCurrentCinematic(int nIndex);
 	TCinematic* GetCurrentCinematic();
+	bool IsCurrentCinematicValid() const { return IsCinematicValid(m_nCurrentCinematic); }
 	bool IsCinematicValid(int nIndex) const;
 	TCinematic* GetCinematic(int nIndex);
 	int Find(const char* pszItem);
 	TCinematicList& GetCinematicList();
 	bool IsLocalIdentity() const;
-	TMatrix4& Mtx_GetInitial() const;
+	void Mtx_SetInitial(const TMatrix4& tmInitial) { m_aCineEventData.m_tmInitial = tmInitial; }
+	const TMatrix4& Mtx_GetInitial() const;
 	TMatrix4 Mtx_GetLocal(float fTime);
 	TMatrix4 Mtx_GetKeyframeRelative(float fTime);
 	TVector GetPivot();
@@ -55,6 +58,7 @@ public:
 	bool IsInstanceRef(IInstance* pInstance);
 	void UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew);
 	void AccumulateInstanceRef(TArray<IInstance*>& aInstanceArray);
+	void Serialize(TArchive& aArchive);
 	bool SerializeSaveGame(TArchive& aArchive);
 
 	float m_cinematicSpeed;

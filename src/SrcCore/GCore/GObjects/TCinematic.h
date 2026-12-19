@@ -301,15 +301,22 @@ public:
 		iterator();
 		iterator(TCinematic* _pCinematic, float _fTime) : pCinematic(_pCinematic), fTime(_fTime) { UpdateEventList(); }
 		iterator(const TCinematic::iterator& iIterator) : TArray<TCine_Event*>(iIterator), pCinematic(iIterator.pCinematic), fTime(iIterator.fTime) {}
+
+
+
+
 		TCinematic::iterator operator++() { fTime = pCinematic->GetNextEventTime(fTime); UpdateEventList(); return *this; }
+
 		void UpdateEventList() { if (!pCinematic->UpdateEventList(*this, fTime)) fTime = FLT_MAX; }
+
 		int operator==(TCinematic::iterator aIterator) const { return fTime == aIterator.fTime && pCinematic == aIterator.pCinematic; }
+
 		int operator!=(TCinematic::iterator aIterator) const { return fTime != aIterator.fTime || pCinematic != aIterator.pCinematic; }
 	};
 
 	TCinematic();
 	TCinematic(const TCinematic& aCinematic);
-	~TCinematic();
+	~TCinematic() {}
 
 	virtual void InitInLevel();
 	virtual TCinematic& operator=(const TCinematic& aCinematic);
@@ -319,13 +326,6 @@ public:
 	virtual bool IsInstanceRef(IInstance* pInstance);
 	virtual void UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew);
 	virtual void AccumulateInstanceRef(TArray<IInstance*>& aInstanceArray);
-
-
-
-
-
-
-
 
 
 
