@@ -210,6 +210,7 @@ public:
 class TLightingDesc
 {
 public:
+	TLightingDesc() : m_nLights(0) { MemSet(m_pLights, 0, sizeof(m_pLights)); }
 	int m_nLights;
 	TLightDescriptor* m_pLights[16];
 };
