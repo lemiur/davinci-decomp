@@ -45,6 +45,7 @@ public:
 
 	TAI(ICharacter* pChar);
 	IPickup* GetGiveItem(bool bRemove);
+	static void PathNodeNetworkChanged();
 
 	ICharacter* m_pCharacter;
 	TArray<TAIController*> m_dControllers;
