@@ -161,15 +161,15 @@ bool ILightManager::Init()
 }
 
 
-// UNWRITTEN: void ILightManager::Prop_Serialize()
+void ILightManager::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
+	// QUIRK: retail passes the item limit and the flags the other way round from ILensFlareSlayerManager's (10000, 6).
+	__s_ILightManagerScriptDef._fl_Prop_AddGrpList("__lights", m_dLight, 6, 10000, __FILE__, __LINE__);
 
 
 
-
-
-
-
-
+}
 
 
 int ILightManager::GetLight(TArray<unsigned int>& dLight)

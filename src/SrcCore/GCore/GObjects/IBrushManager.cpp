@@ -1,6 +1,6 @@
 #include "IBrushManager.h"
 #include "InstanceManager.h"
-
+#include <limits.h>
 
 IBrushManager* IBrushManager::s_pGlobalInstance = 0;
 
@@ -112,17 +112,17 @@ IBrushManager::~IBrushManager()
 // }
 
 
-// UNWRITTEN: void IBrushManager::Prop_Serialize()
-// {
+void IBrushManager::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
+	// QUIRK: the group list's limit and flags are the other way round from ILensFlareSlayerManager's, as in ILightManager.
+	__s_IBrushManagerScriptDef.Prop_AddInt("__handlestart", m_startHandle, 6, INT_MIN, INT_MAX);
+	__s_IBrushManagerScriptDef.Prop_AddInt("__handlecount", m_countHandle, 6, INT_MIN, INT_MAX);
+	__s_IBrushManagerScriptDef._fl_Prop_AddGrpList("__handledetails", m_dBrushInfo, 6, 10000, __FILE__, __LINE__);
 
 
 
-
-
-
-
-
-// }
+}
 
 
 

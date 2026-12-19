@@ -2,14 +2,14 @@
 #define IBRUSHMANAGER_H
 #include "IEntity.h"
 #include "GOTypes.h"
+#include "StdBitField.h"
 class TBrushInfo
 {
 public:
-	unsigned char unk0[4]; // m_collidesWith, TBitField
+	TBitField<32> m_collidesWith;
 	int m_id;
 	int m_collisionClass;
 
-	TBrushInfo();
 	void Prop_Serialize(TScriptDef* pDef);
 };
 
