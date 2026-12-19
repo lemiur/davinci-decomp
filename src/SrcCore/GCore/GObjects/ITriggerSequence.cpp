@@ -1,8 +1,8 @@
 #include "ITriggerSequence.h"
 #include "InstanceManager.h"
 #include "Manager_Object.h"
-
-
+#include "IPickup.h"
+#include <limits.h>
 
 
 
@@ -388,9 +388,11 @@ void ITriggerSequence::Trigger()
 
 
 
-// UNWRITTEN: void ITriggerSequence::Prop_Serialize()
-// {
-//   char* pDescTriggerMode[4];
+void ITriggerSequence::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
+
+	char* pDescTriggerMode[4] = { "Sequential", "Random", "Random Pick All", 0 };
 
 
 
@@ -398,19 +400,17 @@ void ITriggerSequence::Trigger()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	__s_ITriggerSequenceScriptDef.Prop_AddInst("Character", m_pCharacter, 0);
+	__s_ITriggerSequenceScriptDef.Prop_AddInst("Trigger", m_pTrigger, 0);
+	__s_ITriggerSequenceScriptDef.Prop_AddDrp("Order", m_mode, 0, pDescTriggerMode);
+	__s_ITriggerSequenceScriptDef._fl_Prop_AddGrpList("Animations", m_dAnimations, 256, 0, __FILE__, __LINE__);
+	__s_ITriggerSequenceScriptDef.Prop_AddInt("Cycles to Play", m_loop, 256, 0, INT_MAX);
+	__s_ITriggerSequenceScriptDef.Prop_AddClass("Projectile Class", m_weaponClass, 0, IPickup::GetRTTI());
+	__s_ITriggerSequenceScriptDef.Prop_AddInst("Throw Target", m_pLaunchTarget, 0);
+	__s_ITriggerSequenceScriptDef.Prop_AddBool("Log Events", m_bLog, 0);
+	__s_ITriggerSequenceScriptDef.Prop_AddStr("UnTrigger to sequence", m_untriggerSequenceName, 0);
+	__s_ITriggerSequenceScriptDef.Prop_AddBool("Stop If Enemy", m_bStopAnimsIfEnemy, 0);
+}
 
 
 
@@ -631,7 +631,7 @@ void ITriggerSequence::Trigger()
 
 
 
-TAnimationEvent::TAnimationEvent() // NONMATCHING: needs TSequenceController default trait initialization in GotoPt.h
+TAnimationEvent::TAnimationEvent()
 {
 	m_delay = 0.0f;
 	m_loopCount = 1;

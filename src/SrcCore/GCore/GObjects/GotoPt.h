@@ -9,8 +9,8 @@ class TSequenceController : public TControllerInterface<unsigned int, TSequenceC
 public:
 	TString m_stringName;
 	TString m_AnimationName;
+	TSequenceController() { m_nTrait = 0; }
 };
-
 
 
 
