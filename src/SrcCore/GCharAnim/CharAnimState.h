@@ -9,7 +9,7 @@ class TCharAnimState : public TGAAnimState
 {
 public:
 	TCharAnimStateTree* m_anims; // +0x14 one tree per slot; slot 0 is the primary animation
-	bool m_slotTimeEmulatesBaseanimTime[6]; // +0x18
+	unsigned char m_slotTimeEmulatesBaseanimTime[6]; // +0x18 0 own time, 1 the primary's, 2 the primary's reversed
 	unsigned char* m_boneOwners; // +0x20 the slot that owns each bone
 	bool m_isSaved; // +0x24
 	TCharAnimStateTree* m_saveAnims; // +0x28

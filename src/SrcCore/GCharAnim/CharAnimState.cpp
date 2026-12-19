@@ -1,6 +1,6 @@
 #include "CharAnimState.h"
 
-
+// flags: -inline deferred (SecUpdateAll inlines SecStop, which is defined further down)
 
 
 
@@ -449,97 +449,97 @@ void TCharAnimState::SecTweenTo(unsigned char slot, const TCAnimTime& dst, float
 }
 
 
+void TCharAnimState::SecUpdateAll()
+{
 
 
 
 
+	for (unsigned char slot = 1; slot < 6; slot++)
+	{
+		if (!m_anims[slot].m_isRunning)
+			continue;
+		if (m_anims[slot].m_isTweeningOut)
+			continue;
 
+		if (m_anims[slot].m_isTweening)
+		{
+			if (m_anims[slot].m_tweenElapsed == m_anims[slot].m_tweenLen)
+				m_anims[slot].m_isTweening = false;
+		}
 
+		if (m_anims[slot].m_isTweening)
+			continue;
 
 
+		TCAnimTime curTime = m_anims[slot].m_timeState.m_time;
 
 
 
 
+		TCAnimTime newTime;
+		if (m_slotTimeEmulatesBaseanimTime[slot])
+		{
 
 
 
+			newTime = TCAnimTime(m_anims->m_timeState.m_time);
+			if (m_slotTimeEmulatesBaseanimTime[slot] == 2)
+			{
 
+				newTime.tickTime0 = m_anims[slot].m_nTicks - 1 - newTime.tickTime0;
+				newTime.tickTime1 = m_anims[slot].m_nTicks - 1 - newTime.tickTime1;
+			}
+		}
+		else
+		{
+			float t = (curTime.tickTime0 + curTime.t) / 60.0f;
 
 
+			t += m_anims[slot].m_speed / 60.0f;
 
 
 
+			newTime.tickTime0 = 60.0f * t;
+			newTime.tickTime1 = newTime.tickTime0 + 1;
+			newTime.t = 60.0f * (t - newTime.tickTime0 / 60.0f);
 
 
+			if (newTime.tickTime0 >= m_anims[slot].m_nTicks - 1)
+			{
+				if (!m_anims[slot].m_loop)
+				{
 
+					SecStop(slot, 10);
+					continue;
+				}
 
 
 
+				float t = (newTime.tickTime0 + newTime.t) / 60.0f;
+				t -= (m_anims[slot].m_nTicks - 1) / 60.0f;
 
+				newTime.tickTime0 = 60.0f * t;
+				newTime.tickTime1 = newTime.tickTime0 + 1;
+				newTime.t = t - newTime.tickTime0 / 60.0f;
+			}
+		}
 
 
 
+		SecTweenTo(slot, newTime, 1.0f);
 
+		TCharTMUpdate tmpUpdate;
 
+		IStandard->base.pIF->pBoneAnim->Root_SetDst(m_model, newTime, 0, tmpUpdate, slot);
 
 
 
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 bool TCharAnimState::SecIsPlaying(unsigned char slot, bool bIgnoreTweeningOut, const char* pOptionalRequiredAnimMatch, int optionalFrameMatch, float optionalSpeedMatch)
 {
