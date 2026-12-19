@@ -124,7 +124,6 @@ public:
 
 
 
-
 inline bool TCharacterInventory::FadeWhenClambering() const { return true; }
 
 #endif
