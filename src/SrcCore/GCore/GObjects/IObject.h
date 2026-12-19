@@ -400,9 +400,9 @@ public:
 	float Cine_GetTime();
 	TMatrix4 Mtx_GetKeyframeHierarchyRelative(float fTime, TCinematic* pCinematic) const;
 	CINESTATE Cine_GetState() { return m_nCineState; }
-
-
-
+	bool Cine_Select(int nIndex);
+	float Cine_GetTimeScale();
+	bool Cine_SetTimeScale(float fScale);
 
 
 
