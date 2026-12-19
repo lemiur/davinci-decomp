@@ -83,57 +83,118 @@ void TCharAnimState::Init(short anim, int dstTick)
 	Interp(0.0f);
 }
 
+void TCharAnimState::Interp(float tickFrac)
+{
+	float t[6];
 
 
 
 
 
 
+	for (int a = 0; a < 6; a++)
+	{
+		if (!m_anims[a].m_isRunning)
+			continue;
 
+		if (a > 0 && m_anims[a].m_isTweeningOut)
+		{
+			for (short b = 0; b < m_nBones; ++b)
+			{
+				if (m_boneOwners[b] == a)
+				{
+					unsigned char newSlot = 0;
 
+					for (unsigned char i = 1; i < 6; i++)
+					{
 
+						if (i != a && m_anims[i].m_isRunning && m_anims[i].m_priority > m_anims[newSlot].m_priority)
+						{
 
 
 
+							for (int j = 0; j < m_anims[i].m_targetBones.m_nBones; j++)
+							{
+								if (m_anims[i].m_targetBones.m_bones[j] == b)
 
+									newSlot = i;
 
 
+							}
+						}
+					}
 
 
+					IStandard->base.pIF->pBoneAnim->Bone_LockInterp(m_model, b, &m_anims[newSlot].m_timeState);
+				}
 
 
 
 
 
+			}
 
+			m_anims[a].m_tweenLen -= m_anims[a].m_tweenElapsed;
+			m_anims[a].m_tweenInvLen = m_anims[a].m_tweenLen ? 1.0f / m_anims[a].m_tweenLen : 0.0f;
+			m_anims[a].m_tweenElapsed = 0.0f;
+		}
 
 
+		m_anims[a].Interp(tickFrac);
 
 
 
+		if (a > 0 && m_anims[a].m_isTweeningOut && m_anims[a].m_tweenElapsed >= m_anims[a].m_tweenLen)
+		{
 
+			m_anims[a].m_isTweeningOut = false;
 
+			for (short b = 0; b < m_nBones; ++b)
+			{
+				if (m_boneOwners[b] == a)
+				{
+					unsigned char newSlot = 0;
 
+					for (unsigned char i = 1; i < 6; i++)
+					{
 
+						if (i != a && m_anims[i].m_isRunning && m_anims[i].m_priority > m_anims[newSlot].m_priority)
+						{
 
 
 
+							for (int j = 0; j < m_anims[i].m_targetBones.m_nBones; j++)
+							{
+								if (m_anims[i].m_targetBones.m_bones[j] == b)
 
+									newSlot = i;
 
 
+							}
+						}
+					}
 
+					m_boneOwners[b] = newSlot;
 
 
+					IStandard->base.pIF->pBoneAnim->Bone_SetAnim(m_model, b, &m_anims[newSlot].m_timeState, false);
+				}
 
 
 
 
+			}
 
+			StopAnim(a);
+		}
 
 
+		t[a] = m_anims[a].m_tweenElapsed * m_anims[a].m_tweenInvLen;
 
+		m_anims[a].m_timeState.A_Interp(t[a]);
 
 
+	}
 
 
 
@@ -145,68 +206,7 @@ void TCharAnimState::Init(short anim, int dstTick)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 void TCharAnimState::PriTransition(short anim, int dstTick, float tweenTicks, float tweenWeight)
@@ -609,11 +609,11 @@ void TCharAnimState::SecStop(unsigned char slot, int tweenTicks)
 }
 
 
-
-
-
-
-
+void TCharAnimState::StopAnim(unsigned char slot)
+{
+	m_anims[slot].m_isRunning = false;
+	IStandard->base.pIF->pBoneAnim->Model_StopRootAnim(m_model, slot);
+}
 
 
 

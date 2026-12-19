@@ -32,6 +32,7 @@ public:
 	bool SecIsPlaying(unsigned char slot, bool bIgnoreTweeningOut, const char* pOptionalRequiredAnimMatch, int optionalFrameMatch, float optionalSpeedMatch);
 	int SecGetTick(unsigned char slot);
 	void SecStop(unsigned char slot, int tweenTicks);
+	void StopAnim(unsigned char slot);
 	int PriGetNumTicks();
 };
 
