@@ -3,6 +3,7 @@
 #include "IEntity.h"
 #include "StdDynArray.h"
 #include "StdColor.h"
+#include "IFXGroup.h"
 
 class TCinEvent_AttachToBone;
 class TCinEventManager;
@@ -11,7 +12,6 @@ class TCinematic2DItemManager;
 class TFXHandle;
 class TGMAnimMesh;
 class TAnimKeyData;
-enum EParticleEventMsg;
 
 // TStreamedCinematicObject -- One object a streamed cinematic animates: its mesh, the level object linked to it and its fx.
 class TStreamedCinematicObject
