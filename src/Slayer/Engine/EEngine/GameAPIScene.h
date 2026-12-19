@@ -443,10 +443,10 @@ class TLightHandle;
 
 
 
-
 class TLightHandle
 {
 public:
+	TLightHandle() : valid(false), handle(0) {}
 	bool valid;
 	TLightHandleDescriptor* handle;
 };

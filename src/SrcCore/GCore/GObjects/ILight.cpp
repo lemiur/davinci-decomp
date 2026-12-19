@@ -5,8 +5,8 @@
 	TScriptDef* Type::GetScriptDef() { return &__s_##Type##ScriptDef; } \
 	unsigned int Type::GetScriptSize() { return sizeof(Type); } \
 	const char* Type::GetScriptName() const { return #Type; }
-
-
+#include <limits.h>
+#include "GO.h"
 
 
 
@@ -132,7 +132,7 @@ void ILight::UnTrigger()
 	}
 }
 
-ILight::ILight() // NONMATCHING: needs TLightHandle default initialisation in GameAPIScene.h (retail zeroes valid/handle before TLensEffectTraitController construction)
+ILight::ILight()
 {
 	managerFlags |= 0x10;
 	managerFlags |= 0x80;
@@ -306,28 +306,28 @@ bool ILight::Init()
 
 
 
-// UNWRITTEN: void ILight::Prop_Serialize()
-// {
-//   TScriptDef* pDef;
+void ILight::Prop_Serialize()
+{
+	IObject::Prop_Serialize();
+	TScriptDef* pDef;
+	pDef = &__s_ILightScriptDef; pDef->_fl_Prop_AddGrp("Settings", def, 0, __FILE__, __LINE__);
 
+	__s_ILightScriptDef.Prop_AddBool("Trigger toggles glow?", m_bToggleGlowOnTrigger, 0);
 
+	__s_ILightScriptDef.Prop_AddBool("Update in the editor", bUpdateInTheEditor, 0);
 
+	__s_ILightScriptDef.Prop_AddInt("__colormodhandle", m_colormodHandle, 2, INT_MIN, INT_MAX);
 
+	if (TGO::RunningEditor())
+	{
+		__s_ILightScriptDef._fl_Prop_AddGrp("Lens Effects", m_aGlowController, 0, __FILE__, __LINE__)->nSlayEdPropType = 3;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	// The rows put the script def into pDef here and on line 313; the lines between name it directly.
+	pDef = &__s_ILightScriptDef;
+	pDef->Prop_AddBool("Should Fade", m_bFade, 0);
+	pDef->Prop_AddFlt("Fade Duration", m_FadeDuration, 0, 0.0f, 1.0e38f);
+}
 
 
 void ILight::SetIntensity(float intensity)
