@@ -387,6 +387,7 @@ public:
 class TWthrVolume
 {
 public:
+	TWthrVolume() : m_radius(240.0f), m_ceiling(300.0f), m_floor(150.0f), m_height(400.0f), m_vPosLo(0.0f, 0.0f, 0.0f), m_vPosHi(0.0f, 0.0f, 0.0f) {}
 	float m_radius;
 	float m_ceiling;
 	float m_floor;
@@ -414,6 +415,10 @@ public:
 class TSceneWeatherParticleSys
 {
 public:
+	TSceneWeatherParticleSys();
+	~TSceneWeatherParticleSys();
+	void InitVolume();
+	bool UpdateVolume(const TMatrix4& cameraMatrix, float elapsedTime);
 	int m_numParticles;
 	TWthrVolume m_weatherVolume;
 };
