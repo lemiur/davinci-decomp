@@ -2,6 +2,38 @@
 #define ISTREAMEDCINEMATICMANAGER_H
 #include "IEntity.h"
 #include "StdDynArray.h"
+#include "StdColor.h"
+
+class TCinEvent_AttachToBone;
+class TCinEventManager;
+class TCinMeshRenderLink;
+class TCinematic2DItemManager;
+class TFXHandle;
+class TGMAnimMesh;
+class TAnimKeyData;
+enum EParticleEventMsg;
+
+// TStreamedCinematicObject -- One object a streamed cinematic animates: its mesh, the level object linked to it and its fx.
+class TStreamedCinematicObject
+{
+public:
+	ICharacter* m_pCharacter;
+	IObject* m_pObject;
+	TGMAnimMesh* m_pAnimMesh;
+	short m_idxAnim;
+	TAnimKeyData* m_pKeyData;
+	TCinEvent_AttachToBone* m_boneAttach;
+	void* m_hAnim;
+	TArray<TFXHandle*> m_fxList;
+	TColor m_savedColor;
+	TIDString m_name;
+	float m_savedScale;
+	int m_headerIndex;
+	bool m_startGhosted;
+	bool m_startAnimGhosted;
+	bool m_endGhosted;
+	bool m_renderDisabled;
+};
 
 // The members up to m_autoLoadUnfoundObjects, the virtuals to slot 139 and three calls are declared;
 // the rest of the layout is a span named by comment, and later virtuals and inline functions are not yet.
@@ -11,6 +43,11 @@ public:
 	static TArray<int> s_dpMeshesToDelete;
 	bool ReserveMeshInstance(const TIDString& meshName);
 	bool AssignMeshInstance(const TIDString& meshName, IObject* pInstance, bool endGhosted);
+	bool LoadMesh(const TIDString& meshName, const char* pPath, const char* pSubMesh, const char* pTextureSuffix, const TString& dialogueId, bool bFromFile, const TArray<TCinMeshRenderLink>& renderLinks, bool startGhosted, bool startAnimGhosted, bool endGhosted, bool disableFromStreaming);
+	void LoadFX(const TIDString& meshName, TFXHandle* pFX, const char* pRefID, const TVector& offset, const TVector& rotation, const TIDString& attachmentName);
+	void TriggerFX(const TIDString& meshName, const char* pRefID, EParticleEventMsg event);
+	void HideObject(const TIDString& meshName, bool hide);
+	TStreamedCinematicObject* FindObject(const TIDString& meshName) const;
 	virtual bool HasCinAnimData() const; // slot 129
 	virtual void Pre_ElapseDirector();
 	virtual void ClearStreamedCinematic();
@@ -45,7 +82,10 @@ public:
 	unsigned char unk23e[0x240 - 0x23e]; // padding
 	int m_iTick; // +0x240
 	float m_iTime; // +0x244
-	unsigned char unk248[0x524 - 0x248]; // m_fracTick (+0x248) through m_pEventManager (+0x520)
+	unsigned char unk248[0x3f8 - 0x248]; // m_fracTick (+0x248) through m_subtitleInstance (+0x344)
+	TCinematic2DItemManager* m_p2DItemManager; // +0x3f8
+	unsigned char unk3fc[0x520 - 0x3fc]; // m_dUnfoundObjects (+0x3fc) onward
+	TCinEventManager* m_pEventManager; // +0x520
 	bool m_isPlaying; // +0x524
 	unsigned char unk525[0x540 - 0x525]; // padding, then m_assetData (+0x528) through m_cameraControlledCine (+0x53c)
 };

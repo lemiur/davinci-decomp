@@ -855,4 +855,12 @@ public:
 
 };
 #pragma cpp_extensions reset
+// TVector2_i -- A pair of ints, such as a screen resolution.
+class TVector2_i
+{
+public:
+	int x;
+	int y;
+};
+
 #endif
