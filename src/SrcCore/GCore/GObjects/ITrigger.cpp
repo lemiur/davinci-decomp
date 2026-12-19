@@ -2110,12 +2110,12 @@ ITriggerCinematics::~ITriggerCinematics()
 {
 }
 
-// UNWRITTEN: void ITriggerCinematics::Prop_Serialize()
-// {
+void ITriggerCinematics::Prop_Serialize()
+{
+	IEntity::Prop_Serialize();
 
-
-
-// }
+	__s_ITriggerCinematicsScriptDef._fl_Prop_AddGrpList("Items", m_dData, 16, 0, __FILE__, __LINE__);
+}
 
 // UNWRITTEN: void ITriggerCinematics::Serialize(TArchive& aArchive)
 // {
