@@ -3,6 +3,7 @@
 
 class TCharAnimStateTree;
 class TCAnimTime;
+class TMatrix4;
 
 // TGAAnimState -- A mesh's bone-animation state: the tree of playing animations over the model's bones.
 class TGAAnimState
@@ -16,6 +17,7 @@ public:
 	void PriTransition(short anim, int dstTick, float tweenTicks, float tweenWeight);
 	void PriTweenTo(const TCAnimTime& dstTime, float tweenTicks, unsigned int mode);
 	void Interp(float tickFrac);
+	bool AttachedGet(int anim, TMatrix4& attachOut, bool bConsiderLayeredAnims);
 
 	TCharAnimStateTree* m_anims; // +0x0
 	void* m_model; // +0x4

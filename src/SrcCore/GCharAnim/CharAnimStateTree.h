@@ -1,7 +1,7 @@
 #ifndef CHARANIMSTATETREE_H
 #define CHARANIMSTATETREE_H
 #include "SceneMeshModelInstance.h"
-
+#include "EGInterface.h"
 // TCharAnimStateTree -- One playing bone animation: its elapsed time, tween and accumulated root movement.
 class TCharAnimStateTree
 {
@@ -38,21 +38,21 @@ public:
 	void Init(void* model, short anim, int dstTick);
 	void SetDst(const TCAnimTime& dst, float tweenTicks, float tweenWeight, unsigned int mode);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	void Interp(float tickFrac)
+	{
+		m_tweenElapsed += tickFrac;
+		if (m_tweenElapsed > m_tweenLen)
+			m_tweenElapsed = m_tweenLen;
+		if (m_updateMovement)
+		{
+			float interp = TCAnimTime::QuadraticToLinear(m_tweenElapsed * m_tweenInvLen, m_tweenWeight);
+			if (interp < 0.0f)
+				interp = 0.0f;
+			else if (interp > 1.0f)
+				interp = 1.0f;
+			IStandard->base.pIF->pBoneAnim->Root_Interp(m_model, interp);
+		}
+	}
 
 
 

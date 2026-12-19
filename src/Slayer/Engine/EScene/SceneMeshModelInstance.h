@@ -369,6 +369,10 @@ public:
 };
 
 class TCharTMUpdate;
+class TCinematicData;
+class TCineCameraNode;
+class TAnimKeyData;
+class TFacialAnimation;
 class TCIBoneRootAnim
 {
 public:
@@ -433,54 +437,7 @@ public:
 	TQuat rotCur;
 };
 
-// DWARF: recorded in the animation units (GMAnimMesh, GAAnimState, CIBone and others);
-// no header names them, so they live here with their recorded layout.
-class TCAnimTime
-{
-public:
-	short tickTime0;
-	short tickTime1;
-	float t;
-
-	// Retail's TCharAnimStateTree constructor zeroes both of its elapsed state's times before the MemSet.
-	TCAnimTime() : tickTime0(0), tickTime1(0), t(0.0f) {}
-};
-
-class TCAnimElapsedState
-{
-public:
-	TCAnimTime m_time;
-	TCAnimTime m_preTransTime;
-	short m_anim;
-	int m_dirtySetCount;
-	unsigned char m_modeTrans;
-	float m_remainderInterp;
-	float m_interpReturn;
-	float m_interpReturnTrans;
-	unsigned char m_dirtyDst;
-	unsigned char m_dirtyInterp;
-	unsigned char m_transitioned;
-	unsigned char m_waitingToBeCleared;
-	unsigned char m_inUpdateList;
-	float m_interpElapsed;
-};
-
-class TCBoneAnimTarget
-{
-public:
-	short m_nBones;
-	short m_bones[64];
-	bool m_bUseRootRel;
-
-	TCBoneAnimTarget() : m_nBones(0), m_bUseRootRel(true) {}
-};
-
-class TCDimension
-{
-public:
-	float min;
-	float max;
-};
+#include "StdAnimationTypes.h"
 
 #include "ESMModelAnimInst.h"
 
@@ -529,6 +486,44 @@ public:
 	virtual void Model_GetBoneParents(void*, int*&) = 0;
 	virtual TIDString Model_GetBoneName(void*, short) = 0;
 	virtual unsigned char Model_GetBone(void*, const TIDString&, short&) = 0;
+	virtual void Model_ManipulateRootAnims(void*, short, const TCAnimTime&, int, int, bool) = 0;
+	virtual void Model_GetBoneKeyframeMatrix(void*, short, TMatrix4&) = 0;
+	virtual void Model_ConvertBoneWorldSpaceToSlayerWorldSpace(void*, short, TMatrix4&) = 0;
+	virtual void Model_StopRootAnim(void*, int) = 0;
+	virtual void Model_SetBonesStatic(void*, bool) = 0;
+	virtual void Model_TransformModelSpaceToWorld(void*, TVector*, TVector*, const TVector*, const TVector*, short&) = 0;
+	virtual int Model_GetNumberOfBonesUpdated(void*) = 0;
+	virtual void Root_Init(void*, short, const TCAnimTime&) = 0;
+	virtual void Root_GetTotalTranslation(void*, short, TVector&, const TCAnimTime&) = 0;
+	virtual bool Root_GetAttached(void*, int, TMatrix4&, bool, float) = 0;
+	virtual void Root_SetAnim(void*, short, const TCAnimTime&, TCharTMUpdate&) = 0;
+	virtual void Root_SetDst(void*, const TCAnimTime&, unsigned int, TCharTMUpdate&, int) = 0;
+	virtual void Root_Interp(void*, float) = 0;
+	virtual void Bone_GetParent(void*, short, short&) = 0;
+	virtual void Bone_GetFirstChild(void*, short, short&) = 0;
+	virtual void Bone_GetSibling(void*, short, short&) = 0;
+	virtual void Bone_GetChildren(void*, short, TArray<short>&) = 0;
+	virtual void Bone_SetAnim(void*, short, TCAnimElapsedState*, bool) = 0;
+	virtual void Bone_LockInterp(void*, short, TCAnimElapsedState*) = 0;
+	virtual unsigned char FacialAnimation_IsValid(void*) = 0;
+	virtual TFacialAnimation* FacialAnimation_Init(void*, const char*, const char*, const char*, const char*) = 0;
+	virtual TFacialAnimation* FacialAnimation_Get(void*) = 0;
+	virtual void FacialAnimation_InformAnimTrans(void*) = 0;
+	virtual TCinematicData Stream_Query(const TFileName&, bool) = 0;
+	virtual unsigned char Stream_Begin(TCinematicData&) = 0;
+	virtual unsigned char Stream_End(TCinematicData&, void*) = 0;
+	virtual unsigned char Stream_Bind(TCinematicData&, int, void*, void*) = 0;
+	virtual unsigned char Stream_SetBlock(TCinematicData&, int) = 0;
+	virtual unsigned char Stream_GetCameraNode(TCinematicData&, TCineCameraNode&, unsigned short, int) = 0;
+	virtual unsigned char Stream_SetAnimState(TCinematicData&, int, void*, unsigned short, float) = 0;
+	virtual unsigned char Stream_GetRootPos(TCinematicData&, int, TMatrix4&, unsigned short, float) = 0;
+	virtual unsigned char Stream_GetStartRootPos(TCinematicData&, int, TMatrix4&) = 0;
+	virtual unsigned char Stream_GetEndRootPos(TCinematicData&, int, TMatrix4&) = 0;
+	virtual unsigned char Stream_GetPositionOffset(TCinematicData&, int, TVector&) = 0;
+	virtual unsigned char Stream_GetOriginTran(TCinematicData&, int, unsigned short, TVector&) = 0;
+	virtual void BonesBatchInterpolate(void*, float) = 0;
+	virtual void BonesBatchSetDst(void*, const TCAnimTime&, unsigned char*) = 0;
+	virtual TAnimKeyData* Anim_GetKeyData(TCBoneAnim*) = 0;
 };
 
 class TSceneBoneAnimImp : public TBoneAnimInterface
