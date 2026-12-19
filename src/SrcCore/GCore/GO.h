@@ -420,6 +420,7 @@ public:
 	static void ResetCamera(TVector* dir, bool bSnap, bool bFacePlayer, float resetRate);
 	static bool CameraFrozen();
 	static bool SetRelativeObjectTickOrder(IObject* pTickFirst, IObject* pTickAfter);
+	static bool TestCollision_LineTrace(IObject* pTestAgainst, TCollision& coll, const TVector& p1, const TVector& p2, float radius, unsigned int nPhysicsClassesToTestFor, bool bCollideIfGhosted, int* pSubHandleIndex);
 	static bool TestCollision_LineTrace(TCollision& coll, const TVector& p1, const TVector& p2, float radius, unsigned int physicsClass, IObject** pHitObject, TSurfaceMini* pOutput, TArray<IObject*>* pdpIgnore, int* pSubHandleIndex, bool bAutomaticallyCollideWithScene);
 	static bool TestCollision_LongLineTrace(TCollision& coll, const TVector& p1, const TVector& p2, float radius, unsigned int physicsClass, IObject** pHitObject, TSurfaceMini* pOutput, TArray<IObject*>* pdpIgnore, int* pSubHandleIndex, bool bAutomaticallyCollideWithScene, int numSegs);
 	static bool Hier_SetParent(IObject* pParent, IObject* pChild);

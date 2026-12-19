@@ -4,7 +4,7 @@
 #include "PathNode.h"
 #include "GO.h"
 #include "IPortal.h"
-
+#include "Manager_Object.h"
 
 
 
@@ -366,57 +366,57 @@ IMPLEMENT_INSTANCE(IBrushPersistent, "IBrush")
 
 // }
 
-
-// UNWRITTEN: unsigned int IBrushPersistent::GenerateCollisionClass()
-// {
-//   unsigned int value;
-
-
-
+unsigned int IBrushPersistent::GenerateCollisionClass()
+{
+	unsigned int value = 0;
+	if (m_collideMode)
+		value |= 0x4;
 
 
+	if (m_bBlockNPC)
+	{
+		value |= 0x40000;
 
 
+		if (m_bBlockFloaters)
+			value |= 0x80000;
+	}
 
+	if (m_bBlockPlayer)
+		value |= 0x20000;
 
+	if (m_blockCamera)
+		value |= 0x100;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_bBlockProjectiles)
+		value |= 0x4000;
+	else
+		value |= 0x10000000;
 
 
 
 
 
-
-
+	if (m_bBlockAIVision)
+		value |= 0x1000;
 
 
 
 
 
 
+	if (m_forcePhysicsClass)
+		value = m_forcePhysicsClass;
+	return value;
+}
 
-// }
-
-// UNWRITTEN: unsigned char IBrushPersistent::ModifiesPath(const unsigned char&, const TVector& v1, const TVector& v2)
-// {
-//   TCollision coll;
+bool IBrushPersistent::ModifiesPath(const unsigned char&, const TVector& v1, const TVector& v2)
+{
+	TCollision coll;
 
 
-
-// }
+	return TGO::TestCollision_LineTrace(this, coll, v1 + TVector(0.0f, 18.0f, 0.0f), v2 + TVector(0.0f, 18.0f, 0.0f), 0.0f, 0xffffffff, true, 0);
+}
 
 
 
@@ -870,10 +870,29 @@ bool IBrushPersistent::Render_Init(TRenderGameData* pData)
 
 
 
-// UNWRITTEN: void IBrushPersistent::Render(const TGRenderParams& params)
-// {
-//   TVector center;
-//   float alpha;
+void IBrushPersistent::Render(const TGRenderParams& params)
+{
+	if (!TGOMover::IsBrushLoaded(persistentBrushHandle))
+		return;
+
+	TVector center;
+	TGOMover::MoverGetBoundSphere(persistentBrushHandle, center, m_boundSphere.m_currentRadius, Mtx_GetWorld());
+	m_boundSphere.m_currentCenter = center;
+
+
+
+	float alpha = m_fadeOpacity * m_ambient.a * CinematicsAlpha();
+	if (m_sort == BRUSHSORT_ASALPHA || alpha != 1.0f)
+	{
+		m_pRenderData->SetGroup(3);
+	}
+	else
+	{
+		m_pRenderData->SetGroup(0);
+	}
+
+	if (alpha <= 0.0f)
+		return;
 
 
 
@@ -898,34 +917,15 @@ bool IBrushPersistent::Render_Init(TRenderGameData* pData)
 
 
 
+	if (alpha != 1.0f)
+	{
+		// draw the depth first, so the translucent brush hides its own back faces
 
+		TGOMover::Render(persistentBrushHandle, Mtx_GetWorld(), params.flags, TRGBA(1.0f / 255.0f, 0.0f, 0.0f, 0.0f), 0);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	TGOMover::Render(persistentBrushHandle, Mtx_GetWorld(), params.flags, TRGBA(alpha, 0.0f, 0.0f, 0.0f), 0);
+}
 
 // UNWRITTEN: void IBrushPersistent::Prop_Serialize()
 // {
@@ -1056,31 +1056,31 @@ void IBrushPersistent::Event_Delete()
 	IBrush::Event_Delete();
 }
 
-// UNWRITTEN: void IBrushPersistent::Set_FadeOpacity(float opacity, TArray<IObject*>* pdLinkedObjects)
-// {
+void IBrushPersistent::Set_FadeOpacity(float opacity, TArray<IObject*>* pdLinkedObjects)
+{
+	if (pdLinkedObjects)
+	{
+		if (m_fadeWhenOccludingPlayer_Passthrough)
+		{
+			if (!pdLinkedObjects->Contains(m_fadeWhenOccludingPlayer_Passthrough))
+			{
+				pdLinkedObjects->Add(m_fadeWhenOccludingPlayer_Passthrough);
+				m_fadeWhenOccludingPlayer_Passthrough->Set_FadeOpacity(opacity, pdLinkedObjects);
+			}
+		}
+	}
+	IBrush::Set_FadeOpacity(opacity, pdLinkedObjects);
+}
 
+void IBrushPersistent::SerializeProperties(TArchive& aArchive)
+{
+	IBrush::SerializeProperties(aArchive);
 
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void IBrushPersistent::SerializeProperties(TArchive& aArchive)
-// {
-
-
-
-
-
-
-// }
+	if (aCsgMode.m_nTrait != 2) // a persistent brush is always local
+	{
+		aCsgMode.SetTrait(2);
+	}
+}
 
 
 
@@ -1091,17 +1091,20 @@ bool IBrushPersistent::Sleep_AttemptToSleep()
 	return !Cine_IsPlaying();
 }
 
-// UNWRITTEN: void IBrushPersistent::Mtx_SetWorld(const TMatrix4& input)
-// {
+void IBrushPersistent::Mtx_SetWorld(const TMatrix4& input)
+{
+	IBrush::Mtx_SetWorld(input);
 
+	m_boundSphere.m_currentCenter = input.rl;
+}
 
+bool IBrushPersistent::StaticMeshesCastShadows()
+{
+	return !m_aBreakController.CanBreak() && !m_breakController.Breakable();
+}
 
-// }
 
-// UNWRITTEN: unsigned char IBrushPersistent::StaticMeshesCastShadows()
-// {
 
-// }
 
 
 
@@ -1273,76 +1276,73 @@ bool IBrushPersistent::Sleep_AttemptToSleep()
 
 
 
+void IBrushPersistent::Trigger()
+{
+	if (m_aBreakController.CanBreak() && m_aBreakController.m_fTriggerDamage != 0.0f)
+	{
+		TGDamage aGDamage;
+		aGDamage.pObject = this;
+		aGDamage.pObjectAttacker = this;
+		aGDamage.damage = m_aBreakController.m_fTriggerDamage;
+		aGDamage.pObjectAttacker = 0;
 
+		aGDamage.vImpactPoint = Mtx_GetPosition();
 
+		aGDamage.vImpactVelocity.Set(0.0f, 0.0f, 0.0f);
+		if (m_aBreakController.m_pBreakDirectionSource)
+		{
+			aGDamage.vImpactVelocity = Mtx_GetPosition() - m_aBreakController.m_pBreakDirectionSource->Mtx_GetPosition();
+			aGDamage.vImpactVelocity.Normal(); // the normalised copy is thrown away
+		}
 
-// UNWRITTEN: void IBrushPersistent::Trigger()
-// {
-//   TGDamage aGDamage;
-//   TGDamage damage;
 
+		aGDamage.vImpactVelocity *= 10.0f * (aGDamage.damage - m_aBreakController.m_nDamageThreshold);
 
+		TGO::Object_Damage(this, aGDamage);
+	}
+	else if (m_breakController.Breakable())
+	{
+		TGDamage damage = m_breakController.CreateBreakDamage(this, 0);
+		TGO::Object_Damage(this, damage);
+	}
+	else
+	{
+		IBrush::Trigger();
+	}
+}
 
+void IBrushPersistent::Event_TakeDamage(TEventParams_TakeDamage& params)
+{
+	if (m_aBreakController.CanBreak() && params.m_pDamage->damage >= m_aBreakController.m_nDamageThreshold)
+	{
 
+		params.m_healthAfter->current += m_aBreakController.m_nDamageThreshold;
 
+		if (params.m_healthAfter->current > 0.0f)
+		{
 
 
 
+			params.m_bDestroyObject = false;
+		}
+	}
+	else if (m_breakController.Breakable() && params.m_pDamage->damage >= m_breakController.m_damageThreshold)
+	{
+		params.m_healthAfter->current += m_breakController.m_damageThreshold;
+		if (params.m_healthAfter->current > 0.0f)
+		{
+			params.m_healthAfter->isDead = false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void IBrushPersistent::Event_TakeDamage(TEventParams_TakeDamage& params)
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+			params.m_bDestroyObject = false;
+		}
+	}
+	else
+	{
+		params.m_bDestroyObject = false;
+		params.m_healthAfter->current = params.m_healthBefore->current;
+		params.m_pDamage = 0;
+	}
+}
 
 
 

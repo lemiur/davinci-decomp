@@ -330,7 +330,7 @@ public:
 	virtual void Ghost();
 	virtual void UnGhost();
 	void SetModifiesPaths(bool bModifies, bool bUpdateNetwork);
-
+	float CinematicsAlpha();
 
 
 

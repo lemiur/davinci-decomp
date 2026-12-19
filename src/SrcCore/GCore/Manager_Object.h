@@ -229,4 +229,27 @@ public:
 	bool lastFixedTickInFrame;
 	float interpolateElapsed;
 };
+
+// TGCameraState -- the camera a frame renders through.
+class TGCameraState
+{
+public:
+	TMatrix4 world2camera;
+	TMatrix4 camera2world;
+};
+
+// TGRenderParams -- what an object's Render gets each frame.
+class TGRenderParams
+{
+public:
+	unsigned int flags;
+	TGCameraState camera;
+	float elapsedSinceLastRender;
+	bool wireframe;
+	bool cameraInWater;
+	bool entirelyInViewFrustum;
+	bool HideSkyBox;
+	TRenderGameData* pSetupData;
+	int reflectionDepth;
+};
 #endif
