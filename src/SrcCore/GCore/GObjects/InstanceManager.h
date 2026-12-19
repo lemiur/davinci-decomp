@@ -195,7 +195,7 @@ public:
 	void __Prop_GroupList_Begin(TProperty* pProperty);
 	template <class T> TProperty* _fl_Prop_AddGrpList(const char* pszDesc, TArray<T>& field, short nMaxItems, unsigned short flags, const char* pFile, int line);
 	TProperty* Prop_AddMeshList(const char* pFieldName, const char* pszPath, TArray<TGMMeshSpec>& field, short nMaxItems, unsigned short flags);
-
+	template <class T> TProperty* _fl_Prop_AddGrp(const char* pFieldName, T& field, unsigned short flags, const char* pFile, int line);
 
 
 
@@ -475,22 +475,22 @@ TProperty* TScriptDef::_fl_Prop_AddGrpList(const char* pszDesc, TArray<T>& field
 	return pProperty;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// A group property: the field's own properties nested under one heading. Every caller passes __FILE__ and
+// __LINE__ (TParticleSynthEmitter::Prop_Serialize, line 47), so the debug info records no name; SHH's
+// TPropertySystem calls it Prop_AddGrp__. A group another definition already holds is shared, not re-serialized.
+template <class T> inline
+TProperty* TScriptDef::_fl_Prop_AddGrp(const char* pFieldName, T& field, unsigned short flags, const char* pFile, int line)
+{
+	bool bShared = true;
+	TProperty* pProperty = __Prop_Group_Init(Prop_GetOffset(&field), pFieldName, flags, pFile, line, bShared);
+	if (!bShared)
+	{
+		__Prop_Group_Begin(pProperty);
+		field.Prop_Serialize(this);
+		__Prop_Group_End();
+	}
+	return pProperty;
+}
 
 
 
