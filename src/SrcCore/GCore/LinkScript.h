@@ -2,6 +2,8 @@
 #define LINKSCRIPT_H
 
 class TString;
+class TEResInterface;
+template <class T> class TArray;
 
 // Script methods are not yet reconstructed.
 class TScriptFunction_General {};
@@ -36,6 +38,7 @@ public:
 	static TScriptFunction* g_pScriptFunction;
 	static void Init(); static void Term();
 	static void SetGameName(const TString& name);
+	static bool GetCharacterAnimationData(const TString& scriptName, TArray<TString>& dName, TEResInterface* pRes);
 };
 
 #endif

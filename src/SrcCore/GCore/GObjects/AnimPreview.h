@@ -11,6 +11,7 @@ class TAnimPreviewData
 {
 public:
 	TAnimPreviewData();
+	void Clear();
 	void Tick(float fElapsed);
 
 	TString m_strAnimPreview;
