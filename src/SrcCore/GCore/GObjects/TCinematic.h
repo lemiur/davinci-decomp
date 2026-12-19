@@ -461,4 +461,20 @@ private:
 
 TArchive& operator<<(TArchive& aArchive, TCinematic*& pCinematic);
 
+// Rebuilds the spline from the position events, one key per event at whole-number times.
+inline void TCinePositionList::ResetSpline()
+{
+	if (m_bSplineResetEnabled)
+	{
+		m_aSpline.RemoveAll();
+
+		float fTime = 0.0f;
+
+		for (iterator i = Begin(); i != End(); ++i, fTime += 1.0f)
+		{
+			InsertKeyframe(static_cast<TCine_Position*>(*i), fTime);
+		}
+	}
+}
+
 #endif

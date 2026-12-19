@@ -279,7 +279,7 @@ public:
 
 
 	TRGBA operator+(const TRGBA& rgbColor) const { return TRGBA(a + rgbColor.a, r + rgbColor.r, g + rgbColor.g, b + rgbColor.b); }
-
+	TRGBA operator-(const TRGBA& rgbColor) const { return TRGBA(a - rgbColor.a, r - rgbColor.r, g - rgbColor.g, b - rgbColor.b); }
 
 	TRGBA AddRGB(const TRGBA& color) const
 	{
