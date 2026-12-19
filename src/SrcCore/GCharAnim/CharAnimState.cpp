@@ -1,7 +1,7 @@
 #include "CharAnimState.h"
 
-// flags: -inline deferred (SecUpdateAll inlines SecStop, which is defined further down)
-
+// flags: -inline deferred
+// (SecUpdateAll inlines SecStop, which is defined further down.)
 
 
 
