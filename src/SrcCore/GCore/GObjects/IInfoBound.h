@@ -1,7 +1,7 @@
 #ifndef IINFOBOUND_H
 #define IINFOBOUND_H
 #include "ITrigger.h"
-
+#include "IBrushPersistent.h"
 // The descriptions of the info bound types, indexed by IInfoBound::m_type.
 extern char* g_dInfoBoundDesc[];
 // The number of info bound types (SHH's name; DVC has one more type than SHH).
@@ -73,18 +73,18 @@ public:
 	virtual void Event_UnTouch(const TEventParams_UnTouch& params);
 	THideBound m_hideBound; // +0x2a0
 };
-
-// IHideVolume (an IInvisibleBrush, RTTI on line 80) waits for IBrushPersistent.h to declare IInvisibleBrush.
-
-
-
-
-
-
-
-
-
-
-
-
+// IHideVolume -- an invisible brush volume a character hides in; it tells each character that enters or leaves.
+class IHideVolume : public IInvisibleBrush
+{
+public:
+	ENTITY_RTTI(IHideVolume, IInvisibleBrush)
+	IHideVolume();
+	static TScriptDef* GetClassScriptDef();
+	virtual void Prop_Serialize(); virtual TScriptDef* GetScriptDef(); virtual unsigned int GetScriptSize(); virtual const char* GetScriptName() const;
+	virtual bool Init(); virtual void Event_Touch(const TEventParams_Touch& params); virtual void Event_UnTouch(const TEventParams_UnTouch& params);
+	virtual unsigned int GenerateCollisionClass(); virtual unsigned int GetCollisionPhysClasses();
+	virtual bool SlayEd_TrivialCollision() const { return false; }
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&);
+	THideBound m_hideBound; // +0x560
+};
 #endif

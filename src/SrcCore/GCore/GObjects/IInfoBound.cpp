@@ -241,57 +241,57 @@ void IHideBound::Event_UnTouch(const TEventParams_UnTouch& params)
 
 
 
-// UNWRITTEN: char* IHideVolume::GetScriptName() const { }
-// UNWRITTEN: IHideVolume::IHideVolume() {
-
-
-
-// }
-
-
-
-
-
-// UNWRITTEN: unsigned int IHideVolume::GenerateCollisionClass() { }
+IMPLEMENT_OBJECT(IHideVolume, IInvisibleBrush)
+IHideVolume::IHideVolume() : m_hideBound(this)
+{
+	managerFlags |= 0x40;
+	m_bCollideWithObjects = false;
+}
 
 
 
 
 
-// UNWRITTEN: unsigned int IHideVolume::GetCollisionPhysClasses() { }
-
-// UNWRITTEN: void IHideVolume::Prop_Serialize()
-// {
-
-
-// }
+unsigned int IHideVolume::GenerateCollisionClass() { return 0x29c; }
 
 
 
 
 
+unsigned int IHideVolume::GetCollisionPhysClasses() { return 0x8; }
 
-
-// UNWRITTEN: void IHideVolume::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
-
-
-// UNWRITTEN: unsigned char IHideVolume::Init()
-// {
-
-// }
-
-
-
-// UNWRITTEN: void IHideVolume::Event_Touch(const TEventParams_Touch& params)
-// {
+void IHideVolume::Prop_Serialize()
+{
+	IInvisibleBrush::Prop_Serialize();
+	m_hideBound.Prop_Serialize(GetClassScriptDef());
+}
 
 
 
-// }
-
-// UNWRITTEN: void IHideVolume::Event_UnTouch(const TEventParams_UnTouch& params)
-// {
 
 
 
-// }
+
+void IHideVolume::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
+
+
+bool IHideVolume::Init()
+{
+	return IInvisibleBrush::Init();
+}
+
+
+
+void IHideVolume::Event_Touch(const TEventParams_Touch& params)
+{
+	IInvisibleBrush::Event_Touch(params);
+	if (ICharacter* pCharacter = rtti_cast<ICharacter>(params.m_pObject))
+		pCharacter->Event_EnterHideBound(&m_hideBound);
+}
+
+void IHideVolume::Event_UnTouch(const TEventParams_UnTouch& params)
+{
+
+	if (ICharacter* pCharacter = rtti_cast<ICharacter>(params.m_pObject))
+		pCharacter->Event_ExitHideBound(&m_hideBound);
+}
