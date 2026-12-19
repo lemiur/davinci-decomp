@@ -2,6 +2,7 @@
 #define GAANIMSTATE_H
 
 class TCharAnimStateTree;
+class TCAnimTime;
 
 // TGAAnimState -- A mesh's bone-animation state: the tree of playing animations over the model's bones.
 class TGAAnimState
@@ -13,6 +14,8 @@ public:
 	void SetModel(void* model);
 	void SetTickRate(float tps, float tickTime);
 	void PriTransition(short anim, int dstTick, float tweenTicks, float tweenWeight);
+	void PriTweenTo(const TCAnimTime& dstTime, float tweenTicks, unsigned int mode);
+	void Interp(float tickFrac);
 
 	TCharAnimStateTree* m_anims; // +0x0
 	void* m_model; // +0x4

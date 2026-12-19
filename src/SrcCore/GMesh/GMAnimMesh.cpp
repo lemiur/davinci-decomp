@@ -362,7 +362,15 @@ TVector TGMAnimMesh::GetMeshOrigin()
 
 
 
+void TGMAnimMesh::Update_Base(const TMatrix4& modelToWorld, float _elapsed, float scale)
+{
+	m_lastScale = scale;
 
+	if (m_pAnimState && !m_inCinematicSuspendAnim)
+	{
+		float elapsed = _elapsed;
+		if (m_stdTween > 0.0f)
+		{
 
 
 
@@ -378,80 +386,72 @@ TVector TGMAnimMesh::GetMeshOrigin()
 
 
 
+			if (m_stdTween < elapsed)
+			{
+				elapsed -= m_stdTween;
+				m_stdTween = 0.0f;
+				m_pAnimState->Interp(1.0f);
+			}
+			else
+			{
+				m_stdTween -= elapsed;
+				elapsed = 0.0f;
 
 
+				m_pAnimState->Interp(1.0f - m_stdTween / m_fullTween);
+			}
+		}
 
+		if (elapsed > 0.0f || m_bonesLocked)
+		{
 
 
+			m_fAnimTime += m_fAnimSpeed * (elapsed * TTickTime::m_tps);
 
+			unsigned int loop = 0;
+			if (m_fAnimTime < 0.0f)
+			{
+				if (m_bAnimLoop)
+				{
+					m_fAnimTime = 0.0f;
+					loop = 2;
+				}
+				else
+				{
+					m_fAnimSpeed = 0.0f;
+					m_fAnimTime = 0.0f;
+				}
+			}
+			else
+			{
+				float pastEnd = m_fAnimTime - (m_iAnimLen - 1);
+				if (pastEnd >= 0.0f)
+				{
+					if (m_bAnimLoop)
+					{
+						m_fAnimTime = pastEnd;
+						loop = 1;
+					}
+					else
+					{
+						m_fAnimSpeed = 0.0f;
+						m_fAnimTime = m_iAnimLen - 1.0f;
+					}
+				}
+			}
 
+			TCAnimTime aTime;
+			aTime.tickTime0 = (short)m_fAnimTime;
+			aTime.tickTime1 = aTime.tickTime0 + 1;
+			aTime.t = m_fAnimTime - aTime.tickTime0;
 
+			m_pAnimState->PriTweenTo(aTime, 0.0f, loop);
+			m_pAnimState->Interp(1.0f);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TGMMesh::Update_Base(modelToWorld, _elapsed, scale);
+}
 
 
 

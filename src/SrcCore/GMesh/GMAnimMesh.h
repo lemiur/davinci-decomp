@@ -27,6 +27,7 @@ public: PROPERTY_RTTI(TGMAnimMesh, TGMMesh)
 	void RemoveHash();
 	virtual bool GetAnimationName(TString& name, bool& isLooping) const;
 	virtual TVector GetMeshOrigin();
+	virtual void Update_Base(const TMatrix4& modelToWorld, float _elapsed, float scale);
 	void BoneAnim_Stop();
 	void BoneAnim_Set(short anim, bool loop, float speed, short skipTicks, float fTweenTime);
 	void BoneAnim_Set(const char* animName, bool loop, float speed, short skipTicks, float fTweenTime);

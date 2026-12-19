@@ -441,6 +441,9 @@ public:
 	short tickTime0;
 	short tickTime1;
 	float t;
+
+	// Retail's TCharAnimStateTree constructor zeroes both of its elapsed state's times before the MemSet.
+	TCAnimTime() : tickTime0(0), tickTime1(0), t(0.0f) {}
 };
 
 class TCAnimElapsedState
