@@ -7,7 +7,7 @@ template <class T> class TArray;
 
 // Script methods are not yet reconstructed.
 class TScriptFunction_General {};
-class TScriptFunction_Sound {};
+class TScriptFunction_Sound { public: static int PlayDialogLine(const char* pType, const char* pTag, bool bForce, bool bPlayDuringCine, const char* pConditionOverride); static void DisableDialogue(bool bDisable); static int giCacheSound(const char* pName); static int SoundPlayDB(int handle, float volume, int loopCount, float range, float pitch, float eventSoundRadius, unsigned int slot); static int SoundPlay(int handle, float volume, int loopCount, float range, int rampUpTicks, float eventSoundRadius, unsigned int slot); static void SoundStop(int handle, int rampDownTicks); };
 class TScriptFunction_Mesh {};
 class TScriptFunction_Item {};
 class TScriptFunction_FX {};
