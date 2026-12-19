@@ -3,7 +3,7 @@
 
 #include "TFXInstance.h"
 #include "TFXStripTemplate.h"
-
+#include "StdList.h"
 class TGObjectBind;
 class TStripBuildData;
 class TPolyRenderer_Implement;
@@ -75,7 +75,7 @@ public:
 	int m_currentTextureFrame;
 	TMatrix4* m_pOverrideMatrix;
 	TPolyRenderer_Implement* m_draw;
-	unsigned char unk68[0x14]; // m_segList, TCircularArray<TStripSegment> in StdList.h
+	TCircularArray<TStripSegment> m_segList;
 	TStripFXInterpolator<float> m_fadeInSlider;
 	TStripFXInterpolator<float> m_fadeOutSlider;
 	TStripFXInterpolator<TRGBA> m_colorShifter;

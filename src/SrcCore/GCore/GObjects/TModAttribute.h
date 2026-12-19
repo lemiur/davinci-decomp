@@ -106,15 +106,15 @@ class TModAttribute
 public:
 	TModAttribute() : m_Maximum(1.0f), m_Minimum(0.0f) {}
 	void SetAttribute(float aMax, float aMin) { m_Maximum = aMax; m_Minimum = aMin; }
-
+	enum { MAX_MOD_MAPPERS = 3, MOD_MAP_COUNT_SHIFT = 4, MOD_MAP_COUNT_MASK = 0xF0 };
 	void Serialize(TArchive& aArchive);
 	void Prop_Serialize(TScriptDef* pDef);
-
+	int ModMapCount() const { return (m_ModMapper[0].m_bBlendMode & MOD_MAP_COUNT_MASK) >> MOD_MAP_COUNT_SHIFT; }
 	float m_Maximum;
 	float m_Minimum;
 	TModMapper m_ModMapper[3];
-
-
+	float Result() const { int nCount = ModMapCount(); if (nCount) return ComputeResult(nCount); return m_Maximum; }
+	float ComputeResult(int nCount) const;
 
 	~TModAttribute() {}
 };

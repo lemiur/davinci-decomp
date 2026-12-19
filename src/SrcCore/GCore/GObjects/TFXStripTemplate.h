@@ -5,7 +5,7 @@
 #include "StripFXSupport.h"
 #include "TColorModel.h"
 #include "stdMemory.h"
-
+#include "TModAttribute.h"
 class TFXStripInstance;
 
 
@@ -56,18 +56,18 @@ public:
 	static void* ResourceSerialize(TArchive& aArchive, int, const TFileName&);
 
 	TColorModel m_stripColor;
-	// TModTexUVAttribute and TModAttribute need TModAttribute.h.
+	// TModTexUVAttribute has no class in TModAttribute.h yet.
 	unsigned char unk24[0x28]; // m_uvScrollSpeed
-	unsigned char unk4C[0x14]; // m_stripAlpha
-	unsigned char unk60[0x14]; // m_fadeInTime
-	unsigned char unk74[0x14]; // m_fadeOutTime
-	unsigned char unk88[0x14]; // m_fadeInRatio
-	unsigned char unk9C[0x14]; // m_fadeOutRatio
-	unsigned char unkB0[0x14]; // m_texLength
-	unsigned char unkC4[0x14]; // m_texFrameTime
-	unsigned char unkD8[0x14]; // m_endPointAlpha
-	unsigned char unkEC[0x14]; // m_baseAlpha
-	unsigned char unk100[0x14]; // m_tipAlpha
+	TModAttribute m_stripAlpha;
+	TModAttribute m_fadeInTime;
+	TModAttribute m_fadeOutTime;
+	TModAttribute m_fadeInRatio;
+	TModAttribute m_fadeOutRatio;
+	TModAttribute m_texLength;
+	TModAttribute m_texFrameTime;
+	TModAttribute m_endPointAlpha;
+	TModAttribute m_baseAlpha;
+	TModAttribute m_tipAlpha;
 	TStripFXWaveDeformer m_deformer;
 	float m_lifetime;
 	float m_segLifetime;

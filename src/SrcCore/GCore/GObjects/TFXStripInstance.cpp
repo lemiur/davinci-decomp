@@ -33,7 +33,7 @@
 
 
 
-TFXStripInstance::TFXStripInstance(TFXStripTemplate* pTemplate) // NONMATCHING: needs TCircularArray in StdList.h
+TFXStripInstance::TFXStripInstance(TFXStripTemplate* pTemplate)
 	: m_persistent(false),
 	  m_props(pTemplate),
 	  m_active(false),
@@ -43,7 +43,7 @@ TFXStripInstance::TFXStripInstance(TFXStripTemplate* pTemplate) // NONMATCHING: 
 	  m_texFrameElapsed(0.0f),
 	  m_currentTextureFrame(0),
 	  m_pOverrideMatrix(0),
-	  m_draw(0),
+	  m_draw(0), m_segList(16),
 	  m_totalSegsCreated(0)
 
 
@@ -53,7 +53,7 @@ TFXStripInstance::TFXStripInstance(TFXStripTemplate* pTemplate) // NONMATCHING: 
 
 
 
-TFXStripInstance::~TFXStripInstance() // NONMATCHING: needs TCircularArray in StdList.h
+TFXStripInstance::~TFXStripInstance()
 {
 	delete m_draw;
 	m_draw = 0;
@@ -123,8 +123,12 @@ bool TFXStripInstance::IsActive() const
 
 
 
-// UNWRITTEN: void TFXStripInstance::Reset()
-// {
+void TFXStripInstance::Reset()
+{
+	TFXInstance::Reset();
+
+	m_timeElapsed = 0.0f;
+	m_totalSegsCreated = 0;
 
 
 
@@ -133,15 +137,11 @@ bool TFXStripInstance::IsActive() const
 
 
 
-
-
-
-
-
-
-
-
-// }
+	while (!m_segList.IsEmpty())
+	{
+		m_segList.Pop();
+	}
+}
 
 
 
@@ -273,10 +273,34 @@ int TFXStripInstance::Render(const TMatrix4& cameraPos, const TMatrix4&, float, 
 
 
 
-// UNWRITTEN: void TFXStripInstance::UpdateStrip(float elapsed)
-// {
-//   float tipAlpha;
-//   float baseAlpha;
+void TFXStripInstance::UpdateStrip(float elapsed) // NONMATCHING: retail materializes the clamp's 0.0f before its 1.0f in the loop preheader
+{
+	float tipAlpha = m_props->m_tipAlpha.Result();
+	float baseAlpha = m_props->m_baseAlpha.Result();
+	for (TCircularArray<TStripSegment>::iterator it = m_segList.Begin(); it != m_segList.End(); ++it)
+	{
+		TStripSegment& seg = *it;
+		seg.m_lifetime -= elapsed;
+		seg.m_color = m_stripColor;
+		seg.m_baseColor = seg.m_color;
+
+		if (m_props->m_lifetimeFade)
+		{
+			seg.m_color.a = m_stripColor.a * tipAlpha * MClamp(seg.m_lifetime / m_props->m_segLifetime, 0.0f, 1.0f);
+			seg.m_baseColor.a = seg.m_color.a * baseAlpha;
+		}
+	}
+
+
+	while (!m_segList.IsEmpty() && m_segList.Begin()->m_lifetime <= 0.0f)
+	{
+		m_segList.Pop();
+	}
+}
+
+
+
+// UNWRITTEN: void TFXStripInstance::PushNewSegment(const TStripSegment& seg) -- m_segList.Push(seg); m_totalSegsCreated++; written here, CW inlines it into InsertDegenerate, which retail calls out of line
 
 
 
@@ -285,36 +309,12 @@ int TFXStripInstance::Render(const TMatrix4& cameraPos, const TMatrix4&, float, 
 
 
 
+bool TFXStripInstance::CheckDeletion()
+{
+	if (m_persistent) return false; return m_segList.GetSize() <= 0 && m_totalSegsCreated > 0;
 
 
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: void TFXStripInstance::PushNewSegment(const TStripSegment& seg)
-// {
-
-
-// }
-
-
-
-
-// UNWRITTEN: unsigned char TFXStripInstance::CheckDeletion()
-// {
-
-
-
-// }
+}
 
 
 
