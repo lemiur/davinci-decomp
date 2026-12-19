@@ -46,7 +46,7 @@ public:
 
 
 
-
+	void Identity() { x = y = z = 0.0f; w = 1.0f; }
 	// TQuat::TQuat
 	TQuat(bool identity = false) { if (identity) { x = y = z = 0.0f; w = 1.0f; } }
 	TQuat(float px, float py, float pz, float pw) { x = px; y = py; z = pz; w = pw; }

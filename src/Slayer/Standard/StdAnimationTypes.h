@@ -110,6 +110,17 @@ public:
 		UpdateInterpReturn();
 	}
 
+	void A_SetAnim(short anim) // name reconstructed
+	{
+		m_interpReturnTrans = m_interpReturn;
+		m_preTransTime.tickTime0 = m_time.tickTime0;
+		m_preTransTime.tickTime1 = m_time.tickTime1;
+		m_preTransTime.t = m_time.t;
+		m_transitioned = true;
+		m_waitingToBeCleared = false;
+		m_anim = anim;
+	}
+
 	void A_Interp(float tickFrac)
 	{
 		if (m_waitingToBeCleared)
@@ -229,18 +240,17 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
 	TCAnimElapsedState() { MemSet(this, 0, sizeof(*this)); }
+};
+
+// TCharTMUpdate -- The root movement an animation step produces.
+class TCharTMUpdate
+{
+public:
+	TVector translation;
+	TQuat rotation;
+	TCDimension dims;
+	bool bRootContinuityTransition;
 };
 
 #endif // STDANIMATIONTYPES_H
