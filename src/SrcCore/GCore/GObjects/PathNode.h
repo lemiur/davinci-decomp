@@ -38,6 +38,8 @@ public:
 	float radius;
 };
 
+class TCollision;
+class TCollisionInterface;
 class TPathSystem
 {
 public:
@@ -65,6 +67,7 @@ public:
 	static void Debug_Render();
 	static TPathSystem* GetGlobal();
 	static TPathSystem* GetDummy();
+	static bool DetectPoint(TCollision* pDst, const TVector& v1, const TVector& v2, TCollisionInterface* pCollision, TArray<TCollisionInterface*>* pdCollisions, bool (*pTest)(TCollision*, const TVector&, const TVector&, float, float), bool b);
 	int QueryNearestToPoint(const TVector& v, ICharacter* pCharacter, bool bTowardsNode, bool* pbCompleted);
 	int QueryNearestToPoint(const TVector& v, bool bTowardsNode, bool* pbCompleted, float maxStep, float maxDrop);
 	int QueryNearestInNodeList(ICharacter* pCharacter, bool bWalkToNode, ICharacter* pDifferentWalker, bool* pbCompleted);

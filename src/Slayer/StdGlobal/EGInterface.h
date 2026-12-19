@@ -261,15 +261,15 @@ public:
 		context.m_pCrashData = 0;
 	}
 
-
-
-
-
-
-
-
-
-
+	TEResInterface* Res();
+	TIF_Render* Render();
+	TIF_Render_Ext* RenderExt();
+	TIF_SubtitleRenderer* SubtitleRenderer();
+	TIF_Input* Input();
+	TSoundInterface* Sound();
+	TTimerManager* Timer();
+	TBoneAnimInterface* BoneAnim();
+	TCollisionInterface* Collision();
 
 
 
@@ -294,5 +294,53 @@ public:
 };
 
 extern TEInterface* gI;
+
+// The interface accessors, one per subsystem; Res() and BoneAnim() are recorded on lines 303 and 338.
+
+
+inline TEResInterface* TEInterface::Res()
+{
+	return pRes;
+}
+
+inline TIF_Render* TEInterface::Render()
+{
+	return pRender;
+}
+
+inline TIF_Render_Ext* TEInterface::RenderExt()
+{
+	return pRenderExt;
+}
+
+inline TIF_SubtitleRenderer* TEInterface::SubtitleRenderer()
+{
+	return pSubtitleRenderer;
+}
+
+inline TIF_Input* TEInterface::Input()
+{
+	return pInput;
+}
+
+inline TSoundInterface* TEInterface::Sound()
+{
+	return pSound;
+}
+
+inline TTimerManager* TEInterface::Timer()
+{
+	return pTimer;
+}
+
+inline TBoneAnimInterface* TEInterface::BoneAnim()
+{
+	return pBoneAnim;
+}
+
+inline TCollisionInterface* TEInterface::Collision()
+{
+	return pCollision;
+}
 
 #endif

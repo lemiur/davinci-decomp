@@ -324,6 +324,7 @@ public:
 	static void FreezeGame(bool bActive, bool pauseSound, bool bFreezeMusic);
 	static int Lookup_SectorToSegment(int iSector);
 	static bool Map_Set(const TParamsMapSet& params);
+	static bool TestCollision_IsDynamicallyWalkable(TCollision* pOutput, const TVector& v1, const TVector& v2, float, float);
 	static bool TestCollision_ObjectInSolid(IObject* pObject, unsigned int type, TVector* pAdjustment);
 	static bool TestCollision_PointInSolid(const TVector& location, float radius, bool testAgainstLocalBSPs, unsigned int typeOverride);
 	static ISectorInfo* TestCollision_GetSectorInfoOfSector(int idxSector);
