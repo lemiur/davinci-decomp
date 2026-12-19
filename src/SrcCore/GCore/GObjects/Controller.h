@@ -40,7 +40,7 @@ class TAIController
 public:
 	virtual void Init() {}
 	// The other virtual methods are not declared yet.
-
+	TAIController(TAI* pAI, TAIBaseControllerInfo* pInfo);
 	unsigned int m_type;
 	const char* m_pName;
 	ICharacter* m_pCharacter;

@@ -37,14 +37,93 @@ public:
 	virtual void DeleteAll();
 	virtual bool FadeWhenClambering() const;
 	virtual bool IsHeldItem_NeedRemove(IPickup* pItem) const;
-
+	TCharacterInventory(ICharacter* pCharacter);
 	void FadeControlled(bool bFadeControlled);
 	void SetSpecialHeldItem(IPickup* pItem);
 	IPickup* HeldItem() const { return m_pHeldItem; }
-
+	IPickup* Find(int PickupID, const char* pMeshName);
 	TArray<int> m_dUnloadedItems; // +0x4
 	TArray<IPickup*> m_dItems; // +0x10
 	IPickup* m_pHeldItem; // +0x1c
+	// m_wearingAccessory, m_pCharacter, m_lastHeldItem, m_lastHeldItemName, m_layerTriggerTick, m_lHotKey1,
+	// m_lHotKey2, m_bActiveLayer, m_activeSequence, m_animState, m_pPendingItem, m_TransToMidTakeout,
+	// m_TransToMidTakeoutTick, m_bDoInteract, m_pPickupSequence, m_pRestoreItem, m_pTriggerActivate, m_bufferItem,
+	// m_bufferCommand, m_bWaitForSuspended, m_bClamberTakeOut, m_bFadeExternalControlled, m_didExecute,
+	// m_bDroppingAll, m_fSerializing, m_dEvents, m_specialUnpackableGhostedItem
+	unsigned char unk20[0x8c - 0x20];
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline bool TCharacterInventory::FadeWhenClambering() const { return true; }
 
 #endif
