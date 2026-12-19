@@ -45,8 +45,8 @@
 
 
 
-// TParticleSynthEmitterObject -- An emitter shaped as a box, sphere or cylinder; m_Object picks the shape and
-// m_Width, m_Height and m_Depth size it. TParticleSynthEmitterObject.cpp is unwritten.
+// TParticleSynthEmitterObject -- An emitter shaped as a sphere, plane, box, cylinder or cone; m_Object picks the
+// shape (pGeometryTypes names them) and m_Width, m_Height and m_Depth size it.
 class TParticleSynthEmitterObject : public TParticleSynthEmitter
 {
 public:

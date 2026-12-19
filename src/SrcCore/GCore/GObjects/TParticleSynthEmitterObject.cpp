@@ -1,14 +1,14 @@
 // Line table: TParticleSynthEmitterObject.h, ps2_vu0.h
 #include "TParticleSynthEmitterObject.h"
 #include "GO.h"
+#include "InstanceManager.h"
+
 // The cylinder's cap and shell weights and its shell angle.
 #define FX_PI 3.14159274f
 #define FX_TWO_PI (2.0f * FX_PI)
 
-
-
-
-
+// The editor's names for m_Object's shapes.
+char* pGeometryTypes[6] = { "Sphere", "Plane", "Rectangle", "Cylinder", "Cone", 0 };
 
 
 
@@ -55,83 +55,83 @@ void TParticleSynthEmitterObject::Copy(TParticleSynthEmitter* pSrcEmitter)
 	}
 }
 
-// UNWRITTEN: void TParticleSynthEmitterObject::GenerateBox()
-// {
-//   int nWalls;
-//   int nWallSelected;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void TParticleSynthEmitterObject::GenerateBox()
+{
+	GetPoint() = TVector(0.0f, 0.0f, 0.0f);
+	TParticleSynthEmitter::GetVector() = TGO::RandNormal();
+
+	if (m_Flags & EMIT_SHELL)
+	{
+		int nWalls = 4;
+		if (m_Flags & EMIT_TOP) nWalls++;
+		if (m_Flags & EMIT_BOTTOM) nWalls++;
+
+		int nWallSelected = TGO::RandInt(nWalls);
+
+
+		GetPoint().x = TGO::RandInRange(-m_Dims.x, m_Dims.x);
+		GetPoint().y = TGO::RandInRange(-m_Dims.y, m_Dims.y);
+		GetPoint().z = m_Dims.z;
+
+		if (m_Flags & EMIT_ALONG_NORMAL)
+		{
+			TParticleSynthEmitter::GetVector().Set(0.0f, 0.0f, 1.0f);
+
+			if (m_Flags & EMIT_NORMAL_INWARD)
+			{
+				TParticleSynthEmitter::GetVector().z *= -1.0f;
+			}
+		}
+		else
+		{
+			TParticleSynthEmitter::GetVector() = TGO::RandNormal();
+		}
+
+		switch (nWallSelected)
+		{
+			case 1:
+			{
+				GetPoint().z *= -1.0f;
+				TParticleSynthEmitter::GetVector().z *= -1.0f;
+				break;
+			}
+			case 2:
+			{
+				GetPoint().Set(GetPoint().z, GetPoint().y, GetPoint().x);
+				TParticleSynthEmitter::GetVector().Set(TParticleSynthEmitter::GetVector().z, TParticleSynthEmitter::GetVector().y, TParticleSynthEmitter::GetVector().x);
+				break;
+			}
+			case 3:
+			{
+				GetPoint().Set(-GetPoint().z, GetPoint().y, GetPoint().x);
+				TParticleSynthEmitter::GetVector().Set(-TParticleSynthEmitter::GetVector().z, TParticleSynthEmitter::GetVector().y, TParticleSynthEmitter::GetVector().x);
+				break;
+			}
+		}
+
+	}
+	else
+	{
+		GetPoint().x = TGO::RandInRange(-m_Dims.x, m_Dims.x);
+		GetPoint().y = TGO::RandInRange(-m_Dims.y, m_Dims.y);
+		GetPoint().z = TGO::RandInRange(-m_Dims.z, m_Dims.z);
+
+		if (m_Flags & EMIT_ALONG_NORMAL)
+		{
+			TParticleSynthEmitter::GetVector() = GetPoint();
+			TParticleSynthEmitter::GetVector().Normalize();
+
+			if (m_Flags & EMIT_NORMAL_INWARD)
+			{
+				TParticleSynthEmitter::GetVector() *= -1.0f;
+			}
+		}
+		else
+		{
+			TParticleSynthEmitter::GetVector() = TGO::RandNormal();
+		}
+	}
+}
 
 void TParticleSynthEmitterObject::GenerateSphere()
 {
@@ -345,23 +345,23 @@ void TParticleSynthEmitterObject::UpdateEmitter()
 	m_fTempVelocity = m_fVelocity.Result();
 }
 
-// UNWRITTEN: void TParticleSynthEmitterObject::Prop_Serialize(TScriptDef* pDef)
-// {
+void TParticleSynthEmitterObject::Prop_Serialize(TScriptDef* pDef)
+{
+	TParticleSynthEmitter::Prop_Serialize(pDef);
 
+	pDef->Prop_AddDrp("Emitter Geometry", m_Object, 0, pGeometryTypes)->nSlayEdPropType = 2;
+	pDef->_fl_Prop_AddGrp("Width", m_Width, 0, __FILE__, __LINE__)->nSlayEdPropType = 2;
+	pDef->_fl_Prop_AddGrp("Height", m_Height, 0, __FILE__, __LINE__)->nSlayEdPropType = 2;
+	pDef->_fl_Prop_AddGrp("Depth", m_Depth, 0, __FILE__, __LINE__)->nSlayEdPropType = 2;
 
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	pDef->_fl_Prop_AddFlg_Begin("Options", m_Flags, 0, __FILE__, __LINE__);
+	pDef->Prop_AddFlgBit("Cap - Top", m_Flags, 0, EMIT_TOP);
+	pDef->Prop_AddFlgBit("Cap - Bottom", m_Flags, 0, EMIT_BOTTOM);
+	pDef->Prop_AddFlgBit("Normal - Direction", m_Flags, 0, EMIT_ALONG_NORMAL);
+	pDef->Prop_AddFlgBit("Normal - Flip", m_Flags, 0, EMIT_NORMAL_INWARD);
+	pDef->Prop_AddFlgBit("Surface", m_Flags, 0, EMIT_SHELL);
+	pDef->Prop_AddFlg_End();
+}
 
 void TParticleSynthEmitterObject::Serialize(TArchive& aArchive)
 {
