@@ -88,8 +88,8 @@ public:
 	TProperty* _fl_Prop_ControllerList_Begin(const char* pFieldName, TArray<TControllerInterface<int, void> >& field, short nMaxItems, unsigned short flags, const char* pFile, int line);
 	TProperty* _fl_Prop_AddModGrp(const char* pFieldName, TModAttribute& field, unsigned short flags, const char* pFile, int line);
 	static void ClearAllProperties();
-
-
+	void Prop_DefineType(void* aPropertyDataPtr) { sm_pScriptDefProp = this; m_aPropertyStack.Add(TPropertyInstanceInfo(0, aPropertyDataPtr)); }
+	void Prop_UndefineType() { __Prop_Group_End(); sm_pScriptDefProp = 0; }
 
 
 

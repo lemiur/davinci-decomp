@@ -180,7 +180,7 @@ static bool S_GatherAll(TScriptDef* pDef, int, void* pAppData)
 	return true;
 }
 
-TScriptDef* TInstanceManager::FindScriptDef(const char* pszScript) // NONMATCHING: hash and comparison helpers stay out of line
+TScriptDef* TInstanceManager::FindScriptDef(const char* pszScript)
 {
 	if (!sm_scriptDefStringLookup)
 	{
@@ -323,7 +323,7 @@ void TInstanceManager::ReassembleScriptDefTree()
 
 
 
-void TInstanceManager::UpdateScriptDefProperties(bool dynamicsOnly) // NONMATCHING: allocation null check at +0x38 uses saved register
+void TInstanceManager::UpdateScriptDefProperties(bool dynamicsOnly)
 {
 	delete sm_property;
 	sm_property = new THashString<TProperty*, 1513>(false, 2900);
@@ -396,63 +396,63 @@ void TInstanceManager::RemoveNonPersistentData()
 
 
 
-// UNWRITTEN: /* static */ TProperty* TInstanceManager::ShareProperty(TProperty* pInput, bool& bShared)
-// {
-//   TProperty* pNext;
+TProperty* TInstanceManager::ShareProperty(TProperty* pInput, bool& bShared)
+{
+	bShared = false;
+
+	if (!(pInput->flags & PROPERTY_STATIC))
+	{
+		MTInstanceProperty::Instance(pInput);
+	}
+
+	if (pInput->flags & 0x40)
+	{
+		if (pInput->flags & PROPERTY_STATIC)
+		{
+			pInput = pInput->DuplicateProperty();
+		}
+	}
+	else
+	{
+		TProperty* pFirst = sm_property->Find(pInput->pszDesc);
+
+		for (TProperty* pNext = pFirst; pNext; pNext = ((TInstancePropertyData*)pNext->GetItemDataPtr())->pHashNext)
+		{
+			if (MTInstanceProperty::Equal(pNext, pInput, false))
+			{
+				if (!(pInput->flags & PROPERTY_STATIC))
+				{
+					MTInstanceProperty::UnInstance(pInput);
+				}
+
+				MTInstanceProperty::Instance(pNext);
+				bShared = true;
+
+				return pNext;
+			}
+		}
+
+		if (pInput->flags & PROPERTY_STATIC)
+		{
+			pInput = pInput->DuplicateProperty();
+		}
 
 
+		if (!pFirst)
+		{
 
+			sm_property->Insert(pInput->pszDesc, pInput);
+		}
+		else
+		{
 
+			((TInstancePropertyData*)pInput->GetItemDataPtr())->pHashNext = ((TInstancePropertyData*)pFirst->GetItemDataPtr())->pHashNext;
+			((TInstancePropertyData*)pFirst->GetItemDataPtr())->pHashNext = pInput;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return pInput;
+}
 
 
 
@@ -507,17 +507,17 @@ TScriptDef::TScriptDef(const char* pszScript, const char* pszScriptParent, unsig
 	m_bIsPersistent = false;
 }
 
-// UNWRITTEN: TScriptDef::~TScriptDef()
-// {
+TScriptDef::~TScriptDef()
+{
+	if (m_pInstanceDefault)
+	{
+		delete m_pInstanceDefault;
+		m_pInstanceDefault = 0;
+	}
 
-
-
-
-
-
-
-
-// }
+	m_pObjectFirst = 0;
+	m_pObjectLast = 0;
+}
 
 
 
@@ -886,25 +886,51 @@ TProperty** L_FindProperty(TArray<TProperty*>& aPropertyArray, int nOffset, bool
 
 
 
-// UNWRITTEN: void TScriptDef::UpdateProperties(bool dynamicsOnly)
-// {
-//   unsigned char create;
-//   TArray& aPropertyArray;
-//   int ii;
+void TScriptDef::UpdateProperties(bool dynamicsOnly)
+{
 
+	bool create = false;
+	if (!m_disabledByGameMode)
+	{
+		if (dynamicsOnly)
 
 
+			create = m_bIsPersistent;
+		else
+		{
 
+			create = true;
+			m_pInstanceDefault = CreateDefaultInstance();
 
+			if (m_pInstanceDefault->managerFlags & MANAGER_SINGLETON)
+			{
+				m_spawnCount++;
+			}
+		}
+	}
 
 
+	if (create)
+	{
+		Prop_DefineType(m_pInstanceDefault);
 
+		m_pInstanceDefault->Prop_Serialize();
+		Prop_UndefineType();
 
 
+		TArray<TProperty*>& aPropertyArray = GetPropertyArray();
 
+		for (int ii = 0, iTotal = aPropertyArray.Length(); ii < iTotal; ii++)
+		{
 
 
+			if (!StrCmp(aPropertyArray[ii]->pszDesc, "ID"))
+			{
 
+				break;
+			}
+		}
+	}
 
 
 
@@ -930,64 +956,38 @@ TProperty** L_FindProperty(TArray<TProperty*>& aPropertyArray, int nOffset, bool
 
 
 
+	if (m_pScriptDefNextSibling)
 
+		m_pScriptDefNextSibling->UpdateProperties(dynamicsOnly);
 
 
+	if (m_pScriptDefChild)
 
+		m_pScriptDefChild->UpdateProperties(dynamicsOnly);
 
+}
 
+void TScriptDef::ClearProperties(bool bRecursive)
+{
+	m_aPropertyStack.Reset();
 
+	MTInstanceProperty::UnInstance(m_aPropertyArray);
+	m_aPropertyArray.Reset();
 
+	if (bRecursive)
+	{
 
+		if (m_pScriptDefNextSibling)
 
+			m_pScriptDefNextSibling->ClearProperties(true);
 
 
+		if (m_pScriptDefChild)
 
+			m_pScriptDefChild->ClearProperties(true);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TScriptDef::ClearProperties(bool bRecursive)
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 void TScriptDef::ClearDefaultInstances(bool forceDelete)
 {
 	if (forceDelete || (!m_bIsPersistent && m_pInstanceDefault && !(m_pInstanceDefault->managerFlags & MANAGER_SINGLETON)))
@@ -2387,24 +2387,24 @@ TProperty* TScriptDef::__Prop_Controller_Add_NextRef()
 	return static_cast<TProperty_Controller*>(m_controllerQuickProp)->dChild[m_controllerQuickIdx++];
 }
 
-// UNWRITTEN: TProperty* TScriptDef::__Prop_Controller_Add_Begin(bool& newProp, const void* pAddress, TControllerItemData& aControllerItemData, const char* pFile, int line)
-// {
-//   TInstanceProperty_Group aProperty;
-//   TInstanceProperty_Group* pProperty;
+TProperty* TScriptDef::__Prop_Controller_Add_Begin(bool& newProp, const void* pAddress, TControllerItemData& aControllerItemData, const char* pFile, int line)
+{
 
 
+	TInstanceProperty_Group aProperty(pFile, line);
+	TInstanceProperty_Group* pProperty = &aProperty;
 
+	newProp = false;
+	pProperty->Init(0, aControllerItemData.pszDesc, PROPERTY_STATIC);
 
+	if (Prop_StandardPropertyAdd((TProperty*&)pProperty, &aControllerItemData))
+	{
+		GetWorkingScriptDef()->m_aPropertyStack.Push(TPropertyInstanceInfo(pProperty, (void*)pAddress));
+		newProp = true;
+	}
 
-
-
-
-
-
-
-
-
-// }
+	return pProperty;
+}
 
 void TScriptDef::__Prop_Controller_Add_End(const void*)
 {

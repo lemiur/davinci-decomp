@@ -120,17 +120,17 @@ template <class T, int N> inline THashString<T, N>::THashString(bool copyStrings
 	m_hashPointersOnly = false;
 }
 
-
-template <class T, int N> inline THashString<T, N>::THashString(bool copyStrings, int preallocCount)
-	: m_iSize(N)
+template <class T, int N> inline THashString<T, N>::THashString(bool copyStrings, int preallocCount) : m_iSize(N)
 {
 	m_copyStrings = copyStrings;
 	MemSet(m_rglpNodes, 0, sizeof(m_rglpNodes));
-	m_pAllocator = preallocCount ? new THashAllocator<T>(preallocCount) : 0;
+	if (!preallocCount)
+		m_pAllocator = 0;
+	else
+		m_pAllocator = new THashAllocator<T>(preallocCount);
 	m_bDeleteAllocator = true;
 	m_hashPointersOnly = false;
 }
-
 template <class T, int N> inline void THashString<T, N>::SetHashPointersOnly(bool enabled) { m_hashPointersOnly = enabled; }
 
 // ~THashString -- Clear the buckets and release the allocator if owned.
@@ -181,7 +181,7 @@ static inline unsigned char HashLower(const unsigned char* p)
 
 // HashKey
 template <class T, int N>
-unsigned int THashString<T, N>::HashKey(const char* lpszKey) const
+inline unsigned int THashString<T, N>::HashKey(const char* lpszKey) const
 {
 	if (m_hashPointersOnly)
 		return reinterpret_cast<unsigned int>(lpszKey) % N;
@@ -200,7 +200,7 @@ unsigned int THashString<T, N>::HashKey(const char* lpszKey) const
 	return iHash;
 }
 // Compare
-template <class T, int N> bool THashString<T, N>::Compare(const char* val1, const char* val2) const
+template <class T, int N> inline bool THashString<T, N>::Compare(const char* val1, const char* val2) const
 {
 	if (m_hashPointersOnly) return val1 == val2;
 
