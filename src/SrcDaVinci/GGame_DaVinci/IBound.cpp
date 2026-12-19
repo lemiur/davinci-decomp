@@ -1,9 +1,9 @@
 #include "IBound.h"
 #include "InstanceManager.h"
 #include "GO.h"
-
-
-
+#include "ICharacterDaVinci.h"
+#include "CharScriptImplement.h"
+#include "GCharGrappling.h"
 
 
 
@@ -515,7 +515,7 @@ TVector IBound::GetBack() { return Mtx_GetPosition() + Mtx_GetWorld().ry * (0.5f
 
 
 
-// UNWRITTEN: char* IStairBound::GetScriptName() const { }
+IMPLEMENT_INSTANCE(IStairBound, "IBound")
 
 
 
@@ -536,27 +536,72 @@ TVector IBound::GetBack() { return Mtx_GetPosition() + Mtx_GetWorld().ry * (0.5f
 
 
 
-// UNWRITTEN: void IStairBound::Event_Touch(const TEventParams_Touch& params)
-// {
+void IStairBound::Event_Touch(const TEventParams_Touch& params)
+{
+	ICharacterDaVinci* pChar = rtti_cast<ICharacterDaVinci>(params.m_pObject);
 
+	if (pChar)
+	{
+		if (pChar->pScriptData->m_grappleManager && pChar->pScriptData->m_grappleManager->m_enabled)
+		{
+			pChar->pScriptData->m_grappleManager->Break(); // a character stepping onto the stairs lets go
+		}
+	}
 
+}
 
 
 
 
 
+void IStairBound::Event_UnTouch(const TEventParams_UnTouch& params)
+{
+	ICharacterDaVinci* pChar = rtti_cast<ICharacterDaVinci>(params.m_pObject);
 
+	if (pChar)
+	{
+		if (pChar->pScriptData->m_grappleManager && pChar->pScriptData->m_grappleManager->m_enabled)
+		{
+			pChar->ExecuteScript("UnTouchingStairs", 0.0f);
+		}
+	}
+}
 
 
-// }
+IMPLEMENT_INSTANCE(IBrushStairCollision, "IInvisibleBrush")
+IBrushStairCollision::IBrushStairCollision()
+{
+	m_stairAngle = 0.0f;
+	m_stairDownDirection.Set(0.0f, 0.0f, 0.0f);
+	m_blockCamera = false;
+	m_bBlockAIVision = false;
+	m_blockChunks = false;
+	m_blockPathNodes = false;
+	m_bBlockProjectiles = false;
+}
 
+unsigned int IBrushStairCollision::GenerateCollisionClass()
+{
+	unsigned int value = IInvisibleBrush::GenerateCollisionClass();
 
+	return value | 0x20000000; // the stairs' own class
+}
 
+void IBrushStairCollision::Prop_Serialize()
+{
+	IInvisibleBrush::Prop_Serialize();
+	__s_IBrushStairCollisionScriptDef.Prop_AddFlt("Stair Down Angle", m_stairAngle, 0, 0.0f, 360.0f)->nSlayEdPropType = 2;
+}
 
+bool IBrushStairCollision::Init()
+{
+	if (!IInvisibleBrush::Init())
+		return false;
 
-// UNWRITTEN: void IStairBound::Event_UnTouch(const TEventParams_UnTouch& params)
-// {
+	m_stairDownDirection.Set(-MSin(0.0174532924f * m_stairAngle), 0.0f, MCos(0.0174532924f * m_stairAngle)); // degrees to radians
 
+	return true;
+}
 
 
 
@@ -565,49 +610,4 @@ TVector IBound::GetBack() { return Mtx_GetPosition() + Mtx_GetWorld().ry * (0.5f
 
 
 
-// }
-
-
-// UNWRITTEN: char* IBrushStairCollision::GetScriptName() const { }
-// UNWRITTEN: IBrushStairCollision::IBrushStairCollision()
-// {
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: unsigned int IBrushStairCollision::GenerateCollisionClass()
-// {
-//   unsigned int value;
-
-
-// }
-
-// UNWRITTEN: void IBrushStairCollision::Prop_Serialize()
-// {
-
-
-// }
-
-// UNWRITTEN: unsigned char IBrushStairCollision::Init()
-// {
-
-
-
-
-
-
-// }
-
-
-
-
-
-
-
-
-// UNWRITTEN: void IBrushStairCollision::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }
+void IBrushStairCollision::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&) { }

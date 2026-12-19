@@ -2,7 +2,7 @@
 #define IBOUND_H
 #include "IEntity.h"
 class TDebugDrawOptions;
-
+#include "IBrushPersistent.h"
 
 
 
@@ -48,6 +48,52 @@ public:
 	int m_BoundType; // +0x1f4
 	void CreateCollision();
 	IBound();
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// IStairBound -- a bound on a staircase: a character stepping in lets go of whatever it grapples, and runs its
+// UnTouchingStairs script on the way out.
+class IStairBound : public IBound
+{
+public:
+	ENTITY_RTTI(IStairBound, IBound)
+	virtual TScriptDef* GetScriptDef(); virtual unsigned int GetScriptSize(); virtual const char* GetScriptName() const;
+	virtual void Event_Touch(const TEventParams_Touch& params);
+	virtual void Event_UnTouch(const TEventParams_UnTouch& params);
+};
+
+// IBrushStairCollision -- an invisible brush laid over stairs, with the direction down them.
+class IBrushStairCollision : public IInvisibleBrush
+{
+public:
+	IBrushStairCollision();
+	ENTITY_RTTI(IBrushStairCollision, IInvisibleBrush)
+	virtual void Prop_Serialize(); virtual TScriptDef* GetScriptDef(); virtual unsigned int GetScriptSize(); virtual const char* GetScriptName() const;
+	virtual bool Init();
+	virtual unsigned int GenerateCollisionClass();
+
+	virtual bool SlayEd_TrivialCollision() const { return false; }
+	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&);
+	float m_stairAngle; // +0x560
+	TVector m_stairDownDirection; // +0x570
 };
 
 #endif // IBOUND_H
