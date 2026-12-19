@@ -212,31 +212,31 @@ public:
 
 
 
+class TRGBA;
+class TVector;
 
+// TModColorAttribute -- A modulated colour, one attribute per channel.
+class TModColorAttribute
+{
+public:
+	void Prop_Serialize(TScriptDef* pDef);
+	void Result(TRGBA& result);
+	TModAttribute r;
+	TModAttribute g;
+	TModAttribute b;
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// TModVectorAttribute -- A modulated vector, one attribute per axis.
+class TModVectorAttribute
+{
+public:
+	void Serialize(TArchive& aArchive);
+	void Prop_Serialize(TScriptDef* pDef);
+	void Result(TVector& result);
+	TModAttribute x;
+	TModAttribute y;
+	TModAttribute z;
+};
 // TModTexUVAttribute -- A texture scroll speed, one modulated attribute per axis.
 class TModTexUVAttribute
 {

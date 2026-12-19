@@ -5,7 +5,7 @@
 #include "IGroupEntity.h"
 #include "InstanceManager.h"
 #include "stdMemory.h"
-
+#include "TModAttribute.h"
 class TFXMeshInstance;
 
 
@@ -41,18 +41,18 @@ public:
 	unsigned char m_meshLoaded;
 	unsigned char unk1C[0x30]; // m_aTrivialMesh needs the full TTrivialMesh in StdTrivialMesh.h
 	float m_fLifetime;
-	unsigned char unk50[0x140]; // m_aColor, m_anOpacity, m_aDistortion, m_aScale, m_aOffset, m_aRotation, m_aTextureCoords need TModAttribute.h
+	TModColorAttribute m_aColor;
+	TModAttribute m_anOpacity;
+	TModAttribute m_aDistortion;
+	TModVectorAttribute m_aScale;
+	TModVectorAttribute m_aOffset;
+	TModVectorAttribute m_aRotation;
+	TModTexUVAttribute m_aTextureCoords;
 	unsigned int m_flgOptions;
 	bool m_bRequiresMaterialOveride;
 	static void ResourceFree(void* pData);
 	static void* ResourceSerialize(TArchive& aArchive, int, const TFileName&);
 	TFXMeshTemplate();
-
-
-
-
-
-
 
 
 
