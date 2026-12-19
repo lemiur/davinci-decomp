@@ -736,8 +736,8 @@ public:
 	// TVectorP::operator*
 	TVectorP operator*(float pMul) const { return TVectorP(x * pMul, y * pMul, z * pMul); }
 
-
-
+	// TVectorP::operator*=
+	TVectorP& operator*=(float pMul) { x *= pMul; y *= pMul; z *= pMul; return *this; }
 
 
 
