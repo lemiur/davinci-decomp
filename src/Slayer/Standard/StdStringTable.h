@@ -126,7 +126,7 @@ inline unsigned short TStrTable::Insert(const char* pData, bool useDuplicateIfAv
 	if (*pData == 0)
 	{
 
-		return m_trackNullString ? 0 : (unsigned short)-1;
+		if (m_trackNullString) return 0; return (unsigned short)-1;
 	}
 
 

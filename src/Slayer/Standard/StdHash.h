@@ -32,7 +32,7 @@ public:
 	THash(); explicit THash(unsigned int size) { divisor = 0; nCount = 0; ppNode = 0; SetDivisor(size); }
 	~THash();
 	iterator FindItem(unsigned int key);
-	void Insert(unsigned int key, T object);
+	bool Insert(unsigned int key, T object);
 	iterator begin() { return iterator(this); } iterator end();
 	T Find(unsigned int key);
 	bool Contains(unsigned int key) { return FindItem(key) != end(); }
@@ -151,7 +151,7 @@ template <class T> inline THash<T>::~THash()
 
 
 
-template <class T> inline void THash<T>::Insert(unsigned int key, T object)
+template <class T> inline bool THash<T>::Insert(unsigned int key, T object)
 {
 	unsigned int nIndex = key % divisor;
 	THashNode* pNode = new THashNode;
@@ -160,7 +160,7 @@ template <class T> inline void THash<T>::Insert(unsigned int key, T object)
 	pNode->pNext = ppNode[nIndex];
 	ppNode[nIndex] = pNode;
 	++nCount;
-
+	return true;
 }
 
 template <class T> inline void THash<T>::Remove(unsigned int key)

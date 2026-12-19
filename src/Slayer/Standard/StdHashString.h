@@ -104,7 +104,7 @@ public:
 	THashString(bool copyStrings = true, THashAllocator<T>* pAllocator = 0); virtual ~THashString();
 	THashString(bool copyStrings, int preallocCount); void SetHashPointersOnly(bool enabled);
 	unsigned int HashKey(const char* key) const; bool Compare(const char* val1, const char* val2) const;
-	T Find(const char* key) const; bool Find(T*& outData, const char* key) const;
+	T Find(const char* key) const; bool Find(T*& outData, const char* key) const; bool Find(T& outData, const char* key) const;
 	void Insert(const char* key, T data); void Remove(const char* key); inline void Clear(); void ClearAndDelete();
 	void AccumulateNames(TArray<const char*>& names) const; void AccumulateData(TArray<T>& values) const;
 };
@@ -424,5 +424,21 @@ template <class T, int N> inline void THashString<T, N>::AccumulateData(TArray<T
 			values.Add(lpNode->m_lpData);
 }
 
+
+// Find -- Copy out the value stored under the first matching key.
+template <class T, int N> inline bool THashString<T, N>::Find(T& outData, const char* lpszKey) const
+{
+	THashNode<T>* lpNode = m_rglpNodes[HashKey(lpszKey)];
+	while (lpNode)
+	{
+		if (Compare(lpNode->m_lpszKey, lpszKey))
+		{
+			outData = lpNode->m_lpData;
+			return true;
+		}
+		lpNode = lpNode->m_lpNext;
+	}
+	return false;
+}
 
 #endif

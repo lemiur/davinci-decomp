@@ -4,6 +4,7 @@
 #include "StdDynArray.h"
 #include "StdIDString.h"
 #include "StdHashString.h"
+#include "StdStringTable.h"
 
 class TTextReader;
 
@@ -32,7 +33,7 @@ public:
 
 	THashString<TMovieSpeakerData*, 37> m_hMovieSpeakers;
 	THashString<TMovieData*, 37> m_hMovie;
-	unsigned char unk148[0x24]; // TStrTable m_stringTable
+	TStrTable m_stringTable;
 };
 
 #endif
