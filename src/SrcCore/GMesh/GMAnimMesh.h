@@ -24,6 +24,9 @@ public: PROPERTY_RTTI(TGMAnimMesh, TGMMesh)
 	virtual bool Unload();
 	virtual bool Load(TGMMeshSpec& spec, bool);
 	void RemoveHash();
+	virtual bool GetAnimationName(TString& name, bool& isLooping) const;
+	virtual TVector GetMeshOrigin();
+	void BoneAnim_Stop();
 
 	TGAAnimState* m_pAnimState; // +0x100
 	int m_baseAnimNameLength; // +0x104
@@ -45,7 +48,7 @@ public: PROPERTY_RTTI(TGMAnimMesh, TGMMesh)
 	unsigned char m_inCinematicSuspendAnim; // +0x143
 	void* m_playedAnim; // +0x144
 	TString m_playedName; // +0x148
-	unsigned char m_playedLooping; // +0x14c
+	bool m_playedLooping; // +0x14c
 };
 
 #endif // GMANIMMESH_H
