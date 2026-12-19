@@ -92,11 +92,11 @@ public:
 	void SetTrait(unsigned int nTrait);
 	void Prop_Serialize(TScriptDef* pScriptDef);
 };
-
-
-
-
-
+class TOverlapData // one of this object's bounds overlapping another object's (IObject::m_dTouching)
+{
+public:
+	int myBoundIndex, otherBoundIndex, objectId;
+};
 class IObject;
 class TEventParams_GainParent { public: IObject* m_pObject; };
 class TEventParams_LoseParent { public: IObject* m_pObject; };
@@ -226,7 +226,7 @@ public:
 	TString m_DialogueTag;
 	TString m_SpeakerTag;
 	TArray<IObject*> m_dPassthroughTrigger;
-	unsigned char unk10C[12]; // m_dTouching
+	TArray<TOverlapData> m_dTouching; // +0x10c
 	TArray<int> m_dLinkedFadingObjects; unsigned char unk124[12]; // m_dParentSurface
 	TArray<TLightEffectInfo> m_dLightEffects;
 	TDListFields m_lPrioritized_Tick;
