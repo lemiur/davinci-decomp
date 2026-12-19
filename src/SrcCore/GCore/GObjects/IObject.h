@@ -19,7 +19,7 @@ class IEnabler;
 class IRenderDisabler;
 class TCollisionInterface;
 class TMeshWorld;
-
+class TCinematic;
 enum CINESTATE { CINESTATE_STOP, CINESTATE_PLAY, CINESTATE_DIRECTOR_PLAYING };
 
 class TOwnership
@@ -397,8 +397,8 @@ public:
 	virtual const char* Cine_GetScriptName();
 	virtual void Tick(const TGTickParams& params);
 	virtual void FixedTick(const TGTickParams&);
-
-
+	float Cine_GetTime();
+	TMatrix4 Mtx_GetKeyframeHierarchyRelative(float fTime, TCinematic* pCinematic) const;
 
 
 

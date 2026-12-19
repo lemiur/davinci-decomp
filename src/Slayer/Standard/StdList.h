@@ -670,11 +670,15 @@ template <class T> void TDList<T>::Serialize(TArchive& aArchive)
 {
 	aArchive.LabelBegin("TDList");
 
+
+
 	if (aArchive.IsReading())
 	{
 		Clear();
+
 		int count;
 		aArchive << count;
+
 		for (int i = 0; i < count; ++i)
 		{
 			T item;
@@ -687,19 +691,15 @@ template <class T> void TDList<T>::Serialize(TArchive& aArchive)
 		int length = 0;
 		for (TNode* pNode = pHead; pNode; pNode = pNode->pNext)
 			++length;
+
 		aArchive << length;
+
 		for (TNode* pNode2 = pHead; pNode2; pNode2 = pNode2->pNext)
 			aArchive << pNode2->item;
 	}
+
 	aArchive.LabelEnd();
 }
-
-
-
-
-
-
-
 
 
 

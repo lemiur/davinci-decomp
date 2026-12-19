@@ -452,4 +452,7 @@ inline double MAbs(double value)
 
 }
 inline bool MathIsEqual(float t1, float u2, float e3) { return MAbs(t1 - u2) <= e3; }
+// MathWrapFloat -- Wraps a value into [0, fTotal): the fraction of whole spans, scaled back, plus one span below zero.
+inline float MathWrapFloat(float fValue, float fTotal) { float fWrap = fValue / fTotal; fWrap -= (int)fWrap; fWrap *= fTotal; return fWrap + (fValue < 0.0f ? fTotal : 0.0f); }
+inline float MathWrapRangeFloat(float fValue, float fBegin, float fEnd) { return fBegin + MathWrapFloat(fValue - fBegin, fEnd - fBegin); }
 #endif

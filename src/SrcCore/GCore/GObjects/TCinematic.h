@@ -431,7 +431,7 @@ public:
 protected:
 	TMatrix4 GetParentMatrix(float fTime);
 	int GetElapseZones(float fPrevTime, float fNextTime, TElapseZone* aElapseZoneList);
-	float GetElapseTime(float fTime);
+	float GetElapseTime(float fTime) { if (m_bLoop && (fTime < GetFirstEventTime() || fTime > GetLastEventTime())) fTime = MathWrapRangeFloat(fTime, GetFirstEventTime(), GetLastEventTime()); TCine_Event::AdjustTick(fTime, false); return fTime; }
 
 	TArray<TCineList*> m_aCineListList;
 	TCineEventData* m_pCineEventData;
