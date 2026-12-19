@@ -3,7 +3,7 @@
 #include "TFXStripTrail.h"
 #include "TFXStripMotionTrail.h"
 #include "TFXStripWaveForm.h"
-
+#include "InstanceManager.h"
 
 
 
@@ -134,50 +134,50 @@ void TFXStripTemplate::ClearTextures()
 
 
 
-// UNWRITTEN: void TFXStripTemplate::Prop_Serialize(TScriptDef* pDef)
-// {
-//   TStripFXWaveDeformer m_deformer;
+void TFXStripTemplate::Prop_Serialize(TScriptDef* pDef)
+{
 
 
 
+	if (pDef->_fl_Prop_Group_Begin("Color", this, 0, __FILE__, __LINE__))
+	{
+		pDef->Prop_AddClrMdl("Color", m_stripColor, 0);
+		pDef->_fl_Prop_AddModGrp("Alpha", m_stripAlpha, 0, __FILE__, __LINE__);
+		pDef->__Prop_Group_End();
+	}
+	if (pDef->_fl_Prop_Group_Begin("Texture", this, 0, __FILE__, __LINE__))
+	{
+		pDef->_fl_Prop_AddGrp("UV Scroll Speed", m_uvScrollSpeed, 0, __FILE__, __LINE__);
+		pDef->_fl_Prop_AddModGrp("Texture Length", m_texLength, 0, __FILE__, __LINE__);
+		pDef->_fl_Prop_AddModGrp("Texture Frame Time", m_texFrameTime, 0, __FILE__, __LINE__);
+		pDef->Prop_AddImg("Texture", "Textures", m_texturePath, 0)->SetSlayEdPropType(2);
+		pDef->Prop_AddInt("Texture Frames", m_textureFrames, 0, 0, 12)->SetSlayEdPropType(2);
+		pDef->__Prop_Group_End();
+	}
+	if (pDef->_fl_Prop_Group_Begin("Transparency", this, 0, __FILE__, __LINE__))
+	{
+		pDef->_fl_Prop_AddModGrp("Fade-In Time", m_fadeInTime, 0, __FILE__, __LINE__);
+		pDef->_fl_Prop_AddModGrp("Fade-Out Time", m_fadeOutTime, 0, __FILE__, __LINE__);
+		pDef->_fl_Prop_AddModGrp("Fade-In Ratio", m_fadeInRatio, 0, __FILE__, __LINE__);
+		pDef->_fl_Prop_AddModGrp("Fade-Out Ratio", m_fadeOutRatio, 0, __FILE__, __LINE__);
+		pDef->_fl_Prop_AddModGrp("End-Point Alpha", m_endPointAlpha, 0, __FILE__, __LINE__);
+		pDef->_fl_Prop_AddModGrp("Base Alpha", m_baseAlpha, 0, __FILE__, __LINE__);
+		pDef->_fl_Prop_AddModGrp("Tip Alpha", m_tipAlpha, 0, __FILE__, __LINE__);
+		pDef->__Prop_Group_End();
+	}
+	if (pDef->_fl_Prop_Group_Begin("Lifetime", this, 0, __FILE__, __LINE__))
+	{
+		pDef->Prop_AddFlt("Lifetime", m_lifetime, 0, 0, 100000)->SetSlayEdPropType(2);
+		pDef->Prop_AddFlt("Segment Lifetime", m_segLifetime, 0, 0, 100000)->SetSlayEdPropType(2);
+		pDef->Prop_AddBool("Persistent", m_persistent, 0)->SetSlayEdPropType(2);
+		pDef->Prop_AddBool("Additive Blending", m_addMode, 0)->SetSlayEdPropType(2);
+		pDef->Prop_AddBool("Use Heat Haze", m_UseHeatHaze, 0)->SetSlayEdPropType(2);
+		pDef->Prop_AddBool("Lifetime Fade", m_lifetimeFade, 0)->SetSlayEdPropType(2);
+		pDef->__Prop_Group_End();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	TStripFXWaveDeformer m_deformer; // QUIRK: as in Serialize, an unused local of the member's type
+}
 
 
 

@@ -488,7 +488,7 @@ public:
 	const char* pszDesc;
 	unsigned short flags;
 	unsigned short nSlayEdPropType;
-
+	void SetSlayEdPropType(unsigned short nType) { nSlayEdPropType = nType; } // not in the debug info; TFXStripTemplate::Prop_Serialize reloads the type for each store
 	TProperty();
 	virtual ~TProperty();
 	static TProperty* FindProperty(TArray<TProperty*>& aPropertyArray, int nOffset, bool bScanChildren);
