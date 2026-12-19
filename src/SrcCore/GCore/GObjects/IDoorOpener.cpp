@@ -122,7 +122,7 @@ bool IDoorOpener::Init()
 	return true;
 }
 
-bool IDoorOpener::LockedInDirection(const TVector& dir, ICharacter* pChar) // NONMATCHING: retail keeps dir in s1 and pChar in s0, and IsLocked's test goes through int constants
+bool IDoorOpener::LockedInDirection(const TVector& dir, ICharacter* pChar)
 {
 	if (m_ghosted)
 		return true;
@@ -149,265 +149,265 @@ bool IDoorOpener::LockedInDirection(const TVector& dir, ICharacter* pChar) // NO
 		return false;
 
 	if (pUnlocker->m_strKey.IsEmpty())
-		return !pChar->Inventory()->CanUnlock(pUnlocker->m_unlockedBy);
+		return pChar->Inventory()->CanUnlock(pUnlocker->m_unlockedBy) == 0;
 
-	return !pChar->Inventory()->FindKey(pUnlocker->m_strKey);
+	return pChar->Inventory()->FindKey(pUnlocker->m_strKey) == 0;
 }
 
-// UNWRITTEN: void IDoorOpener::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const
-// {
-//   TArray dDoors;
-//   TArray dDoorControls;
-//   ICharacter* pLastChar;
-//   unsigned char bValidDoor;
-//   int i;
-//   IObject* pDoor;
-//   TDoorControl* pDoorControl;
-//   IDoor* pIDoor;
-//   int nDoors;
-//   TVector vOpener;
-//   TVector vOpenerFacing;
-//   TVector vPos;
-//   TVector vTriggerer;
-//   TVector vFacing;
-//   float minLenSq;
-//   TVector vNearestPivot;
-//   int i;
-//   IObject* pDoor;
-//   TVector vPivot;
-//   float lenSq;
-//   unsigned char inside;
-//   TVector vDiscriminant;
-//   TGUnlocker* pUnlocker;
-//   ICharacter* pChar;
-//   IPickup* pKey;
-//   unsigned char fUnlock;
-//   unsigned int lock;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-void IDoorOpener::Trigger() // NONMATCHING: retail fills the jump after a negative unlock time with the store (TGUnlocker::Unlock); ours leaves a nop
+void IDoorOpener::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const
+{
+	ITrigger::GetAsTarget(aProspect, pTriggerer, aTransform);
+
+	// The closed doors this opener triggers, and their controls.
+
+	TArray<IObject*> dDoors;
+	TArray<TDoorControl*> dDoorControls;
+
+	ICharacter* pLastChar = rtti_cast<ICharacter>(const_cast<IObject*>(pTriggerer));
+
+	if (!pLastChar->m_peekingTargets)
+	{
+		// Remember who is about to use the opener, for Trigger and UnTrigger.
+
+		m_lastCharacterToUse = pLastChar ? pLastChar->GetID() : 0;
+	}
+
+	bool bValidDoor = false;
+
+	for (int i = 0; i < dTriggerInstance.Length(); i++)
+	{
+		IObject* pDoor = 0;
+		TDoorControl* pDoorControl = 0;
+
+		if (IDoor* pIDoor = rtti_cast<IDoor>(dTriggerInstance[i]))
+		{
+			pDoor = pIDoor;
+			pDoorControl = &pIDoor->control;
+		}
+
+		if (pDoor && pDoorControl->state == TDoorControl::DOOR_CLOSED)
+		{
+			dDoors.Add(pDoor);
+			dDoorControls.Add(pDoorControl);
+			bValidDoor = true;
+		}
+	}
+
+	if (pLastChar && pLastChar != TGO::GetPlayer())
+	{
+		if (!m_triggeredBy.m_bCharacters || !m_bCanAIUse)
+			return;
+	}
+
+	// An opener with no linked doors is a door of its own.
+	if (dTriggerInstance.Length() == 0)
+	{
+		if (pLastChar && pLastChar->AI())
+			return;
+
+		aProspect.ptr.pObj = const_cast<IDoorOpener*>(this);
+
+
+		if (m_lockModeIfNoLinkedDoors == 0)
+		{
+			s_lastHand = 2;
+			aProspect.interaction = 5;
+		}
+		if (m_lockModeIfNoLinkedDoors == 1)
+		{
+			s_lastHand = 1;
+			aProspect.interaction = 25;
+		}
+		if (m_lockModeIfNoLinkedDoors == 2)
+		{
+			s_lastHand = 0;
+			aProspect.interaction = 26;
+		}
+		return;
+	}
+
+	if (!bValidDoor)
+		return;
+
+	if (int nDoors = dDoors.Length())
+	{
+		aProspect.type = 8;
+		aProspect.ptr.pObj = const_cast<IDoorOpener*>(this);
+
+		TVector vOpener = Mtx_GetWorld().rl;
+		TVector vOpenerFacing = Mtx_GetAxis(2);
+		TVector vPos = pTriggerer->Mtx_GetWorld().rl;
+		TVector vTriggerer = pTriggerer->Mtx_GetWorld().rl;
+		TVector vFacing = vOpener - vTriggerer;
+		vFacing.y = 0.0f;
+
+		// Find the door whose pivot is nearest the character.
+		float minLenSq = 1.0e38f;
+		TVector vNearestPivot = vFacing;
+		for (int i = 0; i < nDoors; i++)
+		{
+			IObject* pDoor = dDoors[i];
+
+			TVector vPivot;
+			if (pDoor->m_pCinematics)
+				vPivot = pDoor->Mtx_GetWorld() * pDoor->m_pCinematics->GetPivot();
+			else
+				vPivot = pDoor->Mtx_GetWorld().rl;
+
+			float lenSq = (vPos - vPivot).LengthSquared();
+			if (lenSq < minLenSq)
+			{
+				minLenSq = lenSq;
+				vNearestPivot = vOpener - vPivot;
+				vNearestPivot.y = 0.0f;
+			}
+		}
+
+		// Which side of the opener the character stands on, and which side of the nearest door.
+		bool inside;
+
+		TVector vDiscriminant = Cross(vNearestPivot, TVector(0.0f, 1.0f, 0.0f));
+
+		if (Dot(vOpenerFacing, vFacing) > 0.0f)
+		{
+			inside = true;
+			if (nDoors > 1)
+			{
+				s_lastHand = 2;
+				aProspect.interaction = 6;
+			}
+			else if (Dot(vFacing, vDiscriminant) > 0.0f)
+			{
+				aProspect.interaction = 7;
+				s_lastHand = 1;
+			}
+			else
+			{
+				aProspect.interaction = 8;
+				s_lastHand = 0;
+			}
+		}
+		else
+		{
+			inside = false;
+			if (nDoors > 1)
+			{
+				s_lastHand = 2;
+				aProspect.interaction = 24;
+			}
+			else if (Dot(vFacing, vDiscriminant) > 0.0f)
+			{
+
+				aProspect.interaction = 7;
+				s_lastHand = 1;
+			}
+			else
+			{
+
+				aProspect.interaction = 8;
+				s_lastHand = 0;
+			}
+		}
+
+		// A player the opener ignores gets the interactions of a character without the key.
+		if (pLastChar == TGO::GetPlayer() && !m_triggeredBy.m_bPlayer)
+		{
+			switch (aProspect.interaction)
+			{
+			case 6:
+			case 24:
+				aProspect.interaction = 5;
+				break;
+			case 7:
+			case 9:
+				aProspect.interaction = 26;
+				break;
+			case 8:
+			case 10:
+				aProspect.interaction = 25;
+				break;
+			}
+		}
+
+		if (EnablerEnabled())
+		{
+			TGUnlocker* pUnlocker = inside ? &m_aUnlockerInside : &m_aUnlockerOutside;
+			if (pUnlocker->IsLocked())
+			{
+				ICharacter* pChar = pLastChar;
+
+				if (pChar)
+				{
+					IPickup* pKey;
+					bool fUnlock;
+					unsigned int lock = pUnlocker->m_unlockedBy;
+
+					// Trigger uses the key that unlocks it.
+					m_lastUnlockType = lock;
+
+					if (pUnlocker->m_strKey.IsEmpty())
+						fUnlock = (pKey = pChar->Inventory()->CanUnlock(lock)) != 0;
+					else
+						fUnlock = (pKey = pChar->Inventory()->FindKey(pUnlocker->m_strKey)) != 0;
+
+					if (fUnlock)
+					{
+						if (pKey)
+						{
+
+							pKey->Event_UsedOnDoor();
+						}
+
+						// The character has the key: unlock both sides.
+
+
+
+						m_aUnlockerInside.Unlock();
+						m_aUnlockerOutside.Unlock();
+					}
+					else
+					{
+						if (nDoors > 1)
+						{
+							s_lastHand = 2;
+							aProspect.interaction = 5;
+						}
+						else if (Dot(vFacing, vDiscriminant) > 0.0f)
+						{
+							s_lastHand = 1;
+							aProspect.interaction = 26;
+						}
+						else
+						{
+							s_lastHand = 0;
+							aProspect.interaction = 25;
+						}
+
+						if (pChar && pChar->AI())
+						{
+							aProspect.interaction = 0;
+						}
+
+
+
+
+
+
+
+
+					}
+				}
+			}
+		}
+		else
+		{
+			aProspect.ptr.pObj = 0;
+			aProspect.interaction = 3;
+		}
+	}
+}
+
+void IDoorOpener::Trigger()
 {
 	if ((!s_bNoUnlock && m_bUnlockWhenTriggeredOpened) || m_bUnlockWhenOpened)
 	{

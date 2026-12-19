@@ -399,7 +399,7 @@ public:
 	IPointSpawnPlayer* m_pPointSpawnPlayer;
 	int m_minTween;
 	bool m_applyAutoMinTween;
-	unsigned char unk645[0x824 - 0x645]; // m_peekingTargets, m_bLoadedDefaultInventory, m_desttorsoIKPosition
+	bool m_peekingTargets; unsigned char unk646[0x824 - 0x646]; // m_bLoadedDefaultInventory, m_desttorsoIKPosition
 	// m_lastTorsoIKPosition, m_bTorsoIK, m_bTurnIK, m_bFloating, m_dynamicHeightData, m_dItems, m_alwaysOnGroundHack, m_saveHoming, m_antiHoming, m_bWallAnimationsRotated, m_wallDistance
 	// bAddedVerticalVelocityThisTick, m_dDelayedScripts, m_bIgnoreCharacterCollisions, m_bAutoResetDefensiveCapsules, m_hackInitialized, m_allowCharacterOverlap, m_bDisableRootRelHold
 	// m_bUpdateProspects, m_lastPositionOnGround, m_saveDebugPosition, m_cameraOffset, m_cameraNoticeable

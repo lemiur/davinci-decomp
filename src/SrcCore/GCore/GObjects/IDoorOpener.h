@@ -23,7 +23,7 @@ public:
 
 
 
-	virtual void Tick(const TGTickParams&) { m_aUnlockerInside.Tick(); m_aUnlockerOutside.Tick(); } // NONMATCHING: retail evaluates IsLocked's second operand as a value (sltu/xori/andi); ours branches
+	virtual void Tick(const TGTickParams&) { m_aUnlockerInside.Tick(); m_aUnlockerOutside.Tick(); } // NONMATCHING: retail reloads m_isLocked for TGUnlocker::Tick's second test; ours keeps IsLocked's load in a1
 	virtual void GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const;
 	virtual void TriggerObject(IObject* pObj);
 	virtual bool LockedInDirection(const TVector& dir, ICharacter* pChar);
@@ -32,12 +32,12 @@ public:
 
 
 	virtual bool CanAIUse() { return m_bCanAIUse; }
-	unsigned int m_lastUnlockType; // +0x250
-	unsigned int m_lastCharacterToUse; // +0x254
+	mutable unsigned int m_lastUnlockType; // +0x250: set while a character targets the opener
+	mutable unsigned int m_lastCharacterToUse; // +0x254: set while a character targets the opener
 	unsigned int m_lockModeIfNoLinkedDoors; // +0x258
 	float m_fRadius; // +0x25c
-	TGUnlocker m_aUnlockerInside; // +0x260
-	TGUnlocker m_aUnlockerOutside; // +0x274
+	mutable TGUnlocker m_aUnlockerInside; // +0x260
+	mutable TGUnlocker m_aUnlockerOutside; // +0x274
 	IObject* m_pTriggerWhenLocked; // +0x288
 	IObject* m_pTriggerWhenOpened; // +0x28c
 	IObject* m_pTriggerWhenUnlocked; // +0x290

@@ -29,7 +29,7 @@ public:
 	float xzDistSq; // +0x14
 	float y; // +0x18
 	short angle; // +0x1c
-	bool interaction; // +0x1e
+	unsigned char interaction; // +0x1e: the interaction the character would play on it
 	bool peek; // +0x1f
 };
 

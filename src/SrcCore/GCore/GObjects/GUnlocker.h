@@ -39,10 +39,28 @@ public:
 	}
 	void Prop_Serialize(TScriptDef* pDef);
 	// IsLocked -- Locked, and not unlocked for now.
-	bool IsLocked() { return m_isLocked && !m_unlockedStatus; }
+	bool IsLocked()
+	{
+		if (m_isLocked)
+			return m_unlockedStatus ? 0 : 1;
+		return false;
+	}
 	// Unlock -- Unlocks a locked lock for m_timeUnlocked seconds (counted in ticks); a negative time unlocks it
 	// for good.
-	void Unlock() { m_unlockedStatus = m_isLocked ? (m_timeUnlocked < 0.0f ? 1 : TTickTime::TimeToTicks(m_timeUnlocked)) : 0; }
+	void Unlock()
+	{
+		int status;
+		if (m_isLocked)
+		{
+			if (m_timeUnlocked < 0.0f)
+				status = 1;
+			else
+				status = TTickTime::TimeToTicks(m_timeUnlocked);
+		}
+		else
+			status = 0;
+		m_unlockedStatus = status;
+	}
 	void Lock() { m_unlockedStatus = 0; }
 	// Tick -- Counts a timed unlock down.
 	void Tick()
