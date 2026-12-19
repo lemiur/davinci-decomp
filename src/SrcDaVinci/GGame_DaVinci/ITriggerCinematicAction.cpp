@@ -36,24 +36,24 @@ ITriggerCinematicAction::ITriggerCinematicAction()
 
 }
 
-// UNWRITTEN: void ITriggerCinematicAction::Prop_Serialize()
-// {
+void ITriggerCinematicAction::Prop_Serialize()
+{
+	IEntity::Prop_Serialize();
+	ITriggerCinematicAction::GetScriptDef()->Prop_AddInst("IDirector", m_pCine, 0)->nSlayEdPropType = 2;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	ITriggerCinematicAction::GetScriptDef()->_fl_Prop_Group_Begin("Positioning", this, 0, __FILE__, __LINE__);
+	ITriggerCinematicAction::GetScriptDef()->_fl_Prop_Group_Begin("Position Offset", this, 0, __FILE__, __LINE__);
+	ITriggerCinematicAction::GetScriptDef()->Prop_AddFlt("Left/Right", m_posOffsetX, 0, -1.0e38f, 1.0e38f);
+	ITriggerCinematicAction::GetScriptDef()->Prop_AddFlt("Up/Down", m_posOffsetY, 0, -1.0e38f, 1.0e38f);
+	ITriggerCinematicAction::GetScriptDef()->Prop_AddFlt("Closer/Further", m_posOffsetZ, 0, -1.0e38f, 1.0e38f);
+	ITriggerCinematicAction::GetScriptDef()->__Prop_Group_End();
+	ITriggerCinematicAction::GetScriptDef()->_fl_Prop_Group_Begin("Rotation Offset", this, 0, __FILE__, __LINE__);
+	ITriggerCinematicAction::GetScriptDef()->Prop_AddFlt("Rotation Y", m_rotOffsetX, 0, -1.0e38f, 1.0e38f); // QUIRK: the X field is labelled Y and the Y field X
+	ITriggerCinematicAction::GetScriptDef()->Prop_AddFlt("Rotation X", m_rotOffsetY, 0, -1.0e38f, 1.0e38f);
+	ITriggerCinematicAction::GetScriptDef()->Prop_AddFlt("Rotation Z", m_rotOffsetZ, 0, -1.0e38f, 1.0e38f);
+	ITriggerCinematicAction::GetScriptDef()->__Prop_Group_End();
+	ITriggerCinematicAction::GetScriptDef()->__Prop_Group_End();
+}
 
 bool ITriggerCinematicAction::Init()
 {

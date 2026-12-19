@@ -6,17 +6,17 @@ template<class T> class TScriptDefTemplate;
 class ISectorSkybox;
 extern TScriptDefTemplate<ISectorSkybox> __s_ISectorSkyboxScriptDef;
 
+#include "GameAPIScene.h"
+#include "EnvAttackTypes.h"
+#include "IBloomManager.h"
 
-
-
-
-
-
-
-
-
-
-
+// TFogMode_Script -- The fog settings a script edits. Its Prop_Serialize has no retail copy: the group it fills
+// (ISectorInfo::Prop_Serialize, line 254) is empty in this build.
+class TFogMode_Script : public TFogMode
+{
+public:
+	void Prop_Serialize(TScriptDef*) {}
+};
 
 
 
@@ -60,7 +60,7 @@ public:
 	float scrollSpeedV;
 	bool disableFog;
 	bool m_becomesSkyboxUponTrigger;
-	unsigned char unk1EE[0x22]; // m_sectorFog, m_aEnvAttack
+	TFogMode_Script m_sectorFog; TEnvironmentalAttackProperty m_aEnvAttack;
 	unsigned int sound_typeRoom;
 	float sound_effectFactor;
 	TArray<IObject*> m_dTriggerWhenPlayerEnters;
@@ -70,7 +70,7 @@ public:
 	int indexSegment;
 	IStreamSegment* m_pSegment;
 	bool m_EnableBloom;
-	unsigned char unk235[0x1b]; // m_bloomProps
+	TBloomProperties m_bloomProps;
 
 	ISectorInfo();
 	virtual ~ISectorInfo();
