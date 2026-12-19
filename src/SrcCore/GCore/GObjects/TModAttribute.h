@@ -115,7 +115,7 @@ public:
 	TModMapper m_ModMapper[3];
 	float Result() const { int nCount = ModMapCount(); if (nCount) return ComputeResult(nCount); return m_Maximum; }
 	float ComputeResult(int nCount) const;
-
+	TModAttribute(float aMax, float aMin) : m_Maximum(aMax), m_Minimum(aMin) {}
 	~TModAttribute() {}
 };
 

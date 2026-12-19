@@ -40,7 +40,7 @@ public:
 	virtual bool GetDefaultBinding(int nIndex, TVector& vPosition) const;
 	int m_segments;
 	float m_joinTime;
-	unsigned char unk178[0x14]; // m_stripWidth, TModAttribute
+	TModAttribute m_stripWidth;
 	TVector m_vDefaultBindOffsets[2];
 	bool m_collide;
 	TFXStripWaveFormTemplate();

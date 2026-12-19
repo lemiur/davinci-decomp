@@ -1,4 +1,5 @@
 #include "TFXStripTrail.h"
+#include "InstanceManager.h"
 
 
 
@@ -12,9 +13,8 @@
 
 
 
-
-TFXStripTrailTemplate::TFXStripTrailTemplate() // NONMATCHING: needs TModAttribute in TModAttribute.h
-	: m_maxSegLength(12.0f)
+TFXStripTrailTemplate::TFXStripTrailTemplate()
+	: m_stripWidth(30.0f, 0.0f), m_maxSegLength(12.0f)
 
 {
 }
@@ -28,40 +28,40 @@ TFXStripInstance* TFXStripTrailTemplate::CreateInstance() const
 
 
 
-// UNWRITTEN: void TFXStripTrailTemplate::Prop_Serialize(TScriptDef* pDef)
-// {
-//   int ii;
-//   int iTotal;
+void TFXStripTrailTemplate::Prop_Serialize(TScriptDef* pDef)
+{
+	TFXStripTemplate::Prop_Serialize(pDef);
+
+
+	if (pDef->_fl_Prop_Group_Begin("Trail", this, 0, __FILE__, __LINE__))
+	{
+		pDef->_fl_Prop_AddModGrp("Width", m_stripWidth, 0, __FILE__, __LINE__);
+		pDef->Prop_AddFlt("Maximum Segment Length", m_maxSegLength, 0, 0.0f, 1.0e38f);
+		pDef->__Prop_Group_End();
+	}
+	if (pDef->_fl_Prop_Group_Begin("Trail Binds", this, 0, __FILE__, __LINE__))
+	{
+		for (int ii = 0, iTotal = GetBindingCount(); ii < iTotal; ii++)
+		{
+			pDef->_fl_Prop_Group_Begin(GetBindingName(ii), this, 0, __FILE__, __LINE__);
+			pDef->Prop_AddFlt("X", m_vDefaultBindOffsets[ii].x, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 2;
+			pDef->Prop_AddFlt("Y", m_vDefaultBindOffsets[ii].y, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 2;
+			pDef->Prop_AddFlt("Z", m_vDefaultBindOffsets[ii].z, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 2;
+			pDef->__Prop_Group_End();
+		}
+		pDef->__Prop_Group_End();
+	}
+}
 
 
 
+void TFXStripTrailTemplate::Serialize(TArchive& aArchive)
+{
+	aArchive << m_maxSegLength;
+	m_stripWidth.Serialize(aArchive);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: void TFXStripTrailTemplate::Serialize(TArchive& aArchive)
-// {
-
-
-
-
-// }
+	TFXStripTemplate::Serialize(aArchive);
+}
 
 
 
@@ -257,7 +257,7 @@ void TFXStripTrailPersistentTemplate::Prop_Serialize(TScriptDef* pDef)
 
 
 
-void TFXStripTrailPersistentTemplate::Serialize(TArchive& archive) // NONMATCHING: needs TModAttribute in TModAttribute.h
+void TFXStripTrailPersistentTemplate::Serialize(TArchive& archive)
 {
 	TFXStripTrailTemplate::Serialize(archive);
 }

@@ -38,7 +38,7 @@ public:
 	virtual const char* GetBindingName(int index) const;
 	virtual bool SetDefaultBinding(int nIndex, const TVector& vPosition);
 	virtual bool GetDefaultBinding(int nIndex, TVector& vPosition) const;
-	unsigned char unk170[0x14]; // m_stripWidth, TModAttribute
+	TModAttribute m_stripWidth;
 	float m_maxSegLength;
 	TVector m_vDefaultBindOffsets[1];
 	TFXStripTrailTemplate();

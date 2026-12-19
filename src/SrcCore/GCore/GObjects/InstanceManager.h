@@ -90,7 +90,7 @@ public:
 	static void ClearAllProperties();
 	void Prop_DefineType(void* aPropertyDataPtr) { sm_pScriptDefProp = this; m_aPropertyStack.Add(TPropertyInstanceInfo(0, aPropertyDataPtr)); }
 	void Prop_UndefineType() { __Prop_Group_End(); sm_pScriptDefProp = 0; }
-
+	TProperty* _fl_Prop_Group_Begin(const char* pFieldName, void* pField, unsigned short flags, const char* pFile, int line);
 
 
 
@@ -492,21 +492,21 @@ TProperty* TScriptDef::_fl_Prop_AddGrp(const char* pFieldName, T& field, unsigne
 	return pProperty;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// A group the caller fills: it adds the group's properties itself and closes the group with __Prop_Group_End.
+// Every caller passes __FILE__ and __LINE__ (TFXStripTrailTemplate::Prop_Serialize, lines 36, 42 and 46), so the
+// debug info records no name; the name follows _fl_Prop_AddGrp. Returns 0 when another definition already holds
+// the group, so its properties are not added twice.
+inline TProperty* TScriptDef::_fl_Prop_Group_Begin(const char* pFieldName, void* pField, unsigned short flags, const char* pFile, int line)
+{
+	bool bShared = true;
+	TProperty* pProperty = __Prop_Group_Init(Prop_GetOffset(pField), pFieldName, flags, pFile, line, bShared);
+	if (!bShared)
+	{
+		__Prop_Group_Begin(pProperty);
+		return pProperty;
+	}
+	return 0;
+}
 
 
 

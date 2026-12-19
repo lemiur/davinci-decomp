@@ -1,4 +1,6 @@
 #include "TFXStripWaveForm.h"
+#include "InstanceManager.h"
+#include <limits.h>
 
 
 
@@ -13,53 +15,51 @@
 
 
 
-
-
-TFXStripWaveFormTemplate::TFXStripWaveFormTemplate() // NONMATCHING: needs TModAttribute in TModAttribute.h
-	: m_segments(10), m_joinTime(0.0f), m_collide(false)
+TFXStripWaveFormTemplate::TFXStripWaveFormTemplate()
+	: m_segments(10), m_joinTime(0.0f), m_stripWidth(30.0f, 0.0f), m_collide(false)
 
 {
 }
 
 
 
-// UNWRITTEN: void TFXStripWaveFormTemplate::Prop_Serialize(TScriptDef* pDef)
-// {
-//   int ii;
-//   int iTotal;
+void TFXStripWaveFormTemplate::Prop_Serialize(TScriptDef* pDef)
+{
+	TFXStripTemplate::Prop_Serialize(pDef);
+
+	if (pDef->_fl_Prop_Group_Begin("Wave Form", this, 0, __FILE__, __LINE__))
+	{
+		TProperty* pProperty = pDef->_fl_Prop_AddModGrp("Width", m_stripWidth, 0, __FILE__, __LINE__); pProperty->nSlayEdPropType = 2; // pProperty: not in the debug info
+		pDef->Prop_AddInt("Segments", m_segments, 0, 0, INT_MAX)->nSlayEdPropType = 2;
+		pDef->Prop_AddFlt("Join Time", m_joinTime, 0, 0.0f, 1.0e38f)->nSlayEdPropType = 2;
+		pDef->__Prop_Group_End();
+	}
+	if (pDef->_fl_Prop_Group_Begin("Wave Form Binds", this, 0, __FILE__, __LINE__))
+	{
+		for (int ii = 0, iTotal = GetBindingCount(); ii < iTotal; ii++)
+		{
+			pDef->_fl_Prop_Group_Begin(GetBindingName(ii), this, 0, __FILE__, __LINE__);
+			pDef->Prop_AddFlt("X", m_vDefaultBindOffsets[ii].x, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 2;
+			pDef->Prop_AddFlt("Y", m_vDefaultBindOffsets[ii].y, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 2;
+			pDef->Prop_AddFlt("Z", m_vDefaultBindOffsets[ii].z, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 2;
+			pDef->__Prop_Group_End();
+		}
+		pDef->__Prop_Group_End();
+	}
+	pDef->Prop_AddBool("Collide?", m_collide, 0);
+}
 
 
 
+void TFXStripWaveFormTemplate::Serialize(TArchive& aArchive)
+{
+	m_stripWidth.Serialize(aArchive);
+	aArchive << m_segments;
+	aArchive << m_joinTime;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-// UNWRITTEN: void TFXStripWaveFormTemplate::Serialize(TArchive& aArchive)
-// {
-
-
-
-
-
-
-// }
+	TFXStripTemplate::Serialize(aArchive);
+}
 
 
 
