@@ -3,7 +3,7 @@
 
 class TArchive;
 class TScriptDef;
-
+class TVector2;
 // A modulated effect attribute: a value between m_Minimum and m_Maximum driven by up to three modulator
 // mappings. The layouts are the debug info's (TFXEffectsInstanceManager.cpp); TModAttribute.cpp is unwritten.
 class TModBehavior

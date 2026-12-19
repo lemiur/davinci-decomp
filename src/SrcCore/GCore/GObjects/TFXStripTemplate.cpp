@@ -1,8 +1,8 @@
 // Line table: TFXStripTemplate.h
 #include "TFXStripTemplate.h"
-
-
-
+#include "TFXStripTrail.h"
+#include "TFXStripMotionTrail.h"
+#include "TFXStripWaveForm.h"
 
 
 
@@ -181,66 +181,66 @@ void TFXStripTemplate::ClearTextures()
 
 
 
-// UNWRITTEN: void TFXStripTemplate::Serialize(TArchive& aArchive)
-// {
-//   int nBindCount;
-//   TVector vSerializePosition;
-//   int ii;
-//   int iTotal;
-//   int ii;
-//   int iTotal;
-//   TStripFXWaveDeformer m_deformer;
+void TFXStripTemplate::Serialize(TArchive& aArchive)
+{
+	m_uvScrollSpeed.Serialize(aArchive);
+	m_stripAlpha.Serialize(aArchive);
+	m_fadeInTime.Serialize(aArchive);
+	m_fadeOutTime.Serialize(aArchive);
+	m_fadeInRatio.Serialize(aArchive);
+	m_fadeOutRatio.Serialize(aArchive);
+	m_texLength.Serialize(aArchive);
+	m_texFrameTime.Serialize(aArchive);
+	m_endPointAlpha.Serialize(aArchive);
+	m_baseAlpha.Serialize(aArchive);
+	m_tipAlpha.Serialize(aArchive);
+	aArchive << m_stripColor;
+	aArchive << m_lifetime;
+	aArchive << m_segLifetime;
+	aArchive << m_textureFrames;
+	aArchive << m_persistent;
+	aArchive << m_addMode;
+	aArchive << m_lifetimeFade;
+	aArchive << m_texturePath;
+
+	if (aArchive.version >= 0x9003c)
+	{
+		aArchive << m_UseHeatHaze;
+	}
+	else
+	{
+		m_UseHeatHaze = false;
+	}
 
 
+	int nBindCount = GetBindingCount();
+	aArchive << nBindCount;
 
+	TVector vSerializePosition;
+	if (aArchive.IsReading())
+	{
+		if (nBindCount == GetBindingCount())
+		{
+			for (int ii = 0, iTotal = nBindCount; ii < iTotal; ii++)
+			{
+				aArchive << vSerializePosition;
+				SetDefaultBinding(ii, vSerializePosition);
+			}
+		}
+	}
+	else
+	{
+		for (int ii = 0, iTotal = nBindCount; ii < iTotal; ii++)
+		{
+			if (GetDefaultBinding(ii, vSerializePosition))
+			{
+				aArchive << vSerializePosition;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	TStripFXWaveDeformer m_deformer; // QUIRK: an unused local copy of the member's type, built and destroyed
+}
 
 
 
@@ -301,45 +301,45 @@ void TFXStripTemplate::ResourceFree(void* pData)
 
 
 
-// UNWRITTEN: /* static */ unsigned char TFXStripTemplate::SerializeStrip(TFXStripTemplate*& pStripTemplate, TArchive& aArchive)
-// {
-//   unsigned char bSuccess;
-//   TString strStripID;
-//   TString strStripID;
+bool TFXStripTemplate::SerializeStrip(TFXStripTemplate*& pStripTemplate, TArchive& aArchive)
+{
+	bool bSuccess = false;
 
+	aArchive << aArchive.version;
 
+	if (aArchive.IsReading())
+	{
 
+		TString strStripID;
+		aArchive << strStripID;
+		if (!StrICmp(*strStripID, "STRL"))
+		{
+			pStripTemplate = new TFXStripTrailPersistentTemplate;
+		}
+		else if (!StrICmp(*strStripID, "SMTN"))
+		{
+			pStripTemplate = new TFXStripMotionTrailTemplate;
+		}
+		else if (!StrICmp(*strStripID, "SWAV"))
+		{
+			pStripTemplate = new TFXStripWaveFormTemplate;
+		}
+		if (pStripTemplate)
+		{
+			pStripTemplate->Serialize(aArchive);
+			bSuccess = true;
+		}
+	}
+	else
+	{
+		if (pStripTemplate)
+		{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+			TString strStripID(pStripTemplate->GetStripID());
+			aArchive << strStripID;
+			pStripTemplate->Serialize(aArchive);
+			bSuccess = true;
+		}
+	}
+	return bSuccess;
+}
