@@ -1,0 +1,71 @@
+#include "IChunkSpawner.h"
+#include "InstanceManager.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Retail's string pool also holds the spawner's old property names ("Mesh File" through
+// "Fade Time Deviation"); the code that used them was stripped as unreferenced.
+
+bool IChunkSpawner::IsDeprecated() const { return true; }
+
+
+
+
+
+
+
+
+IMPLEMENT_INSTANCE(IChunkSpawner, "IEntity")

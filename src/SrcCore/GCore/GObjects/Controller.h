@@ -271,7 +271,7 @@ class TAIBaseControllerInfo : public TRTTI
 public:
 	PROPERTY_RTTI(TAIBaseControllerInfo, TRTTI)
 	virtual void Prop_Serialize(TScriptDef* pScriptDef);
-
+	TAIBaseControllerInfo();
 	TArray<IObject*> m_dTriggerObject;
 	TArray<IObject*> m_dCommander;
 	TAIConditions m_conditions;
