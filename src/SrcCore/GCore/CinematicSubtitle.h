@@ -11,18 +11,18 @@ class TCinematic2DItemManager;
 class TCinematic2DItem
 {
 public:
+	TCinematic2DItem() : m_totalElapsed(0), m_pManager(0) {}
 	virtual void Tick(float elapsed);
-	virtual void PostRender();
-
+	void SetManager(TCinematic2DItemManager* pManager) { if (!m_pManager) m_pManager = pManager; }
 	float m_xCordinate;
 	float m_yCordinate;
 	float m_duration;
 	float m_fadeInTime;
 	float m_fadeOutTime;
 	float m_totalElapsed;
+	virtual void PostRender() {}
 	TCinematic2DItemManager* m_pManager;
 };
-
 class TCinematicText : public TCinematic2DItem
 {
 public:
@@ -37,7 +37,7 @@ class TCinematicTexture : public TCinematic2DItem
 {
 public:
 	TCinematicTexture(void* textureHandle, float xCordinate, float yCordinate, float height, float width, float duration, float fadeInTime, float fadeOutTime);
-
+	virtual void PostRender();
 	TVector2 m_upperLeftCorner;
 	TVector2 m_lowerRightCorner;
 	void* m_textureHandle;
@@ -48,6 +48,10 @@ class TCinematic2DItemManager
 {
 public:
 	void AddCinematic2DItem(TCinematic2DItem* pCinematicText);
+	void RemoveCinematic2DItem(TCinematic2DItem* pCinematicText) { m_dCinematic2DItemList.RemoveItem(pCinematicText); delete pCinematicText; }
+	void Tick(float elapsed);
+	void PostRender();
+	void Event_StopPlaying();
 
 	TArray<TCinematic2DItem*> m_dCinematic2DItemList;
 };
