@@ -268,63 +268,63 @@ TLightDescriptor* TLightDef::Get()
 	return pDst;
 }
 
-// UNWRITTEN: void TLightDef::Prop_Serialize(TScriptDef* pScriptDef)
+void TLightDef::Prop_Serialize(TScriptDef* pScriptDef) // NONMATCHING: ours keeps the spot and parallel members' addresses in saved registers (ctor store shared with the Prop_AddInt reference); retail stores off sp
+{
+	char* pDescLightAttenType[] = {
+		"None",
+		"Linear",
+		"Quadratic",
+		0
+	};
+
+
+
+	pScriptDef->Prop_AddFlt("Intensity", intensity, 0, 0, 10000)->nSlayEdPropType = 18;
+	pScriptDef->Prop_AddClr("Color", color, 0)->nSlayEdPropType = 18;
+	pScriptDef->Prop_AddInt("Range", range, 0, 0, 65536)->nSlayEdPropType = 18;
+	pScriptDef->Prop_AddDrp("Attenuation", attenuation, 0, pDescLightAttenType)->nSlayEdPropType = 16;
+
+
+	pScriptDef->_fl_Prop_AddFlg_Begin("Flags", flags, 0, __FILE__, __LINE__)->nSlayEdPropType = 16;
+	for (int i = 0; pLightFlagDesc[i]; i++)
+		pScriptDef->Prop_AddFlgBit(pLightFlagDesc[i], flags, 0, 1 << i);
+	pScriptDef->Prop_AddFlg_End();
+
+	pScriptDef->_fl_Prop_AddFlg_Begin("Mask flags", mask, 0, __FILE__, __LINE__);
+	for (int i = 0; pLightMaskDesc[i]; i++)
+		pScriptDef->Prop_AddFlgBit(pLightMaskDesc[i], mask, 0, 1 << i);
+	pScriptDef->Prop_AddFlg_End();
+
+
+	dynamicUpdate.Prop_Serialize(pScriptDef);
+
+
+	char* pszMixTypes[] = {
+		"Add",
+		"Inverse Subtract",
+		0
+	};
+
+	pScriptDef->Prop_AddDrp("Mix", mix, 0, pszMixTypes)->nSlayEdPropType = 16;
+
+
+	TLightDefAmbient amb;
+	TLightDefOmni omni;
+	TLightDefSpot spot;
+	TLightDefParallel par;
+	TLightDefShader shader;
+	pScriptDef->_fl_Prop_Controller_Begin("Light Type", *GetController(), 0, __FILE__, __LINE__)->nSlayEdPropType = 18;
+	pScriptDef->_fl_Prop_Controller_Add("Ambient", amb, __FILE__, __LINE__);
+	pScriptDef->_fl_Prop_Controller_Add("Omni", omni, __FILE__, __LINE__);
+	pScriptDef->_fl_Prop_Controller_Add("Spot", spot, __FILE__, __LINE__);
+	pScriptDef->_fl_Prop_Controller_Add("Parallel", par, __FILE__, __LINE__);
+	pScriptDef->_fl_Prop_Controller_Add("Shader", shader, __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_End();
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -806,21 +806,21 @@ bool LightBoundCheck(TLightDescriptor* pLight, const TVector& center, float radi
 
 
 
-void TLightDef::SetTrait(unsigned int nTrait) // NONMATCHING: shader array destruction differs in address calculation
+void TLightDef::SetTrait(unsigned int nTrait)
 {
 	switch (m_nTrait) {
-	case LIGHT_AMBIENT: delete static_cast<TLightDefAmbient*>(m_pData); m_pData = 0; break;
-	case LIGHT_OMNI: delete static_cast<TLightDefOmni*>(m_pData); m_pData = 0; break;
-	case LIGHT_SPOT: delete static_cast<TLightDefSpot*>(m_pData); m_pData = 0; break;
-	case LIGHT_PARALLEL: delete static_cast<TLightDefParallel*>(m_pData); m_pData = 0; break;
-	case LIGHT_SHADER: delete static_cast<TLightDefShader*>(m_pData); m_pData = 0; break;
+	case LIGHT_AMBIENT: TLightDefAmbient::Destructor(m_pData); m_pData = 0; break;
+	case LIGHT_OMNI: TLightDefOmni::Destructor(m_pData); m_pData = 0; break;
+	case LIGHT_SPOT: TLightDefSpot::Destructor(m_pData); m_pData = 0; break;
+	case LIGHT_PARALLEL: TLightDefParallel::Destructor(m_pData); m_pData = 0; break;
+	case LIGHT_SHADER: TLightDefShader::Destructor(m_pData); m_pData = 0; break;
 	default: m_pData = 0; break; }
 
 	m_nTrait = nTrait; switch (m_nTrait) {
-	case LIGHT_AMBIENT: m_pData = new TLightDefAmbient; break;
-	case LIGHT_OMNI: m_pData = new TLightDefOmni; break;
-	case LIGHT_SPOT: m_pData = new TLightDefSpot; break;
-	case LIGHT_PARALLEL: m_pData = new TLightDefParallel; break;
-	case LIGHT_SHADER: m_pData = new TLightDefShader; break;
+	case LIGHT_AMBIENT: m_pData = TLightDefAmbient::Constructor(); break;
+	case LIGHT_OMNI: m_pData = TLightDefOmni::Constructor(); break;
+	case LIGHT_SPOT: m_pData = TLightDefSpot::Constructor(); break;
+	case LIGHT_PARALLEL: m_pData = TLightDefParallel::Constructor(); break;
+	case LIGHT_SHADER: m_pData = TLightDefShader::Constructor(); break;
 	default: m_pData = 0; break; }
 }

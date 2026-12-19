@@ -1,12 +1,12 @@
 #ifndef LIGHTTYPESDEF_H
 #define LIGHTTYPESDEF_H
-
+#include <limits.h>
 #include "GOTypes.h"
 #include "StdLightTypes.h"
 #include "StdDynArray.h"
 #include "StdString.h"
 #include "StdMathMatrix.h"
-
+#include "InstanceManager.h"
 class TScriptDef;
 class IPSysBasicParticle;
 class IBrush;
@@ -42,7 +42,7 @@ class TLightRotSpot : public TDynLightBase, public TControllerItemInterface<TLig
 {
 public:
 	TRotation m_RotationDir;
-
+	void Prop_Serialize(TScriptDef* pScriptDef);
 
 
 
@@ -70,7 +70,7 @@ class TLightString : public TDynLightBase, public TControllerItemInterface<TLigh
 public:
 	TString m_sCommand;
 	float m_fSpeed;
-
+	void Prop_Serialize(TScriptDef* pScriptDef);
 
 
 
@@ -82,19 +82,19 @@ public:
 	~TLightString() {}
 };
 
+inline void TLightRotSpot::Prop_Serialize(TScriptDef* pScriptDef)
+{
+	pScriptDef->Prop_AddFlt("Rotation along X axis", m_RotationDir.axis.x, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Rotation along Y axis", m_RotationDir.axis.y, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Rotation along Z axis", m_RotationDir.axis.z, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Amount of Rotation", m_RotationDir.angle, 0, -1.0e38f, 1.0e38f);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
+inline void TLightString::Prop_Serialize(TScriptDef* pScriptDef)
+{
+	pScriptDef->Prop_AddStr("Command", m_sCommand, 0);
+	pScriptDef->Prop_AddFlt("Speed", m_fSpeed, 0, -1.0e38f, 1.0e38f);
+}
 
 
 
@@ -116,7 +116,7 @@ public:
 	float m_MinIntensity;
 	float m_MaxIntensity;
 	float m_RampTime;
-
+	void Prop_Serialize(TScriptDef* pScriptDef);
 	TLightPulsing()
 	{
 		m_RampRate = 0.7f;
@@ -127,13 +127,13 @@ public:
 	~TLightPulsing() {}
 };
 
-
-
-
-
-
-
-
+inline void TLightPulsing::Prop_Serialize(TScriptDef* pScriptDef)
+{
+	pScriptDef->Prop_AddFlt("Pulse Rate", m_RampRate, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Minimum Intensity", m_MinIntensity, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Maxumum Intensity", m_MaxIntensity, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Transition Time", m_RampTime, 0, -1.0e38f, 1.0e38f);
+}
 
 
 
@@ -149,7 +149,7 @@ public:
 	int m_StrobeRate;
 	float m_MinIntensity;
 	float m_MaxIntensity;
-
+	void Prop_Serialize(TScriptDef* pScriptDef);
 
 	TLightStrobe()
 	{
@@ -159,17 +159,17 @@ public:
 	}
 	~TLightStrobe() {}
 };
-
-
-
-
-
-
+inline void TLightStrobe::Prop_Serialize(TScriptDef* pScriptDef)
+{
+	pScriptDef->Prop_AddInt("Strobe Rate", m_StrobeRate, 0, INT_MIN, INT_MAX);
+	pScriptDef->Prop_AddFlt("Minimum Intensity", m_MinIntensity, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Maxumum Intensity", m_MaxIntensity, 0, -1.0e38f, 1.0e38f);
+}
 class TFlorFlicker : public TDynLightBase, public TControllerItemInterface<TFlorFlicker>
 {
 public:
 	float m_FlickerRate;
-
+	void Prop_Serialize(TScriptDef* pScriptDef);
 
 
 
@@ -179,10 +179,10 @@ public:
 	}
 	~TFlorFlicker() {}
 };
-
-
-
-
+inline void TFlorFlicker::Prop_Serialize(TScriptDef* pScriptDef)
+{
+	pScriptDef->Prop_AddFlt("Chance for Flicker", m_FlickerRate, 0, -1.0e38f, 1.0e38f);
+}
 
 
 class TFastStrobe : public TDynLightBase, public TControllerItemInterface<TFastStrobe>
@@ -191,7 +191,7 @@ public:
 	int m_StrobeRate;
 	float m_MinIntensity;
 	float m_MaxIntensity;
-
+	void Prop_Serialize(TScriptDef* pScriptDef);
 
 	TFastStrobe()
 	{
@@ -202,12 +202,12 @@ public:
 	~TFastStrobe() {}
 };
 
-
-
-
-
-
-
+inline void TFastStrobe::Prop_Serialize(TScriptDef* pScriptDef)
+{
+	pScriptDef->Prop_AddInt("Strobe Rate", m_StrobeRate, 0, INT_MIN, INT_MAX);
+	pScriptDef->Prop_AddFlt("Minimum Intensity", m_MinIntensity, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Maxumum Intensity", m_MaxIntensity, 0, -1.0e38f, 1.0e38f);
+}
 
 
 class TFastPulse : public TDynLightBase, public TControllerItemInterface<TFastPulse>
@@ -217,7 +217,7 @@ public:
 	float m_MinIntensity;
 	float m_MaxIntensity;
 	float m_RampTime;
-
+	void Prop_Serialize(TScriptDef* pScriptDef);
 	TFastPulse()
 	{
 		m_RampRate = 1.5f;
@@ -228,13 +228,13 @@ public:
 	~TFastPulse() {}
 };
 
-
-
-
-
-
-
-
+inline void TFastPulse::Prop_Serialize(TScriptDef* pScriptDef)
+{
+	pScriptDef->Prop_AddFlt("Pulse Rate", m_RampRate, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Minimum Intensity", m_MinIntensity, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Maxumum Intensity", m_MaxIntensity, 0, -1.0e38f, 1.0e38f);
+	pScriptDef->Prop_AddFlt("Tranistion Time", m_RampTime, 0, -1.0e38f, 1.0e38f);
+}
 
 
 
@@ -327,8 +327,8 @@ public:
 	TLightUpdateMode() { SetTrait(LIGHT_NONE); }
 	~TLightUpdateMode() { SetTrait(-1); }
 	void SetTrait(unsigned int nTrait);
+	void Prop_Serialize(TScriptDef* pScriptDef);
 };
-
 
 
 
@@ -346,9 +346,9 @@ inline void TLightUpdateMode::SetTrait(unsigned int nTrait)
 	case LIGHT_FAST_STROBE: delete static_cast<TFastStrobe*>(m_pData); m_pData = 0; break;
 	case LIGHT_FAST_PULSE: delete static_cast<TFastPulse*>(m_pData); m_pData = 0; break;
 	case LIGHT_STRING: delete static_cast<TLightString*>(m_pData); m_pData = 0; break;
-	default: m_pData = 0; break; }
-	m_nTrait = nTrait;
-	switch (m_nTrait) {
+	default: m_pData = 0; break;
+	}
+	m_nTrait = nTrait; switch (m_nTrait) {
 	case LIGHT_NONE: m_pData = 0; break;
 	case LIGHT_FAST_FLICKER: m_pData = 0; break;
 	case LIGHT_FLICKER: m_pData = 0; break;
@@ -363,9 +363,25 @@ inline void TLightUpdateMode::SetTrait(unsigned int nTrait)
 	default: m_pData = 0; break; }
 }
 
+inline void TLightUpdateMode::Prop_Serialize(TScriptDef* pScriptDef)
+{
+	pScriptDef->_fl_Prop_Controller_Begin("Light Update Modes ", *GetController(), 0, __FILE__, __LINE__)->SetHelpText(""); // the help text is not in the binary
+	pScriptDef->Prop_Controller_AddNull("None");
+	pScriptDef->Prop_Controller_AddNull("Fast Flicker");
+	pScriptDef->Prop_Controller_AddNull("Flicker");
+	pScriptDef->_fl_Prop_Controller_Add("Pulsing", TLightPulsing(), __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_AddNull("Fire");
+	pScriptDef->_fl_Prop_Controller_Add("Strobe", TLightStrobe(), __FILE__, __LINE__);
+	pScriptDef->_fl_Prop_Controller_Add("Rotating Spot Light", TLightRotSpot(), __FILE__, __LINE__);
+	pScriptDef->_fl_Prop_Controller_Add("Florescent Flicker", TFlorFlicker(), __FILE__, __LINE__);
+	pScriptDef->_fl_Prop_Controller_Add("Fast Strobe", TFastStrobe(), __FILE__, __LINE__);
+	pScriptDef->_fl_Prop_Controller_Add("Fast Pulse", TFastPulse(), __FILE__, __LINE__);
+	pScriptDef->_fl_Prop_Controller_Add("String", TLightString(), __FILE__, __LINE__);
+	pScriptDef->Prop_Controller_End();
+}
+
 extern char* pLightFlagDesc[];
 extern char* pLightMaskDesc[];
-
 
 enum { LIGHT_AMBIENT, LIGHT_OMNI, LIGHT_SPOT, LIGHT_PARALLEL, LIGHT_SHADER };
 enum { LIGHT_IGNORE_DYNAMIC = 0x2, LIGHT_CHARACTER_SHADOWS = 0x8, LIGHT_NO_CHARACTER_SHADOWS = 0x2000 };
@@ -377,19 +393,22 @@ class TLightDefAmbient : public TLightDefBase, public TControllerItemInterface<T
 {
 public:
 	~TLightDefAmbient() {}
+	void Prop_Serialize(TScriptDef*) {}
 };
 
 class TLightDefOmni : public TLightDefBase, public TControllerItemInterface<TLightDefOmni>
 {
 public:
 	~TLightDefOmni() {}
+	void Prop_Serialize(TScriptDef*) {}
 };
 
 class TLightDefSpot : public TLightDefBase, public TControllerItemInterface<TLightDefSpot>
 {
 public:
 	~TLightDefSpot() {}
-	TLightDefSpot() : innerAngle(35), outerAngle(60) {}
+	TLightDefSpot() { innerAngle = 35; outerAngle = 60; }
+	void Prop_Serialize(TScriptDef* pScriptDef) { pScriptDef->Prop_AddInt("BrightAngle", innerAngle, 0, 0, 180); pScriptDef->Prop_AddInt("AttenAngle", outerAngle, 0, 0, 180); }
 	int innerAngle;
 	int outerAngle;
 };
@@ -398,7 +417,8 @@ class TLightDefParallel : public TLightDefBase, public TControllerItemInterface<
 {
 public:
 	~TLightDefParallel() {}
-	TLightDefParallel() : planarRadius(65536) {}
+	TLightDefParallel() { planarRadius = 65536; }
+	void Prop_Serialize(TScriptDef* pScriptDef) { pScriptDef->Prop_AddInt("PlaneRadius", planarRadius, 0, 0, 65536); }
 	int planarRadius;
 };
 
@@ -406,6 +426,7 @@ class TLightDefShader : public TLightDefBase, public TControllerItemInterface<TL
 {
 public:
 	TArray<TBrushSurfacePtrs> aSurfaceList;
+	void Prop_Serialize(TScriptDef*) {}
 };
 
 class TLightDef : public TControllerInterface<unsigned int, TLightDefBase>, public TControllerItemInterface<TLightDef>
