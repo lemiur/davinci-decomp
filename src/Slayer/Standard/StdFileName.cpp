@@ -627,7 +627,7 @@ const char* TFileName::GetFile(AppendFileType appendExt) const
 	return fullPathName;
 }
 
-char* TFileName::GetPath() const
+const char* TFileName::GetPath() const
 {
 	return GetFromPathList(pathIndex);
 }

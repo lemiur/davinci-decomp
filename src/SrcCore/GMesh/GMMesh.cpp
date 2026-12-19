@@ -81,7 +81,7 @@ inline void TGMMesh::LoadCaches(const char* filePath)
 void TGMMeshSpec::GetResourceLockName(TFileName& name) const
 {
 	name.Clear();
-	char* pPath;
+	const char* pPath;
 
 	pPath = m_file.GetPath();
 	if (m_useMapDir)

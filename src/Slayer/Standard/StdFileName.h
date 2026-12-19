@@ -25,7 +25,7 @@ public:
 	int GetFileLen() const;
 	int GetExtLen(bool addExtSeparator) const;
 	const char* GetExt(bool addExtSeparator) const;
-	char* GetPath() const;
+	const char* GetPath() const;
 	const char* GetFile(AppendFileType appendExt = REMOVE_EXT) const;
 	char* GetFilePath(AppendFileType appendExt = KEEP_EXT) const;
 	char* ErrorPath() const;

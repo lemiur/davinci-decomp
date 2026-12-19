@@ -2,7 +2,7 @@
 #define TINSTANCEPROPERTYTEMPLATE_H
 #include "TPropertyTemplates.h"
 #include "Properties.h"
-
+#include "GMMeshSpec.h"
 // The script definitions instance each property type: TInstancePropertyTemplate adds the instance bookkeeping
 // (TInstancePropertyData) and each type gives the editor its own RTTI and copy. Only GetRTTI and NewProperty
 // lines are recorded for the simple types; the out-of-line members are in TInstancePropertyTemplate.cpp.
@@ -773,6 +773,31 @@ struct TInstanceProperty_Class : public TInstancePropertyTemplate<TProperty>
 
 
 
+struct TInstanceProperty_Mesh : public TInstancePropertyTemplate<TProperty_Resource>
+{
+	PROPERTY_RTTI(TInstanceProperty_Mesh, TProperty_Resource)
+
+	TInstanceProperty_Mesh() { pszExt = ".msh"; nSlayEdPropType = 2; }
+
+	virtual ~TInstanceProperty_Mesh() {}
+
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_Mesh; }
+
+	virtual int GetSize() const { return maxItem ? sizeof(TArray<TGMMeshSpec>) : sizeof(TGMMeshSpec); }
+	virtual const char* GetTypeName() const { return "Mesh"; }
+	virtual unsigned int GetType() const { return 30; }
+	virtual void Serialize(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nIndex);
+	virtual TString GetValue(void* aPropertyDataPtr, short nArrayIndex) const;
+	virtual void SetValue(void* aPropertyDataPtr, TString newValue, short nArrayIndex);
+	virtual TArray<TGMMeshSpec>* GetList(void* aPropertyDataPtr) const { return (TArray<TGMMeshSpec>*)GetPropertyDataPtr(aPropertyDataPtr); }
+	virtual int GetListLength(void* aPropertyDataPtr) const { return GetList(aPropertyDataPtr)->Length(); }
+
+	virtual void AddItem(void* aPropertyDataPtr, void* aPropertyDataPtrDefault)
+	{
+		(*GetList(aPropertyDataPtr))[GetList(aPropertyDataPtr)->Add(TGMMeshSpec())].m_file.SetFile(GetValue(aPropertyDataPtrDefault, 0));
+	}
+	virtual void RemoveItem(void* aPropertyDataPtr, short nArrayIndex) { GetList(aPropertyDataPtr)->Remove(nArrayIndex); }
+};
 
 
 
@@ -781,36 +806,11 @@ struct TInstanceProperty_Class : public TInstancePropertyTemplate<TProperty>
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+struct TInstanceProperty_MapMesh : public TInstanceProperty_Mesh
+{
+	PROPERTY_RTTI(TInstanceProperty_MapMesh, TInstanceProperty_Mesh)
+	virtual TProperty* NewProperty() const { return new TInstanceProperty_MapMesh; }
+};
 
 
 

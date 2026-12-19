@@ -2,11 +2,11 @@
 #include "TInstancePropertyTemplate.h"
 #include "InstanceManager.h"
 #include "StdSimple.h"
-
-
-
-
-
+#include "GameExec.h"
+#include "EGInterface.h"
+#include "GameAPIScene.h"
+#include "StdFileName.h"
+#include "GO.h"
 
 
 
@@ -938,68 +938,68 @@ void TInstanceProperty_Controller::AccumulateInstanceRef(void* aPropertyDataPtr,
 
 
 
-// UNWRITTEN: void TInstanceProperty_ResourceString::Serialize(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nIndex)
-// {
-//   TArray& aStringArray;
-//   int ii;
-//   int iTotal;
+void TInstanceProperty_ResourceString::Serialize(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nIndex)
+{
+	TProperty_ResourceString::Serialize(aArchive, aPropertyDataPtr, aPropertyDataPtrDefault, nIndex);
 
+	if (aArchive.IsReading())
+	{
+		if (maxItem)
+		{
+			if (nIndex == -1)
+			{
+				TArray<TString>& aStringArray = *GetList(aPropertyDataPtr);
 
+				for (int ii = 0, iTotal = aStringArray.Length(); ii < iTotal; ii++)
+				{
+					RemapResource(aStringArray[ii]);
+				}
+			}
+			else if (nIndex < GetListLength(aPropertyDataPtr))
+			{
+				RemapResource((*GetList(aPropertyDataPtr))[nIndex]);
+			}
+		}
+		else
+		{
+			RemapResource(*(TString*)GetPropertyDataPtr(aPropertyDataPtr));
+		}
+	}
+}
 
+void TInstanceProperty_ResourceString::RemapResource(TString& strPath)
+{
+	int type = GetResourceManagerType();
 
+	if (type != -1)
+	{
+		TString message;
+		TFileName changeTo;
+		TFileName checkName;
 
+		if (StrLen(pszPath))
+		{
+			TString path(pszPath);
+			if (path[path.Length() - 1] != '\\')
+				path.Append("\\");
+			path.Append(*strPath);
+			checkName.Set(path);
+		}
+		else
+		{
+			checkName.Set(strPath);
+		}
 
+		if (g_pGInterface->pRes->RemapResource(checkName, type, changeTo, message))
+		{
+			if (checkName.ComparePath(changeTo))
+			{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TInstanceProperty_ResourceString::RemapResource(TString& strPath)
-// {
-//   int type;
-//   TString message;
-//   TFileName changeTo;
-//   TFileName checkName;
-//   TString path;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+				strPath = TString(changeTo.GetFile());
+			}
+		}
+	}
+}
 
 
 
@@ -1128,67 +1128,67 @@ TString TInstanceProperty_Instance::GetConstraintsString() const
 	return strReturn;
 }
 
-// UNWRITTEN: void TInstanceProperty_Instance::Serialize(TArchive& aArchive, void* aPropertyDataPtr, void*, short nIndex)
-// {
-//   TArray& aInstanceList;
-//   TArray aIDList;
-//   int ii;
-//   int nTotal;
-//   int ii;
-//   int nTotal;
+void TInstanceProperty_Instance::Serialize(TArchive& aArchive, void* aPropertyDataPtr, void*, short nIndex)
+{
+	if (maxItem)
+	{
+		if (nIndex == -1)
+		{
+			TArray<IInstance*>& aInstanceList = *GetList(aPropertyDataPtr);
+			TArray<int> aIDList;
 
+			if (!aArchive.IsReading())
+			{
+				for (int ii = 0, nTotal = aInstanceList.Length(); ii < nTotal; ii++)
+				{
+					if (aInstanceList[ii])
+					{
+						aIDList.Add(aInstanceList[ii]->GetID());
+					}
+				}
+			}
 
+			aArchive << aIDList;
 
+			if (aArchive.IsReading())
+			{
+				aInstanceList.Clear();
 
+				for (int ii = 0, nTotal = aIDList.Length(); ii < nTotal; ii++)
+				{
+					aInstanceList.Add((IInstance*)aIDList[ii]);
+				}
+			}
+		}
+		else if (nIndex < GetListLength(aPropertyDataPtr))
+		{
+			SerializeItem(aArchive, aPropertyDataPtr, nIndex);
+		}
+	}
+	else
+	{
+		SerializeItem(aArchive, aPropertyDataPtr, 0);
+	}
+}
 
+void TInstanceProperty_Instance::SerializeItem(TArchive& aArchive, void* aPropertyDataPtr, short nIndex)
+{
+	int nID;
 
+	if (!aArchive.IsReading())
+	{
+		IInstance* pInstance = GetValue(aPropertyDataPtr, nIndex);
 
+		nID = pInstance ? pInstance->GetID() : -1;
+	}
 
+	aArchive << nID;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TInstanceProperty_Instance::SerializeItem(TArchive& aArchive, void* aPropertyDataPtr, short nIndex)
-// {
-//   int nID;
-//   IInstance* pInstance;
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	if (aArchive.IsReading())
+	{
+		SetValue(aPropertyDataPtr, (IInstance*)nID, nIndex);
+	}
+}
 
 void TInstanceProperty_Instance::UpdateIDLinks(TIDLinkHash& aIDLinkHash, void* aPropertyDataPtr)
 {
@@ -1623,167 +1623,167 @@ TString TInstanceProperty_Class::GetConstraintsString() const
 	return strReturn;
 }
 
-// UNWRITTEN: void TInstanceProperty_Class::Serialize(TArchive& aArchive, void* aPropertyDataPtr, void*, short nIndex)
-// {
-//   TArray& aIDList;
-//   TArray aClassList;
-//   int nTotal;
-//   int ii;
-//   TScriptDef* pScriptDef;
-//   int nTotal;
-//   int ii;
-//   TScriptDef* pScriptDef;
-//   TTypeInfoPrim aTypeInfo;
-//   TTypeInfoPrim aTypeInfo;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-
-
-
-
-// UNWRITTEN: TString TInstanceProperty_Mesh::GetValue(void* aPropertyDataPtr, short listIndex) const
-// {
-//   TString strReturn;
-//   TArray& aList;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TInstanceProperty_Mesh::SetValue(void* aPropertyDataPtr, TString newValue, short listIndex)
-// {
-
-
-
-
-
-
-
-
-
-
-// }
-
-// UNWRITTEN: void TInstanceProperty_Mesh::Serialize(TArchive& aArchive, void* aPropertyDataPtr, void*, short nIndex)
-// {
-//   TGMMeshSpec* spec;
-//   TFileName fileName;
-//   TString message;
-//   TFileName originalName;
-//   TFileName newName;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void TInstanceProperty_Class::Serialize(TArchive& aArchive, void* aPropertyDataPtr, void*, short nIndex)
+{
+	if (maxItem)
+	{
+		if (nIndex == -1)
+		{
+			TArray<TTypeInfoPrim>& aIDList = *GetList(aPropertyDataPtr);
+
+			if (aArchive.version < 0xa0041)
+			{
+				TArray<TString> aClassList;
+
+				if (aArchive.IsReading())
+				{
+					aArchive << aClassList;
+
+					int nTotal = aClassList.Length();
+
+					aIDList.Clear();
+					aIDList.Reserve(nTotal);
+
+					for (int ii = 0; ii < nTotal; ii++)
+					{
+						if (TScriptDef* pScriptDef = TInstanceManager::FindScriptDef(*aClassList[ii]))
+						{
+							aIDList.Add(pScriptDef->GetTypeInfo());
+						}
+					}
+				}
+				else
+				{
+					int nTotal = aIDList.Length();
+
+					aClassList.Reserve(nTotal);
+
+					for (int ii = 0; ii < nTotal; ii++)
+					{
+						if (TScriptDef* pScriptDef = TInstanceManager::FindScriptDef(aIDList[ii]))
+						{
+							aClassList.Add(TString(static_cast<const char*>(pScriptDef->m_szScript)));
+						}
+					}
+
+					aArchive << aClassList;
+				}
+			}
+			else
+			{
+				aArchive << aIDList;
+			}
+		}
+		else
+		{
+			TTypeInfoPrim aTypeInfo = GetValue(aPropertyDataPtr, nIndex);
+
+			aArchive << aTypeInfo;
+			SetValue(aPropertyDataPtr, aTypeInfo, nIndex);
+		}
+	}
+	else
+	{
+		TTypeInfoPrim aTypeInfo = GetValue(aPropertyDataPtr, nIndex);
+
+		aArchive << aTypeInfo;
+		SetValue(aPropertyDataPtr, aTypeInfo, nIndex);
+	}
+}
+
+
+
+
+
+TString TInstanceProperty_Mesh::GetValue(void* aPropertyDataPtr, short listIndex) const
+{
+	TString strReturn;
+
+	if (aPropertyDataPtr)
+	{
+		if (maxItem)
+		{
+			TArray<TGMMeshSpec>& aList = *GetList(aPropertyDataPtr);
+
+			if (listIndex >= 0 && listIndex < aList.Length())
+			{
+				strReturn = aList[listIndex].m_file.GetFilePath();
+			}
+
+		}
+		else
+		{
+
+			strReturn = ((TGMMeshSpec*)GetPropertyDataPtr(aPropertyDataPtr))->m_file.GetFilePath();
+		}
+	}
+
+	return strReturn;
+}
+
+void TInstanceProperty_Mesh::SetValue(void* aPropertyDataPtr, TString newValue, short listIndex)
+{
+	if (maxItem)
+	{
+
+		(*GetList(aPropertyDataPtr))[listIndex].m_file.Set(newValue);
+	}
+	else
+	{
+
+		((TGMMeshSpec*)GetPropertyDataPtr(aPropertyDataPtr))->m_file.Set(newValue);
+	}
+}
+
+void TInstanceProperty_Mesh::Serialize(TArchive& aArchive, void* aPropertyDataPtr, void*, short nIndex)
+{
+	if (maxItem)
+	{
+		if (nIndex == -1)
+		{
+			aArchive << *GetList(aPropertyDataPtr);
+		}
+		else if (nIndex < GetListLength(aPropertyDataPtr))
+		{
+			aArchive << (*GetList(aPropertyDataPtr))[nIndex];
+		}
+	}
+	else
+	{
+		aArchive << *(TGMMeshSpec*)GetPropertyDataPtr(aPropertyDataPtr);
+
+		if (aArchive.IsReading())
+		{
+			TGMMeshSpec* spec = (TGMMeshSpec*)GetPropertyDataPtr(aPropertyDataPtr);
+
+			if (!rtti_cast<TInstanceProperty_MapMesh>(this))
+			{
+				TFileName fileName;
+				fileName.Set(spec->m_file);
+
+				if (g_pGInterface->pRes)
+				{
+					TString message;
+					TFileName originalName;
+					TFileName newName;
+
+					spec->GetResourceLockName(originalName);
+
+					if (g_pGInterface->pRes->RemapResource(originalName, 4, newName, message))
+					{
+						spec->m_file.Set(newName);
+
+
+
+						TGO::RunningEditor(); // QUIRK: retail calls this and ignores the result
+
+
+					}
+				}
+			}
+		}
+	}
+}
 
 
 
