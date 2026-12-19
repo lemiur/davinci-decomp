@@ -2,7 +2,7 @@
 #define BREAKPROPERTIES_H
 #include "IEntity.h"
 #include "Types_Instance.h"
-
+class TBreakController;
 class TMeshProperties;
 
 namespace ChunkSystem
@@ -71,7 +71,7 @@ public:
 	bool Break(const TGDamage& damage);
 	TGDamage CreateBreakDamage(IObject* parent, IObject* instigator) const;
 	void SetTrait(TBreakTrait::TType trait);
-	void CopyRelevantData(const TBreakController& controller);
+	void CopyRelevantData(const ::TBreakController& controller); // the older, single-object break controller
 	void CopyRelevantData(TMeshProperties* pMeshProperties);
 	bool Breakable() const { return GetData() ? GetData()->Breakable() : 0; }
 	bool m_broken;

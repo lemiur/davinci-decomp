@@ -331,8 +331,8 @@ public:
 	virtual void UnGhost();
 	void SetModifiesPaths(bool bModifies, bool bUpdateNetwork);
 	float CinematicsAlpha();
-
-
+	void AllocateTickData() { if (!m_pObjectTickData) m_pObjectTickData = new TObjectTickData; }
+	void SetInstantanousVelocity(const TVector& v) { AllocateTickData(); m_pObjectTickData->m_instantaniousVelocity = v; }
 
 
 

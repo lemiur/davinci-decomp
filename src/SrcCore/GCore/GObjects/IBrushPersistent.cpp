@@ -5,8 +5,8 @@
 #include "GO.h"
 #include "IPortal.h"
 #include "Manager_Object.h"
-
-
+#include "GMMesh.h"
+#include "GameAPIScene.h"
 
 
 
@@ -138,51 +138,117 @@ IMPLEMENT_INSTANCE(IBrushPersistent, "IBrush")
 
 
 
-// UNWRITTEN: IBrushPersistent::IBrushPersistent()
-// {
+IBrushPersistent::IBrushPersistent()
+	: m_pMesh(0), m_bHitPlayerWhenNavigating(false), m_unitsPerGrid(32), m_forcePhysicsClass(0), m_blockChunks(true)
+{
 
 
 
 
 
+	m_damagerReactionName.Set("SurfaceDamager");
+	m_timerGroup = 5;
+	managerFlags |= 0x81;
+	persistentBrushHandle = -1;
+	boundSphereRadius = 0.0f;
+	invisible = false;
+	m_forceVisibleInEditor = false;
+	m_collideMode = 1;
+	m_bBlockProjectiles = true;
+	m_animating = false;
+	m_isSoundPlaying = false;
+	m_bDestroyOnEncroach = false;
+	m_bIgnoreCollisionWhenEncroaching = false;
+	m_sceneRender = BRUSHSCENE_AUTOMATIC;
+	m_disableSceneRender = false;
+	m_sort = BRUSHSORT_AUTOMATIC;
+	m_collided = false;
+	m_pTriggerOnEncroachPlayer = 0;
 
+	m_oneWayCollision = false;
+	m_oneWayCollisionAngle = 0.0f;
+	m_oneWayCollisionDirection.Set(0.0f, 0.0f, 0.0f);
 
 
 
 
+	m_bIgnoreLightCollision = false;
 
+	m_bBreakWhenAttackCharacters = false;
+	m_bAttackCharacters = false;
 
+	m_delayDamage = 0.0f;
+	m_delayDamageTime = 0.33f;
+	m_bModifiesPathNetwork = false;
 
+	m_triggerWhenGrabbed = false;
+	m_triggerWhenWallHugged = false;
 
+	m_blockCamera = true;
 
+	m_blockPathNodes = true;
 
+	m_bBlockPlayer = true;
+	m_bBlockNPC = true;
+	m_bBlockFloaters = true;
 
 
 
+	m_bBlockAIVision = true;
 
 
 
 
+	m_castStencilShadows = false;
 
+	m_enableGravity = false;
 
+	m_fadeWhenOccludingPlayer = false;
+	m_fadeWhenOccludingPlayer_Passthrough = 0;
 
+	m_movementThisTick = false;
+	m_fPreviousCinematicTime = 0.0f;
+	m_fCurrentCinematicDelta = 0.0f;
 
+	m_lighting.shadowSceneFromStatic = true;
+	m_lighting.receiveSceneShadows = true;
 
+	m_renderClassify = 7;
 
+	m_zBias = 1;
 
+	m_collisionAction = 1;
 
+	managerSortOrder = 0;
 
+	pCollision = 0;
 
+	m_portalToBlock = 0;
+	m_portalIsBlocked = true;
 
 
+	lightingGroup = 0;
+	bLightingGroupValid = false;
+	bDirty = false;
 
+	m_damageOverride = 0.0f;
 
+	if (aCsgMode.m_nTrait != 2) // a persistent brush is always local
+	{
+		aCsgMode.SetTrait(2);
+	}
+}
+IBrushPersistent::~IBrushPersistent()
+{
 
 
 
 
 
 
+	delete m_pMesh;
+	m_pMesh = 0;
+}
 
 
 
@@ -201,45 +267,83 @@ IMPLEMENT_INSTANCE(IBrushPersistent, "IBrush")
 
 
 
+bool IBrushPersistent::Init()
+{
 
 
 
 
+	if (persistentBrushHandle == -1)
+		IStandard->base.pAbort(*TString("There is a brush in this map without built data - please re-export the map again with a 'full build'"));
 
+	if (m_bBreakWhenAttackCharacters)
+		m_bAttackCharacters = true;
 
+	if (m_bAttackCharacters || m_portalToBlock)
+		Sleep_Allow(false);
 
+	if (m_disableSceneRender)
+		SetManagerFlags(managerFlags & ~1);
 
+	if (m_castStencilShadows && m_fadeWhenOccludingPlayer)
+		m_fadeWhenOccludingPlayer = false;
 
+	IBrush::Init();
 
+	if (m_aBreakController.CanBreak()) { m_breakController.CopyRelevantData(m_aBreakController); m_aBreakController.SetTrait(0); }
 
 
 
+	if (m_portalToBlock)
+		TGO::SetPortalBlockState(this, m_portalToBlock->GetID(), true);
 
 
 
+	if (m_soundData.name.Length())
+		m_soundData.Init(GetID());
+	m_aMoverSounds.Init(GetID(), 0.4f);
 
+	if (m_characterHitSound.name.Length())
+		m_characterHitSound.Init(GetID());
 
 
 
 
 
+	pCollision = TGOMover::GetCollisionData(persistentBrushHandle);
 
+	if (pCollision)
+	{
+		pCollision->TransformChanged();
 
+		TCollisionParams_BSP collision;
+		collision.m_pCollision = pCollision;
+		collision.m_radius = boundSphereRadius;
+		collision.m_myClass = GenerateCollisionClass();
 
+		if (collision.m_myClass)
+		{
+			collision.m_testAgainstClass = GetCollisionPhysClasses();
 
+			if (m_bHitPlayerWhenNavigating)
+				collision.m_testAgainstClass |= 0x40;
 
+			TGO::Collision_SetParams(this, 2, 0);
+			TGO::Collision_Create(this, collision);
 
+			SetManagerFlags(managerFlags | 0x40);
+		}
+	}
 
+	m_oneWayCollisionDirection.Set(-MSin(0.0174532924f * m_oneWayCollisionAngle), 0.0f, MCos(0.0174532924f * m_oneWayCollisionAngle)); // degrees to radians
 
 
 
 
 
+	m_breakController.Init(this);
 
 
-// }
-// UNWRITTEN: IBrushPersistent::~IBrushPersistent()
-// {
 
 
 
@@ -248,7 +352,6 @@ IMPLEMENT_INSTANCE(IBrushPersistent, "IBrush")
 
 
 
-// }
 
 
 
@@ -260,111 +363,8 @@ IMPLEMENT_INSTANCE(IBrushPersistent, "IBrush")
 
 
 
-
-
-
-
-
-
-
-// UNWRITTEN: unsigned char IBrushPersistent::Init()
-// {
-//   TCollisionParams_BSP collision;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	return true;
+}
 
 unsigned int IBrushPersistent::GenerateCollisionClass()
 {
@@ -723,8 +723,8 @@ void IBrushPersistent::Event_Touch(const TEventParams_Touch&) { }
 
 
 // }
-// UNWRITTEN: void IBrushPersistent::Tick(const TGTickParams& params)
-// {
+void IBrushPersistent::Tick(const TGTickParams& params)
+{
 
 
 
@@ -747,51 +747,51 @@ void IBrushPersistent::Event_Touch(const TEventParams_Touch&) { }
 
 
 
+	if (m_pCinematics)
+	{
+		// the cinematic's sound plays while the cinematic does
+		if (m_soundData.name.Length() && m_isSoundPlaying != Cine_IsPlaying())
+		{
+			m_isSoundPlaying = Cine_IsPlaying();
+			if (m_isSoundPlaying)
+				m_soundData.Play(0, 4, 100.0f, 1.0f, false, 0);
+			else
+				m_soundData.Stop();
+		}
 
 
 
+		if (Cine_GetState() == CINESTATE_STOP && m_useTickVelocities)
+		{
+			m_useTickVelocities = false;
+			IBrush::Tick(params);
 
+			SetInstantanousVelocity(TVector(0.0f, 0.0f, 0.0f));
+			SetAverageVelocity(TVector(0.0f, 0.0f, 0.0f));
+			m_useTickVelocities = true;
+		}
+		else
+		{
+			IBrush::Tick(params);
+		}
+	}
+	else
+		IBrush::Tick(params);
 
 
 
 
+	m_aMoverSounds.Tick(params.elapsed);
 
+	if (m_delayDamage)
+	{
+		m_delayDamage -= params.elapsed;
+		if (m_delayDamage < 0.0f)
+			m_delayDamage = 0.0f;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_lastHitSoundTime -= params.elapsed;
+}
 
 void IBrushPersistent::Cine_Tick(float fElapsed)
 {

@@ -11,7 +11,7 @@
 
 class TScriptDef;
 class IObject;
-
+class TCollisionInterface;
 namespace CollisionClass
 {
 	enum
@@ -183,17 +183,17 @@ public:
 
 
 
+// TCollisionParams_BSP -- collide against a brush's own BSP collision data.
+class TCollisionParams_BSP : public TCollisionParams
+{
+public:
+	PROPERTY_RTTI(TCollisionParams_BSP, TCollisionParams)
+	TCollisionParams_BSP() : m_pCollision(0), m_radius(0) { m_type = COLLISIONPARAMSTYPE_BSP; }
 
-
-
-
-
-
-
-
-
-
-
+	virtual TCollisionParams* Duplicate() const { return new TCollisionParams_BSP(*this); }
+	TCollisionInterface* m_pCollision;
+	float m_radius;
+};
 class TCollisionParams_Cylinder : public TCollisionParams
 {
 public:

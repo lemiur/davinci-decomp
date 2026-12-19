@@ -24,12 +24,12 @@ enum TBrushPartOfScene { BRUSHSCENE_AUTOMATIC, BRUSHSCENE_INDEPENDENT, BRUSHSCEN
 class TMoverLighting
 {
 public:
+	TMoverLighting() { m_ignoreParallelLights = false; receiveSceneShadows = false; shadowSceneFromStatic = false; indexScaleFactor = 3; }
 	bool m_ignoreParallelLights;
 	bool shadowSceneFromStatic;
 	bool receiveSceneShadows;
 	unsigned int indexScaleFactor;
 };
-
 
 
 
