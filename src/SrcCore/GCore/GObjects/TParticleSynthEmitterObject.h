@@ -47,7 +47,6 @@
 
 
 
-
 // TParticleSynthEmitterObject -- An emitter shaped as a box, sphere or cylinder; m_Object picks the shape and
 // m_Width, m_Height and m_Depth size it. TParticleSynthEmitterObject.cpp is unwritten.
 class TParticleSynthEmitterObject : public TParticleSynthEmitter
@@ -66,6 +65,7 @@ public:
 	void GenerateBox();
 	void GenerateSphere();
 	void GenerateCylinder();
+	void GeneratePlane();
 	virtual bool GetVector(TVector& aPosition, TVector& aDirection);
 	virtual void UpdateEmitter();
 	virtual void Prop_Serialize(TScriptDef* pDef);
